@@ -1,0 +1,4 @@
+{ "id": "griddler", "name": "Griddler", "author": "Acid Island", "repo": "acidisland/Griddler",
+  "kind": "instrument", "style": "sequencer", "tags": ["drums", "grids", "euclidean", "lfo", "midi"],
+  "license": "GPL-3.0-only",
+  "summary": "Four-voice topographic drum sequencer (Grids-style) with LFOs, fill and probability per voice, swing and a touchscreen skin with Q-Links." }
