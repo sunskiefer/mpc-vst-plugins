@@ -304,7 +304,7 @@ delists, yanks and `experimental`, don't present our review as theirs, don't cop
 catalog's value is the maintainers' review and validation (what the registry, `CATALOG_REVIEW.md` and CI do), not the file format.
 What we can and can't do: the entries are facts about other people's plugins, so we can't restrict listing a repo as such; what we
 ask for is credit for the compilation and the review, and that our removals are respected. We don't gate or change `catalog.json`
-for this, since installers read it. A formal data licence (for example CC BY 4.0 on the catalog data, with an attribution field in
+for this, since installers read it. A formal data licence (for example CC BY-SA 4.0 on the catalog data, with an attribution field in
 `catalog.json`) would make the credit rule stronger and is a maintainer decision (open): see Risks and open questions.
 
 ### Site
@@ -476,8 +476,8 @@ Locrian's installer uses a drop-in folder in `Synths` (`docs/CATALOG_SPEC.md`, "
 - **Authors not using `release.py`.** Support them by documenting the manifest; the validator is the contract.
 - **Rate limits / token.** One nightly run with the Actions token is far below limits for hundreds of plugins.
 - **Data licence for the catalog (chosen 2026-11-23, offline: unit tests; not yet merged).** The repo is MIT, which covers code, not the
-  published data. Decision: the compilation is held by "the OpenMPC maintainers" (`MAINTAINERS.md`) under CC BY 4.0 (`catalog/LICENSE-DATA.md`);
-  CC BY over ODC-BY for recognition, and because the draft already excludes plugin text and screenshots, which stay their authors'. Added: an
+  published data. Decision: the compilation is held by "the OpenMPC maintainers" (`MAINTAINERS.md`) under CC BY-SA 4.0 (`catalog/LICENSE-DATA.md`; changed from CC BY 4.0 on 2026-11-28, offline: unit tests, to keep derived catalogs open and credited);
+  CC BY-family over ODC-BY for recognition, and because the draft already excludes plugin text and screenshots, which stay their authors'. Added: an
   `attribution` field in `catalog.json`, `<rights>` in the feeds and a footer line on the site and plugin pages. `catalog.tsv` is unchanged:
   it is positional. Compat (2026-11-23, run offline on a maintainer's machine with `tools/compat/run.sh`: the published catalog plus the one new `attribution` key against Plugin Manager v0.2.0 and v0.2.5 and desktop installers v0.5.5 and v1.1.2): every client showed the same output (Discover, Installed, Updates, detail pages, per-arch download picks), and `catalog.tsv` is unchanged. This is not a full rebuild from the branch, but the branch adds nothing else to `catalog.json` (the diff to `catalog_build.py` is the constant and the key). Still to do before merging: a legal read of `catalog/LICENSE-DATA.md`.
 - **Catalog scope creep.** Every feature that needs a server, a DB or manual curation is out of scope by default.
