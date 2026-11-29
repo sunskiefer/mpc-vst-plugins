@@ -1,0 +1,5 @@
+{ "id": "strobe", "name": "STROBE", "author": "L'Cronx", "repo": "sunskiefer/STROBE",
+  "kind": "instrument", "role": "midi", "style": "arp-chord", "tags": ["midi", "sequencer", "hexagon", "scales", "chords", "arpeggio", "polyrhythm", "randomizer"],
+  "license": "PolyForm-Noncommercial-1.0.0", "source_available": true, "asset_pattern": "*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/STROBE/v0.6.0/docs/img/hex_overview.png",
+  "summary": "MIDI-only hex-spiral sequencer: 84 notes on a zoomable hexagon spiral, one colour per note. 15 scales and modes, chords, arpeggio, block, boomerang, chained scales, a rate per turn for polyrhythm, record and loop, randomize, pads play and transpose the pattern. Own MIDI port. 312 presets plus user slots. MPC OS 3.x." }
