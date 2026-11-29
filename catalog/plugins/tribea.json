@@ -1,0 +1,5 @@
+{ "id": "tribea", "name": "TribeA", "author": "Rcreator", "repo": "DjRcreator/TribeA",
+  "kind": "instrument", "style": "groovebox", "license": "MIT",
+  "tags": ["groovebox", "analog-modeling", "step-sequencer", "mono"],
+  "screenshot": "https://raw.githubusercontent.com/DjRcreator/TribeA/8b2951cadecc5d6356173dd162c6045cffa7b312/docs/screenshot-card.png",
+  "summary": "Dual-part analog-modeling groovebox synth: two mono parts with 2 oscillators, cross-mod, 24 dB low-pass, EG and FX, a 64-step sequencer and Motion Sequence per part synced to MPC tempo, 512 presets plus a 128-slot user bank (saved to a file next to the plugin folder, so updates keep it). Needs MPC OS 3.10.1+." }
