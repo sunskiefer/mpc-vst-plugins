@@ -15,7 +15,7 @@
       "repo": "example/demo-alt-os",
       "version": "0.0.1",
       "release": "https://example.com/demo-alt-os/releases/0.0.1",
-      "screenshot": "https://example.com/demo-alt-os.png",
+      "screenshot": "https://raw.githubusercontent.com/open-mpc/mpc-vst-plugins/f8c6bb196df365d1c79c83f24d21493bfc0b719d/catalog/demo-img/placeholder-1280x640.png",
       "docs": "https://example.com/demo-alt-os/docs",
       "download": {
         "url": "https://example.com/demo-alt-os/demo-alt-os-0.0.1.zip",
