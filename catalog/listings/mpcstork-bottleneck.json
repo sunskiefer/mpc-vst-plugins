@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-bottleneck",
+  "name": "BOTTLENECK",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/bottleneck.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Pads pick the notes and the touch screen is the neck. Drag the glass slide along the strings, rock it for vibrato, let go and it springs back in tune. The strings are physical models that change length while they ring, with bar scrape and open strings that ring in sympathy.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "guitar"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-pyramid-talkbox",
+  "name": "PYRAMID TALKBOX",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/pyramid-talkbox.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Talk or sing into your mic and play the keys: the built-in synth speaks with your mouth. Four carrier styles (WEST COAST, FUNK, ROBOT, and ROCK), with your vocal tract read from the mic many times a second so every word comes through.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "vocal"
+  ]
+}

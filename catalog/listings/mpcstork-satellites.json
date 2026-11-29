@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-satellites",
+  "name": "SATELLITES",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/satellites.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Pads pick the notes and the touch-screen stick does the rest. Push toward eight regions that blend into each other (Bloom, Halo, Pulse, Metal, Abyss, Rust, Void, and Choir), flick to excite the drone, circle to swirl it around the room. Let go and it glides home.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "synths"
+  ]
+}

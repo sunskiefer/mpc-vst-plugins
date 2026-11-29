@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-boombox-wifi",
+  "name": "BOOMBOX WIFI (WINDOWS)",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/boombox-wifi.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Pair your Windows PC once, and whatever it plays comes out of the MPC's speaker and outputs. See what's playing, control it from the MPC, and read the song's BPM. Hear something you like? Record it straight onto the pads, sliced and ready to stretch to your tempo.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "utility"
+  ]
+}

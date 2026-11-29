@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-stanky-amp",
+  "name": "STANKY AMP",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/stanky-amp.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "WAH (pedal or envelope), COMP, BOOST, and DRIVE into three modelled amps and three mic'd cabinets with a room mic, then DELAY and REVERB with spring, room, plate, and hall. Plug a guitar straight into the MPC, or run a line or another plugin through it.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "guitar"
+  ]
+}

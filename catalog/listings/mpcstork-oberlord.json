@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-oberlord",
+  "name": "OBERLORD",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/oberlord.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Two oscillators per voice with sync, a sub and noise, cross-mod, and a state-variable filter that sweeps from low-pass through notch to high-pass in four different characters with drive.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "synths"
+  ]
+}

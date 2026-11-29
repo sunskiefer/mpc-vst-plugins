@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-jungle-z",
+  "name": "JUNGLE Z",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/jungle-z.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "An Amen break plays locked to your MPC's tempo and gets chopped as it plays: re-arranged, swapped, reversed, rolled, and stuttered. Twenty-two Amen breaks from KAN Samples are built in. Crunch it like a late-80s home computer, stretch it like a 12-bit rack sampler, and close the 36 dB Z FILTER on it.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "drums"
+  ]
+}

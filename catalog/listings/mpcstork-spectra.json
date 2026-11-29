@@ -1,0 +1,15 @@
+{
+  "id": "mpcstork-spectra",
+  "name": "SPECTRA",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/spectra.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "HEAT, MOTION, AIR, and GRIT, each with five types and one Amount macro. Tilt, Drift, and a re-orderable chain, plus a GESTURE knob-motion looper and a bar-synced CAPTURE audio looper.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  }
+}

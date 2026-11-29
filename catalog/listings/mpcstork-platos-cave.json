@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-platos-cave",
+  "name": "PLATO'S CAVE",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/platos-cave.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "A four-stage effects rack: ECHO (tape and analog delay, 6 styles) into SHADOW (pitch and formant shifter with Quantize and Robot) into CAVE (algorithmic reverb, 6 modes including Shimmer and Abyss) into FIRE (multimode filter with LFO and envelope).",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "vocal"
+  ]
+}

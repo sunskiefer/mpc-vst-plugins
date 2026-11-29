@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-tandem",
+  "name": "TANDEM",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/tandem.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Eight voices, each with two complete synth modules, in a walnut-cased 70s faceplate. The PLAY page puts 16 macro knobs on the Q-Links (filter, envelope, detune, glide, space, and more) moving both modules at once.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "synths"
+  ]
+}

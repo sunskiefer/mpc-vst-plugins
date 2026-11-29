@@ -1,0 +1,15 @@
+{
+  "id": "mpcstork-b3000",
+  "name": "B3000",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/b3000.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "A stereo pitch, delay, and modulation processor in the spirit of late-80s studio racks, built like a rack unit. Six modes (Detune, Dual Shift, Shimmer, Reverse, Harmony, and Comb) with two voices and tempo sync, and the LCD switches to whichever bank of Q-Links you last turned.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  }
+}

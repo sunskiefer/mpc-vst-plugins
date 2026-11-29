@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-mic-locker",
+  "name": "MIC LOCKER",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/mic-locker.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Sing into a dynamic mic on the MPC's input. MIC LOCKER undoes the dynamic mic (distance-aware) and records you through 6 classic studio microphone models and 4 classic preamp models, plus the MPC's own clean input.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "vocal"
+  ]
+}

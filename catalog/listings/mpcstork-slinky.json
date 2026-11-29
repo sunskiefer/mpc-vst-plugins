@@ -1,0 +1,15 @@
+{
+  "id": "mpcstork-slinky",
+  "name": "SLINKY",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/slinky.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "A moving slink wave sweeps gain across 4 to 32 filter bands. Shape it with rate, multiply, ripple, offset, invert, and gravity, add two filter areas and stereo spread, and modulate it with LFOs, envelopes, step sequencers, and sidechain followers.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  }
+}
