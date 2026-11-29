@@ -81,10 +81,19 @@ static inline void ftz_restore(uint64_t saved) {
                                    * blocks: each one restarts MPC's PRESET drawer. Not with DISPLAY_REV_THREAD. */
 #endif
 #ifndef ECHO_GUARD_POLLED_ONLY
-#define ECHO_GUARD_POLLED_ONLY 0 /* 1: the list-tile echo guard in set_param_now skips "poll": false params.
-                                  * Only the "<key>_on" poll pushes an echo, and only that poll resets the guard, so an unpolled
-                                  * tile MPC reads back as 0 (one that never lights) sends 1 at every touch and acted on the first
-                                  * one only. Unset: every list tile is guarded, as before. */
+#define ECHO_GUARD_POLLED_ONLY 1 /* the list-tile echo guard in set_param_now skips "poll": false params, which the debounce
+                                  * (TILE_DEBOUNCE_MS) guards instead. Only the "<key>_on" poll pushes an echo, and only that poll resets the guard, so
+                                  * a guarded unpolled tile that MPC reads back as 0 (one that never lights) sends 1 at every touch
+                                  * and acted on the first one only (poc/wrapopts: one touch in three). 0: every list tile is guarded
+                                  * by its echo, as before 2026-11-29, and no list tile is debounced. */
+#endif
+#ifndef TILE_DEBOUNCE_MS   /* the debounce of an unpolled list tile without "debounce_ms" of its own (ECHO_GUARD_POLLED_ONLY): */
+#if defined(__aarch64__)
+#define TILE_DEBOUNCE_MS 150   /* a Gen2 MPC delivers one tap as two presses 30 to 140 ms apart (Live III, NOTES 2026-10-30). One trace
+                                * only: the margin may need adjusting as other Gen2 devices and tiles are measured */
+#else
+#define TILE_DEBOUNCE_MS 0     /* Gen1 (Force, MPC One) delivers one press per tap: no debounce, every deliberate tap acts */
+#endif
 #endif
 #ifndef OPTION_ANSWER_INDEX
 #define OPTION_ANSWER_INDEX 0 /* 1: a fully numeric answer for an option param is the option's index, before
@@ -353,12 +362,16 @@ static void set_param_now(AEffect *e, int32_t i, float n) {
     /* One tap on a drawn button reaches us as two presses 30 to 140 ms apart, with no release between (the finger going down and lifting;
      * Live III, 2026-10-30, docs/NOTES.md), so "Program >" stepped two programs and a keyboard key typed twice. A momentary param ignores a
      * second press within debounce_ms of the last one acted on (vst.json "debounce_ms", default 250, 0 = off). The wrapper's own spring-back
-     * to 0 and the host's echo of it are releases, not presses, and pass. */
-    if (p->momentary && p->debounce_ms > 0 && n > 0.5f) {
+     * to 0 and the host's echo of it are releases, not presses, and pass. An unpolled list tile ("poll": false) is debounced the same way,
+     * by TILE_DEBOUNCE_MS unless it has a "debounce_ms" of its own (gen_vst.py: -1): ECHO_GUARD_POLLED_ONLY takes it out of the echo guard,
+     * which had caught the second press. The first press always acts at once; only a repeat within the window is dropped. */
+    const int tile = ECHO_GUARD_POLLED_ONLY && p->string_display && p->no_poll;
+    const int debounce = p->debounce_ms >= 0 ? p->debounce_ms : tile ? TILE_DEBOUNCE_MS : 0;
+    if ((p->momentary || tile) && debounce > 0 && n > 0.5f) {
         struct timespec ts;
         clock_gettime(CLOCK_MONOTONIC, &ts);
         long long now = ts.tv_sec * 1000LL + ts.tv_nsec / 1000000;
-        if (w->press_ms[i] && now - w->press_ms[i] < p->debounce_ms) return;
+        if (w->press_ms[i] && now - w->press_ms[i] < debounce) return;
         w->press_ms[i] = now;
     }
     if (popup_set(w->open, i, n)) {
