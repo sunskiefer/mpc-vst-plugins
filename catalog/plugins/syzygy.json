@@ -1,0 +1,12 @@
+{
+  "id": "syzygy",
+  "name": "SYZYGY",
+  "author": "Lumina Aerospace",
+  "repo": "Luminous-Works/mpc-vst-syzygy",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Eight-voice synth: every note is four related waves in stereo. 24 programs. Not yet tested on MPC hardware; CPU load unmeasured.",
+  "style": "polysynth",
+  "tags": ["polyphonic", "stereo", "chorus", "reverb"],
+  "screenshot": "https://raw.githubusercontent.com/Luminous-Works/mpc-vst-syzygy/v0.1.0/docs/screenshots/tab_WAVES.png"
+}
