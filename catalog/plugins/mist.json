@@ -1,0 +1,18 @@
+{
+  "id": "mist",
+  "name": "Mist",
+  "author": "alittlesound",
+  "repo": "alittlesound/akaiplugins",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Texture effect in the style of the Clouds module: granular, stretch, looping delay and spectral modes with freeze, and twelve LFOs with tempo sync and audio-rate modes. MPC OS 3.x, Gen2 only.",
+  "style": "granular",
+  "tags": [
+    "granular",
+    "looper",
+    "lfo"
+  ],
+  "collection": "alittlesound-eurorack",
+  "screenshot": "https://raw.githubusercontent.com/alittlesound/akaiplugins/mist-v1.0.1/screenshots/mist.png",
+  "asset_pattern": "Mist-*-mpc-aarch64.zip"
+}

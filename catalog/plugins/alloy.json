@@ -1,0 +1,18 @@
+{
+  "id": "alloy",
+  "name": "Alloy",
+  "author": "alittlesound",
+  "repo": "alittlesound/akaiplugins",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Modal synthesis voice in the style of the Elements module: bow, blow and strike exciters into a resonator, with sixteen LFOs with tempo sync and audio-rate modes. MPC OS 3.x, Gen2 only.",
+  "style": "physical-modeling",
+  "tags": [
+    "modal",
+    "resonator",
+    "lfo"
+  ],
+  "collection": "alittlesound-eurorack",
+  "screenshot": "https://raw.githubusercontent.com/alittlesound/akaiplugins/alloy-v1.0.0/screenshots/alloy.png",
+  "asset_pattern": "Alloy-*-mpc-aarch64.zip"
+}

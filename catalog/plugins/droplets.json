@@ -1,0 +1,18 @@
+{
+  "id": "droplets",
+  "name": "Droplets",
+  "author": "alittlesound",
+  "repo": "alittlesound/akaiplugins",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Granular processor and multi-tap delay effect in the style of the Beads module, with freeze, seed modes and twelve LFOs. MPC OS 3.x, Gen2 only.",
+  "style": "granular",
+  "tags": [
+    "granular",
+    "delay",
+    "lfo"
+  ],
+  "collection": "alittlesound-eurorack",
+  "screenshot": "https://raw.githubusercontent.com/alittlesound/akaiplugins/droplets-v1.0.0/screenshots/droplets.png",
+  "asset_pattern": "Droplets-*-mpc-aarch64.zip"
+}
