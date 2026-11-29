@@ -6,6 +6,7 @@
   "source": "closed",
   "price": "$10",
   "shop_url": "https://example.com/demo-listing",
+  "screenshot": "https://example.com/demo-listing.png",
   "summary": "Make and sell plugins for MPC? This is the Other sources section: a card that links to your own shop, for paid or closed-source instruments and effects. Add a file to catalog/listings/ with a price, a link and a support contact, and your plugin shows here. Demo only: example.com links, delete when the first real listing is added.",
   "support": {
     "contact": "https://example.com/support",
