@@ -190,7 +190,8 @@ Parameter entries feeding `gen_vst.py` (`tools/params.py` format) can carry:
 - Each UpdateDisplay also restarts MPC's PRESET drawer. A screen that lights tiles or changes text while playing (a
   playhead) can keep it from opening: `"defines"` `ON_NO_UPDATE_PREFIX` (tiles with that key prefix report by automate
   only) and `LIT_UPDATE_ON_TEXT_POLL` (one UpdateDisplay 100 ms after the first change) bring it to one a bar or less.
-  `ECHO_GUARD_POLLED_ONLY` lets `"poll": false` list tiles act at every touch; `OPTION_ANSWER_INDEX` reads a numeric option
+  `ECHO_GUARD_POLLED_ONLY` (on by default since 2026-11-29) lets `"poll": false` list tiles act at every touch, debounced by
+  `TILE_DEBOUNCE_MS` (0 on Gen1, 150 ms on Gen2, a margin from one Live III trace that may need adjusting); `OPTION_ANSWER_INDEX` reads a numeric option
   answer as an index first (docs/PORTING.md section 2).
 - `"automatable": false` -- `param_t.automatable`: `effCanBeAutomated` says no, keeping UI plumbing (browsers, page and prev/next
   buttons, readouts) out of MPC's automation lists. MPC caches it at load, so turning it off later drops saved lanes; Q-Link/CC

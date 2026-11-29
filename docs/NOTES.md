@@ -3204,3 +3204,24 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
   a C string literal (`"\"ph_\""` in `vst.json`); the build now fails otherwise. The engine table is set under a mutex
   rather than `pthread_once`, so that a NULL from `mpc_engine()` is asked again at the next `VSTPluginMain`, as before;
   `poc/wrapopts` checks both.
+
+## 2026-11-29: unpolled list tiles act at every touch by default, debounced on Gen2 only (offline only)
+- `ECHO_GUARD_POLLED_ONLY` (#1223, opt-in) is now the default. Without it, a `"poll": false` list tile that never lights acted
+  on one touch in three (`poc/wrapopts`, 2026-11-27): MPC reads it back as 0 and sends 1 at each touch, and the echo guard
+  drops every 1 after the first until a poll resets it, which an unpolled tile never gets.
+- The guard also absorbed the second press of one tap that a Gen2 MPC delivers as two presses 30 to 140 ms apart (Live
+  III, 2026-10-30; the momentary params' debounce came from it). Taken out of the guard, an unpolled tile is debounced
+  instead by `TILE_DEBOUNCE_MS`, set by architecture: **150 ms on aarch64 (Gen2)**, just above the longest doubled press
+  seen, and **0 on armv7 (Gen1)**, where no doubled press has been seen (Cadenza runs its tiles and momentary params with
+  no debounce on a Force, MPC OS 3.9.1, and an MPC One, MPC OS 3.10.1, repeated LOCK/UNLOCK taps alternating correctly).
+  The first press always acts at once; a deliberate tap is lost only if it follows the last one within the window (people
+  tap at 4 to 6 a second at their fastest, 170 to 250 ms apart, so 150 ms keeps nearly all of them, where the momentary
+  params' 250 ms does not).
+- **The 150 ms margin rests on one trace, of drawn buttons on one Live III, and may need adjusting** as other Gen2 devices,
+  and list tiles themselves, are measured: a doubled press later than 150 ms would act twice. `"TILE_DEBOUNCE_MS"` in a
+  port's `"defines"` changes it; `"debounce_ms"` on a tile overrides it there.
+- Offline: `poc/wrapopts` (the option now by default, `TILE_DEBOUNCE_MS` set to Gen2's 150 so that the x86 test checks it)
+  checks three touches 200 ms apart (three actions) and two presses 50 ms apart (one); with `"ECHO_GUARD_POLLED_ONLY": 0`
+  the first fails, with `"TILE_DEBOUNCE_MS": 0` the second. The default resolves to 150 for aarch64 and 0 for armv7 and
+  x86 (clang, preprocessed). `tools/test_port.sh` PASSED with `poc/steptest`, `polltest`, `selfset`, `chunktest`,
+  `songpos` and Cadenza. Not on a device: a Gen2 run would confirm that list tiles see the doubled press, and its spread.
