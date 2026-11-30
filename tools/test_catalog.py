@@ -3025,6 +3025,27 @@ class InstallerTest(Base):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("No space left on device", r.stderr)
 
+    def test_a_cp_that_fails_without_a_message_stops_the_install_and_keeps_user_files(self):
+        """A cp killed part-way (137, or a failure with nothing printed) is a failed copy: it must not count as the exFAT noise, or
+        the half-filled folder replaces the install and the user's own files go with the old one."""
+        env, ext_vst2, _ = self.external_drive()
+        self.assertEqual(self.run_without_t("install.sh", env).returncode, 0)
+        rom = os.path.join(ext_vst2, self.SKIN, "roms", "mine.bin")
+        os.makedirs(os.path.dirname(rom), exist_ok=True)
+        open(rom, "w").write("user data")
+        d = os.path.join(self.tmp, "killbin")
+        os.makedirs(d, exist_ok=True)
+        real = shutil.which("cp")
+        for line, rc in (("", 137), ("", 1), ("cp: can't preserve ownership of 'x': Operation not permitted", 137)):
+            with open(os.path.join(d, "cp"), "w") as f:   # only the copy of the user's roms/ folder fails
+                f.write('#!/bin/sh\ncase "$1:$2" in -a:*/roms) %sexit %d ;; esac\nexec %s "$@"\n'
+                        % ('echo "%s" >&2; ' % line if line else "", rc, real))
+            os.chmod(os.path.join(d, "cp"), 0o755)
+            r = self.run_without_t("install.sh", env, path=d + os.pathsep + (os.environ.get("INSTALLER_TEST_PATH") or os.environ["PATH"]))
+            self.assertNotEqual(r.returncode, 0, (line, rc, r.stdout))
+            self.assertNotIn("Done.", r.stdout)
+            self.assertEqual(open(rom).read(), "user data", (line, rc))
+
     def test_uninstall_finds_a_copy_on_an_external_drive(self):
         env, ext_vst2, _ = self.external_drive()
         self.assertEqual(self.run_without_t("install.sh", env).returncode, 0)

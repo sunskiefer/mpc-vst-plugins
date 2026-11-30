@@ -12,14 +12,17 @@ NAME='@NAME@'; SO='@SO_NAME@'; SKIN='@SKIN@'; UID_HEX='@UID@'; LEGACY_SO='@LEGAC
 SYNTHS=/sdcard/Synths; YES=0; DEFER=0; TSET=0
 die() { echo "error: $*" >&2; exit 1; }
 # copy_a: cp -a without the "can't preserve ownership" lines an exFAT/FAT drive causes for every file (it has no owners;
-# device, MPC Key 61 external SSD, 2026-11-26). Any other error is still shown and still fails the copy.
+# device, MPC Key 61 external SSD, 2026-11-26). Any other error is still shown and still fails the copy. A failed cp is let
+# through only when it exited 1 and said nothing but that complaint: a killed cp says nothing at all, and its half copy
+# must not replace the install.
 copy_a() {
     _e=$(mktemp 2>/dev/null || echo "/tmp/.copy_a.$$")
     if cp -a "$@" 2>"$_e"; then _rc=0; else _rc=$?; fi
     _rest=$(grep -v -e "preserve ownership" "$_e" || true)
+    _own=$(grep -c -e "preserve ownership" "$_e" || true)
     rm -f "$_e"
     [ -z "$_rest" ] || printf '%s\n' "$_rest" >&2
-    [ "$_rc" = 0 ] || [ -z "$_rest" ]
+    [ "$_rc" = 0 ] || { [ "$_rc" = 1 ] && [ "${_own:-0}" -gt 0 ] && [ -z "$_rest" ]; }
 }
 while [ $# -gt 0 ]; do
     case "$1" in
