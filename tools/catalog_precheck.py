@@ -177,12 +177,14 @@ def license_families(text):
     """The licence families a licence text is: GPL, LGPL, AGPL, MIT, Apache, BSD, MPL (a set)."""
     t = " ".join(text.split())
     fam = set()
-    if re.search(r"GNU AFFERO GENERAL PUBLIC LICENSE", t, re.I):
-        fam.add("AGPL")
-    elif re.search(r"GNU LESSER GENERAL PUBLIC LICENSE", t, re.I):
-        fam.add("LGPL")
-    elif re.search(r"GNU GENERAL PUBLIC LICENSE", t, re.I):
-        fam.add("GPL")
+    # The GNU licences name each other in their bodies (GPL v3 section 13 is "Use with the GNU Affero General Public License";
+    # the LGPL and AGPL refer to the GPL), so the title that comes first in the file decides, not any mention.
+    gnu = [(m.start(), name) for name, pat in (("AGPL", r"GNU AFFERO GENERAL PUBLIC LICENSE"),
+                                              ("LGPL", r"GNU (?:LESSER|LIBRARY) GENERAL PUBLIC LICENSE"),
+                                              ("GPL", r"GNU GENERAL PUBLIC LICENSE"))
+           for m in [re.search(pat, t, re.I)] if m]
+    if gnu:
+        fam.add(min(gnu)[1])
     if "Permission is hereby granted, free of charge" in t:
         fam.add("MIT")
     if re.search(r"Apache License", t):
