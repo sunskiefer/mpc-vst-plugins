@@ -335,6 +335,9 @@ static void selfset_tests(void) {
 /* poc/wrapopts: the wrapper's opt-in options, all on (vst.json "defines"), and the engine table asked again after a NULL.
  * The engine's counters and lit flags are read and set here directly. */
 extern volatile int wrapopts_taps, wrapopts_lit, wrapopts_changed_calls, wrapopts_engine_calls;
+#ifndef TILE_DEBOUNCE_MS
+#define TILE_DEBOUNCE_MS 0   /* the wrapper's x86 default (Gen1's); poc/wrapopts sets Gen2's 150 */
+#endif
 static void wrapopts_first_call(void) {   /* before any instance: the engine answers NULL to its first mpc_engine() */
     AEffect *none = VSTPluginMain(host);   /* once: CHECK evaluates its condition twice */
     CHECK(!none && wrapopts_engine_calls == 1, "engine table: a NULL from mpc_engine() makes no instance");
@@ -351,10 +354,17 @@ static void wrapopts_tests(void) {
     c->setP(c, ch, 8.0f / 15); run(c, 2); d[0] = 0; c->d(c, 7, ch, 0, d, 0);
     CHECK(!strcmp(d, "9") && fabsf(c->getP(c, ch) - 8.0f / 15) < 1e-3f,
           "OPTION_ANSWER_INDEX: an option answered by its index reads back as that index (\"%s\", %.3f)", d, c->getP(c, ch));
-    /* ECHO_GUARD_POLLED_ONLY: an unpolled tile that never lights is read back as 0, so MPC sends 1 at every touch */
+    /* ECHO_GUARD_POLLED_ONLY (the default): an unpolled tile that never lights is read back as 0, so MPC sends 1 at every touch;
+     * each touch acts, even 200 ms apart (a quick deliberate tapping, 5 a second), and with a TILE_DEBOUNCE_MS (vst.json sets
+     * Gen2's 150 here) one tap that reaches the plugin as two presses 50 ms apart (a Gen2 MPC, NOTES 2026-10-30) acts once */
     wrapopts_taps = 0;
-    for (int k = 0; k < 3; k++) { c->setP(c, bt, 1.0f); run(c, 2); }
-    CHECK(wrapopts_taps == 3, "ECHO_GUARD_POLLED_ONLY: three touches of an unpolled tile reach the engine three times (%d)", wrapopts_taps);
+    for (int k = 0; k < 3; k++) { usleep(200 * 1000); c->setP(c, bt, 1.0f); run(c, 2); }
+    CHECK(wrapopts_taps == 3, "ECHO_GUARD_POLLED_ONLY: three touches of an unpolled tile, 200 ms apart, reach the engine three times (%d)",
+          wrapopts_taps);
+    usleep(300 * 1000); wrapopts_taps = 0;
+    c->setP(c, bt, 1.0f); run(c, 2); usleep(50 * 1000); c->setP(c, bt, 1.0f); run(c, 2);
+    CHECK(wrapopts_taps == 1, "TILE_DEBOUNCE_MS: one tap as two presses 50 ms apart reaches it once (%d; window %d ms)",
+          wrapopts_taps, TILE_DEBOUNCE_MS);
     /* ON_NO_UPDATE_PREFIX: a tile whose key has the prefix reports its lit state by automate alone */
     run(c, 40); memset(automated, 0, sizeof automated); updates = 0;
     wrapopts_lit = 1; run(c, 40);               /* 5120 frames: past the 100 ms an UpdateDisplay would be held */

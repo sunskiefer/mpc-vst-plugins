@@ -87,9 +87,17 @@ for the pattern). This applies to every future port, not just ones that hit the 
       lit tile, a polled text or `display_rev` asks for 100 ms from the first such change, so the cells that change together
       (a bar line) cost one, although the polls read them at different blocks (not with `DISPLAY_REV_THREAD`). Both off by
       default; device: Cadenza on a Force (MPC OS 3.9.1) and an MPC One (MPC OS 3.10.1), NOTES 2026-11-26.
-- [ ] Optional, list tiles with `"poll": false` that MPC reads back as 0 (tiles that never light, used as buttons):
-      the list-tile echo guard ignores a second 1 until a poll resets it, and an unpolled tile is never polled, so it acts on
-      its first touch only. `"ECHO_GUARD_POLLED_ONLY": 1` keeps the guard to polled tiles. Off by default.
+- [ ] List tiles with `"poll": false` (tiles used as buttons, often never lit): the list-tile echo guard would ignore a
+      second 1 until a poll reset it, and an unpolled tile is never polled, so it acted on its first touch only. Since
+      2026-11-29 `ECHO_GUARD_POLLED_ONLY` is on by default: the guard keeps to polled tiles, and an unpolled tile is
+      debounced instead by `TILE_DEBOUNCE_MS`: **0 on Gen1 builds** (armv7: one press per tap, no debounce), **150 ms on
+      Gen2 builds** (aarch64: one tap can arrive as two presses 30 to 140 ms apart). The first press always acts at once;
+      only a repeat within the window is dropped, so deliberate tapping up to about 6 a second still acts on Gen2. The
+      150 ms rests on one trace (NOTES, 2026-10-30, "one tap on a drawn button arrives as two presses 30-140 ms apart": a
+      user's Live III, MPC OS 3.9.1, the plugin manager's drawn keys and buttons, eight presses 30 to 140 ms apart at 10 ms
+      resolution); it covers that worst case with almost no margin, list tiles were not traced, and it may need adjusting:
+      `"defines": {"TILE_DEBOUNCE_MS": <ms>}` changes it, `"debounce_ms"` on a tile overrides it for that tile,
+      `"ECHO_GUARD_POLLED_ONLY": 0` restores the old guard (and no tile debounce).
 - [ ] Optional, an engine that answers every option param with its index while some labels are numbers ("1".."16"):
       since #859 an exact label wins, so the answer "9" reads as the label "9", index 8. `"OPTION_ANSWER_INDEX": 1` takes a
       fully numeric answer as the index first, as before #859. Off by default (VST2 wrapper only). `poc/wrapopts` is the
