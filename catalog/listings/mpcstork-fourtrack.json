@@ -1,0 +1,15 @@
+{
+  "id": "mpcstork-fourtrack",
+  "name": "FOURTRACK",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/fourtrack.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Mic/line TRIM, 3-band EQ with a sweepable mid, record FADER and PAN onto tape with 2:1 companding noise reduction, two tape speeds, pitch, wow and flutter, hiss, tape age, and bounce generations. Spinning reels, record meters, and a tape counter.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  }
+}

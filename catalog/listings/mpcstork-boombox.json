@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-boombox",
+  "name": "BOOMBOX",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/boombox.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Pair your phone and play music through the MPC's speaker and outputs. See what's playing, control it from the MPC, and read the song's BPM. Hear something you like? Hit REC and it lands on your pads, sliced and ready to stretch to your MPC tempo.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "utility"
+  ]
+}

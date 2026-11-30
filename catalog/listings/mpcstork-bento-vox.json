@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-bento-vox",
+  "name": "BENTO VOX",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/bento-vox.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Two plugins in one. BENTO VOX packs compression in five styles with a de-esser, five tone voicings, a parallel opto leveller, and effects onto sixteen Q-Links. BENTO VOX LIVE adds pitch correction and eight vocal effects on the pads, and with LIVE SET STUDIO every song in your set recalls its own vocal sound.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "vocal"
+  ]
+}

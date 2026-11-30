@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-planetary",
+  "name": "PLANETARY",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/planetary.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "A cinematic world-building synthesizer. Each note builds a world from six synthesized layers (Sub, Body, Texture, Shimmer, Motion, and Events), each drifting on its own slow modulation so nothing repeats. Hit hard for a braam or a sub boom, press for a swell, and raise the mod wheel for tension.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "synths"
+  ]
+}

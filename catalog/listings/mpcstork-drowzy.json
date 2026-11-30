@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-drowzy",
+  "name": "DROWZY",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/drowzy.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Each voice has a morphing oscillator with sub and sub-sub octaves and a driven filter that self-oscillates, and voice B can hard-sync to A. The PLAY page tunes the voices together or apart, sets the pulse and its timing, and rides the delay and the deep reverb. It plays like a normal synth from the pads, or runs as a free drone.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "synths"
+  ]
+}

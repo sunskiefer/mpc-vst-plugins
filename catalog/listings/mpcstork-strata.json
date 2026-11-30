@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-strata",
+  "name": "STRATA",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/strata.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Record a lane pass after pass until the take is right, press NEXT to lock it and move on. Up to 8 lanes with live waveforms, volume, pan, mute, and delete. Count-ins are ignored, loops save as presets with WAV files, and each instance keeps its state through a power-off.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "utility"
+  ]
+}

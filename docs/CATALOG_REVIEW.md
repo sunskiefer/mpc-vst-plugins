@@ -24,6 +24,17 @@ treat it as the next one up.
 
 Run it in order: the first items are mechanical and catch most problems.
 
+**Start from the automated pre-check.** `.github/workflows/catalog-precheck.yml` posts one comment on every PR that touches
+`catalog/` (and updates it on each push), made by `tools/catalog_precheck.py`. It does the mechanical half of items 1 to 7, 9, 12
+and 15 for each added or changed entry: the tier, the entry rules, a plain-ASCII summary, the screenshot (pinned to a tag or
+commit, the plugin's own repo, loads as an image), the newest release's zips (SHA-256 against the PR text,
+`catalog_check.py --catalog` with the tools at current `main`, files that look like ROMs or samples, the licence text in the
+zip against `license`), a "Tested on" claim against `tested.json`, and the registry check on the PR's files. Read it first: a
+`FAIL` or `CHECK` line is a point for the comment, a clean report still leaves the section at its end to you (names and
+branding, licence doubt, GPL source, trust fields, opening the screenshot). It runs for a fork's PR without a maintainer
+approving it (`pull_request_target`; it only reads the PR as data and never runs it), so it is there before you are. It informs;
+it never approves, and a release can change after it ran, so item 9's re-check before merging stays yours.
+
 ### A. Mechanics (tier 1 and 2)
 1. **CI is green.** The `build` check runs `tools/test_catalog.py` and the registry check. A red check is the author's to
    fix; quote the failing line from the log in your comment. Locally: `python3 tools/catalog_build.py --check-registry`.
@@ -67,6 +78,12 @@ Run it in order: the first items are mechanical and catch most problems.
 ### B. Who and what (tier 2)
 8. **`repo` and `author`:** the repo exists and is public, and the PR author owns it, belongs to its organisation, or is
    named in its README. If someone lists another person's plugin, ask the owner on the plugin repo before merging.
+   **Exception, a port of someone else's open-source plugin** (compiled from their published source): the upstream author's
+   confirmation is not needed when their licence allows redistribution (item 12: an SPDX open licence on the list in
+   `catalog_build.py`, the licence text shipped in the zip, the source of the binary published). Don't ask for it. Ask only
+   when the licence is non-OSI or unclear (that goes to a maintainer: "Licence doubt"), or when the upstream author asks to
+   be left out (a delisting request). The port's author still lists the upstream author in `author`, and the zip keeps
+   their licence and notices (item 14).
    `author` is the name the person wants shown on the card. It's a name, not a description of the port (#448). If it's a
    real name or differs from the repo owner, confirm it with them, because it will be public (#74, #707, #893).
 9. **A release exists:** the repo's latest release has an asset matching `asset_pattern` (for example
@@ -77,6 +94,8 @@ Run it in order: the first items are mechanical and catch most problems.
    **Run `tools/catalog_check.py <zip> --catalog` with the tools at current `main`, not the PR's base, and read the warnings.**
    "install.sh/uninstall.sh differs from this repo's current template" means the release was built with older tools. CI cannot
    catch it (`--require-portable` passes with warnings), and the author's "0 warnings" is only true for the day they ran it.
+   A script that matches a template kept in `tools/release/previous/` (docs/RELEASING.md) gives no warning: a maintainer decided
+   that older template still installs correctly, so don't ask for a rebuild for it.
    Ask for a rebuild unless you can show that the missing block is unreachable for this entry, and say why (#1013: the
    zip installed to `/sdcard/Synths` on 3.10.1+; #1016: `retire: []`, benign; 8X8/9X9 1.0.0: `uninstall.sh` left the folder).
    **Releases change after review.** A tag can be deleted and re-cut (8X8/9X9 1.0.0 became 1.0.1 on 2026-11-20, so the

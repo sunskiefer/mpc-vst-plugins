@@ -1,0 +1,15 @@
+{
+  "id": "mpcstork-oxide",
+  "name": "OXIDE",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/oxide.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Freeze the last 2 to 16 bars on the beat grid and overdub into the loop. Stack four playback heads at different speeds and directions, then warm, age, wear, wobble, echo, reverse, slow, and stop the tape.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-mutt",
+  "name": "MUTT",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/mutt.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "A mono bass and lead synth bred from four classic mono-synth traditions, with a 16-step acid sequencer and a pattern generator. Morphing oscillators with PWM, sync, and a sub, five filters with drive, accent that builds over consecutive steps, slide, glide, and distortion. SOUND DICE rolls a new patch at a matched level, and UNDO takes it back.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "synths"
+  ]
+}

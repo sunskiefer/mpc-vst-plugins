@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-beak-rack",
+  "name": "BEAK RACK",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/beak-rack.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Seven modules, each with its own IN switch and full-size page: Beak Tune pitch correction with 16 scenes, the Beak 73 class-A preamp and EQ, Beak GEQ console EQ, Beak DS de-esser, Beak 76 FET limiter, Beak 2A parallel opto compressor, and the Beak DBL parallel doubler.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "vocal"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-pyramid-vocoder",
+  "name": "PYRAMID VOCODER",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/pyramid-vocoder.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Every key you hold becomes a copy of your voice at that note, up to 8 at once. KEYS mode plays your voice like a synth, CHORD mode turns a held chord into harmonies that follow your melody, and SCALE mode sings diatonic harmonies in any key. SYNTH turns every voice into a vocoder.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "vocal"
+  ]
+}

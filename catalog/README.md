@@ -129,7 +129,8 @@ reviews them and adds `flags_reviewed`, and the card shows them. `python3 tools/
 A plugin whose source is closed, or that you sell, can be listed as a link on the site's **Other sources** section. The card links to
 your own site; the catalog hosts no file, shows no checksum and installs nothing, and Plugin Manager and the installers never offer it.
 Free closed-source plugins go here too. Open a PR adding `catalog/listings/<id>.json` (fields: docs/CATALOG_SPEC.md, "Other
-sources"); `python3 tools/catalog_listings.py` checks it. A maintainer reviews every listing against `docs/POLICY.md`, "Other sources":
+sources"); `python3 tools/catalog_listings.py` checks it. Add an optional `screenshot` (an `https://` link to an image, shown
+on the card as a thumbnail that links to your shop page; same 2:1 framing advice as above). A maintainer reviews every listing against `docs/POLICY.md`, "Other sources":
 no ROMs, firmware or unlicensed samples, no other company's branding, no closed binary built from GPL code; for a paid listing a support
 contact answered within 14 days, a refund policy on your shop page, and licence activation that works offline. If your source is open,
 add your plugin to the catalog proper instead (above).
@@ -215,8 +216,9 @@ That review is what the catalog is worth, and the data is published so people ca
 **You may** read `catalog.json`, `catalog.tsv` and `feed.xml` (and the `catalog/plugins/*.json` registry) to build a plugin manager, a
 mirror, a community list or any other tool, including one that competes with ours.
 
-**Licence:** the compilation is CC BY 4.0 (`catalog/LICENSE-DATA.md`); `catalog.json` carries the
-credit wording in its `attribution` field. Condition 1 below is the licence's attribution term; 2 to 4 are terms of publication.
+**Licence:** the compilation is CC BY-SA 4.0 (`catalog/LICENSE-DATA.md`); `catalog.json` carries the
+credit wording in its `attribution` field. Condition 1 below is the licence's attribution term, and the licence's ShareAlike term
+means a derived catalog you publish must use CC BY-SA 4.0 or a compatible licence too; 2 to 4 are terms of publication.
 
 **You must:**
 1. **Credit OpenMPC visibly, with a link.** Put "Plugin list from OpenMPC, https://open-mpc.github.io" (or equivalent wording naming

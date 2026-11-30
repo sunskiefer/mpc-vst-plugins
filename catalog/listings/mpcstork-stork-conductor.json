@@ -1,0 +1,19 @@
+{
+  "id": "mpcstork-stork-conductor",
+  "name": "STORK CONDUCTOR",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/stork-conductor.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Put STORK CONDUCTOR on a track and set your MPC STORK synths and drummer to listen. Each one takes a part (bass, chords, lead, arp, pads) and plays it live with its own sound, in time with the MPC. Pick a key, a genre, and a progression, call up sections from the pads, and the whole band follows.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "synths",
+    "drums"
+  ]
+}

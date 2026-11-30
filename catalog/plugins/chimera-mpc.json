@@ -1,0 +1,21 @@
+{
+  "id": "chimera-mpc",
+  "name": "CHIMERA MPC",
+  "author": "anthonytheinventor",
+  "repo": "anthonytheinventor/chimera-mpc",
+  "kind": "instrument",
+  "style": "physical-modeling",
+  "tags": [
+    "voice",
+    "singing",
+    "speech",
+    "beatbox",
+    "physical-modelling",
+    "lyrics"
+  ],
+  "license": "MIT",
+  "summary": "CHIMERA's physical-model voice: a simulated airway (lungs, vocal folds, throat, mouth and nose) that sings your lyrics, holds a vowel, speaks your lines and beatboxes, with no samples. Four bodies, typed words, a 16-step beat from the pads and a moving head. Optimized to run on Gen 1 and Gen 2 MPCs. An unofficial port of Jameson Hodge's CHIMERA.",
+  "screenshot": "https://raw.githubusercontent.com/anthonytheinventor/chimera-mpc/3e314a9253f4a2e7faab01bcbdee92b71ce4d863/docs/images/sing.png",
+  "min_os": "3.10.1",
+  "tip": "https://ko-fi.com/anthonytheinventor"
+}

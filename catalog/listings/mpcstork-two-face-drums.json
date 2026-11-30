@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-two-face-drums",
+  "name": "TWO FACE DRUMS",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/two-face-drums.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "GROOVES steps through 312 grooves and KITS steps through the drum kits of your MPC expansions. It plays with the MPC clock. TIME switches between half, normal, and double time, DENSITY thins or fills it out, MUTATE varies every repeat, and SMART BALANCE listens to the kit and mixes it in one knob.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "drums"
+  ]
+}

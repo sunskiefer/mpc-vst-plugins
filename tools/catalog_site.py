@@ -19,7 +19,7 @@ import sys
 from html import escape as html_escape
 from xml.sax.saxutils import escape
 
-RIGHTS = "Plugin list data from OpenMPC (https://open-mpc.github.io), licensed CC BY 4.0. Reuse terms: catalog/README.md"   # = catalog_build.ATTRIBUTION["text"]
+RIGHTS = "Plugin list data from OpenMPC (https://open-mpc.github.io), licensed CC BY-SA 4.0. Reuse terms: catalog/README.md"   # = catalog_build.ATTRIBUTION["text"]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-final-word",
+  "name": "FINAL WORD",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/final-word.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "A four-stage mastering rack: GLUE (bus compressor) into TONE (console EQ with Mid/Side, THD, Mono Bass, and Width) into CLIP (4x oversampled soft clipper) into WALL (brickwall limiter). LEARN listens to the song and sets everything for you.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "mastering"
+  ]
+}

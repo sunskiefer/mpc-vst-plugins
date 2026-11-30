@@ -1,0 +1,18 @@
+{
+  "id": "halo",
+  "name": "Halo",
+  "author": "alittlesound",
+  "repo": "alittlesound/akaiplugins",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Resonator instrument in the style of the Rings module: six resonator models played from MIDI notes, one, two or four voices, and eight LFOs with tempo sync and audio-rate modes. MPC OS 3.x, Gen2 only.",
+  "style": "physical-modeling",
+  "tags": [
+    "resonator",
+    "strings",
+    "lfo"
+  ],
+  "collection": "alittlesound-eurorack",
+  "screenshot": "https://raw.githubusercontent.com/alittlesound/akaiplugins/halo-v1.0.0/screenshots/halo.png",
+  "asset_pattern": "Halo-*-mpc-aarch64.zip"
+}

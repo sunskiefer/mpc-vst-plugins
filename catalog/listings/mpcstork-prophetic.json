@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-prophetic",
+  "name": "PROPHETIC",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/prophetic.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Two shape-morphing oscillators with hard sync, a sub and noise, Poly-Mod, a self-oscillating 4-pole low-pass and a resonant high-pass, two envelopes, unison, and a bit of vintage drift. The effects run distortion into chorus, flanger, or phaser, then tape, BBD, or ping-pong delay, then reverb, all lockable to the tempo.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "synths"
+  ]
+}

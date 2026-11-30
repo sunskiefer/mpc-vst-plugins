@@ -3184,3 +3184,42 @@ Installing Ondes 0.5.0 from its release zip on an MPC Key 61 whose only `VST2 Pl
   its zip is rebuilt with this `main`.
 - Also seen: `uninstall.sh` removed that `/sdcard/Synths` install cleanly but left the empty `/sdcard/Synths` it had created.
 
+## 2026-11-27: uninstalling one addin removed the boot-reload unit others needed (Force, 3.10.1, device)
+
+On a Force whose addins are listed in `hwremap.conf`, uninstalling the only addin in `90-mpc-addins.conf` removed
+`mpc-addins-reload.service`, and reinstalling did not write it again (no shared drop-in). Nothing then reloaded systemd after
+boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not seen. The unit is now kept while any drop-in in
+`/etc` preloads from the addins' folder, and its condition is a non-empty drop-in folder. Tests: case 18b.
+
+## 2026-11-26: five optional wrapper behaviours and a `pthread_once`, from Cadenza's toolchain branch (device: Force, MPC OS 3.9.1; MPC One, MPC OS 3.10.1)
+- Origin: six commits on `Shrekage2024/mpc-vst-plugins` branch `chordseq/open-mpc` over `52c1fb0` (2026-11-13), the toolchain
+  Cadenza 0.28.1 ships with; they apply here without conflict. All five options are off by default, so a port that sets
+  none builds as before. Device evidence below: Cadenza's own test history on a Force, MPC OS 3.9.1
+  ([tested.json](https://github.com/Shrekage2024/cadenza-force/blob/main/tested.json)), and a run of Cadenza built on this
+  branch on an MPC One, MPC OS 3.10.1, 2026-11-26.
+- `ON_NO_UPDATE_PREFIX`, `LIT_UPDATE_ON_TEXT_POLL`: every `audioMasterUpdateDisplay` makes MPC re-list the programs, which restarts
+  its PRESET drawer's slide-in. Cadenza's PLAY page lights a playhead tile each beat and changes readouts at bar lines: the
+  drawer restarted about five times a second and could not be used while playing (Force, Cadenza 0.22.0). With playhead tiles
+  (`"ph_"`) reporting by automate alone and the remaining UpdateDisplays held 100 ms from the first change: one restart in about
+  two bars (Force, Cadenza 0.28.1, 100 frames), and on the MPC One the drawer opens and stays open while playing, restarting
+  at most once a bar.
+- `ECHO_GUARD_POLLED_ONLY`: Cadenza's bar-editor buttons (DONE, CANCEL, LOCK) are `"poll": false` list tiles that never light.
+  The echo guard kept their second and later touches from acting until a poll reset it, and no poll comes (Force, Cadenza
+  0.24.0 before its release fix). With the guard kept to polled tiles, every touch acts (Force; MPC One: LOCK and UNLOCK
+  three times in a row, DONE and CANCEL each time).
+- `OPTION_ANSWER_INDEX`: Cadenza answers every option param with its index, and its MIDI channel options are labelled
+  "1".."16"; since #859 the answer "9" reads as the label "9", index 8, so channels and GATE read back wrong. With a numeric
+  answer taken as the index first, a new instance shows channels 1, 2, 3 and GATE 100 % (Force, Cadenza 0.28.1; MPC One).
+- `g_api` under `pthread_once`: two instances created on two threads at once share one engine table instead of racing on it; no
+  visible effect in a device run.
+- `NO_ENGINE_CHANGED`: leaves out the `mpc_engine_changed` hook, whose weak undefined reference does not link on Apple
+  platforms (Mach-O), for an engine also built for macOS and iOS. Not tested here: no Apple build.
+- Offline: `tools/test_port.sh` PASSED with Cadenza's `vst.json` (all five on; its engine's ALSA port needs the LeakSanitizer
+  suppression Cadenza's own tests use, `leak:alsa_open`) and with `poc/steptest`, `poc/polltest` and `poc/selfset` (all off).
+  `vst3_wrap.c` is unchanged: the options answer MPC's VST2 host.
+- 2026-11-27, after review (offline only): `poc/wrapopts` turns all five on and `tools/host_test.c` checks each; with each
+  option removed in turn, its check fails. Without `ECHO_GUARD_POLLED_ONLY`, one touch in three of an unpolled tile that
+  never lights reaches the engine: the guard drops the others, in any port with such tiles. `ON_NO_UPDATE_PREFIX` must be
+  a C string literal (`"\"ph_\""` in `vst.json`); the build now fails otherwise. The engine table is set under a mutex
+  rather than `pthread_once`, so that a NULL from `mpc_engine()` is asked again at the next `VSTPluginMain`, as before;
+  `poc/wrapopts` checks both.

@@ -1,0 +1,23 @@
+{
+  "id": "3kaudio-3k-deck",
+  "name": "3K DECK",
+  "author": "3K Audio",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "29 EUR",
+  "shop_url": "https://3kdeck.netlify.app/",
+  "demo_url": "https://deckmaster37.gumroad.com/l/3KDECKTRIAL",
+  "homepage": "https://3kdeck.netlify.app/",
+  "screenshot": "https://raw.githubusercontent.com/3kdeck-ops/3k-deck/068b6bdaedd1afcfc05e8c60f089291adcdb45dc/3k-deck-cover.png",
+  "summary": "A two-deck DJ system inside the MPC Live III: CDJ-style waveforms, sync between the decks and to the MPC tempo, a mixer with echo, reverb, flanger and crush, hot cues and loops saved per track, search by BPM and key, playlists and AUTO DJ. Free trial with every feature and 10 minutes of playback.",
+  "support": {
+    "contact": "https://3kdeck.netlify.app/#get",
+    "response_days": 14
+  },
+  "tags": [
+    "dj",
+    "mixer",
+    "sync",
+    "playlist"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "mpcstork-mf-20",
+  "name": "MF-20",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/mf-20.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Two VCOs, two screaming filters, and a stealth-black studio face. The high-pass and low-pass filters clip at the peak, there's a ring modulator, two envelopes and a modulation generator, and a 3-row, 16-step sequencer follows the MPC. A MAIN page puts the 16 knobs that matter on the Q-Links.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  },
+  "tags": [
+    "synths"
+  ]
+}

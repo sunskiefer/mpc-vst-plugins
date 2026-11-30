@@ -1,0 +1,19 @@
+{
+  "id": "demo-listing",
+  "name": "Demo Listing",
+  "author": "Example Audio",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://example.com/demo-listing",
+  "screenshot": "https://raw.githubusercontent.com/open-mpc/mpc-vst-plugins/f8c6bb196df365d1c79c83f24d21493bfc0b719d/catalog/demo-img/placeholder-1280x640.png",
+  "summary": "Make and sell plugins for MPC? This is the Other sources section: a card that links to your own shop, for paid or closed-source instruments and effects. Add a file to catalog/listings/ with a price, a link and a support contact, and your plugin shows here. Demo only: example.com links, delete when the first real listing is added.",
+  "support": {
+    "contact": "https://example.com/support",
+    "response_days": 7
+  },
+  "tags": [
+    "demo",
+    "example"
+  ]
+}

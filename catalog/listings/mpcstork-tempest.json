@@ -1,0 +1,15 @@
+{
+  "id": "mpcstork-tempest",
+  "name": "TEMPEST",
+  "author": "MPC STORK",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/tempest.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Sixteen channels of real field recordings, one kind of weather per fader. Raising a fader raises the intensity, not just the volume: drizzle turns into a downpour, wind into a blizzard, thunder rolls in from far off to right overhead. Then place it all in a forest, a canyon, a cave, a tent, a car, or underwater.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  }
+}

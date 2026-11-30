@@ -1,0 +1,15 @@
+{
+  "id": "mpcstork-wingspan",
+  "name": "WINGSPAN",
+  "author": "MPC STORK",
+  "kind": "effect",
+  "source": "closed",
+  "price": "$10",
+  "shop_url": "https://mpcstork.com/plugins/wingspan.html",
+  "homepage": "https://mpcstork.com/",
+  "summary": "Six reverb modes (Space, Echo, Peak, Gate, Wave, and Gong) in the spirit of boutique stereo reverb pedals, with Grit fuzz before or after the reverb, Freeze, Duck, and separate Dry and FX levels with boost.",
+  "support": {
+    "contact": "https://mpcstork.com/support.html#contact",
+    "response_days": 14
+  }
+}
