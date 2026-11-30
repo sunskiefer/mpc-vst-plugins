@@ -1,0 +1,17 @@
+{
+  "id": "knots",
+  "name": "Knots",
+  "author": "alittlesound",
+  "repo": "alittlesound/akaiplugins",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Digital oscillator voice in the style of the Braids module: 48 models on a segment display, up to four notes at once, and eight LFOs with tempo sync and audio-rate modes. MPC OS 3.x, Gen2 only.",
+  "style": "macro-hybrid",
+  "tags": [
+    "macro-oscillator",
+    "lfo"
+  ],
+  "collection": "alittlesound-eurorack",
+  "screenshot": "https://raw.githubusercontent.com/alittlesound/akaiplugins/knots-v1.0.1/screenshots/knots.png",
+  "asset_pattern": "Knots-*-mpc-aarch64.zip"
+}

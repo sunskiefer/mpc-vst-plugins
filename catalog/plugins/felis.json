@@ -1,0 +1,4 @@
+{ "id": "felis", "name": "Felis", "author": "Stephane Schmitz", "repo": "eldontyrellcorp/mpc-plugin-felis",
+  "kind": "instrument", "style": "mono-bass", "tags": ["analog", "duophonic", "subtractive", "bass", "lead", "vintage", "random"], "license": "GPL-3.0-only",
+  "summary": "A duophonic analogue-style synthesizer laid out like a 1970s two-oscillator panel: two VCOs with sub octaves, hard and soft sync, cross modulation, a four-pole OTA low-pass filter, ADSR and AR, LFO with delay, sample and hold, an internal patch bay, a random patch generator and 118 programs. Akai MPC Plugin SDK; Gen1 and Gen2.",
+  "screenshot": "https://raw.githubusercontent.com/eldontyrellcorp/mpc-plugin-felis/v1.0.0/preview/01_panel.png" }

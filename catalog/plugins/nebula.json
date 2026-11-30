@@ -1,0 +1,23 @@
+{
+  "id": "nebula",
+  "name": "Nebula",
+  "author": "Karma Dealer",
+  "repo": "karmadealer/Nebula_drone-machine_MPC",
+  "kind": "instrument",
+  "style": "experimental",
+  "tags": [
+    "drone",
+    "ambient",
+    "pads",
+    "granular",
+    "texture",
+    "shimmer",
+    "freeze",
+    "looper"
+  ],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "source_available": true,
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/karmadealer/Nebula_drone-machine_MPC/nebula-v1.51.1/docs/screenshot.png",
+  "summary": "Ambient drone instrument: evolving pads that keep sounding after you let go (Hold), shimmer reverb with freeze, drone chords and tunings, a granular cloud, sympathetic strings, synthesised water, WAV textures, a looper, MUTATE and Program Morph. 148 factory programs with 4 macros each. MPC OS 3.10.1 or later."
+}
