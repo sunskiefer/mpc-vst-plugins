@@ -1,0 +1,19 @@
+{
+  "id": "gawd-sample",
+  "name": "GAWD Sample",
+  "author": "FIGUEROA",
+  "repo": "jessisGAWD/GAWD-Sample-HD",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Standalone sample chopping with 32 chop slots, HD waveform, Smart Shuffle, Pad Lock, per-chop pitch and time stretch, and CRATE sample browsing. Requires MPC OS 3.10.1 or later.",
+  "style": "sampler-rompler",
+  "tags": [
+    "sampler",
+    "chopping",
+    "time-stretch",
+    "hip-hop"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/jessisGAWD/GAWD-Sample-HD/v1.1.0/screenshots/play.png",
+  "asset_pattern": "*-mpc-armv7.zip"
+}
