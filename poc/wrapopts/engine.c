@@ -1,6 +1,6 @@
-/* Test engine for the VST2 wrapper's five opt-in options (vst.json "defines", checked by tools/host_test.c under
- * WRAPOPTS_PROBE): ON_NO_UPDATE_PREFIX, LIT_UPDATE_ON_TEXT_POLL, ECHO_GUARD_POLLED_ONLY, OPTION_ANSWER_INDEX and
- * NO_ENGINE_CHANGED, all on: four in vst.json, ECHO_GUARD_POLLED_ONLY by default; vst.json also sets TILE_DEBOUNCE_MS to Gen2's
+/* Test engine for five of the VST2 wrapper's options (checked by tools/host_test.c under WRAPOPTS_PROBE): ON_NO_UPDATE_PREFIX,
+ * LIT_UPDATE_ON_TEXT_POLL, OPTION_ANSWER_INDEX and NO_ENGINE_CHANGED, opt-in and set in vst.json's "defines", and
+ * ECHO_GUARD_POLLED_ONLY, on by default since 2026-11-29: all five on here; vst.json also sets TILE_DEBOUNCE_MS to Gen2's
  * 150, so that the x86 host test checks the tile debounce.
  * - "gain": a plain value, first, so that parameter 0 (which the wrapper holds for MPC's STOP toggle) is not one tested.
  * - "chan": options labelled "1".."16"; the engine answers with the option's index ("8" for the label "9"), as an engine
