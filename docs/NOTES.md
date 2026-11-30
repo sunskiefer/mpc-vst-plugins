@@ -3209,16 +3209,21 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
 - `ECHO_GUARD_POLLED_ONLY` (#1223, opt-in) is now the default. Without it, a `"poll": false` list tile that never lights acted
   on one touch in three (`poc/wrapopts`, 2026-11-27): MPC reads it back as 0 and sends 1 at each touch, and the echo guard
   drops every 1 after the first until a poll resets it, which an unpolled tile never gets.
-- The guard also absorbed the second press of one tap that a Gen2 MPC delivers as two presses 30 to 140 ms apart (Live
-  III, 2026-10-30; the momentary params' debounce came from it). Taken out of the guard, an unpolled tile is debounced
+- The guard also absorbed the second press of one tap that a Gen2 MPC delivers as two presses (the section of 2026-10-30
+  above, "one tap on a drawn button arrives as two presses 30-140 ms apart": a user's trace on one Live III, MPC OS 3.9.1,
+  of the plugin manager's drawn keys, search button, BACK, CLEAR, HIDE and next-page arrow, eight presses 30, 50, 90, 90,
+  100, 100, 110 and 140 ms apart at 10 ms resolution; the momentary params' debounce came from it). Taken out of the guard, an unpolled tile is debounced
   instead by `TILE_DEBOUNCE_MS`, set by architecture: **150 ms on aarch64 (Gen2)**, just above the longest doubled press
   seen, and **0 on armv7 (Gen1)**, where no doubled press has been seen (Cadenza runs its tiles and momentary params with
   no debounce on a Force, MPC OS 3.9.1, and an MPC One, MPC OS 3.10.1, repeated LOCK/UNLOCK taps alternating correctly).
   The first press always acts at once; a deliberate tap is lost only if it follows the last one within the window (people
-  tap at 4 to 6 a second at their fastest, 170 to 250 ms apart, so 150 ms keeps nearly all of them, where the momentary
-  params' 250 ms does not).
-- **The 150 ms margin rests on one trace, of drawn buttons on one Live III, and may need adjusting** as other Gen2 devices,
-  and list tiles themselves, are measured: a doubled press later than 150 ms would act twice. `"TILE_DEBOUNCE_MS"` in a
+  tap at 4 to 6 a second at their fastest, 170 to 250 ms apart: the finger-tapping test of the Halstead battery,
+  https://en.wikipedia.org/wiki/Tapping_rate, and computerised norms for 1 519 adults, https://pubmed.ncbi.nlm.nih.gov/24175464/;
+  so 150 ms keeps nearly all of them, where the momentary params' 250 ms does not).
+- **The 150 ms margin rests on that one trace and may need adjusting**: eight samples from one device and one plugin say
+  little about the longest interval; at 10 ms resolution the logged 140 ms may be up to about 150, so the window covers the
+  worst case observed with almost no margin; and the trace is of drawn buttons and keys, not list tiles, which may not
+  double at all. A doubled press later than 150 ms would act twice; a Gen2 owner's trace of a list tile would settle it. `"TILE_DEBOUNCE_MS"` in a
   port's `"defines"` changes it; `"debounce_ms"` on a tile overrides it there.
 - Offline: `poc/wrapopts` (the option now by default, `TILE_DEBOUNCE_MS` set to Gen2's 150 so that the x86 test checks it)
   checks three touches 200 ms apart (three actions) and two presses 50 ms apart (one); with `"ECHO_GUARD_POLLED_ONLY": 0`

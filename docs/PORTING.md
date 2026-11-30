@@ -93,7 +93,9 @@ for the pattern). This applies to every future port, not just ones that hit the 
       debounced instead by `TILE_DEBOUNCE_MS`: **0 on Gen1 builds** (armv7: one press per tap, no debounce), **150 ms on
       Gen2 builds** (aarch64: one tap can arrive as two presses 30 to 140 ms apart). The first press always acts at once;
       only a repeat within the window is dropped, so deliberate tapping up to about 6 a second still acts on Gen2. The
-      150 ms rests on one Live III trace (NOTES, 2026-10-30) and may need adjusting as other Gen2 devices are measured:
+      150 ms rests on one trace (NOTES, 2026-10-30, "one tap on a drawn button arrives as two presses 30-140 ms apart": a
+      user's Live III, MPC OS 3.9.1, the plugin manager's drawn keys and buttons, eight presses 30 to 140 ms apart at 10 ms
+      resolution); it covers that worst case with almost no margin, list tiles were not traced, and it may need adjusting:
       `"defines": {"TILE_DEBOUNCE_MS": <ms>}` changes it, `"debounce_ms"` on a tile overrides it for that tile,
       `"ECHO_GUARD_POLLED_ONLY": 0` restores the old guard (and no tile debounce).
 - [ ] Optional, an engine that answers every option param with its index while some labels are numbers ("1".."16"):

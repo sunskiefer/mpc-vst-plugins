@@ -89,8 +89,10 @@ static inline void ftz_restore(uint64_t saved) {
 #endif
 #ifndef TILE_DEBOUNCE_MS   /* the debounce of an unpolled list tile without "debounce_ms" of its own (ECHO_GUARD_POLLED_ONLY): */
 #if defined(__aarch64__)
-#define TILE_DEBOUNCE_MS 150   /* a Gen2 MPC delivers one tap as two presses 30 to 140 ms apart (Live III, NOTES 2026-10-30). One trace
-                                * only: the margin may need adjusting as other Gen2 devices and tiles are measured */
+#define TILE_DEBOUNCE_MS 150   /* a Gen2 MPC delivers one tap as two presses: docs/NOTES.md, 2026-10-30, "one tap on a drawn button
+                                * arrives as two presses 30-140 ms apart", a user's trace on one Live III (MPC OS 3.9.1) of the plugin
+                                * manager's drawn keys and buttons, eight presses 30 to 140 ms apart at 10 ms resolution. 150 covers
+                                * that worst case with almost no margin and tiles were not traced: adjust as Gen2 traces come */
 #else
 #define TILE_DEBOUNCE_MS 0     /* Gen1 (Force, MPC One) delivers one press per tap: no debounce, every deliberate tap acts */
 #endif
