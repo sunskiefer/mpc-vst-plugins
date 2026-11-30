@@ -32,7 +32,7 @@ vst.json (paths are relative to the vst.json's folder):
                                                  #   (HAS_LFO_BPM: host tempo as "lfo_bpm"; HAS_TRANSPORT: play/stop as "transport";
                                                  #   HAS_SONG_POS: the engine's song_pos(ppq, bpm, playing, frames) every block, for a MIDI generator)
                                                  #   (HAS_DISPLAY_REV: the DSP changes values by itself; the wrapper polls its "display_rev" and
-                                                 #   refreshes the host; PARAM_TEXT_MAX: readout length, default 24; STATE_MAX: state chunk bytes, default 8192;
+                                                 #   refreshes the host, every DISPLAY_REV_MS, default 100; PARAM_TEXT_MAX: readout length, default 24; STATE_MAX: state chunk bytes, default 8192;
                                                  #   ON_NO_UPDATE_PREFIX, LIT_UPDATE_ON_TEXT_POLL: fewer UpdateDisplays from a playing screen
                                                  #   (ON_NO_UPDATE_PREFIX a C string literal: "ON_NO_UPDATE_PREFIX": "\\"ph_\\"");
                                                  #   ECHO_GUARD_POLLED_ONLY (default 1; 0: as before 2026-11-29): unpolled list tiles act at every

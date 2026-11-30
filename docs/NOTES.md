@@ -3262,3 +3262,18 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
   the first fails, with `"TILE_DEBOUNCE_MS": 0` the second. The default resolves to 150 for aarch64 and 0 for armv7 and
   x86 (clang, preprocessed). `tools/test_port.sh` PASSED with `poc/steptest`, `polltest`, `selfset`, `chunktest`,
   `songpos` and Cadenza. Not on a device: a Gen2 run would confirm that list tiles see the doubled press, and its spread.
+
+## 2026-11-30: display_rev no longer echoes host writes; DISPLAY_REV_MS (offline only)
+- Reported on Griddler (#1256, MPC One, MPC OS 3.10.1): Q-Links flicked back on slow turns and values jumped on long ranges.
+  Cause: `rev_scan` compared each param with `last_norm`, which only the scan itself updated. After a host write, the next
+  changed `display_rev` (every 100 ms in a playing sequencer) reported the param again with the value the engine read, which
+  for an engine that rounds (an integer range) differs from what the host sent, and in a slow turn trails it. Fix: after
+  every host `setParameter`, `last_norm` takes the value as the engine now reads it (`rev_mark`), so the scan reports only
+  what the engine changed by itself.
+- `DISPLAY_REV_MS` (default 100, at least 10) sets the `display_rev` interval, for both the audio-thread scan and
+  `DISPLAY_REV_THREAD`. Asked for on Griddler, whose LEDs lagged by up to 100 ms.
+- Offline: `poc/revtest` (display_rev changes every block, integer values, `DISPLAY_REV_MS` 50). With the old wrapper, a
+  slow turn of eight host writes was reported back twice; with the fix, never. An engine-driven change is still reported
+  within one interval. `test_port.sh` PASSED with `uiprobe`, `wrapopts`, `steptest`, `polltest`, `selfset`, `chunktest`
+  and `songpos`. With `DISPLAY_REV_THREAD` the scan runs on wall-clock time, so the x86 test only checks the echo there.
+  Not on a device yet: the Griddler author offered to test on an MPC One.

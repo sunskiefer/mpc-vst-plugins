@@ -61,6 +61,13 @@ static inline void ftz_restore(uint64_t saved) {
                             * (every 100 ms, see housekeeping) read its "display_rev" and, when it changed, report every
                             * value that moved and ask for an UpdateDisplay (status text, when= panels, meters) */
 #endif
+#ifndef DISPLAY_REV_MS
+#define DISPLAY_REV_MS 100 /* HAS_DISPLAY_REV: how often display_rev is read (ms). Lower makes engine-driven LEDs and values follow
+                            * sooner, at the cost of more engine reads; without DISPLAY_REV_THREAD each read runs on the audio thread */
+#endif
+#if DISPLAY_REV_MS < 10
+#error "DISPLAY_REV_MS below 10 ms"
+#endif
 #ifndef DISPLAY_REV_NO_UPDATE
 #define DISPLAY_REV_NO_UPDATE 0 /* 1 (with HAS_DISPLAY_REV): a changed display_rev only reports the values that moved
                                  * (audioMasterAutomate), with no UpdateDisplay. MPC answers every UpdateDisplay by re-listing the
@@ -497,13 +504,24 @@ static void set_param_now(AEffect *e, int32_t i, float n) {
  * is a preset, and every knob moved since goes back to it. So a host set of parameter 0 waits for the next block (or for
  * a read of it, its display text, a preset, the state, another parameter) and only the last one counts; a pair that ends
  * where it started is dropped. The host's own toggle reads nothing in between. */
+/* The params rev_scan reports (not momentary, popup or text). */
+static int rev_reported(int i) { return !(PARAMS[i].momentary || popup_is(i) || PARAMS[i].string_display); }
+
+/* HAS_DISPLAY_REV: a value the host set is not news for rev_scan. Without this, last_norm kept the value from before the
+ * host's write, so the next changed display_rev reported the param again: a Q-Link turned slowly snapped back to where
+ * the scan had read it, and a value the engine rounds (an integer range) jumped to the rounded one (#1256, Griddler).
+ * Records the value as the engine now reads it, so only what the engine changes by itself is reported. */
+static void rev_mark(wrap_t *w, int32_t i) {
+    if (HAS_DISPLAY_REV && i >= 0 && i < NPARAMS && rev_reported(i)) w->last_norm[i] = get_norm(w, i);
+}
+
 static void flush_pend0(AEffect *e) {
     wrap_t *w = e->object;
     if (!__atomic_exchange_n(&w->has_pend0, 0, __ATOMIC_ACQ_REL)) return;
     float to, from;   /* atomic: the host's thread may be setting a new pair while the audio thread flushes */
     __atomic_load(&w->pend0, &to, __ATOMIC_RELAXED);
     __atomic_load(&w->pend0_from, &from, __ATOMIC_RELAXED);
-    if (fabsf(to - from) > 1e-6f) set_param_now(e, 0, to);
+    if (fabsf(to - from) > 1e-6f) { set_param_now(e, 0, to); rev_mark(w, 0); }
 }
 
 static void setParameter(AEffect *e, int32_t i, float n) {
@@ -516,6 +534,7 @@ static void setParameter(AEffect *e, int32_t i, float n) {
     }
     flush_pend0(e);
     set_param_now(e, i, n);
+    rev_mark(w, i);
 }
 
 static float getParameter(AEffect *e, int32_t i) {
@@ -620,14 +639,14 @@ static void lit_hold(wrap_t *w) {   /* LIT_UPDATE_ON_TEXT_POLL (not with DISPLAY
  * and re-evaluates IndexedEnabling (when= panels), not only text. Each report is an audioMasterAutomate, which MPC handles
  * synchronously and which can wait on its UI thread: a plugin whose display_rev moves all the time (meters) stalled MPC's
  * audio workers ~20 ms every few seconds from the audio thread (measured on a Live III). DISPLAY_REV_THREAD
- * runs this on a normal-priority thread of the wrapper's own instead (rev_thread), every 100 ms. */
+ * runs this on a normal-priority thread of the wrapper's own instead (rev_thread), every DISPLAY_REV_MS (100 ms). */
 static void rev_scan(wrap_t *w) {
     char rev[16];
     if (eng_get(w, "display_rev", rev, sizeof rev) > 0 && strcmp(rev, w->last_rev)) {
         snprintf(w->last_rev, sizeof w->last_rev, "%s", rev);
         if (!DISPLAY_REV_NO_UPDATE) { if (LIT_UPDATE_ON_TEXT_POLL) lit_hold(w); else w->need_update_display = 1; }
         for (int i = 0; i < NPARAMS; i++) {
-            if (PARAMS[i].momentary || popup_is(i) || PARAMS[i].string_display) continue;
+            if (!rev_reported(i)) continue;
             float v = get_norm(w, i);
             if (fabsf(v - w->last_norm[i]) > 1e-4f) { w->last_norm[i] = v; w->master(&w->fx, audioMasterAutomate, i, 0, 0, v); }
         }
@@ -639,7 +658,7 @@ static void *rev_thread(void *arg) {
     wrap_t *w = arg;
     pthread_setname_np(pthread_self(), "vst-rev");
     while (!w->rev_stop) {
-        struct timespec ts = {0, 100000000};
+        struct timespec ts = {DISPLAY_REV_MS / 1000, (DISPLAY_REV_MS % 1000) * 1000000L};
         nanosleep(&ts, NULL);
         if (!w->rev_stop) rev_scan(w);
     }
@@ -670,7 +689,7 @@ static void housekeeping(AEffect *e, int32_t n) {
      * constantly (a clock) asks for at most 10 UpdateDisplays a second. Costs about one get_param per polled param per poll
      * on the audio thread; docs/BENCH.md measures it (Chordsmith, 10 polled params: idle p99 under 4% of a block). */
     int poll_rev = (w->rev_poll -= n) <= 0;
-    if (poll_rev && (w->rev_poll += 4410) <= 0) w->rev_poll = 4410;   /* for any block size */
+    if (poll_rev && (w->rev_poll += DISPLAY_REV_MS * 441 / 10) <= 0) w->rev_poll = DISPLAY_REV_MS * 441 / 10;   /* for any block size */
     if (w->npoll) {
         int on_k = 0, text_k = 0;
         if (w->n_on > 0) { w->on_acc += n * w->n_on; on_k = w->on_acc / 441; w->on_acc -= on_k * 441; if (on_k > w->n_on) on_k = w->n_on; }
