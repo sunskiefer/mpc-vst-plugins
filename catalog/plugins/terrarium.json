@@ -1,0 +1,4 @@
+{ "id": "terrarium", "name": "Terrarium", "author": "Stephane Schmitz", "repo": "eldontyrellcorp/mpc-plugin-terrarium",
+  "kind": "effect", "style": "granular", "tags": ["granular", "micro-loop", "glitch", "delay", "looper", "reverb", "ambient"], "license": "GPL-3.0-only",
+  "summary": "A granular micro-loop effect pedal: eleven effects in four families (micro loop, granules, glitch, multidelay), four variations each, on the MPC's tempo; a resonant filter, pitch modulation, four reverbs, a hold sampler and a 60-second phrase looper with overdubs and undo. Akai MPC Plugin SDK; Gen1 and Gen2.",
+  "screenshot": "https://raw.githubusercontent.com/eldontyrellcorp/mpc-plugin-terrarium/v1.0.0/preview/01_panel.png" }
