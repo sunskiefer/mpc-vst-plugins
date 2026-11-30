@@ -4080,6 +4080,10 @@ class PrecheckTest(Base):
         f = self.pc.license_families
         self.assertEqual(f("GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007"), {"GPL"})
         self.assertEqual(f("GNU LESSER GENERAL PUBLIC LICENSE"), {"LGPL"})
+        # GPL v3 section 13 names the AGPL, and the AGPL and LGPL name the GPL: the first title decides (Griddler, SamplePanzer)
+        self.assertEqual(f("GNU GENERAL PUBLIC LICENSE\nVersion 3\n13. Use with the GNU Affero General Public License."), {"GPL"})
+        self.assertEqual(f("GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3\n13. ... the GNU General Public License."), {"AGPL"})
+        self.assertEqual(f("GNU LESSER GENERAL PUBLIC LICENSE\nVersion 3\nversion 3 of the GNU General Public License"), {"LGPL"})
         self.assertEqual(f("MIT License\n\nPermission is hereby granted, free of charge, to any person"), {"MIT"})
         self.assertEqual(self.pc.spdx_families("MIT AND GPL-3.0-only"), {"MIT", "GPL"})
         mit = {"licences": {"x/LICENSE": {"MIT"}}, "suspicious": [], "skins": 1}
