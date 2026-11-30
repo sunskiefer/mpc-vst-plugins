@@ -1,0 +1,5 @@
+{ "id": "griddler", "name": "Griddler", "author": "Acid Island", "repo": "acidisland/Griddler",
+  "kind": "instrument", "style": "drum-machine", "tags": ["drums", "sequencer", "grids", "euclidean", "lfo", "midi"],
+  "license": "GPL-3.0-only",
+  "summary": "Four-voice topographic drum sequencer (Grids-style) with LFOs, fill and probability per voice, swing and a touchscreen skin with Q-Links.",
+    "screenshot": "https://raw.githubusercontent.com/acidisland/Griddler/8a138248188359591a3b1525963372e8f6cf0ba1/docs/img/griddler.png"} 
