@@ -3183,6 +3183,19 @@ Installing Ondes 0.5.0 from its release zip on an MPC Key 61 whose only `VST2 Pl
   does). Test hooks: `MPC_TEST_DRIVES`, `MPC_TEST_MEDIA`, `MPC_MOUNTS`, `MPC_TEST_OSV`. Not yet run on a device; reaches a plugin when
   its zip is rebuilt with this `main`.
 - Also seen: `uninstall.sh` removed that `/sdcard/Synths` install cleanly but left the empty `/sdcard/Synths` it had created.
+- **Emulator check of the fix (2026-11-30; QEngine, Akai's MPC OS 3.10.1.12 firmware, Gen1 and Gen2; not hardware).** The "external
+  SSD" was a virtual disk the firmware's own `edisksd` mounted as removable, `/media/SSD - Force`, exFAT, with no internal
+  `VST2 Plugins`. `install.sh` without `-t` picked it, MPC loaded the plugin after the install and after an update, and
+  `uninstall.sh` found and removed it. The old installer missed it on both (Gen1: into `/sdcard/Synths`). The release routes
+  (`install.sh` with and without `-t`, the desktop app) also passed with an internal `VST2 Plugins`.
+- **noexec remount, watched (same emulator run):** the drive was mounted `noexec` and stayed so after the install and an MPC
+  restart; it was executable once MPC had loaded the plugin from its `VST2 Plugins`.
+- **Ownership lines (same emulator, Gen1, BusyBox `cp`):** only when the source files belong to another user than root: the old
+  installer printed 8, the new one none, and both installs succeeded.
+- **A silent `cp` failure (offline, found in review):** the first `copy_a` also passed a `cp` that failed without a message (a
+  killed one), so a half copy replaced the install and the user's own files were lost. It now lets a failure through only for exit
+  status 1 with nothing but ownership lines; one more InstallerTest case covers it.
+- Open (offline): on MPC OS before 3.10.1, a `VST2 Plugins` target on a `noexec` drive gets no warning either.
 
 ## 2026-11-27: uninstalling one addin removed the boot-reload unit others needed (Force, 3.10.1, device)
 
