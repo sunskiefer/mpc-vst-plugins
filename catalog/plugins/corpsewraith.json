@@ -1,0 +1,18 @@
+{
+  "id": "corpsewraith",
+  "name": "Corpsewraith",
+  "author": "Corpsesoniq",
+  "repo": "ericscorpse/corpsesoniq-corpsewraith",
+  "kind": "effect",
+  "style": "pitch-vocal",
+  "license": "MIT",
+  "summary": "Pitch shifter and delay with eleven modes, after a 1994 compact that put both in one box.",
+  "tags": [
+    "pitch-shifter",
+    "delay",
+    "detune",
+    "pedal",
+    "vfd"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/ericscorpse/corpsesoniq-corpsewraith/a4a3811d87342497f0cb7c77b1978a3ed624d8b4/docs/screenshot.png"
+}
