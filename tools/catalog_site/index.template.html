@@ -173,6 +173,13 @@ var CAT = JSON.parse(document.getElementById("data").textContent);
 var P = CAT.plugins;
 /* sign-in handoff (community signals): the Worker sends the browser back with #ott=<one-time token>; take it before render() rewrites the hash */
 var OTT = (location.hash.match(/(?:^#|&)ott=([^&]+)/) || [])[1] || "";
+/* a prefilled "Works for me" from the Plugin Manager's web page on an MPC (plugin-manager#65): #p=<id>&report=<installed version>&rdev=<device>.
+   The page then opens the report dialog with those filled in; the person checks the MPC OS and sends it (nothing is sent by itself). */
+var REPORT = (function (h) {
+  var g = function (k) { var m = h.match(new RegExp("(?:^#|&)" + k + "=([^&]*)")); return m ? m[1] : null; };
+  if (g("report") === null || !g("p")) return null;
+  try { return { plugin: decodeURIComponent(g("p")), version: decodeURIComponent(g("report")), device: decodeURIComponent(g("rdev") || "") }; } catch (e) { return null; }
+})(location.hash);
 var state = { tab: "all", plat: "", q: "", style: "", dev: "", tags: [], os: "", gen: "", tier: "", sort: "recommended", rev: false, beta: false, sel: [], open: "", coll: "" };
 var STORE = JSON.parse(document.getElementById("store").textContent);
 var BY_WARNING = "The result contains firmware-derived data: build it yourself, install it on your own devices only, never share it.";
@@ -962,7 +969,7 @@ put("pads", h);
    straight from the browser (no token), on demand, cached for ten minutes. */
 (function () {
   var API = String(window.__SIGNALS_API || "https://openmpc-signals.open-mpc.workers.dev").replace(/\/$/, "");
-  var TOKEN = "openmpc-signals-token", LAST = "openmpc-signals-last", GH = "openmpc-gh:", REPO_RE = /^[\w.-]+\/[\w.-]+$/;
+  var TOKEN = "openmpc-signals-token", LAST = "openmpc-signals-last", PEND = "openmpc-signals-pending", GH = "openmpc-gh:", REPO_RE = /^[\w.-]+\/[\w.-]+$/;
   var DEVICES = ["MPC Live", "MPC Live II", "MPC Live III", "MPC One", "MPC One+", "MPC One G2", "MPC X", "MPC Key 37", "MPC Key 61", "MPC Key G2", "MPC XL", "Force", "MPC Sample"];
   var counts = null, me = null, token = null, details = {}, toastTimer = 0;
   function keep(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
@@ -1263,12 +1270,15 @@ put("pads", h);
   function startSignIn(provider) {
     location.href = API + "/api/signin/start?provider=" + encodeURIComponent(provider) + "&return=" + encodeURIComponent(location.origin + location.pathname);
   }
-  function reportDialog(p) {
+  function reportDialog(p, pre) {   /* pre: the Plugin Manager's prefill (REPORT), or nothing */
     var last = {}; try { last = JSON.parse(keep(LAST) || "{}"); } catch (e) {}
     var vers = p.versions.filter(function (x) { return !x.yanked; });
+    var ver = pre && vers.some(function (x) { return x.version === pre.version; }) ? pre.version : "";
+    var dev = pre && DEVICES.indexOf(pre.device) >= 0 ? pre.device : last.device;
     open('<h2>' + esc(p.name) + ': works on my device</h2><p class="sig-note">A community report, not hardware verification. One report per plugin version, device and OS.</p>' +
-      '<form id="sig-form"><label>Version<select name="version">' + vers.map(function (x) { return '<option value="' + esc(x.version) + '">v' + esc(x.version) + (x.channel === "beta" ? " (beta)" : "") + '</option>'; }).join("") + '</select></label>' +
-      '<label>Device<select name="device">' + DEVICES.map(function (d) { return '<option' + (d === last.device ? " selected" : "") + '>' + esc(d) + '</option>'; }).join("") + '</select></label>' +
+      (pre ? '<p class="sig-note">Filled in by the Plugin Manager on your MPC' + (ver ? '' : ' (its version ' + esc(pre.version) + ' is not in the catalog: pick the one you have)') + '. Check the MPC OS version, then send.</p>' : '') +
+      '<form id="sig-form"><label>Version<select name="version">' + vers.map(function (x) { return '<option value="' + esc(x.version) + '"' + (x.version === ver ? " selected" : "") + '>v' + esc(x.version) + (x.channel === "beta" ? " (beta)" : "") + '</option>'; }).join("") + '</select></label>' +
+      '<label>Device<select name="device">' + DEVICES.map(function (d) { return '<option' + (d === dev ? " selected" : "") + '>' + esc(d) + '</option>'; }).join("") + '</select></label>' +
       '<label>MPC OS<input name="os" required maxlength="32" placeholder="e.g. 3.9.1 or 3.10.1" value="' + esc(last.os || "") + '"></label>' +
       '<div class="actions"><button type="submit" class="btn-l primary">Send report</button><button type="button" class="btn-l" data-sig-close>Cancel</button></div></form><p class="sig-err" id="sig-err" role="alert"></p>');
     dlg.dataset.plugin = p.id;
@@ -1345,7 +1355,20 @@ put("pads", h);
   }, function () { note = "Sign-in did not finish; try again."; });
   else if (/(^#|&)signin=failed/.test(location.hash)) note = "Sign-in did not finish; try again.";
   paintAcct();
-  back.then(function () { return Promise.all([loadCounts(), loadMe()]); }).then(function () { refresh(); if (note) say(note); });
+  /* a Plugin Manager prefill survives the sign-in round trip (the Worker returns to the bare page address) in PEND, for up to 30 minutes */
+  if (REPORT) keep(PEND, JSON.stringify({ r: REPORT, t: Date.now() }));
+  function pending() {
+    if (REPORT) return REPORT;
+    if (!OTT) return null;
+    var x = null; try { x = JSON.parse(keep(PEND) || "null"); } catch (e) {}
+    return x && x.r && Date.now() - x.t < 1800000 ? x.r : null;
+  }
+  back.then(function () { return Promise.all([loadCounts(), loadMe()]); }).then(function () {
+    refresh(); if (note) say(note);
+    var pr = pending(), p = pr && BYID[pr.plugin];
+    if (!p) { if (OTT) keep(PEND, null); return; }
+    if (me) { keep(PEND, null); reportDialog(p, pr); } else signInDialog();
+  });
 })();
 </script>
 </body>
