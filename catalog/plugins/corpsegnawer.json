@@ -1,0 +1,17 @@
+{
+  "id": "corpsegnawer",
+  "name": "Corpsegnawer",
+  "author": "Corpsesoniq",
+  "repo": "ericscorpse/corpsesoniq-corpsegnawer",
+  "kind": "effect",
+  "style": "distortion",
+  "license": "MIT",
+  "summary": "Hard-clipping distortion modelled part by part on a 1978 pedal circuit.",
+  "tags": [
+    "distortion",
+    "fuzz",
+    "pedal",
+    "analog-model"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/ericscorpse/corpsesoniq-corpsegnawer/f0ec8dd1ce6ab703e06fe5ed6afa68f026098e53/docs/screenshot.png"
+}
