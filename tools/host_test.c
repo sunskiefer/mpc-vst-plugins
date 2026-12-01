@@ -336,8 +336,8 @@ static void selfset_tests(void) {
  * back by the scan, even one the engine rounds (a Q-Link would snap back, #1256); a value the engine sets by itself is, within
  * one DISPLAY_REV_MS (2205 frames at 50 ms; 20 blocks are 2560). */
 static void rev_tests(void) {
-    int lv = find_param("level"), dr = find_param("drive");
-    if (lv < 0 || dr < 0) { printf("warn REV_PROBE without level and drive: not tested\n"); return; }
+    int lv = find_param("level"), dr = find_param("drive"), ps = find_param("pos");
+    if (lv < 0 || dr < 0 || ps < 0) { printf("warn REV_PROBE without level, drive and pos: not tested\n"); return; }
     AEffect *c = VSTPluginMain(host);
     run(c, 40);
     memset(automated, 0, sizeof automated);
@@ -347,6 +347,16 @@ static void rev_tests(void) {
     cc(c, 1, 127); run(c, 20);
     CHECK(automated[dr] >= 1 && fabsf(c->getP(c, dr) - 1.0f) < 1e-3f,
           "display_rev: the engine's own change of drive is reported within one DISPLAY_REV_MS (%d, %.3f)", automated[dr], c->getP(c, dr));
+    /* pos (0-255, int, nudge_pct 2): a direct set to 10.7 settles on 11 (within half a step: rounding), not reported; a
+     * Q-Link tick of 1.85 from there moves one step (to 12), not to 12.85, so the scan reports 12 and MPC's running value
+     * follows the plugin's (#1287) */
+    memset(automated, 0, sizeof automated);
+    c->setP(c, ps, 10.7f / 255); run(c, 40);
+    CHECK(!automated[ps] && lroundf(c->getP(c, ps) * 255) == 11,
+          "display_rev: a direct set of an int param, rounded by the wrapper, is not reported back (%d, %ld)", automated[ps], lroundf(c->getP(c, ps) * 255));
+    c->setP(c, ps, 12.85f / 255); run(c, 40);
+    CHECK(automated[ps] == 1 && lroundf(c->getP(c, ps) * 255) == 12,
+          "display_rev: a nudge_pct tick moves one step and the scan reports it once (%d, %ld)", automated[ps], lroundf(c->getP(c, ps) * 255));
     c->d(c, 1, 0, 0, 0, 0);
 }
 #endif

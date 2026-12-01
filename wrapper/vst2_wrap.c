@@ -512,11 +512,17 @@ static int rev_reported(int i) { return !(PARAMS[i].momentary || popup_is(i) || 
 /* HAS_DISPLAY_REV: a value the host set is not news for rev_scan. Without this, last_norm kept the value from before the
  * host's write, so the next changed display_rev reported the param again: a Q-Link turned slowly snapped back to where
  * the scan had read it, and a value the engine rounds (an integer range) jumped to the rounded one (#1256, Griddler).
- * Records the value as the engine now reads it, so only what the engine changes by itself is reported. */
-static void rev_mark(wrap_t *w, int32_t i) {
+ * When the engine's value is the host's rounded (within half a step), it is recorded and not reported. When the wrapper
+ * moved it further than rounding (a "nudge_pct" or "qlink_ticks" tick, an option settled from a drag), the host's value is
+ * recorded instead, so the next scan reports the real one and MPC's running value does not drift from the plugin's (a
+ * slow sweep of a 0-255 param skipped numbers without it, #1287). n: the value the host sent. */
+static void rev_mark(wrap_t *w, int32_t i, float n) {
     if (HAS_DISPLAY_REV && i >= 0 && i < NPARAMS && rev_reported(i)) {
+        const param_t *p = &PARAMS[i];
         float v = get_norm(w, i);
-        __atomic_store(&w->last_norm[i], &v, __ATOMIC_RELAXED);
+        float step = p->nopts > 1 ? 1.0f / (p->nopts - 1) : p->int_display && p->max > p->min ? 1.0f / (p->max - p->min) : 0;
+        float rec = step > 0 && fabsf(v - clamp01(n)) >= step * 0.5f ? clamp01(n) : v;
+        __atomic_store(&w->last_norm[i], &rec, __ATOMIC_RELAXED);
     }
 }
 
@@ -526,7 +532,7 @@ static void flush_pend0(AEffect *e) {
     float to, from;   /* atomic: the host's thread may be setting a new pair while the audio thread flushes */
     __atomic_load(&w->pend0, &to, __ATOMIC_RELAXED);
     __atomic_load(&w->pend0_from, &from, __ATOMIC_RELAXED);
-    if (fabsf(to - from) > 1e-6f) { set_param_now(e, 0, to); rev_mark(w, 0); }
+    if (fabsf(to - from) > 1e-6f) { set_param_now(e, 0, to); rev_mark(w, 0, to); }
 }
 
 static void setParameter(AEffect *e, int32_t i, float n) {
@@ -539,7 +545,7 @@ static void setParameter(AEffect *e, int32_t i, float n) {
     }
     flush_pend0(e);
     set_param_now(e, i, n);
-    rev_mark(w, i);
+    rev_mark(w, i, n);
 }
 
 static float getParameter(AEffect *e, int32_t i) {

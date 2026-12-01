@@ -3280,7 +3280,18 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
   slow turn of eight host writes was reported back twice; with the fix, never. An engine-driven change is still reported
   within one interval. `test_port.sh` PASSED with `uiprobe`, `wrapopts`, `steptest`, `polltest`, `selfset`, `chunktest`
   and `songpos`. With `DISPLAY_REV_THREAD` the scan runs on wall-clock time, so the x86 test only checks the echo there.
-  Not on a device yet: the Griddler author offered to test on an MPC One.
+- **Device, 2026-12-01 (MPC One, MPC OS 3.10.1, Griddler, commit `817fe0b`, by the Griddler author):** the Q-Link and data
+  wheel flick-back is gone and knobs move more smoothly. With `DISPLAY_REV_MS` 50 the LEDs are a little more responsive. The
+  later review changes (atomics, VST3, and the nudge resync below) were checked offline only.
 - 2026-12-01, after review (#1287): `vst3_wrap.c` gets both (a host write records the engine's read-back in `reported[]`;
   `DISPLAY_REV_MS` sets its poll); `tools/test_vst3.sh` passes with `revtest`, `uiprobe` and `selfset` (it has no echo check
   of its own). `last_norm` is read and written with `__atomic`, as the host's thread and the scan's both write it.
+- 2026-12-01, the same device test: on 0-255 params with `nudge_pct`, a slow Q-Link sweep sometimes skipped numbers and the
+  pointer moved in coarser steps. Cause, found offline: the wrapper moves such a param one step per tick, not to the value
+  the host sent, and the scan's report had been what told MPC the real value; recording every host write as not-news
+  dropped that report, so MPC's running value drifted from the plugin's. Fix: `rev_mark` records the engine's value only when
+  it is within half a step of the host's (rounding); when the wrapper moved it further (a `nudge_pct` or `qlink_ticks`
+  tick, an option settled from a drag), it records the host's value, so the next scan reports the real one. `poc/revtest`
+  checks both (a direct set of 10.7 settles on 11, not reported; a tick of 1.85 from 11 moves to 12, reported once; the
+  second fails on the previous commit). Offline only: not yet re-run on the device. VST3 needs no change: it moves no value
+  per tick.
