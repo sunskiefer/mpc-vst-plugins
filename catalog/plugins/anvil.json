@@ -1,0 +1,4 @@
+{ "id": "anvil", "name": "Anvil", "author": "Stephane Schmitz", "repo": "eldontyrellcorp/mpc-plugin-anvil",
+  "kind": "instrument", "style": "drum-machine", "tags": ["analog", "percussion", "sequencer", "semi-modular", "patch-bay", "kick", "drums"], "license": "GPL-3.0-only",
+  "summary": "An analogue-style percussion synthesizer with an eight-step pitch and velocity sequencer: two VCOs with a decay envelope, sync and FM, noise, a 4-pole LP/HP ladder filter, a VCA, a six-cable patch bay, the MPC's tempo or its own clock. 37 programs. Akai MPC Plugin SDK; Gen1 and Gen2.",
+  "screenshot": "https://raw.githubusercontent.com/eldontyrellcorp/mpc-plugin-anvil/v1.0.0/preview/01_panel.png" }
