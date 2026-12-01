@@ -1,0 +1,21 @@
+{
+  "id": "hs-pump",
+  "name": "HS Pump",
+  "author": "Henry Skillz",
+  "repo": "Holla-Back-Entertainment/hs-mpc-free",
+  "collection": "henry-skillz-free",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stepped feedback compressor, 1:1 to 20:1, with an Opto release, attack modifier and output saturation.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "opto",
+    "pumping"
+  ],
+  "asset_pattern": "HS-Pump-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/1c874a843cc7f730e26e915139aefff5716fcb44/docs/screenshots/hs-pump.png",
+  "devices": [
+    "mpc-sample"
+  ]
+}
