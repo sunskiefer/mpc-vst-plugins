@@ -1142,15 +1142,19 @@ put("pads", h);
   }
 
   /* the Recommended sort adds this to the verification points: people reporting the newest release working (1 each), people who only reported
-     older releases (a quarter), and likes (a tenth) */
+     older releases (a quarter), likes (a tenth), and people who reported it working in the last 7 days (1.5 each, at most 4 people) */
   /* people who reported a plugin working on an MPC Sample (the service's "sample" count): evidence for the MPC Sample view */
   window.sampleReports = function (p) { return counts && counts[p.id] && counts[p.id].sample || 0; };
+  /* Trending (2026-12-01): "recent" is the service's count of distinct people who reported the plugin working in the last 7 days. Each adds
+     TREND_WEIGHT on top of the all-time points, capped at TREND_CAP people, so a plugin with a few fresh reports can pass a long-established one
+     and one burst cannot pin a plugin at the top. A service that does not send "recent" adds nothing. */
+  var TREND_WEIGHT = 1.5, TREND_CAP = 4;
   window.communityScore = function (p) {
     if (!counts) return 0;
     var one = function (q) {
       var c = counts[q.id]; if (!c) return 0;
-      var nv = newest(q), nw = (nv && c.versions[nv]) || 0;
-      return nw + 0.25 * Math.max(0, c.working - nw) + 0.1 * c.likes;
+      var nv = newest(q), nw = (nv && c.versions[nv]) || 0, tr = Math.min(Math.max(+c.recent || 0, 0), TREND_CAP);
+      return nw + 0.25 * Math.max(0, c.working - nw) + 0.1 * c.likes + TREND_WEIGHT * tr;
     };
     return p.coll ? p.hit.reduce(function (m, q) { return Math.max(m, one(q)); }, 0) : one(p);   /* a collection counts as its best matching plugin */
   };

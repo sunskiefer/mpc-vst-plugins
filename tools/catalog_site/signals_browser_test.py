@@ -93,6 +93,18 @@ with sync_playwright() as p:
     pg.click("#tab-plugins"); pg.wait_for_timeout(100)
     pg.click('[data-plat=""]'); pg.wait_for_timeout(100)
     ctx.close()
+    # 1b. Recommended adds a trending boost: 1.5 per person who reported working in the last 7 days, at most 4 people; no "recent" field = no boost
+    def rec_order(recent, cap_case=False):
+        sv = Service(); sv.counts["pack-seq"] = {"working": 1, "likes": 0, "versions": {}}
+        if recent is not None: sv.counts["pack-seq"]["recent"] = recent
+        c2, p2, _, _ = page(b, sv, query="?tab=all")
+        sc = p2.evaluate("() => [window.communityScore({id:'pack-seq', versions:[]}), window.communityScore({id:'pack-kick', versions:[]})]")
+        c2.close(); return sc
+    base, boosted, capped = rec_order(None), rec_order(3), rec_order(50)
+    check("trending: without a recent field the score is the old one", base[0] == 0.25, base)
+    check("trending: 3 recent reporters add 4.5", abs(boosted[0] - 4.75) < 1e-9, boosted)
+    check("trending: capped at 4 people (6 points) however many", abs(capped[0] - 6.25) < 1e-9, capped)
+    check("trending: a plugin with fresh reports passes an older one with more total reports", boosted[0] > boosted[1] > base[0], (base, boosted))
     # 2. signed out: header button, strip placement, counts, sorts
     svc = Service(); ctx, pg, errs, gh = page(b, svc)
     check("Sign in is a button in the sticky header", pg.locator(".bar #sig-in").is_visible())

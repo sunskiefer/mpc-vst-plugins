@@ -63,7 +63,7 @@ CREATE INDEX reports_plugin ON working_reports(plugin_id, hidden);
 ## Endpoints
 | Route | Auth | Purpose |
 |---|---|---|
-| `GET /api/counts` | none, edge-cached | `{counts: {id: {working, likes, versions: {version: n}}}}`; the page picks the newest version from its own catalog data |
+| `GET /api/counts` | none, edge-cached | `{counts: {id: {working, likes, versions: {version: n}, recent?}}}` (`recent`: distinct people reporting working in the last 7 days, used by the Recommended trending boost; not sent yet); the page picks the newest version from its own catalog data |
 | `POST /api/working` | member | body `{plugin, version, device, os}`; insert or no-op on duplicate |
 | `DELETE /api/working` | member | withdraw own report |
 | `POST /api/like`, `DELETE /api/like` | member | like or unlike |
@@ -186,6 +186,10 @@ setting `hidden`; counts exclude hidden rows. State this in the announcement so 
     community points are added to the verification points (complete Verified 3, partly verified 1.5, Listed 0): each person reporting the newest
     release working is 1, an older release 0.25, a like 0.1, so 4 people confirming a Listed plugin outrank an unreported Verified one. This is
     the maintainer's 2026-11-05 decision (see CATALOG_QUALITY.md); the Verified badge and tier themselves are unchanged.
+    **Trending (2026-12-01, offline):** `counts[id].recent`, the distinct people who reported it working in the last 7 days, adds 1.5 each, at most 4
+    people (6 points), so a plugin with a few fresh reports can pass a long-established one and the top of the list changes as reports arrive. A
+    service that sends no `recent` adds nothing (tested). **The Worker does not send it yet:** add `recent` to `GET /api/counts` in
+    open-mpc/open-mpc.github.io `worker/` (a grouped count over `created_at` in the last 7 days, `hidden = 0`, one row per person).
   - With the flag off nothing changes (verified). With the service down no strips, counts or extra sorts show and the page works.
   - Worker: `GET /api/plugin?id=` returns the breakdown and latest reports anonymously (no names, emails or ids), cached 5 minutes.
   - `tools/catalog_site/signals_browser_test.py` covers it against a mocked service and a mocked GitHub (all checks pass).

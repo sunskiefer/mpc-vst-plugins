@@ -68,7 +68,7 @@ on 2026-11-04 as questions only. **Nothing is built and nothing is decided; wait
   noted: a new plugin starts at 0 and ranks below older ones until reports arrive; reports must come from real sign-ins (Discord, Google, one
   person once); reports of an older release count a quarter so an update does not inherit full credit. This reverses the earlier "community
   counts never lift a plugin" principle for the Recommended sort only: the Verified badge and tier are unchanged, and the card still says
-  community reports are not hardware verification. Revisit the weights (3, 1, 0.25, 0.1) once there is real data. A collection takes its best matching member's score, not the members' sum. A collection card (docs/CATALOG.md, "Collections") sorts by the
+  community reports are not hardware verification. Revisit the weights (3, 1, 0.25, 0.1) once there is real data. Trending (2026-12-01, offline, needs the Worker to send `recent`): each person who reported it working in the last 7 days adds 1.5, at most 4 people, so recent interest can lift a plugin above an established one; revisit with real data. A collection takes its best matching member's score, not the members' sum. A collection card (docs/CATALOG.md, "Collections") sorts by the
   best tier among its shown members and its members' total downloads (live 2026-11-02).
 - Rejected on purpose (2026-10-10): star ratings, comments, upvotes as a quality signal (few users, needs a backend and moderation).
   Revisited 2026-11-04 now that there are 200+ plugins: stars stay rejected, but a separate "reported working" count and likes are
