@@ -63,7 +63,7 @@ CREATE INDEX reports_plugin ON working_reports(plugin_id, hidden);
 ## Endpoints
 | Route | Auth | Purpose |
 |---|---|---|
-| `GET /api/counts` | none, edge-cached | `{counts: {id: {working, likes, versions: {version: n}, recent?}}}` (`recent`: distinct people reporting working in the last 7 days, used by the Recommended trending boost; not sent yet); the page picks the newest version from its own catalog data |
+| `GET /api/counts` | none, edge-cached | `{counts: {id: {working, likes, versions: {version: n}, recent?}}}` (`recent`: distinct people reporting working in the last 7 days, used by the Recommended trending boost; sent by the deployed Worker since 2026-12-01; absent when 0); the page picks the newest version from its own catalog data |
 | `POST /api/working` | member | body `{plugin, version, device, os}`; insert or no-op on duplicate |
 | `DELETE /api/working` | member | withdraw own report |
 | `POST /api/like`, `DELETE /api/like` | member | like or unlike |
@@ -188,14 +188,16 @@ setting `hidden`; counts exclude hidden rows. State this in the announcement so 
     the maintainer's 2026-11-05 decision (see CATALOG_QUALITY.md); the Verified badge and tier themselves are unchanged.
     **Trending (2026-12-01, offline):** `counts[id].recent`, the distinct people who reported it working in the last 7 days, adds 1.5 each, at most 4
     people (6 points), so a plugin with a few fresh reports can pass a long-established one and the top of the list changes as reports arrive. A
-    service that sends no `recent` adds nothing (tested). **The Worker does not send it yet:** add `recent` to `GET /api/counts` in
-    open-mpc/open-mpc.github.io `worker/` (a grouped count over `created_at` in the last 7 days, `hidden = 0`, one row per person).
+    service that sends no `recent` adds nothing (tested). **The Worker sends it (open-mpc/open-mpc.github.io#1, merged
+    2026-12-01, 44 offline Worker tests pass; deployed 2026-12-01 per the maintainer, not checked from the agent session, whose network blocks the
+    Worker host).** `recent` is absent for a plugin with no reports in the last 7 days. The 1.5 weight and the cap of 4 are untuned: check the
+    real ordering once there are a few days of reports.
   - With the flag off nothing changes (verified). With the service down no strips, counts or extra sorts show and the page works.
   - Worker: `GET /api/plugin?id=` returns the breakdown and latest reports anonymously (no names, emails or ids), cached 5 minutes.
   - `tools/catalog_site/signals_browser_test.py` covers it against a mocked service and a mocked GitHub (all checks pass).
     `browser_test.py` has 2 failures and a timeout that are identical on `main`, so they are not from this change.
   - **Not done:** the per-plugin and collection static share pages (`p/<id>.html`, `p/c/<id>.html`) show no signals; the other site pages
-    (Install, FAQ) have no header button; "Recommended" ignores the counts (the plan allows them only as a tiebreaker inside a tier);
+    (Install, FAQ) have no header button; "Recommended" uses the counts since 2026-11-05 (see Sorts above), so the earlier plan of counts as a tiebreaker only is superseded;
     the popup does not show discussion threads, only GitHub issues and a Discussions link; the Worker is deployed (2026-11-05, Cloudflare free plan,
     `openmpc-signals.open-mpc.workers.dev`); Discord is configured, Google is not yet, and no real sign-in has been tried.
 
