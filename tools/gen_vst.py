@@ -36,7 +36,7 @@ vst.json (paths are relative to the vst.json's folder):
                                                  #   ON_NO_UPDATE_PREFIX, LIT_UPDATE_ON_TEXT_POLL: fewer UpdateDisplays from a playing screen
                                                  #   (ON_NO_UPDATE_PREFIX a C string literal: "ON_NO_UPDATE_PREFIX": "\\"ph_\\"");
                                                  #   ECHO_GUARD_POLLED_ONLY (default 1; 0: as before 2026-11-29): unpolled list tiles act at every
-                                                 #   touch, debounced by TILE_DEBOUNCE_MS (0 on armv7, 150 on aarch64); OPTION_ANSWER_INDEX: a numeric
+                                                 #   touch, debounced by TILE_DEBOUNCE_MS (0 on armv7, 150 on aarch64 Linux); OPTION_ANSWER_INDEX: a numeric
                                                  #   option answer is an index first; NO_ENGINE_CHANGED: no mpc_engine_changed hook (Apple builds)
                                                  #   -- see wrapper/vst2_wrap.c and docs/PORTING.md)
       "build": {"root": "..", "sources": ["src/engine.c"], "cflags": ["-Isrc"], "libs": ["-lm"]}
@@ -223,7 +223,7 @@ def gen_params(cfg, params, out, shown=None):
         # MPC delivers one tap on a drawn button as two presses 30-140 ms apart (the finger going down and lifting; Live III, 2026-10-30), so a
         # momentary param ignores a second press within debounce_ms (default 250) of the last one it acted on; "debounce_ms": 0 turns it off.
         # An unpolled list tile (a "display":"string" param not polled) without "debounce_ms" gets -1: the wrapper's TILE_DEBOUNCE_MS, 0 on
-        # Gen1 (armv7), 150 on Gen2 (aarch64), since ECHO_GUARD_POLLED_ONLY (default 1) takes it out of the echo guard, which had caught
+        # Gen1 (armv7), 150 on Gen2 (aarch64 Linux), since ECHO_GUARD_POLLED_ONLY (default 1) takes it out of the echo guard, which had caught
         # that second press.
         debounce = int(p.get("debounce_ms", 250 if p.get("momentary") else -1 if is_str and no_poll else 0))
         # "automatable": false -- effCanBeAutomated answers no, so MPC keeps the param out of its automation lists and lanes (UI plumbing:

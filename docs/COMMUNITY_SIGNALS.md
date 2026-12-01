@@ -63,7 +63,7 @@ CREATE INDEX reports_plugin ON working_reports(plugin_id, hidden);
 ## Endpoints
 | Route | Auth | Purpose |
 |---|---|---|
-| `GET /api/counts` | none, edge-cached | `{counts: {id: {working, likes, versions: {version: n}}}}`; the page picks the newest version from its own catalog data |
+| `GET /api/counts` | none, edge-cached | `{counts: {id: {working, likes, versions: {version: n}, recent?}}}` (`recent`: distinct people reporting working in the last 7 days, used by the Recommended trending boost; sent by the deployed Worker since 2026-12-01; absent when 0); the page picks the newest version from its own catalog data |
 | `POST /api/working` | member | body `{plugin, version, device, os}`; insert or no-op on duplicate |
 | `DELETE /api/working` | member | withdraw own report |
 | `POST /api/like`, `DELETE /api/like` | member | like or unlike |
@@ -184,14 +184,20 @@ setting `hidden`; counts exclude hidden rows. State this in the announcement so 
     address), cached ten minutes; if it fails, or the repo has Issues turned off, the popup says so and the rest still works.
   - **Sorts:** "Most reported working" and "Most liked" appear once counts load. "Recommended" also uses the counts (2026-11-05): the
     community points are added to the verification points (complete Verified 3, partly verified 1.5, Listed 0): each person reporting the newest
-    release working is 1, an older release 0.25, a like 0.1, so 4 people confirming a Listed plugin outrank an unreported Verified one. This is
+    release working is 1, an older release 0.25, a like 0.2 (0.1 until 2026-12-01), so 4 people confirming a Listed plugin outrank an unreported Verified one. This is
     the maintainer's 2026-11-05 decision (see CATALOG_QUALITY.md); the Verified badge and tier themselves are unchanged.
+    **Trending (2026-12-01, offline):** `counts[id].recent`, the distinct people who reported it working in the last 7 days, adds 2.5 each, at most 6
+    people (15 points; first 1.5 and 4 people, raised 2026-12-01 after the live counts showed the top barely moving), so a plugin with a few fresh reports can pass a long-established one and the top of the list changes as reports arrive. A
+    service that sends no `recent` adds nothing (tested). **The Worker sends it (open-mpc/open-mpc.github.io#1, merged
+    2026-12-01, 44 offline Worker tests pass; deployed 2026-12-01 per the maintainer, not checked from the agent session, whose network blocks the
+    Worker host).** `recent` is absent for a plugin with no reports in the last 7 days. The weights are still untuned: check the
+    real ordering once there are a few days of reports.
   - With the flag off nothing changes (verified). With the service down no strips, counts or extra sorts show and the page works.
   - Worker: `GET /api/plugin?id=` returns the breakdown and latest reports anonymously (no names, emails or ids), cached 5 minutes.
   - `tools/catalog_site/signals_browser_test.py` covers it against a mocked service and a mocked GitHub (all checks pass).
     `browser_test.py` has 2 failures and a timeout that are identical on `main`, so they are not from this change.
   - **Not done:** the per-plugin and collection static share pages (`p/<id>.html`, `p/c/<id>.html`) show no signals; the other site pages
-    (Install, FAQ) have no header button; "Recommended" ignores the counts (the plan allows them only as a tiebreaker inside a tier);
+    (Install, FAQ) have no header button; "Recommended" uses the counts since 2026-11-05 (see Sorts above), so the earlier plan of counts as a tiebreaker only is superseded;
     the popup does not show discussion threads, only GitHub issues and a Discussions link; the Worker is deployed (2026-11-05, Cloudflare free plan,
     `openmpc-signals.open-mpc.workers.dev`); Discord is configured, Google is not yet, and no real sign-in has been tried.
 
