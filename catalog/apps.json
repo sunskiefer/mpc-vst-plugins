@@ -94,6 +94,49 @@
           "pattern": "MPC-TOOLS-*-windows-x64.exe"
         }
       ]
+    },
+    {
+      "id": "ctrl-manager-desktop",
+      "title": "CTRL Manager (Desktop)",
+      "summary": "Desktop app for the CTRL plugins: installs and updates them on the MPC, downloads and uploads presets, and manages and makes CTRL Giant wavetables. Over USB (Controller Mode) or SSH (developer mode).",
+      "author": "tonyalonsotech",
+      "license": "AGPL-3.0-only",
+      "repo": "tonyalonsotech/CTRL-Manager-Desktop",
+      "release": "https://github.com/tonyalonsotech/CTRL-Manager-Desktop/releases/tag/v2.2.0",
+      "platforms": [
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "needs": [
+        "MPC OS 3.10.1; developer mode for network (SSH) use"
+      ],
+      "assets": [
+        {
+          "platform": "windows",
+          "label": "Windows (x64, zip)",
+          "pattern": "CTRLManagerDesktop-*-windows-amd64.zip"
+        },
+        {
+          "platform": "windows",
+          "label": "Windows (ARM64)",
+          "pattern": "CTRLManagerDesktop-*-windows-arm64.exe"
+        },
+        {
+          "platform": "macos",
+          "label": "macOS (zip)",
+          "pattern": "CTRLManagerDesktop-*-macOS.zip"
+        },
+        {
+          "platform": "linux",
+          "label": "Linux (x64)",
+          "pattern": "CTRLManagerDesktop-*-linux-amd64"
+        }
+      ],
+      "tested": {
+        "device": "MPC One (Gen2) and Force, from Windows and macOS",
+        "os": "MPC OS 3.10.1"
+      }
     }
   ]
 }
