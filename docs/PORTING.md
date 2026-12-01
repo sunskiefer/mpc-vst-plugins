@@ -91,7 +91,7 @@ for the pattern). This applies to every future port, not just ones that hit the 
       second 1 until a poll reset it, and an unpolled tile is never polled, so it acted on its first touch only. Since
       2026-11-29 `ECHO_GUARD_POLLED_ONLY` is on by default: the guard keeps to polled tiles, and an unpolled tile is
       debounced instead by `TILE_DEBOUNCE_MS`: **0 on Gen1 builds** (armv7: one press per tap, no debounce), **150 ms on
-      Gen2 builds** (aarch64: one tap can arrive as two presses 30 to 140 ms apart). The first press always acts at once;
+      Gen2 builds** (aarch64 Linux; an Apple-silicon desktop build gets 0: one tap can arrive as two presses 30 to 140 ms apart). The first press always acts at once;
       only a repeat within the window is dropped, so deliberate tapping up to about 6 a second still acts on Gen2. The
       150 ms rests on one trace (NOTES, 2026-10-30, "one tap on a drawn button arrives as two presses 30-140 ms apart": a
       user's Live III, MPC OS 3.9.1, the plugin manager's drawn keys and buttons, eight presses 30 to 140 ms apart at 10 ms
