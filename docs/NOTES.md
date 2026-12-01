@@ -3262,6 +3262,10 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
   the first fails, with `"TILE_DEBOUNCE_MS": 0` the second. The default resolves to 150 for aarch64 and 0 for armv7 and
   x86 (clang, preprocessed). `tools/test_port.sh` PASSED with `poc/steptest`, `polltest`, `selfset`, `chunktest`,
   `songpos` and Cadenza. Not on a device: a Gen2 run would confirm that list tiles see the doubled press, and its spread.
+- 2026-11-30, after review (#1273): the 150 ms default is for aarch64 **Linux** only (`defined(__aarch64__) &&
+  defined(__linux__)`): an Apple-silicon macOS build of the wrapper (a host test or a desktop build on a Mac) is aarch64
+  too and would otherwise have taken Gen2's debounce. Resolved by clang, preprocessed: 150 for aarch64 Linux, 0 for
+  aarch64 macOS, armv7 Linux and x86.
 
 ## 2026-11-30: display_rev no longer echoes host writes; DISPLAY_REV_MS (offline only)
 - Reported on Griddler (#1256, MPC One, MPC OS 3.10.1): Q-Links flicked back on slow turns and values jumped on long ranges.
@@ -3277,8 +3281,3 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
   within one interval. `test_port.sh` PASSED with `uiprobe`, `wrapopts`, `steptest`, `polltest`, `selfset`, `chunktest`
   and `songpos`. With `DISPLAY_REV_THREAD` the scan runs on wall-clock time, so the x86 test only checks the echo there.
   Not on a device yet: the Griddler author offered to test on an MPC One.
-
-- 2026-11-30, after review (#1273): the 150 ms default is for aarch64 **Linux** only (`defined(__aarch64__) &&
-  defined(__linux__)`): an Apple-silicon macOS build of the wrapper (a host test or a desktop build on a Mac) is aarch64
-  too and would otherwise have taken Gen2's debounce. Resolved by clang, preprocessed: 150 for aarch64 Linux, 0 for
-  aarch64 macOS, armv7 Linux and x86.
