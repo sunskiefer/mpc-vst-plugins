@@ -1,0 +1,4 @@
+{ "id": "noema", "name": "Noema", "author": "Stephane Schmitz", "repo": "eldontyrellcorp/mpc-plugin-noema",
+  "kind": "instrument", "style": "polysynth", "tags": ["analog", "polyphonic", "pad", "arpeggiator", "chord", "mod-matrix", "effects"], "license": "GPL-3.0-only",
+  "summary": "An eight-voice analogue-style polysynth: band-limited oscillators, a 4-pole or 2-pole filter, three envelopes with curves, two LFOs, unison, chord memory, an arpeggiator on the MPC's tempo, an eight-slot mod matrix and four effect slots with 38 types. 86 programs. Akai MPC Plugin SDK; Gen1 and Gen2.",
+  "screenshot": "https://raw.githubusercontent.com/eldontyrellcorp/mpc-plugin-noema/v1.0.0/preview/01_arp_lfo_osc.png" }
