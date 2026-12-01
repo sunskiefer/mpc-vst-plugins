@@ -58,7 +58,7 @@ static inline void ftz_restore(uint64_t saved) {
 #endif
 #ifndef HAS_DISPLAY_REV
 #define HAS_DISPLAY_REV 0 /* 1: the DSP changes values by itself (a worker thread, a state machine): on the readout poll
-                            * (every 100 ms, see housekeeping) read its "display_rev" and, when it changed, report every
+                            * (every DISPLAY_REV_MS, default 100 ms, see housekeeping) read its "display_rev" and, when it changed, report every
                             * value that moved and ask for an UpdateDisplay (status text, when= panels, meters) */
 #endif
 #ifndef DISPLAY_REV_MS
@@ -227,7 +227,7 @@ typedef struct {
     int n_on;                      /* of those, how many may still have a "<key>_on" (not yet answered -1) */
     int on_acc, text_acc;          /* poll work owed, in frames x params; a visit costs 441 / 4410 of it */
     int on_cur, text_cur;          /* where the next visit continues in poll_list */
-    int rev_poll;                  /* HAS_DISPLAY_REV: frames until the next display_rev read (every 100 ms) */
+    int rev_poll;                  /* HAS_DISPLAY_REV: frames until the next display_rev read (every DISPLAY_REV_MS) */
     int playing;             /* HAS_TRANSPORT: last transport state sent */
     double ppq;              /* HAS_TRANSPORT: song position at the last block, to spot a jump back */
     volatile char need_update_display;  /* deferred audioMasterUpdateDisplay -- see setParameter() */
@@ -236,7 +236,8 @@ typedef struct {
     float pend0, pend0_from;  /* a host set of parameter 0 not applied yet, and where parameter 0 was before it */
     int has_pend0;            /* (see setParameter) */
     char last_rev[16];       /* HAS_DISPLAY_REV: the "display_rev" last seen */
-    float last_norm[NPARAMS];   /* HAS_DISPLAY_REV: value last reported per param (-1 = never) */
+    float last_norm[NPARAMS];   /* HAS_DISPLAY_REV: value last reported per param (-1 = never); written by the host's thread
+                                 * (rev_mark) and the scan's (rev_scan), so read and written with __atomic */
 #ifdef DISPLAY_REV_THREAD
     pthread_t rev_th; volatile int rev_stop; int rev_th_on;   /* the display_rev reporter thread (see rev_scan) */
 #endif
@@ -513,7 +514,10 @@ static int rev_reported(int i) { return !(PARAMS[i].momentary || popup_is(i) || 
  * the scan had read it, and a value the engine rounds (an integer range) jumped to the rounded one (#1256, Griddler).
  * Records the value as the engine now reads it, so only what the engine changes by itself is reported. */
 static void rev_mark(wrap_t *w, int32_t i) {
-    if (HAS_DISPLAY_REV && i >= 0 && i < NPARAMS && rev_reported(i)) w->last_norm[i] = get_norm(w, i);
+    if (HAS_DISPLAY_REV && i >= 0 && i < NPARAMS && rev_reported(i)) {
+        float v = get_norm(w, i);
+        __atomic_store(&w->last_norm[i], &v, __ATOMIC_RELAXED);
+    }
 }
 
 static void flush_pend0(AEffect *e) {
@@ -649,7 +653,8 @@ static void rev_scan(wrap_t *w) {
         for (int i = 0; i < NPARAMS; i++) {
             if (!rev_reported(i)) continue;
             float v = get_norm(w, i);
-            if (fabsf(v - w->last_norm[i]) > 1e-4f) { w->last_norm[i] = v; w->master(&w->fx, audioMasterAutomate, i, 0, 0, v); }
+            float last; __atomic_load(&w->last_norm[i], &last, __ATOMIC_RELAXED);
+            if (fabsf(v - last) > 1e-4f) { __atomic_store(&w->last_norm[i], &v, __ATOMIC_RELAXED); w->master(&w->fx, audioMasterAutomate, i, 0, 0, v); }
         }
     }
 }

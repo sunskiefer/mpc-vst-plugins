@@ -3281,3 +3281,6 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
   within one interval. `test_port.sh` PASSED with `uiprobe`, `wrapopts`, `steptest`, `polltest`, `selfset`, `chunktest`
   and `songpos`. With `DISPLAY_REV_THREAD` the scan runs on wall-clock time, so the x86 test only checks the echo there.
   Not on a device yet: the Griddler author offered to test on an MPC One.
+- 2026-12-01, after review (#1287): `vst3_wrap.c` gets both (a host write records the engine's read-back in `reported[]`;
+  `DISPLAY_REV_MS` sets its poll); `tools/test_vst3.sh` passes with `revtest`, `uiprobe` and `selfset` (it has no echo check
+  of its own). `last_norm` is read and written with `__atomic`, as the host's thread and the scan's both write it.

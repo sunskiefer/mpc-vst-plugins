@@ -65,7 +65,9 @@ repository.
   - Text readouts (`"display": "string"`) are read-only parameters whose text is the engine's.
   - Host changes are applied in `process()` at the block start.
   - Values the engine changes by itself go back to the host through `outputParameterChanges`. That covers presets,
-    `display_rev`, `mpc_engine_changed`, CC-mapped parameters and momentary releases.
+    `display_rev`, `mpc_engine_changed`, CC-mapped parameters and momentary releases. A value the host just set is not
+    sent back (the engine's read-back is recorded, so its rounding is not a change), and `display_rev` is read every
+    `DISPLAY_REV_MS` (default 100), as in the VST2 build (2026-12-01, #1287).
 - **Bypass.** A bypass parameter is added. A bypassed effect outputs its input, delayed by the same latency, so switching
   never shifts timing. A bypassed instrument goes silent. The engine keeps running either way.
 - **Presets.** `vst.json` `"presets"` become a program-change parameter. `"programs"` ports keep their own preset
