@@ -132,7 +132,11 @@
           "label": "Linux (x64)",
           "pattern": "CTRLManagerDesktop-*-linux-amd64"
         }
-      ]
+      ],
+      "tested": {
+        "device": "MPC One (Gen2) and Force, from Windows and macOS",
+        "os": "MPC OS 3.10.1"
+      }
     }
   ]
 }
