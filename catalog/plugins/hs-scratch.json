@@ -6,7 +6,7 @@
   "collection": "henry-skillz-free",
   "kind": "effect",
   "license": "MIT",
-  "summary": "Scrub the incoming audio with a fader or pad, with backwards playback and a release time.",
+  "summary": "For MPC Sample firmware 1.4 (developer-tested, not on 1.3). Scrub the incoming audio with a fader or pad, with backwards playback and a release time.",
   "style": "glitch-performance",
   "tags": [
     "scratch",

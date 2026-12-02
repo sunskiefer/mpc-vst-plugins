@@ -6,7 +6,7 @@
   "collection": "henry-skillz-free",
   "kind": "effect",
   "license": "MIT",
-  "summary": "Talkbox you sing into: your pitch picks an in-key note and your mouth shapes the synth.",
+  "summary": "For MPC Sample firmware 1.4 (developer-tested, not on 1.3). Talkbox you sing into: your pitch picks an in-key note and your mouth shapes the synth.",
   "style": "pitch-vocal",
   "tags": [
     "talkbox",

@@ -6,7 +6,7 @@
   "collection": "henry-skillz-free",
   "kind": "effect",
   "license": "MIT",
-  "summary": "Tube channel strip: drive, high-pass, opto compressor and 4-band EQ with a side-chain EQ.",
+  "summary": "For MPC Sample firmware 1.4 (developer-tested, not on 1.3). Tube channel strip: drive, high-pass, opto compressor and 4-band EQ with a side-chain EQ.",
   "style": "mixing",
   "tags": [
     "channel-strip",
