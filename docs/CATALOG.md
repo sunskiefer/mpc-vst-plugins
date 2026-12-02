@@ -14,8 +14,8 @@ checksum and device-verification status, that stays correct without anyone editi
 3. **The zip is the source of truth, not the registry.** Every release zip carries a machine-readable manifest
    written by `tools/release.py`. The catalog reads and validates it; nobody types a version number.
 4. **Automatic on updates, human only on first entry.** A new plugin needs one reviewed PR. Later releases are
-   picked up and validated by CI; a failed validation hides that version and opens an issue on this catalog repo (not when a newer release
-   of that plugin passes; see `tools/catalog_issues.py`).
+   picked up and validated by CI; a failed validation hides that version and opens or updates one issue per plugin on this catalog repo (not
+   when a newer release of that plugin passes; see `tools/catalog_issues.py`).
 5. **Installers execute as root on someone's device.** So: open source only, checksums shown, canonical
    `install.sh` checked, previous versions kept, a maintainer can yank a version.
 6. **No other company's branding.** Listed skins, screenshots and plugin names carry no manufacturer names or logos
@@ -368,6 +368,12 @@ here first and move to its own repo (recommended, for community ownership) once 
       be rebuilt, even if its release asset is later replaced); a closed "repo cannot be read" title reopens if the
       repo breaks again, since that one isn't tied to a fixed tag; duplicates close. Issues on the plugin's own
       repo: not done.
+      2026-12-02 (offline tests): failing releases are reported in **one issue per plugin** ("Catalog: <id> release failed
+      validation"), updated in place with a comment when another release fails, and closed when none fails. A hidden marker
+      lists the tags it covers, so a closed one is not reopened for those tags; a new failing tag opens a new one. A new issue
+      mentions the plugin repo's owner. Open per-tag issues of a still-failing plugin close, pointing to it. PROPHETIC 6 had
+      opened ten per-tag issues for one renamed asset (#1271 to #1319). "found 0" now names the release's zips, a pattern that
+      would match its armv7 zip, and the repo's new name when it was renamed (`catalog_build.asset_hint`).
 - [x] (2026-11-24, offline unit tests; not yet seen in a real outage) Server errors are not plugin problems. On 2026-11-23
       raw.githubusercontent.com answered `503 Backend.max_conn reached` for 29 plugins' `tested.json` in one build: the
       published catalog dropped 19 of them from `verified` to `listed`, and 29 "cannot be read" issues opened (#1120-#1148)
