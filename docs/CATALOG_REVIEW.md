@@ -150,7 +150,8 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 - **Someone else's product:** an emulation of hardware still on sale, anything that runs a manufacturer's firmware, or a
   name, skin or screenshot that may carry a brand.
 - **Risky calls:** the plugin opens network sockets or runs programs, or the entry adds or changes `flags_reviewed`.
-  Only a maintainer sets `flags_reviewed`.
+  Only a maintainer sets `flags_reviewed`. The pre-check names any risky-call category the entry doesn't list yet, with the exact
+  field to add: set it before merging, or the nightly build opens a flag issue for it (2026-12-02).
 - **Alternative OS entries** (`catalog/alt_os.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
 - **Other sources listings** (`catalog/listings/`): always. Check that `tools/catalog_listings.py` passes, the shop page works and
