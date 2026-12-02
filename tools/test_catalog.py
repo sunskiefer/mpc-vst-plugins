@@ -1219,7 +1219,7 @@ class BuildTest(Base):
         gh = FakeGitHub({"acme/test-synth": [renamed, old]}, {1: good})
         cat, problems = catalog_build.build([entry], gh, os.path.join(self.tmp, "c"), set())
         self.assertEqual([(x["tag"], x["error"]) for x in problems],
-                         [("v1.1.0", "expected one asset matching Synth-*-mpc-armv7.zip, found 0")])
+                         [("v1.1.0", "expected one asset matching Synth-*-mpc-armv7.zip, found 0 (the release has synth-fixed.zip)")])
         # an older release from before the pattern existed stays silent
         gh = FakeGitHub({"acme/test-synth": [self.rel("v1.1.0", 1, name="Synth-1.1.0-mpc-armv7.zip", at="2026-09-30T00:00:00Z"),
                                               self.rel("v1.0.0", 2, name="legacy.zip")]}, {1: self.build("1.1.0")})
@@ -2061,7 +2061,7 @@ class IssuesTest(unittest.TestCase):
         self.assertEqual([t for t, _ in got], ["Catalog: c flagged for review (network, runs programs)"])
         self.assertIn("network (send)", got[0][1])
         self.assertEqual([n for n, _ in catalog_issues.close_old_flags(issues)], [4])
-        self.assertEqual(catalog_issues.plan([], issues), ([], []))   # flag issues are never closed by the problems plan
+        self.assertEqual(catalog_issues.plan([], issues), ([], [], []))   # flag issues are never closed by the problems plan
 
     def test_overlaps_open_one_issue_per_pair_and_call_set_and_never_reopen(self):
         ov = [{"ids": ["skip", "usb"], "versions": ["0.6.0", "1.1.0"], "symbols": ["snd_pcm_writei"], "unchained": ["skip"]},
@@ -2073,56 +2073,81 @@ class IssuesTest(unittest.TestCase):
         self.assertTrue(got[1][0].endswith("snd_pcm_3_with_a_long_name, 4 more)"), got[1][0])
         self.assertIn("- `snd_pcm_hw_params`", got[0][1])
         self.assertIn("`link` shows no sign of doing that", got[0][1])
-        self.assertEqual(catalog_issues.plan([], [{"number": 2, "title": got[0][0], "state": "OPEN"}]), ([], []))   # not closed by the problems plan
+        self.assertEqual(catalog_issues.plan([], [{"number": 2, "title": got[0][0], "state": "OPEN"}]), ([], [], []))   # not closed by the problems plan
 
-    def test_plan_dedupes_and_skips_known_titles(self):
-        pr = [{"id": "a", "tag": "v1", "error": "x"}, {"id": "a", "tag": "v1", "error": "y"},
-              {"id": "a", "tag": "v2", "error": "z"}, {"id": "a", "tag": "v3", "error": "w"},
+    P = "Catalog: a release failed validation"
+
+    def test_one_issue_per_plugin_for_its_failing_releases(self):
+        pr = [{"id": "a", "tag": "v1", "error": "x"}, {"id": "a", "tag": "v1", "error": "y"}, {"id": "a", "tag": "v2", "error": "z"},
               {"id": "b", "tag": None, "error": "404"}]
-        issues = [{"number": 1, "title": self.T % "v2", "state": "OPEN"}, {"number": 2, "title": self.T % "v3", "state": "CLOSED"}]
-        got, close = catalog_issues.plan(pr, issues)
-        self.assertEqual([t for t, _ in got], [self.T % "v1", "Catalog: b cannot be read"])   # v3 was closed: not reopened
-        self.assertIn("- x", got[0][1]); self.assertIn("- y", got[0][1])
-        self.assertEqual(close, [])
+        got, close, upd = catalog_issues.plan(pr, [], {"a": "alice"})
+        self.assertEqual([t for t, _ in got], [self.P, "Catalog: b cannot be read"])
+        self.assertIn("- **v1**: x; y", got[0][1]); self.assertIn("- **v2**: z", got[0][1])
+        self.assertIn("cc @alice", got[0][1]); self.assertIn("<!-- catalog-tags: v1 v2 -->", got[0][1])
+        self.assertEqual((close, upd), ([], []))
 
-    def test_superseded_fixed_and_duplicate_issues_close(self):
-        pr = [{"id": "a", "tag": "v1", "error": "x", "superseded": True}, {"id": "a", "tag": "v4", "error": "y"},
+    def test_a_new_failing_release_updates_the_open_issue(self):
+        issues = [{"number": 5, "title": self.P, "state": "OPEN", "body": "<!-- catalog-tags: v1 -->"},
+                  {"number": 6, "title": self.P, "state": "OPEN", "body": ""}]
+        got, close, upd = catalog_issues.plan([{"id": "a", "tag": "v2", "error": "found 0"}], issues)
+        self.assertEqual(got, [])
+        self.assertEqual([(n, c) for n, _, c in upd], [(5, "Now failing: v2.")])
+        self.assertIn("<!-- catalog-tags: v2 -->", upd[0][1]); self.assertNotIn("cc @", upd[0][1])
+        self.assertEqual(close, [(6, "Duplicate of #5.")])
+        same = catalog_issues.plan([{"id": "a", "tag": "v1", "error": "x"}], issues[:1])   # nothing new: no edit
+        self.assertEqual(same, ([], [], []))
+
+    def test_a_closed_issue_is_final_for_the_tags_it_covered(self):
+        issues = [{"number": 1, "title": self.P, "state": "CLOSED", "body": "<!-- catalog-tags: v1 -->"},
+                  {"number": 2, "title": self.T % "v2", "state": "CLOSED"}]   # legacy per-tag issue, closed
+        self.assertEqual(catalog_issues.plan([{"id": "a", "tag": "v1", "error": "x"}, {"id": "a", "tag": "v2", "error": "y"}], issues),
+                         ([], [], []))
+        got, _, _ = catalog_issues.plan([{"id": "a", "tag": "v3", "error": "z"}], issues)   # a new tag: a new issue
+        self.assertEqual([t for t, _ in got], [self.P])
+
+    def test_superseded_fixed_legacy_and_unreadable(self):
+        pr = [{"id": "a", "tag": "v1", "error": "x", "superseded": True},
+              {"id": "d", "tag": "v4", "error": "y"},
               {"id": "c", "tag": None, "error": "cannot list releases: 502", "unreadable": True}]
-        issues = [{"number": n, "title": t, "state": st} for n, t, st in [
-            (10, self.T % "v1", "OPEN"),             # superseded: closed
-            (11, self.T % "v2", "OPEN"),             # no longer reported: closed
-            (12, self.T % "v4", "OPEN"), (13, self.T % "v4", "OPEN"),   # still failing; 13 is a duplicate
-            (14, "Catalog: c v1 failed validation", "OPEN"),   # c could not be read this time: left alone
-            (15, "Catalog: add a plugin please", "OPEN"),       # not one of ours
-            (16, self.T % "v3", "CLOSED")]]
-        got, close = catalog_issues.plan(pr, issues)
-        self.assertEqual([t for t, _ in got], ["Catalog: c cannot be read"])
-        self.assertEqual([n for n, _ in close], [10, 11, 13])
-        self.assertIn("newer release", close[0][1])
+        issues = [{"number": n, "title": t, "state": "OPEN"} for n, t in [
+            (10, self.P),                                  # a: only a superseded failure left: closed as history
+            (11, "Catalog: e release failed validation"),  # e: nothing reported: closed
+            (12, "Catalog: d v3 failed validation"),       # legacy per-tag issue of a still-failing plugin: replaced
+            (14, "Catalog: c release failed validation"),  # c could not be read: left alone
+            (15, "Catalog: add a plugin please")]]         # not one of ours
+        got, close, upd = catalog_issues.plan(pr, issues)
+        self.assertEqual([t for t, _ in got], ["Catalog: d release failed validation", "Catalog: c cannot be read"])
+        self.assertEqual([n for n, _ in close], [10, 11, 12])
+        self.assertIn("newer release", close[0][1]); self.assertIn("one issue per plugin", close[2][1])
+        self.assertEqual(upd, [])
 
     def test_transient_problem_opens_nothing_and_keeps_its_open_issue(self):
         pr = [{"id": "a", "tag": None, "transient": True, "error": "tested.json not read (HTTP Error 503): kept 2 published test results"},
               {"id": "b", "tag": None, "transient": True, "unreadable": True, "error": "cannot list releases: HTTP Error 502"},
               {"id": "c", "tag": None, "error": "tested.json ignored: Expecting value"}]
-        issues = [{"number": 1, "title": "Catalog: a cannot be read", "state": "OPEN"},   # from an earlier, real problem: not judged now
-                  {"number": 2, "title": "Catalog: b v1 failed validation", "state": "OPEN"}]   # b unreadable: left alone
-        got, close = catalog_issues.plan(pr, issues)
+        issues = [{"number": 1, "title": "Catalog: a cannot be read", "state": "OPEN"},
+                  {"number": 2, "title": "Catalog: b release failed validation", "state": "OPEN"}]
+        got, close, upd = catalog_issues.plan(pr, issues)
         self.assertEqual([t for t, _ in got], ["Catalog: c cannot be read"])
-        self.assertEqual(close, [])
+        self.assertEqual((close, upd), ([], []))
         self.assertIn("could not read part of this plugin's data", got[0][1])
-        self.assertNotIn("excluded", got[0][1])
 
-    def test_cannot_be_read_reopens_but_a_per_tag_title_never_does(self):
-        # a tagless title's repo can go from unreadable to readable (closing its issue) and back to
-        # unreadable (the problem returns): only an open issue protects it from reopening. A per-tag
-        # title is different: a tag can't be rebuilt, so a closed issue is final.
-        pr = [{"id": "a", "tag": "v1", "error": "x"}, {"id": "b", "tag": None, "error": "cannot list releases: 502",
-                                                        "unreadable": True}]
-        issues = [{"number": 1, "title": self.T % "v1", "state": "CLOSED"},
-                  {"number": 2, "title": "Catalog: b cannot be read", "state": "CLOSED"}]
-        got, close = catalog_issues.plan(pr, issues)
+    def test_cannot_be_read_reopens(self):
+        pr = [{"id": "b", "tag": None, "error": "cannot list releases: 502", "unreadable": True}]
+        got, close, _ = catalog_issues.plan(pr, [{"number": 2, "title": "Catalog: b cannot be read", "state": "CLOSED"}])
         self.assertEqual([t for t, _ in got], ["Catalog: b cannot be read"])
         self.assertEqual(close, [])
+
+    def test_asset_hint_names_the_assets_a_pattern_and_a_renamed_repo(self):
+        rel = {"tag_name": "v1.7.0", "url": "https://api.github.com/repos/o/NEW-NAME/releases/1",
+               "assets": [{"name": n} for n in ("NEW-1.7.0-mpc-armv7.zip", "NEW-1.7.0-mpc-aarch64.zip", "notes.txt")]}
+        h = catalog_build.asset_hint({"repo": "o/old-name"}, rel)
+        self.assertIn("the release has NEW-1.7.0-mpc-aarch64.zip, NEW-1.7.0-mpc-armv7.zip", h)
+        self.assertIn('"asset_pattern": "NEW-*-mpc-armv7.zip" would match it', h)
+        self.assertIn('the repo now answers as o/NEW-NAME: update "repo"', h)
+        self.assertEqual(catalog_build.asset_hint({"repo": "o/r"}, {"tag_name": "v1", "url": "https://api.github.com/repos/o/r/releases/1"}),
+                         " (the release has no .zip assets)")
+
 
 
 import catalog_site  # noqa: E402
@@ -4075,6 +4100,16 @@ class PrecheckTest(Base):
         self.assertIn(self.pc.FAIL, self.levels(s(self.entry(screenshot=raw % ("a" * 40)), None, bad, own)))
         html = lambda url: (200, "text/html", 10, None)
         self.assertIn(self.pc.FAIL, self.levels(s(self.entry(screenshot=raw % ("a" * 40)), None, html, own)))
+
+    def test_flag_rows_name_the_missing_flags_reviewed(self):
+        f = {"x.so": {"network": ["socket"], "loads code at runtime": ["dlopen"]}}
+        (lvl, text), = self.pc.flag_rows({}, "Z.zip", f)
+        self.assertEqual(lvl, self.pc.CHECK)
+        self.assertIn('`"flags_reviewed": ["loads code at runtime", "network"]`', text)
+        (lvl, text), = self.pc.flag_rows({"flags_reviewed": ["network"]}, "Z.zip", f)
+        self.assertIn("(loads code at runtime) in x.so", text)
+        (lvl, _), = self.pc.flag_rows({"flags_reviewed": ["network", "loads code at runtime"]}, "Z.zip", f)
+        self.assertEqual(lvl, self.pc.PASS)
 
     def test_licence_families_and_rows(self):
         f = self.pc.license_families
