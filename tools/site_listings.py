@@ -19,7 +19,16 @@ def _e(x):
     return html_escape(str(x), quote=True)
 
 
-def card(l):
+def amount(price):
+    """First number in a price string ("from $29" -> 29); free is 0; no number sorts last."""
+    import re
+    if catalog_listings.is_free(price):
+        return 0
+    m = re.search(r"\d+(?:[.,]\d+)?", price)
+    return float(m.group(0).replace(",", ".")) if m else 1e9
+
+
+def card(l, order=0):
     free = catalog_listings.is_free(l["price"])
     tags = ['<span class="tag">%s</span>' % _e(SOURCE_LABELS[l["source"]]),
             '<span class="tag">%s</span>' % _e(l["price"]),
@@ -42,10 +51,12 @@ def card(l):
     if l.get("demo_url"):
         btns += '<a class="btn-l" href="%s" rel="noopener noreferrer">Demo (developer\'s site)</a>' % _e(l["demo_url"])
     text = " ".join([l["name"], l["author"], l["summary"], l.get("style", "")] + l.get("tags", [])).lower()
-    return ('<article class="card" data-kind="%s" data-price="%s" data-devices="%s" data-text="%s">%s<header><div><h2>%s</h2>'
+    return ('<article class="card" data-kind="%s" data-price="%s" data-devices="%s" data-text="%s" data-order="%d" data-name="%s" data-author="%s" data-style="%s" data-source="%s" data-tags="%s" data-amount="%s">%s<header><div><h2>%s</h2>'
             '<div class="by">by %s</div></div></header><div class="tags">%s</div><p>%s</p><dl class="meta">%s</dl>'
             '<div class="actions">%s</div></article>'
-            % (_e(l["kind"]), "free" if free else "paid", _e(" ".join(l.get("devices", []))), _e(text), shot, _e(l["name"]), _e(l["author"]),
+            % (_e(l["kind"]), "free" if free else "paid", _e(" ".join(l.get("devices", []))), _e(text),
+               order, _e(l["name"].lower()), _e(l["author"]), _e(l.get("style", "")), _e(l["source"]), _e(" ".join(l.get("tags", []))),
+               amount(l["price"]), shot, _e(l["name"]), _e(l["author"]),
                "".join(tags), _e(l["summary"]), dl, btns))
 
 
@@ -57,7 +68,21 @@ def tab_html():
 
 def panel_html(doc):
     """The section panel: intro, kinds and the device switch (moved in by the page script), search, grid. No install controls."""
-    cards = "".join(card(l) for l in doc["listings"])
+    cards = "".join(card(l, i) for i, l in enumerate(doc["listings"]))
+    ls = doc["listings"]
+
+    def opts(label, vals, names=None):
+        return ('<option value="">%s</option>' % label) + "".join(
+            '<option value="%s">%s</option>' % (_e(v), _e((names or {}).get(v, v))) for v in sorted(vals, key=str.lower))
+    styles = {l["style"] for l in ls if l.get("style")}
+    tags = {t for l in ls for t in l.get("tags", [])}
+    sorts = (("", "As listed"), ("name", "Name"), ("developer", "Developer"), ("price", "Price"), ("kind", "Kind"), ("source", "Source"))
+    sort_opts = "".join('<option value="%s">%s</option>' % sv for sv in sorts)
+    more = "".join(filter(None, [
+        '<label>Style<select id="o-style">%s</select></label>' % opts("All styles", styles) if styles else "",
+        '<label>Tag<select id="o-tag">%s</select></label>' % opts("All tags", tags) if tags else "",
+        '<label>Developer<select id="o-dev">%s</select></label>' % opts("All developers", {l["author"] for l in ls}),
+        '<label>Source<select id="o-source">%s</select></label>' % opts("Any source", {l["source"] for l in ls}, SOURCE_LABELS)]))
     kinds = "".join('<button type="button" role="tab" aria-selected="%s" data-okind="%s">%s <span class="n" id="n-o-%s"></span></button>'
                     % ("true" if k == "" else "false", k, label, k or "all")
                     for k, label in (("", "All"), ("instrument", "Instruments"), ("effect", "Effects")))
@@ -65,10 +90,14 @@ def panel_html(doc):
             '<p class="tabintro"><strong>%s</strong> %s</p>'
             '<div class="secbar"><div class="kinds" role="tablist" aria-label="Kinds" id="o-kinds">%s</div></div>'
             '<div class="tools main"><label class="search">Search<input id="o-q" type="search" placeholder="Name, developer or description"></label>'
-            '<label>Price<select id="o-price"><option value="">Free and paid</option><option value="free">Free</option><option value="paid">Paid</option></select></label></div>'
-            '<div class="status"><span id="o-count" aria-live="polite"></span></div>'
+            '<label>Price<select id="o-price"><option value="">Free and paid</option><option value="free">Free</option><option value="paid">Paid</option></select></label>'
+            '<label>Sort by<select id="o-sort">%s</select></label></div>'
+            '<div class="tools morebox">%s</div>'
+            '<div class="status"><span id="o-count" aria-live="polite"></span><span>'
+            '<button class="dir" type="button" id="o-dir" aria-label="Reverse sort order"></button> '
+            '<button class="linkbtn" type="button" id="o-clear">Clear filters</button></span></div>'
             '<div class="grid" id="others">%s</div><p class="empty" id="o-empty" hidden>No listings match.</p></div>'
-            % (_e(SUMMARY), _e(BANNER), kinds, cards))
+            % (_e(SUMMARY), _e(BANNER), kinds, sort_opts, more, cards))
 
 
 def data_json(doc):

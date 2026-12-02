@@ -679,23 +679,42 @@ function load() {
    Same device rule as plugins: MPC / Force leaves out listings the developer says are for the MPC Sample only. */
 var LISTINGS = /*LISTINGS_JSON*/, okind = "";
 function listingDevOk(l, plat) { var d = l.devices || []; return (plat === undefined ? state.plat : plat) === "sample" ? d.indexOf("mpc-sample") >= 0 : !(d.length === 1 && d[0] === "mpc-sample"); }
+var orev = false;
 function renderOther() {
   if (!$("panel-other")) return;
   var q = $("o-q").value.trim().toLowerCase(), price = $("o-price").value, n = 0, byKind = { "": 0, instrument: 0, effect: 0 };
-  document.querySelectorAll("#others .card").forEach(function (c) {
-    var devs = (c.getAttribute("data-devices") || "").split(" ").filter(Boolean), dev = state.plat === "sample" ? devs.indexOf("mpc-sample") >= 0 : !(devs.length === 1 && devs[0] === "mpc-sample");
-    if (dev) { byKind[""]++; byKind[c.getAttribute("data-kind")]++; }
-    var ok = dev && (!okind || c.getAttribute("data-kind") === okind) && (!price || c.getAttribute("data-price") === price) && (!q || c.getAttribute("data-text").indexOf(q) >= 0);
+  var f = { style: $("o-style") ? $("o-style").value : "", tag: $("o-tag") ? $("o-tag").value : "", dev: $("o-dev").value, source: $("o-source").value }, sort = $("o-sort").value;
+  var box = $("others"), cards = Array.prototype.slice.call(box.querySelectorAll(".card")), g = function (c, k) { return c.getAttribute("data-" + k) || ""; };
+  var keys = { "": ["order"], name: ["name"], developer: ["author", "name"], price: ["amount", "name"], kind: ["kind", "name"], source: ["source", "name"] }[sort] || ["order"];
+  cards.sort(function (a, b) {
+    for (var i = 0; i < keys.length; i++) {
+      var x = g(a, keys[i]), y = g(b, keys[i]), r = keys[i] === "order" || keys[i] === "amount" ? Number(x) - Number(y) : x.toLowerCase().localeCompare(y.toLowerCase());
+      if (r) return orev ? -r : r;
+    }
+    return 0;
+  }).forEach(function (c) { box.appendChild(c); });
+  cards.forEach(function (c) {
+    var devs = g(c, "devices").split(" ").filter(Boolean), dev = state.plat === "sample" ? devs.indexOf("mpc-sample") >= 0 : !(devs.length === 1 && devs[0] === "mpc-sample");
+    if (dev) { byKind[""]++; byKind[g(c, "kind")]++; }
+    var ok = dev && (!okind || g(c, "kind") === okind) && (!price || g(c, "price") === price) && (!q || g(c, "text").indexOf(q) >= 0) &&
+      (!f.style || g(c, "style") === f.style) && (!f.tag || g(c, "tags").split(" ").indexOf(f.tag) >= 0) && (!f.dev || g(c, "author") === f.dev) && (!f.source || g(c, "source") === f.source);
     c.hidden = !ok; if (ok) n++;
   });
   ["", "instrument", "effect"].forEach(function (k) { $("n-o-" + (k || "all")).textContent = byKind[k]; });
   document.querySelectorAll("[data-okind]").forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-okind") === okind)); });
   $("o-count").textContent = n + " of " + byKind[""] + " listings";
+  $("o-dir").textContent = orev ? "Z-A / high-low" : "A-Z / low-high"; $("o-dir").hidden = !sort;
   $("o-empty").hidden = n > 0;
 }
 if ($("panel-other")) {
   $("o-kinds").addEventListener("click", function (e) { var b = e.target.closest("[data-okind]"); if (b) { okind = b.getAttribute("data-okind"); renderOther(); } });
-  $("o-q").addEventListener("input", renderOther); $("o-price").addEventListener("input", renderOther);
+  $("o-q").addEventListener("input", renderOther);
+  ["o-price", "o-sort", "o-style", "o-tag", "o-dev", "o-source"].forEach(function (id) { if ($(id)) $(id).addEventListener("change", function () { if (id === "o-sort") orev = false; renderOther(); }); });
+  $("o-dir").addEventListener("click", function () { orev = !orev; renderOther(); });
+  $("o-clear").addEventListener("click", function () {
+    ["o-q", "o-price", "o-sort", "o-style", "o-tag", "o-dev", "o-source"].forEach(function (id) { if ($(id)) $(id).value = ""; });
+    okind = ""; orev = false; renderOther();
+  });
 }
 /* While Plugins is filtered, say how many listings in Other sources match the same search, kind, style and tags. */
 function elsewhere() {
