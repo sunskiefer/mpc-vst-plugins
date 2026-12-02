@@ -1,0 +1,61 @@
+# "/merge-check" in a comment on a catalog PR, by someone with write access: re-runs the pre-check on the PR's CURRENT head and posts
+# the result as a new comment, so the release SHA-256s and catalog_check are re-checked right before merging
+# (docs/CATALOG_REVIEW.md item 9: "Releases change after review").
+# Same safety rules as catalog-precheck.yml: the base's tools run, the PR is only fetched as git objects and read as data, and
+# nothing from the PR or the comment reaches a shell command except through env variables and files.
+name: Catalog merge check
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  merge-check:
+    if: >-
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/merge-check') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Read the PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+        run: |
+          gh api "repos/$REPO/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          echo "base=$(jq -r .base.sha "$RUNNER_TEMP/pr.json")" >> "$GITHUB_OUTPUT"
+          echo "head=$(jq -r .head.sha "$RUNNER_TEMP/pr.json")" >> "$GITHUB_OUTPUT"
+          jq -r '.body // ""' "$RUNNER_TEMP/pr.json" > "$RUNNER_TEMP/pr-body.txt"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr.outputs.base }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch the PR as git objects only
+        env:
+          PR: ${{ github.event.issue.number }}
+        run: git fetch --no-tags origin "+refs/pull/${PR}/head:refs/precheck/head"
+      - name: Pre-check at the current head
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_SHA: ${{ steps.pr.outputs.base }}
+          HEAD_SHA: ${{ steps.pr.outputs.head }}
+        run: |
+          python3 tools/catalog_precheck.py --base "$BASE_SHA" --head refs/precheck/head \
+            --body "$RUNNER_TEMP/pr-body.txt" --registry-check --out "$RUNNER_TEMP/precheck.md"
+          { if grep -q "has failures" "$RUNNER_TEMP/precheck.md"; then v="❌ not ready: a check fails";
+            else v="✅ the release and entry still check out (read any ⚠️ rows below)"; fi
+            printf '## Merge check of head `%s`\n\n%s. Merge only this commit: a later push needs a new `/merge-check`.\n\n' "${HEAD_SHA:0:12}" "$v"
+            sed -e 's/<!-- catalog-precheck -->//' "$RUNNER_TEMP/precheck.md"; } > "$RUNNER_TEMP/merge-check.md"
+          cat "$RUNNER_TEMP/merge-check.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Post
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+        run: gh api -X POST "repos/$REPO/issues/$PR/comments" -F body="@$RUNNER_TEMP/merge-check.md" >/dev/null
