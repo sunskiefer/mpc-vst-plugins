@@ -6,7 +6,7 @@
   "collection": "henry-skillz-free",
   "kind": "effect",
   "license": "MIT",
-  "summary": "Built for MPC Sample firmware 1.4; no controls on 1.3. Splits at a crossover (30 to 500 Hz) and makes the lows mono. The highs pass untouched.",
+  "summary": "MPC Sample, firmware 1.3 and 1.4. Splits at a crossover (30 to 500 Hz) and makes the lows mono. The highs pass untouched.",
   "style": "mixing",
   "tags": [
     "bass",

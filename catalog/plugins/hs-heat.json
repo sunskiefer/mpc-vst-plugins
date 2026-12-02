@@ -6,7 +6,7 @@
   "collection": "henry-skillz-free",
   "kind": "effect",
   "license": "MIT",
-  "summary": "Built for MPC Sample firmware 1.4; no controls on 1.3. Eight drive circuits into a multimode filter, with dirt, a 2-band EQ, an envelope follower and an LFO.",
+  "summary": "MPC Sample, firmware 1.3 and 1.4. Modelled on the Elektron Analog Heat, not affiliated. Eight drive circuits into a multimode filter, with dirt, a 2-band EQ, an envelope follower and an LFO.",
   "style": "distortion",
   "tags": [
     "drive",
