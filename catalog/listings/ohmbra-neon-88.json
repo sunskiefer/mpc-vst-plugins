@@ -1,0 +1,23 @@
+{
+  "id": "ohmbra-neon-88",
+  "name": "Neon 88",
+  "author": "Ohmbra",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "19 EUR (intro), then 29 EUR",
+  "shop_url": "https://ohmbra.de/en/neon-88/?utm_source=openmpc&utm_campaign=katalog",
+  "demo_url": "https://ohmbra.de/en/neon-88/?utm_source=openmpc&utm_campaign=katalog",
+  "homepage": "https://ohmbra.de/en/",
+  "screenshot": "https://ohmbra.de/presse/bilder/ohmbra-neon-88.jpg",
+  "summary": "Glassy late-80s digital sounds that you bend with your own samples. Runs right on the MPC Live III and MPC XL (MPC OS 3.10.1+), no computer. 14-day free trial; offline licence file, no account.",
+  "support": {
+    "contact": "https://ohmbra.de/en/contact/",
+    "response_days": 7
+  },
+  "style": "synth",
+  "tags": [
+    "digital",
+    "samples",
+    "pads"
+  ]
+}
