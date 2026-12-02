@@ -284,6 +284,7 @@ output (`listings.json`), so no installer or Plugin Manager can be offered one, 
 (`catalog.json` is byte-identical with or without listings, tested). On the site, Other sources is a section at the right of the section
 row, shown only when built with `--other-sources` and a listing exists; cards have a grey "Visit developer's site" button (red stays for
 what the catalog installs). While Plugins is searched or filtered, a line says how many listings match the same search, style or tags.
+The section has the same controls as Plugins (2026-12-02, offline: headless-browser test): search, kind, price, Sort by (as listed, name, developer, price with free first, kind, source) with a reverse button, Style, Tag, Developer and Source filters, and Clear filters. Listings carry no downloads or dates, so those sorts do not exist here; the choices are not in the URL hash.
 Not built yet: a nightly check of `shop_url` links, a "not working on MPC OS x.y" marker for the 30-day rule (until then a maintainer edits the summary or delists), and maintainers' device tests shown on the card.
 
 ### Fixed styles (2026-11-23, offline: unit tests, the registry check and the site browser tests)
