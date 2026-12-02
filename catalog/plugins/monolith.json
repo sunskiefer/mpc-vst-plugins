@@ -1,0 +1,5 @@
+{ "id": "monolith", "name": "Monolith", "author": "Gonzi Audio", "repo": "gonziWeb/gonzi-audio-mpc-plugins",
+  "kind": "effect", "style": "multi-fx", "tags": ["guitar", "bass", "amp-sim", "pedalboard", "fuzz", "overdrive", "nam", "tuner"],
+  "license": "GPL-3.0-or-later", "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/gonziWeb/gonzi-audio-mpc-plugins/monolith-v1.12.1/plugins/Monolith/publish/monolith-1280x628.png",
+  "summary": "Needs MPC OS 3.10.1 or later (VST2 Plugins folder, no root). Guitar and bass multi-effect: 8 blocks, 103 models (drives, fuzzes, comps, filters, octavers, mods, amps, cabs, delays, reverbs), 10 circuit simulations of classic pedals, your NAM captures and IRs, 27 patches, tuner. Tested on a first-generation MPC One." }
