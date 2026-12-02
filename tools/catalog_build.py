@@ -890,8 +890,8 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                 continue   # another plugin's release in a shared repo, an old release from before the pattern existed, or another
                            # product's release in the same repo (its tags have another prefix: "desktop-v0.5.2" next to "v1.0.0")
             if len(assets) != 1:
-                failed.append(({"id": e["id"], "tag": tag, "error": "expected one asset matching %s, found %d" % (
-                                    e.get("asset_pattern", "*-mpc-armv7.zip"), len(assets))},
+                failed.append(({"id": e["id"], "tag": tag, "error": "expected one asset matching %s, found %d%s" % (
+                                    e.get("asset_pattern", "*-mpc-armv7.zip"), len(assets), asset_hint(e, rel) if not assets else "")},
                                rel.get("published_at") or ""))
                 continue
             pub = rel.get("published_at") or ""
@@ -1224,6 +1224,27 @@ def tag_prefix(tag):
     m = re.search(r"v\d+(\.\d+)*.*$", tag)
     return tag[:m.start()] if m else re.sub(r"\d+(\.\d+)*.*$", "", tag)
 
+
+
+
+def asset_hint(e, rel):
+    """For "found 0": what the release does carry, a pattern that would match its armv7 zip, and the repo's current name when the
+    API answered under another one (a renamed repo). Makes the nightly issue say how to fix the entry (#1319: a plugin renamed
+    from PROPHETIC 6 to PROBLEM 6 failed every release with only "found 0")."""
+    zips = sorted(a["name"] for a in rel.get("assets", []) if a.get("name", "").endswith(".zip"))
+    out = []
+    if zips:
+        out.append("the release has %s" % ", ".join(zips[:6]) + (" and %d more" % (len(zips) - 6) if len(zips) > 6 else ""))
+        arm = [z for z in zips if z.endswith("-mpc-armv7.zip")]
+        ver = re.escape(str(rel.get("tag_name") or "").lstrip("v")) if rel.get("tag_name") else None
+        if len(arm) == 1 and ver and re.search(ver, arm[0]):
+            out.append('"asset_pattern": "%s" would match it' % re.sub(ver, "*", arm[0], count=1))
+    else:
+        out.append("the release has no .zip assets")
+    m = re.search(r"/repos/([^/]+/[^/]+)/releases/", rel.get("url") or "")
+    if m and m.group(1).lower() != rel.get("_repo", e["repo"]).lower():
+        out.append('the repo now answers as %s: update "repo"' % m.group(1))
+    return " (" + "; ".join(out) + ")"
 
 def hook_overlaps_of(plugins):
     """[{ids, versions, symbols, unchained}] for each pair of addins whose newest versions (stable, else beta) define the same functions
