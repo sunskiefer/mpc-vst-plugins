@@ -210,7 +210,9 @@ for the pattern). This applies to every future port, not just ones that hit the 
       a counted Q-Link felt sticky and uneven on whole numbers (NOTES.md "Q-Link slow-down prototypes on a Force"), so
       use it per param, only where it is wanted, and try it on the device. A long `"display": "int"` list (a bank list of up to
       998) has the opposite problem: a Q-Link event (1/128 of the range) or wheel click (1/100) crosses eight to ten entries, so
-      add `"nudge_pct": 10` (a move up to 10% of the range is one step; a bigger one sets outright). A two-column `list` can
+      add `"nudge_pct": 10` (a move up to 10% of the range is one step; a bigger one sets outright). Not on a short range such as
+      0-255: there MPC moves its own value about 2 counts per event while the plugin moves 1, so a sweep drifts and jumps
+      (NOTES 2026-12-01). A two-column `list` can
       number down each column first with `order=cols`, so it reads and steps top to bottom.
 - [ ] MPC OS 2.x: skins are written in the MPC OS 3.x format by default. `SHADOW_SKIN_MPC_OS=2` in the environment of the build
       (`tools/build_port.sh` passes it on) writes the older shape MPC OS 2.15.1 reads, which a Force on 3.x reads too (docs/OS2_SKINS.md).

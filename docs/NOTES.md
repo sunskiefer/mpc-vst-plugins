@@ -3295,3 +3295,9 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
   checks both (a direct set of 10.7 settles on 11, not reported; a tick of 1.85 from 11 moves to 12, reported once; the
   second fails on the previous commit). Offline only: not yet re-run on the device. VST3 needs no change: it moves no value
   per tick.
+- Device retest of `f4a9359`, 2026-12-01 (MPC One, MPC OS 3.10.1, Griddler 1.0.11, by its author): slow sweeps of its 0-255
+  params (`"display": "int"`, `"nudge_pct": 3`) still skip numbers. **Known limitation of `nudge_pct` on a short range:** it moves
+  one step per Q-Link event while MPC moves its own value 1/128 of the range (about 2 counts on 0-255), so during a continuous
+  sweep MPC runs ahead and the scan's report corrects it only once the knob stops. `nudge_pct` is for long lists (a bank list
+  of up to 998 entries); on a short range, leave it out, and a Q-Link event moves about 2 counts in step with MPC.
+  Recommended to the author on #1287; `nudge_pct` itself is unchanged, because a larger step would make long lists skip entries again.
