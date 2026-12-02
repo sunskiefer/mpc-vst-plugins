@@ -1,0 +1,18 @@
+{
+  "id": "triphase-chorus",
+  "name": "TriPhase Chorus",
+  "author": "Proxi",
+  "repo": "mansj/triphase-chorus",
+  "kind": "effect",
+  "style": "modulation",
+  "tags": [
+    "chorus",
+    "ensemble",
+    "bbd",
+    "vintage",
+    "stereo"
+  ],
+  "license": "MIT",
+  "summary": "SX-240-style triple-phase ensemble chorus: three bucket-brigade delay lines swept by a slow chorus wave and a fast vibrato wave, 120 degrees apart, for a wide, swirling stereo string-machine sound. Models the compander, input drive and BBD hiss. Eight programs.",
+  "screenshot": "https://raw.githubusercontent.com/mansj/triphase-chorus/92069ee26e028d3e2d6320aba3fbb3d496e2429f/docs/screenshots/triphase-chorus-mpc.png"
+}
