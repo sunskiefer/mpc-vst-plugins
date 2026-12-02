@@ -2046,6 +2046,55 @@ class StyleMapTest(unittest.TestCase):
         self.assertNotIn("utility", labels)   # different labels per kind: left to the slug ("Utility")
 
 
+class PrBotTest(unittest.TestCase):
+    def setUp(self):
+        import catalog_pr_bot
+        self.b = catalog_pr_bot
+        self.now = datetime.datetime(2026, 12, 31, tzinfo=datetime.timezone.utc)
+
+    def pr(self, **kw):
+        d = {"number": 1, "author": "alice", "labels": [], "catalog": True, "warned_at": None,
+             "reviews": [{"user": "rev", "state": "CHANGES_REQUESTED", "at": "2026-11-30T00:00:00Z"}], "author_activity": ["2026-11-29T00:00:00Z"]}
+        d.update(kw)
+        return d
+
+    def test_stale_warns_then_closes_and_respects_replies_and_holds(self):
+        self.assertEqual(self.b.stale_action(self.pr(), self.now)[0], "close")   # 31 days
+        warn = self.b.stale_action(self.pr(), datetime.datetime(2026, 12, 24, 12, tzinfo=datetime.timezone.utc))
+        self.assertEqual(warn[0], "warn"); self.assertIn(self.b.WARN_MARK, warn[1])
+        self.assertIsNone(self.b.stale_action(self.pr(warned_at="2026-12-24T00:00:00Z"),
+                                              datetime.datetime(2026, 12, 25, tzinfo=datetime.timezone.utc)))   # warned once
+        self.assertIsNone(self.b.stale_action(self.pr(author_activity=["2026-12-01T00:00:00Z"]), self.now))   # answered: the reviewer's turn
+        self.assertIsNone(self.b.stale_action(self.pr(labels=["needs-maintainer"]), self.now))
+        self.assertIsNone(self.b.stale_action(self.pr(catalog=False), self.now))
+        self.assertIsNone(self.b.stale_action(self.pr(reviews=[]), self.now))   # nothing asked
+        self.assertEqual(self.b.stale_action(self.pr(reviews=[], labels=["waiting-on-author"]), self.now)[0], "close")
+
+    def mr(self, **kw):
+        old = {"id": "x", "name": "X", "repo": "alice/x", "kind": "effect", "license": "MIT", "summary": "A."}
+        d = {"author": "alice", "draft": False, "labels": [], "mergeable": True, "head": "h1",
+             "files": [{"filename": "catalog/plugins/x.json", "status": "modified"}],
+             "old": old, "new": dict(old, screenshot="https://raw.githubusercontent.com/alice/x/v1/s.png"),
+             "checks": {"build": "success", "precheck": "success"},
+             "reviews": [{"user": "rev", "state": "APPROVED", "commit": "h1"}]}
+        d.update(kw)
+        return d
+
+    def test_automerge_only_a_tier1_update_by_the_owner_approved_on_head_with_green_ci(self):
+        self.assertEqual(self.b.automerge_reasons(self.mr()), [])
+        m = self.mr()
+        cases = [dict(author="mallory"), dict(new=dict(m["old"], repo="alice/y")), dict(new=dict(m["old"], summary="B.", license="GPL-3.0-only")),
+                 dict(new=dict(m["old"])), dict(checks={"build": "failure", "precheck": "success"}), dict(checks={"precheck": "success"}),
+                 dict(reviews=[{"user": "rev", "state": "APPROVED", "commit": "h0"}]),   # approved an older commit
+                 dict(reviews=[{"user": "alice", "state": "APPROVED", "commit": "h1"}]),   # self-approval
+                 dict(reviews=m["reviews"] + [{"user": "rev2", "state": "CHANGES_REQUESTED", "commit": "h1"}]),
+                 dict(mergeable=None), dict(draft=True), dict(labels=["needs-maintainer"]),
+                 dict(files=m["files"] + [{"filename": "tools/x.py", "status": "modified"}]),
+                 dict(files=[{"filename": "catalog/plugins/x.json", "status": "added"}])]
+        for c in cases:
+            self.assertNotEqual(self.b.automerge_reasons(self.mr(**c)), [], c)
+
+
 class IssuesTest(unittest.TestCase):
     T = "Catalog: a %s failed validation"
 

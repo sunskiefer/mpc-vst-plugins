@@ -165,10 +165,17 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 ## After the review
 - **All good:** approve, and leave a recommendation comment for the maintainer who merges: the tier, "recommend merge",
   what you checked and anything you couldn't (template below). For a tier 1 update one line is enough. The maintainer merges
-  with a merge commit, not a squash, so the author's commits are kept.
+  with a merge commit, not a squash, so the author's commits are kept. Right before merging, comment `/merge-check` on the PR
+  (write access needed): `catalog-merge-check.yml` re-runs the pre-check on the current head and posts the result, which covers
+  item 9's re-check of the release and its SHA-256s. A **tier 1 update by the entry's own author** needs no maintainer:
+  once someone else approves the head commit and `build` and `precheck` are green, the hourly `catalog-pr-bot.yml` merges it
+  (`tools/catalog_pr_bot.py automerge`; it needs a maintainer's token in the `CATALOG_MERGE_TOKEN` secret, and only reports
+  without one).
 - **Small fix needed:** request changes with the exact edit, for example a shorter summary that you counted. For an
   entry update on a branch in this repo you may push the fix yourself; never push to someone else's fork.
-- **No reply for 30 days:** close it with a note that it can be reopened at any time.
+- **No reply for 30 days:** close it with a note that it can be reopened at any time. `catalog-pr-bot.yml` does this daily
+  (`tools/catalog_pr_bot.py stale`): a reminder after 23 days without a reply to "changes requested" (or the
+  `waiting-on-author` label), then the close. `needs-maintainer` PRs are left alone.
 - **The branch can't be updated:** a maintainer may reapply the change on current `main` and close the original with a link
   and the reason. The author keeps credit: either their commits are kept through a merge commit, or the new commit has a
   `Co-authored-by` line (#201, #586, #616, #672).
