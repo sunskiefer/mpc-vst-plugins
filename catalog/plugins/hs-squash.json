@@ -1,6 +1,6 @@
 {
-  "id": "hs-pump",
-  "name": "HS Pump",
+  "id": "hs-squash",
+  "name": "HS Squash",
   "author": "Henry Skillz",
   "repo": "Holla-Back-Entertainment/hs-mpc-free",
   "collection": "henry-skillz-free",
@@ -13,8 +13,8 @@
     "opto",
     "pumping"
   ],
-  "asset_pattern": "HS-Pump-*-mpc-armv7.zip",
-  "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/1c874a843cc7f730e26e915139aefff5716fcb44/docs/screenshots/hs-pump.png",
+  "asset_pattern": "HS-Squash-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/f58fdd9b0ad553238dd2c293b486f7878622b8d4/docs/screenshots/hs-squash.png",
   "devices": [
     "mpc-sample"
   ]
