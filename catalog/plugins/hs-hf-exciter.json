@@ -6,7 +6,7 @@
   "collection": "henry-skillz-free",
   "kind": "effect",
   "license": "MIT",
-  "summary": "MPC Sample, firmware 1.4. Adds high-frequency harmonics to brighten the top end, with Frequency, Drive and Amount.",
+  "summary": "Adds high-frequency harmonics to brighten the top end, with Frequency, Drive and Amount.",
   "style": "distortion",
   "tags": [
     "exciter",
@@ -17,5 +17,6 @@
   "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/1c874a843cc7f730e26e915139aefff5716fcb44/docs/screenshots/hs-hf-exciter.png",
   "devices": [
     "mpc-sample"
-  ]
+  ],
+  "min_os": "1.4"
 }

@@ -6,7 +6,7 @@
   "collection": "henry-skillz-free",
   "kind": "effect",
   "license": "MIT",
-  "summary": "MPC Sample, firmware 1.4. Talkbox you sing into: your pitch picks an in-key note and your mouth shapes the synth.",
+  "summary": "Talkbox you sing into: your pitch picks an in-key note and your mouth shapes the synth.",
   "style": "pitch-vocal",
   "tags": [
     "talkbox",
@@ -17,5 +17,6 @@
   "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/1c874a843cc7f730e26e915139aefff5716fcb44/docs/screenshots/hs-talkbox.png",
   "devices": [
     "mpc-sample"
-  ]
+  ],
+  "min_os": "1.4"
 }
