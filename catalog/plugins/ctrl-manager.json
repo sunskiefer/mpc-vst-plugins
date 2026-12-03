@@ -12,5 +12,6 @@
  "license": "AGPL-3.0-only",
  "summary": "Install and update the CTRL plugins from the MPC's own screen, and browse, preview, download and upload CTRL presets.",
  "asset_pattern": "CTRL-Manager-[0-9]*-mpc-armv7.zip",
- "screenshot": "https://raw.githubusercontent.com/tonyalonsotech/CTRL-Manager/v1.6.0/docs/preview.png"
+ "screenshot": "https://raw.githubusercontent.com/tonyalonsotech/CTRL-Manager/v1.6.0/docs/preview.png",
+ "flags_reviewed": ["runs programs", "loads code at runtime"]
 }
