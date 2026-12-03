@@ -6,7 +6,7 @@
   "collection": "henry-skillz-free",
   "kind": "effect",
   "license": "MIT",
-  "summary": "MPC Sample, firmware 1.3 and 1.4. Scrub the incoming audio with the Scrub knob, with backwards playback and a release time.",
+  "summary": "MPC Sample, firmware 1.4. Scrub the incoming audio with the Scrub knob, with backwards playback and a release time.",
   "style": "glitch-performance",
   "tags": [
     "scratch",

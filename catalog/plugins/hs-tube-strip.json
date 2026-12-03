@@ -6,7 +6,7 @@
   "collection": "henry-skillz-free",
   "kind": "effect",
   "license": "MIT",
-  "summary": "MPC Sample, firmware 1.3 and 1.4. Control ranges follow the Avalon VT-737sp, not affiliated. Tube channel strip: drive, high-pass, opto compressor, 4-band EQ and a side-chain EQ.",
+  "summary": "MPC Sample, firmware 1.4. Control ranges follow the Avalon VT-737sp, not affiliated. Tube channel strip: drive, high-pass, opto compressor, 4-band EQ and a side-chain EQ.",
   "style": "mixing",
   "tags": [
     "channel-strip",

@@ -6,7 +6,7 @@
   "collection": "henry-skillz-free",
   "kind": "effect",
   "license": "MIT",
-  "summary": "MPC Sample, firmware 1.3 and 1.4. Adds high-frequency harmonics to brighten the top end, with Frequency, Drive and Amount.",
+  "summary": "MPC Sample, firmware 1.4. Adds high-frequency harmonics to brighten the top end, with Frequency, Drive and Amount.",
   "style": "distortion",
   "tags": [
     "exciter",
