@@ -17,8 +17,5 @@
     "room",
     "hall",
     "plate"
-  ],
-  "devices": [
-    "mpc-sample"
   ]
 }
