@@ -162,11 +162,15 @@ mpc_ctl() {   # stop | start; a test run logs the call to $MPC_TEST_LOG instead 
     if [ -n "$MPC_INSTALL_TEST" ]; then [ -z "$MPC_TEST_LOG" ] || echo "$1" >> "$MPC_TEST_LOG"; return 0; fi
     systemctl "$1" "$(mpc_service)"
 }
+STAGE="$SYNTHS/.$SKIN.new"
+# however this ends before the swap (a full drive above all), the half-made copy goes: left there, it keeps the drive full
+cleanup() { rm -rf "${STAGE:?}" 2>/dev/null || true; [ $DEFER = 1 ] || mpc_ctl start; }
 if [ $DEFER = 1 ]; then   # -n: the caller stops MPC before the first plugin and starts it after the last
     [ -n "$MPC_INSTALL_TEST" ] || ! { pidof MPC || pidof "MPC Sample"; } >/dev/null 2>&1 || die "MPC is running: with -n stop it first (stop the MPC service first, see INSTALL.md)"
+    trap cleanup EXIT
 else
     mpc_ctl stop
-    trap 'mpc_ctl start' EXIT
+    trap cleanup EXIT
     if [ -z "$MPC_INSTALL_TEST" ]; then
         i=0; while { pidof MPC || pidof "MPC Sample"; } >/dev/null 2>&1 && [ $i -lt 30 ]; do sleep 1; i=$((i + 1)); done
         { pidof MPC || pidof "MPC Sample"; } >/dev/null 2>&1 && die "MPC did not stop"
@@ -176,6 +180,18 @@ fi
 # 1. the folder: staged next to the target, the user's own files carried over, then swapped in
 NEW="$SYNTHS/$SKIN"; STAGE="$SYNTHS/.$SKIN.new"; OLD="$SYNTHS/.$SKIN.old"
 rm -rf "$STAGE" "$OLD"
+# room for the staged copy and the user's files carried into it, asked before anything is written. Counted in the drive's own
+# blocks: on an exFAT card with big clusters a skin of many small files takes many times its size.
+BLOCK=$(stat -f -c %S "$SYNTHS" 2>/dev/null || true); case "$BLOCK" in ""|*[!0-9]*|0) BLOCK=4096 ;; esac
+need_kb() { ls -lnAR "$1" 2>/dev/null | awk -v b="$BLOCK" '/^[-d]/ { n += int(($5 + b - 1) / b) * b } END { print int(n / 1024) }'; }
+NEED=$(need_kb "portable/$SKIN")
+for d in $USER_DATA; do
+    if [ -e "$NEW/$d" ]; then NEED=$((NEED + $(need_kb "$NEW/$d")))
+    elif [ $LEGACY = 1 ] && [ -d "$OLDROOT/$d" ]; then NEED=$((NEED + $(need_kb "$OLDROOT/$d"))); fi
+done
+NEED=$((NEED + 2048))
+FREE=$(df -Pk "$SYNTHS" 2>/dev/null | awk 'NR==2 { print $4 }'); case "$FREE" in ""|*[!0-9]*) FREE=$NEED ;; esac   # unknown: let the copy tell
+[ "$FREE" -ge "$NEED" ] || die "not enough free space on the drive of $SYNTHS: this needs about $(((NEED + 1023) / 1024)) MB, $((FREE / 1024)) MB free. Nothing was changed."
 copy_a "portable/$SKIN" "$STAGE"
 SYNTHS_SED=$(printf '%s' "$SYNTHS" | sed 's/[|&\\]/\\&/g')   # the folder as a sed replacement (| & \ escaped)
 for f in "$STAGE"/Presets/*.xpl; do   # shipped presets name the plugin with the same placeholder as plugin-meta.xml
