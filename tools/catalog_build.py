@@ -64,6 +64,10 @@ ZIP_PATTERN = "*-mpc-armv7.zip"
 # "min_os": the author supports only this MPC OS and later (2026-11-13). "3.10.1": not offered on 3.9.1 and earlier, where the plugin
 # would install through the old Synths registration (the Plugin Manager hides it there; the site says "MPC OS 3.10.1 and later").
 MIN_OS = ("3.10.1",)
+# An entry limited to the MPC Sample alone ("devices": ["mpc-sample"]) uses min_os for the Sample's own firmware numbering instead
+# ("MPC Sample 1.3.0": not MPC OS 3.x): the author supports only that firmware line and later (2026-12-03). Clients that know the
+# Sample's version hide it on older firmware; the site says "MPC Sample firmware 1.4 and later".
+MIN_OS_SAMPLE = ("1.3", "1.4")
 # SPDX ids accepted as open source; anything else needs a human decision (edit this list in the PR that adds it).
 MAX_SUMMARY = 350   # characters; longer detail belongs in the repo README (docs/CATALOG.md)
 MAX_TAGS = 8
@@ -134,8 +138,13 @@ def check_entry(e, fname=None):
     if "devices" in e and not (isinstance(e["devices"], list) and e["devices"] and all(d in DEVICES for d in e["devices"])
                                and len(set(e["devices"])) == len(e["devices"])):
         p.append("devices must list the only devices it is for, from: %s (leave it out for every MPC)" % ", ".join(DEVICES))
-    if "min_os" in e and e["min_os"] not in MIN_OS:
-        p.append("min_os must be one of %s (leave it out to support every MPC OS the build runs on)" % ", ".join(MIN_OS))
+    if "min_os" in e:
+        sample_only = e.get("devices") == ["mpc-sample"]
+        ok = MIN_OS_SAMPLE if sample_only else MIN_OS
+        if e["min_os"] not in ok:
+            p.append("min_os must be one of %s%s (leave it out to support every %s the build runs on)" % (
+                ", ".join(ok), " for an entry limited to the MPC Sample (its firmware, not MPC OS)" if sample_only else "",
+                "firmware" if sample_only else "MPC OS"))
     if "tags" in e and not (isinstance(e["tags"], list) and all(isinstance(t, str) and ID.fullmatch(t) for t in e["tags"])):
         p.append("tags must be a list of lowercase slugs")
     elif len(e.get("tags", [])) > MAX_TAGS:

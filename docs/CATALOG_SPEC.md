@@ -161,7 +161,9 @@ and `tested` (`[{device, firmware, date}]`), added by the builder. `tier` is `ve
 Sample is `sample` and one naming Gen2 is `gen2` (both only on a version with an aarch64 build), any other is `gen1`. `devices` (optional,
 from the registry) lists the only devices the plugin is for (`"mpc-sample"`); clients must not offer it on others. `min_os` (optional,
 from the registry, only `"3.10.1"`): the author supports only that MPC OS and later; clients should not offer it on older MPC OS (an
-old client that ignores it installs it the old way). Readers must treat a missing `verified_on` on a verified plugin as `["gen1"]`. `maintenance` (optional, 2026-11-09; absent when the
+old client that ignores it installs it the old way). On an entry whose `devices` is exactly `["mpc-sample"]` it is instead the oldest MPC
+Sample firmware (`"1.3"` or `"1.4"`, the Sample's own numbering, not MPC OS 3.x; 2026-12-03); a client that can read the Sample's firmware
+version should not offer it on older firmware, and one that cannot ignores the field. Readers must treat a missing `verified_on` on a verified plugin as `["gen1"]`. `maintenance` (optional, 2026-11-09; absent when the
 repo could not be read): `{archived, open_issues, unanswered, oldest_unanswered?}`, from the repo's open issues (pull requests left
 out); `unanswered` counts issues waiting more than 60 days with no comment, not opened by the repo owner. Informational: it never
 changes `tier` (docs/CATALOG_QUALITY.md step 5).
@@ -251,7 +253,7 @@ zip uses `layout: "addin"`:
   installer understands `-n`), `os_compat` (`2.x,3.x`, `3.x` or `-`), `max_glibc` (the newest glibc the library needs, or `-`), `size64`, `sha256_64`,
   `url64` (the Gen2 zip), `requires` (the version's `requires`), `shares_hooks` (comma list of the addin ids in `shares_hooks`, 2026-10-26), `depends` (`id:rules:pick:pick64`
   joined by `;`, rules as `>=1.0.0,<2.0.0` or `*` for any version, a missing pick `-`), `conflicts` (comma list of ids) and `devices` (comma list
-  of the only devices it is for, `mpc-sample`, or `-` for every MPC; 2026-11-05) and `min_os` (`3.10.1` or `-`; 2026-11-13). `mpc-store.sh` and the
+  of the only devices it is for, `mpc-sample`, or `-` for every MPC; 2026-11-05) and `min_os` (`3.10.1` or `-`; 2026-11-13; `1.3` or `1.4` on a Sample-only entry, 2026-12-03). `mpc-store.sh` and the
   desktop app use `os_compat` and `max_glibc` to warn about a plugin that will not load on the device (it needs a newer glibc than the device has) or is 3.x only on
   a device that looks like MPC OS 2.x (glibc below 2.34); they warn and never block.
 - **`catalog.tsv`, addins:** `skin` and `uid` are `-`. `mpc-store.sh` installs an addin to `/data/mpc-addins/<id>` and reads the installed
