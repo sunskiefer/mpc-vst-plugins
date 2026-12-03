@@ -368,11 +368,21 @@ def flag_rows(e, label, flags):
              "`\"flags_reviewed\": [%s]` to the entry before merging, or the nightly build opens a flag issue"
              % (label, ", ".join(missing), files, ", ".join('\"%s\"' % c for c in want)))]
 
+
+def removed_trust_rows(old, new):
+    """A maintainer-only field the entry had and the PR drops. Usually not meant: the author edited a copy from before a
+    maintainer set it (#1328 dropped ctrl-manager's flags_reviewed while moving its screenshot to v1.6.0)."""
+    if not old:
+        return []
+    gone = [k for k in TRUST if k in old and k not in new]
+    return [(FAIL, "removes `%s` (%s), which a maintainer set: the PR was probably edited from an older copy of the entry. "
+             "Put it back unless removing it is the point" % (k, json.dumps(old[k]))) for k in gone]
+
 # ---------------------------------------------------------------- one entry, one PR
 def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_checks=True):
     """{id, name, tier, why, rows} for one added or changed registry entry."""
     tier, why = tier_of_change(old, e)
-    rows = []
+    rows = removed_trust_rows(old, e)
     for p in catalog_build.check_entry(e):
         rows.append((FAIL, "entry: " + p))
     if not rows:

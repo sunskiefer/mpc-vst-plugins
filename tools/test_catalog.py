@@ -2080,6 +2080,15 @@ class PrBotTest(unittest.TestCase):
         d.update(kw)
         return d
 
+    def test_eligible_separates_never_from_waiting(self):
+        m = self.mr()
+        self.assertIsNone(self.b.eligible(m))
+        self.assertEqual(self.b.eligible(self.mr(files=[{"filename": "catalog/plugins/x.json", "status": "added"}])), "new entry (tier 2)")
+        self.assertEqual(self.b.eligible(self.mr(files=m["files"] * 2)), "2 files")
+        self.assertTrue(self.b.eligible(self.mr(new=dict(m["old"], repo="alice/y"))).startswith("tier 3"))
+        self.assertIn("merge conflict", "; ".join(self.b.automerge_reasons(self.mr(mergeable=False))))
+        self.assertIn("not worked out", "; ".join(self.b.automerge_reasons(self.mr(mergeable=None))))
+
     def test_automerge_only_a_tier1_update_by_the_owner_approved_on_head_with_green_ci(self):
         self.assertEqual(self.b.automerge_reasons(self.mr()), [])
         m = self.mr()
@@ -4149,6 +4158,12 @@ class PrecheckTest(Base):
         self.assertIn(self.pc.FAIL, self.levels(s(self.entry(screenshot=raw % ("a" * 40)), None, bad, own)))
         html = lambda url: (200, "text/html", 10, None)
         self.assertIn(self.pc.FAIL, self.levels(s(self.entry(screenshot=raw % ("a" * 40)), None, html, own)))
+
+    def test_removing_a_trust_field_fails_loudly(self):
+        (lvl, text), = self.pc.removed_trust_rows({"id": "x", "flags_reviewed": ["network"]}, {"id": "x"})
+        self.assertEqual(lvl, self.pc.FAIL); self.assertIn("removes `flags_reviewed`", text)
+        self.assertEqual(self.pc.removed_trust_rows(None, {"id": "x"}), [])
+        self.assertEqual(self.pc.removed_trust_rows({"id": "x"}, {"id": "x", "flags_reviewed": ["network"]}), [])
 
     def test_flag_rows_name_the_missing_flags_reviewed(self):
         f = {"x.so": {"network": ["socket"], "loads code at runtime": ["dlopen"]}}
