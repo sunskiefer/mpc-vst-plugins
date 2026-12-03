@@ -2732,6 +2732,42 @@ class InstallerTest(Base):
         self.assertFalse(os.path.exists(os.path.join(self.legacy_root, "sdcard", "vst", "test_synth.so")))
         self.assertTrue([n for n in os.listdir(self.tmp) if n.startswith("MPC.settings.bak-")])
 
+    def stubbed(self, name, body, *args):
+        """install.sh with the command `name` replaced by a shell stub."""
+        d = os.path.join(self.tmp, "stub-" + name); os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, name), "w", newline="\n") as f:
+            f.write("#!/bin/sh\n" + body + "\n")
+        os.chmod(os.path.join(d, name), 0o755)
+        saved = os.environ["PATH"]; os.environ["PATH"] = d + os.pathsep + saved
+        try:
+            return self.run_script("install.sh", *args)
+        finally:
+            os.environ["PATH"] = saved
+
+    def leftovers(self):
+        return [n for n in os.listdir(self.synths) if n.endswith((".new", ".old"))]
+
+    def test_a_drive_without_room_is_refused_before_anything_changes(self):
+        self.assertEqual(self.run_script("install.sh").returncode, 0)
+        so = os.path.join(self.synths, self.SKIN, "test_synth.so"); open(so, "wb").write(b"the installed one")
+        before = open(self.settings_path, "rb").read()
+        r = self.stubbed("df", "echo 'Filesystem 1024-blocks Used Available Capacity Mounted'; echo 'x 100 99 1 99% /'")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("not enough free space", r.stderr)
+        self.assertEqual(open(so, "rb").read(), b"the installed one")
+        self.assertEqual(open(self.settings_path, "rb").read(), before)
+        self.assertEqual(self.leftovers(), [])
+        self.assertEqual(open(self.ctl_log).read().split()[-2:], ["stop", "start"])   # MPC is started again
+
+    def test_a_copy_that_fails_leaves_no_staged_folder(self):
+        self.assertEqual(self.run_script("install.sh").returncode, 0)
+        so = os.path.join(self.synths, self.SKIN, "test_synth.so"); open(so, "wb").write(b"the installed one")
+        for args in ((), ("-n",)):   # on its own, and as a batch caller (the Plugin Manager) runs it
+            r = self.stubbed("cp", 'for last; do :; done; mkdir -p "$last"; echo partial > "$last/partial"; echo "cp: No space left on device" >&2; exit 1', *args)
+            self.assertNotEqual(r.returncode, 0, args)
+            self.assertEqual(self.leftovers(), [], args)
+            self.assertEqual(open(so, "rb").read(), b"the installed one")
+
     def with_locations(self, *locs):
         """MPC.settings with a real SynthContentLocations block, CRLF like the device's."""
         block = "".join("      <Location>%s</Location>\n" % loc for loc in locs)
