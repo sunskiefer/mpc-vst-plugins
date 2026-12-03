@@ -170,7 +170,9 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   item 9's re-check of the release and its SHA-256s. A **tier 1 update by the entry's own author** needs no maintainer:
   once someone else approves the head commit and `build` and `precheck` are green, the hourly `catalog-pr-bot.yml` merges it
   (`tools/catalog_pr_bot.py automerge`; it needs a maintainer's token in the `CATALOG_MERGE_TOKEN` secret, and only reports
-  without one).
+  without one). Each run's summary page lists what it merged, the tier 1 candidates still waiting (and on what), and the PRs
+  that are a maintainer's to merge. The pre-check marks as FAIL a PR that removes a maintainer-only field (`flags_reviewed`,
+  `devices` and so on): that usually means the author edited an older copy of the entry (#1328, 2026-12-02).
 - **Small fix needed:** request changes with the exact edit, for example a shorter summary that you counted. For an
   entry update on a branch in this repo you may push the fix yourself; never push to someone else's fork.
 - **No reply for 30 days:** close it with a note that it can be reopened at any time. `catalog-pr-bot.yml` does this daily
