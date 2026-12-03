@@ -1,0 +1,17 @@
+{
+  "id": "skywave",
+  "name": "Skywave",
+  "author": "hed0rah",
+  "repo": "hed0rah/skywave-mpc",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "SDR plugin for the MPC: live radio from public KiwiSDR receivers, 0 to 30 MHz, sampled to WAV. Needs a network connection; saves WAVs to Skywave Grabs at the top of the drive.",
+  "style": "experimental",
+  "tags": [
+    "sdr",
+    "shortwave",
+    "radio",
+    "kiwisdr"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/hed0rah/skywave-mpc/488eedd446d613f2f523441a88d509eba5491d67/docs/screenshots/skywave.png"
+}
