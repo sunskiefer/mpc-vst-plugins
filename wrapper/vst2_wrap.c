@@ -219,6 +219,7 @@ typedef struct {
     volatile int holdFrames[NPARAMS];  /* momentary params: frames left before reporting back to 0 (hold_ms) */
     long long press_ms[NPARAMS];       /* momentary params: when the last press that was acted on arrived (CLOCK_MONOTONIC ms), see set_param_now */
     volatile char changed[NPARAMS];  /* params the plugin changed itself (step_of on an option), to report */
+    long long last_pos_ms[NPARAMS]; /* when last_pos was set (CLOCK_MONOTONIC ms): a nudge_pct turn is one while events follow within NUDGE_GESTURE_MS */
     float last_pos[NPARAMS]; /* stepped params: the last position the host asked for, in steps (-1 = none yet) */
     float qacc[NPARAMS];     /* qlink_ticks: turn events counted toward the next step (see setParameter) */
     signed char last_on[NPARAMS];  /* last "<key>_on" value told to the host, +1 (0 = unknown, -1 = the engine has no such key) */
@@ -363,6 +364,10 @@ static float settle(float pos, float cur, float last) {
     return dir > 0 ? ceilf(pos - 0.001f) : floorf(pos + 0.001f);
 }
 
+#ifndef NUDGE_GESTURE_MS
+#define NUDGE_GESTURE_MS 300   /* a nudge_pct param: events closer than this are one turn of the knob */
+#endif
+static long long mono_ms(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec * 1000LL + ts.tv_nsec / 1000000; }
 static void set_param_now(AEffect *e, int32_t i, float n) {
     wrap_t *w = e->object;
     TRACE(0, i, n);
@@ -463,9 +468,23 @@ static void set_param_now(AEffect *e, int32_t i, float n) {
         float span = p->max - p->min, pos = clamp01(n) * span, cur = get_norm(w, i) * span, steps;
         float tickmax = p->nudge_pct > 0 ? fmaxf(0.5f, span * p->nudge_pct / 100.0f) : 0.5f;
         int edge = (pos < 0.001f || pos > span - 0.001f) && fabsf(pos - cur) >= 0.5f;
-        if ((p->qlink_ticks > 1 || p->nudge_pct > 0) && (fabsf(pos - roundf(pos)) > 0.001f || edge) && fabsf(pos - cur) < tickmax) {
-            float d = pos - cur;
-            w->last_pos[i] = pos;
+        /* "nudge_pct" during a turn: MPC's own value moves 1/128 of the range an event and the plugin's one step, so MPC runs
+         * ahead of it and |pos - cur| grows until it passes tickmax and an event lands outright as a jump (#1287). Within
+         * NUDGE_GESTURE_MS of the previous event, an event is a tick by how far MPC moved since that one (pos - last_pos),
+         * and still moves one step from the plugin's value. Nothing clears it but time: MPC may keep its own running value through
+         * a mid-turn report (it reads the plugin's back at idle), and if it takes it, pos - cur is small again and that rule applies. */
+        float lastp; __atomic_load(&w->last_pos[i], &lastp, __ATOMIC_RELAXED);
+        long long now = mono_ms(), lastms = __atomic_load_n(&w->last_pos_ms[i], __ATOMIC_RELAXED);
+        int turning = p->nudge_pct > 0 && lastp >= 0 && now - lastms < NUDGE_GESTURE_MS;
+        /* Close to the plugin's value, an event is a tick in the direction of pos - cur, as before (MPC that sends the read-back value
+         * plus a delta, and the first events of a turn). Further away than tickmax, MPC has run ahead during a turn: it is a tick by
+         * how far MPC moved since its previous event, in that direction, so the turn goes on and can reverse. */
+        int ahead = fabsf(pos - cur) >= tickmax;
+        float d = turning && ahead ? pos - lastp : pos - cur, dist = fabsf(d);
+        if (turning && ahead && d == 0 && !edge) return;   /* MPC clamped at an end and sent the same value: the host reads it back */
+        if ((p->qlink_ticks > 1 || p->nudge_pct > 0) && (fabsf(pos - roundf(pos)) > 0.001f || edge) && dist < tickmax && d != 0) {
+            __atomic_store(&w->last_pos[i], &pos, __ATOMIC_RELAXED);
+            __atomic_store_n(&w->last_pos_ms[i], now, __ATOMIC_RELAXED);
             if (p->qlink_ticks > 1) {
                 if (d * w->qacc[i] < 0) w->qacc[i] = 0;
                 w->qacc[i] += d > 0 ? 1 : -1;
@@ -475,8 +494,9 @@ static void set_param_now(AEffect *e, int32_t i, float n) {
             steps = roundf(cur) + (d > 0 ? 1 : -1);
         } else {
             w->qacc[i] = 0;
-            steps = settle(pos, cur, w->last_pos[i]);
-            w->last_pos[i] = pos;
+            steps = settle(pos, cur, lastp);
+            __atomic_store(&w->last_pos[i], &pos, __ATOMIC_RELAXED);
+            __atomic_store_n(&w->last_pos_ms[i], now, __ATOMIC_RELAXED);
         }
         n = clamp01(steps / span);
     }

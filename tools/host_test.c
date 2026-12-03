@@ -357,6 +357,24 @@ static void rev_tests(void) {
     c->setP(c, ps, 12.85f / 255); run(c, 40);
     CHECK(automated[ps] == 1 && lroundf(c->getP(c, ps) * 255) == 12,
           "display_rev: a nudge_pct tick moves one step and the scan reports it once (%d, %ld)", automated[ps], lroundf(c->getP(c, ps) * 255));
+    /* A slow sweep (#1287): MPC's own value moves 1.99 counts an event (1/128 of the range) and the plugin one, so MPC runs ahead.
+     * Each event is judged by how far MPC moved since its previous one, not by its distance from the plugin, or after a few
+     * events the gap passes the tick size and the event lands outright as a jump. Thirty events up: thirty steps, none bigger than one. */
+    run(c, 40);
+    {
+        float mpc = (float)lroundf(c->getP(c, ps) * 255);
+        long start = lroundf(c->getP(c, ps) * 255), prev = start, big = 0;
+        for (int k = 0; k < 30; k++) { mpc += 1.99f; c->setP(c, ps, mpc / 255); run(c, 2); long v = lroundf(c->getP(c, ps) * 255); if (labs(v - prev) > 1) big++; prev = v; }
+        CHECK(big == 0 && prev == start + 30, "nudge_pct sweep: 30 events of +1.99 move 30 steps, none bigger than one (%ld biggest-step events, moved %ld)", big, prev - start);
+        for (int k = 0; k < 10; k++) { mpc -= 1.99f; c->setP(c, ps, mpc / 255); run(c, 2); long v = lroundf(c->getP(c, ps) * 255); if (labs(v - prev) > 1) big++; prev = v; }
+        CHECK(big == 0 && prev == start + 20, "nudge_pct sweep: turned back, 10 events of -1.99 move 10 steps down (%ld, at %ld)", big, prev - start);
+        run(c, 40);   /* idle: the scan reports where the plugin is, and MPC reads it back */
+        mpc = (float)prev;
+        mpc += 1.99f; c->setP(c, ps, mpc / 255); run(c, 2);
+        CHECK(lroundf(c->getP(c, ps) * 255) == prev + 1, "nudge_pct sweep: a new turn after idle starts from the plugin's value (%ld, was %ld)", lroundf(c->getP(c, ps) * 255), prev);
+        mpc = 255.0f; c->setP(c, ps, 1.0f); run(c, 2);
+        CHECK(lroundf(c->getP(c, ps) * 255) >= prev + 1, "nudge_pct sweep: a value clamped at the top of the range does not move the plugin down (%ld)", lroundf(c->getP(c, ps) * 255));
+    }
     c->d(c, 1, 0, 0, 0, 0);
 }
 #endif

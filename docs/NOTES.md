@@ -3301,3 +3301,14 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
   sweep MPC runs ahead and the scan's report corrects it only once the knob stops. `nudge_pct` is for long lists (a bank list
   of up to 998 entries); on a short range, leave it out, and a Q-Link event moves about 2 counts in step with MPC.
   Recommended to the author on #1287; `nudge_pct` itself is unchanged, because a larger step would make long lists skip entries again.
+
+## 2026-12-03: nudge_pct during a slow sweep (#1287 follow-up, offline only)
+
+On a 0-255 param with `nudge_pct`, MPC's own value moves 1/128 of the range an event (about 2 counts) and the plugin one step, so MPC runs ahead.
+`|pos - cur|` passed `tickmax` after a few events and the next one landed outright as a jump (Griddler, MPC One 3.10.1). `set_param_now` now keeps when
+the host's last position arrived (`last_pos_ms`): within `NUDGE_GESTURE_MS` (300) of the previous event, once MPC is `tickmax` or more ahead, an event
+is a tick by how far MPC moved since the previous one (`pos - last_pos`), in that direction, and still one step from the plugin's value. Closer than
+`tickmax` the rule is unchanged (direction of `pos - cur`: MPC that sends the read-back plus a delta, which `steptest` models, has the wrong sign in
+`pos - last_pos`). Nothing resets `last_pos` but time: a mid-turn report from `rev_scan` may or may not be taken by MPC, and either way works.
+`poc/revtest` models the running value: 30 events of +1.99 move 30 steps (the old wrapper: 60, with six oversized steps), a reversal goes down one
+step an event, a turn after idle starts from the plugin's value, a value clamped at the top does not move it down. Not run on a device.
