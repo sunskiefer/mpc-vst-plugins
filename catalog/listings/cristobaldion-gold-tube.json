@@ -1,0 +1,20 @@
+{
+  "id": "cristobaldion-gold-tube",
+  "name": "Gold Tube",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://www.cristobaldion.com/introducing-gold-tube-pure-vacuum-tube-glow-for-your-mpc/",
+  "homepage": "https://www.cristobaldion.com",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fd80ab964cff5bfa08482fc9f6a44bc50dfcbad6/cristobaldion-gold-tube.png",
+  "summary": "A vacuum tube saturator and exciter. One big DRIVE knob goes from a touch of warmth to glowing saturation, and the tube behind the grille lights up the harder you hit it. FLAIR adds an airy presence lift for vocals, and a built-in tube de-esser keeps the sibilance in check.",
+  "style": "distortion",
+  "tags": [
+    "tube",
+    "saturation",
+    "exciter",
+    "warmth",
+    "vocal"
+  ]
+}

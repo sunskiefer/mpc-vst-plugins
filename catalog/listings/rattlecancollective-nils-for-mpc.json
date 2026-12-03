@@ -1,0 +1,14 @@
+{
+  "id": "rattlecancollective-nils-for-mpc",
+  "name": "NILS for MPC",
+  "author": "Rattle Can Collective",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://rattlecancollective.com/nils-for-mpc",
+  "homepage": "https://rattlecancollective.com",
+  "screenshot": "https://rattlecancollective.com/assets/mpc/og-nils-for-mpc.jpg",
+  "summary": "Automatic vocal mixing on the MPC, no computer needed. LISTEN hears about 30 seconds of a vocal and builds the chain for that voice: 8-band EQ, compression, de-essing, leveling, tuning with key finder, reverb, delay and step-sequenced vocal FX on the Q-Links. Full engine on MPC XL and Live III, LIGHT engine on older MPCs and Force.",
+  "style": "mixing",
+  "tags": ["vocal", "mixing", "eq", "compressor", "de-esser", "pitch"]
+}

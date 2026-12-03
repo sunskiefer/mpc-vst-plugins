@@ -1,0 +1,21 @@
+{
+  "id": "cristobaldion-fusion",
+  "name": "Fusion",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://www.cristobaldion.com/fusion-an-analog-console-channel-strip-for-the-mpc-free/",
+  "homepage": "https://www.cristobaldion.com",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fd80ab964cff5bfa08482fc9f6a44bc50dfcbad6/cristobaldion-fusion.png",
+  "summary": "An analog console channel strip in one insert: a bus-compressor model fitted to measurements of a 1991 console bus compressor, and a four-band console EQ with high- and low-pass filters derived from published circuit drawings, in either order. Zero latency, and a silent track costs almost no CPU, so it is made for use on many tracks at once.",
+  "style": "mixing",
+  "tags": [
+    "channel-strip",
+    "compressor",
+    "eq",
+    "console",
+    "analog",
+    "mixing"
+  ]
+}

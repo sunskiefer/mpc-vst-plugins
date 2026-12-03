@@ -1,0 +1,20 @@
+{
+  "id": "cristobaldion-436c-comp",
+  "name": "436C Comp",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://www.cristobaldion.com/introducing-436c-comp-the-poor-mans-fairchild-now-on-your-mpc/",
+  "homepage": "https://www.cristobaldion.com",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fd80ab964cff5bfa08482fc9f6a44bc50dfcbad6/cristobaldion-436c-comp.png",
+  "summary": "A stereo variable-mu tube compressor inspired by a 1950s feedback compressor amplifier: a very soft knee and a ratio that rises from about 2:1 to 4:1 as you push it, with a touch of tube colour. Adds attack, a side-chain filter and M/S processing. Levels vocals, glues a drum bus or squashes a parallel send.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "tube",
+    "variable-mu",
+    "vintage",
+    "mixing"
+  ]
+}

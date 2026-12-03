@@ -14,8 +14,8 @@ checksum and device-verification status, that stays correct without anyone editi
 3. **The zip is the source of truth, not the registry.** Every release zip carries a machine-readable manifest
    written by `tools/release.py`. The catalog reads and validates it; nobody types a version number.
 4. **Automatic on updates, human only on first entry.** A new plugin needs one reviewed PR. Later releases are
-   picked up and validated by CI; a failed validation hides that version and opens an issue on this catalog repo (not when a newer release
-   of that plugin passes; see `tools/catalog_issues.py`).
+   picked up and validated by CI; a failed validation hides that version and opens or updates one issue per plugin on this catalog repo (not
+   when a newer release of that plugin passes; see `tools/catalog_issues.py`).
 5. **Installers execute as root on someone's device.** So: open source only, checksums shown, canonical
    `install.sh` checked, previous versions kept, a maintainer can yank a version.
 6. **No other company's branding.** Listed skins, screenshots and plugin names carry no manufacturer names or logos
@@ -54,10 +54,14 @@ catalog page's plugin popup shows a Video button next to Copy link; anything els
 `tier` (optional, only `"experimental"`) and `featured` (optional bool); see Trust tiers below. `flags_reviewed` (optional list of
 risky-call categories a maintainer has looked at, e.g. `["network"]` for a remote-control plugin; see Validation), `collection` (optional, see
 Collections below), `devices` (optional: the only devices it is for, today just `"mpc-sample"`; see "Device-limited entries" below),
-`min_os` (optional, only `"3.10.1"`: the author supports only MPC OS 3.10.1 and later. The Plugin Manager does not offer it on 3.9.1 and
+`min_os` (optional, only `"3.10.1"`, or `"1.3"` / `"1.4"` on an entry limited to the MPC Sample alone, see below: the author supports only MPC OS 3.10.1 and later. The Plugin Manager does not offer it on 3.9.1 and
 earlier, the site shows "MPC OS 3.10.1 and later", and `catalog.json` / `catalog.tsv` (25th column, `-` when unset) carry it. Older Plugin
 Managers and installers don't know the field and still offer it there, where it installs the 3.9.1 way: an opt-out from support, not a
-block. Added 2026-11-13). Nothing versioned.
+block. Added 2026-11-13). **On a Sample-only entry** (`"devices": ["mpc-sample"]`) `min_os` is the oldest MPC Sample *firmware* instead
+(`"1.3"` or `"1.4"`: the Sample numbers its firmware itself, "MPC Sample 1.3.0", not MPC OS 3.x). The site shows
+"Firmware: MPC Sample 1.4 and later" in the popup; `catalog.json` and the TSV carry it in the same field. It is an opt-out from support, as
+above, not a block, and is declared by the author, so it is not evidence the plugin works there (that is `tested.json`). Added 2026-12-03,
+offline: unit tests; no client reads it yet. Nothing versioned.
 `catalog/added.json` (`{"<id>": "YYYY-MM-DD"}`) records when each entry joined the catalog, for the site's "Newest in catalog" sort. A
 maintainer adds a line when merging a new entry (not the contributor, so PRs don't conflict on one file); an entry without a line uses
 the date of its oldest release. Backfilled 2026-10-24 from the first commit that added each registry file.
@@ -284,6 +288,7 @@ output (`listings.json`), so no installer or Plugin Manager can be offered one, 
 (`catalog.json` is byte-identical with or without listings, tested). On the site, Other sources is a section at the right of the section
 row, shown only when built with `--other-sources` and a listing exists; cards have a grey "Visit developer's site" button (red stays for
 what the catalog installs). While Plugins is searched or filtered, a line says how many listings match the same search, style or tags.
+The section has the same controls as Plugins (2026-12-02, offline: headless-browser test): search, kind, price, Sort by (as listed, name, developer, price with free first, kind, source) with a reverse button, Style, Tag, Developer and Source filters, and Clear filters. Listings carry no downloads or dates, so those sorts do not exist here; the choices are not in the URL hash.
 Not built yet: a nightly check of `shop_url` links, a "not working on MPC OS x.y" marker for the 30-day rule (until then a maintainer edits the summary or delists), and maintainers' device tests shown on the card.
 
 ### Fixed styles (2026-11-23, offline: unit tests, the registry check and the site browser tests)
@@ -368,6 +373,12 @@ here first and move to its own repo (recommended, for community ownership) once 
       be rebuilt, even if its release asset is later replaced); a closed "repo cannot be read" title reopens if the
       repo breaks again, since that one isn't tied to a fixed tag; duplicates close. Issues on the plugin's own
       repo: not done.
+      2026-12-02 (offline tests): failing releases are reported in **one issue per plugin** ("Catalog: <id> release failed
+      validation"), updated in place with a comment when another release fails, and closed when none fails. A hidden marker
+      lists the tags it covers, so a closed one is not reopened for those tags; a new failing tag opens a new one. A new issue
+      mentions the plugin repo's owner. Open per-tag issues of a still-failing plugin close, pointing to it. PROPHETIC 6 had
+      opened ten per-tag issues for one renamed asset (#1271 to #1319). "found 0" now names the release's zips, a pattern that
+      would match its armv7 zip, and the repo's new name when it was renamed (`catalog_build.asset_hint`).
 - [x] (2026-11-24, offline unit tests; not yet seen in a real outage) Server errors are not plugin problems. On 2026-11-23
       raw.githubusercontent.com answered `503 Backend.max_conn reached` for 29 plugins' `tested.json` in one build: the
       published catalog dropped 19 of them from `verified` to `listed`, and 29 "cannot be read" issues opened (#1120-#1148)

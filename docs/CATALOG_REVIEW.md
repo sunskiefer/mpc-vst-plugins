@@ -114,8 +114,8 @@ it never approves, and a release can change after it ran, so item 9's re-check b
     `id` nor the `name` may take another author's plugin. A second port of the same plugin gets a distinct name and `id`
     (e.g. "OB-Xd by 3dthc"), or the existing author agrees to hand over their entry (#448, #453, #463). The `name` doesn't
     include "OpenMPC", because that reads as published by this project (#845).
-11. **`kind`, `style`, `tags`** match what the plugin is (CI checks `style` is on the kind's list in `catalog/styles.json`; you check it is the right one, and that a PR adding a style to that file is needed). If `min_os` is set it is `"3.10.1"` (CI enforces the value) and
-    the plugin really needs MPC OS 3.10.1 or later: its README or `tested.json` says so. It only hides the card on older
+11. **`kind`, `style`, `tags`** match what the plugin is (CI checks `style` is on the kind's list in `catalog/styles.json`; you check it is the right one, and that a PR adding a style to that file is needed). If `min_os` is set it is `"3.10.1"` (CI enforces the value; `"1.3"` or `"1.4"` on a Sample-only entry, where it means the Sample's firmware) and
+    the plugin really needs that MPC OS (or Sample firmware) or later: its README or `tested.json` says so. It only hides the card on older
     OS versions (`docs/CATALOG.md`), so a reviewer may approve it; ask the author if nothing supports it.
 
 ### C. Licence and contents (tier 2)
@@ -150,7 +150,8 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 - **Someone else's product:** an emulation of hardware still on sale, anything that runs a manufacturer's firmware, or a
   name, skin or screenshot that may carry a brand.
 - **Risky calls:** the plugin opens network sockets or runs programs, or the entry adds or changes `flags_reviewed`.
-  Only a maintainer sets `flags_reviewed`.
+  Only a maintainer sets `flags_reviewed`. The pre-check names any risky-call category the entry doesn't list yet, with the exact
+  field to add: set it before merging, or the nightly build opens a flag issue for it (2026-12-02).
 - **Alternative OS entries** (`catalog/alt_os.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
 - **Other sources listings** (`catalog/listings/`): always. Check that `tools/catalog_listings.py` passes, the shop page works and
@@ -164,10 +165,19 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 ## After the review
 - **All good:** approve, and leave a recommendation comment for the maintainer who merges: the tier, "recommend merge",
   what you checked and anything you couldn't (template below). For a tier 1 update one line is enough. The maintainer merges
-  with a merge commit, not a squash, so the author's commits are kept.
+  with a merge commit, not a squash, so the author's commits are kept. Right before merging, comment `/merge-check` on the PR
+  (write access needed): `catalog-merge-check.yml` re-runs the pre-check on the current head and posts the result, which covers
+  item 9's re-check of the release and its SHA-256s. A **tier 1 update by the entry's own author** needs no maintainer:
+  once someone else approves the head commit and `build` and `precheck` are green, the hourly `catalog-pr-bot.yml` merges it
+  (`tools/catalog_pr_bot.py automerge`; it needs a maintainer's token in the `CATALOG_MERGE_TOKEN` secret, and only reports
+  without one). Each run's summary page lists what it merged, the tier 1 candidates still waiting (and on what), and the PRs
+  that are a maintainer's to merge. The pre-check marks as FAIL a PR that removes a maintainer-only field (`flags_reviewed`,
+  `devices` and so on): that usually means the author edited an older copy of the entry (#1328, 2026-12-02).
 - **Small fix needed:** request changes with the exact edit, for example a shorter summary that you counted. For an
   entry update on a branch in this repo you may push the fix yourself; never push to someone else's fork.
-- **No reply for 30 days:** close it with a note that it can be reopened at any time.
+- **No reply for 30 days:** close it with a note that it can be reopened at any time. `catalog-pr-bot.yml` does this daily
+  (`tools/catalog_pr_bot.py stale`): a reminder after 23 days without a reply to "changes requested" (or the
+  `waiting-on-author` label), then the close. `needs-maintainer` PRs are left alone.
 - **The branch can't be updated:** a maintainer may reapply the change on current `main` and close the original with a link
   and the reason. The author keeps credit: either their commits are kept through a merge commit, or the new commit has a
   `Co-authored-by` line (#201, #586, #616, #672).

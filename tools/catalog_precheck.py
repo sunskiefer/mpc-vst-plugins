@@ -345,17 +345,44 @@ def release_rows(e, gh, work, body_hashes):
         if scan["suspicious"]:
             rows.append((CHECK, "%s holds files that may be ROMs or samples: %s" % (label, ", ".join("`%s`" % os.path.basename(n) for n in scan["suspicious"][:6]))))
         if record and record.get("flags"):
-            rows.append((CHECK, "%s uses risky calls %s: a maintainer sets `flags_reviewed`" % (label, ", ".join(sorted(record["flags"])) if isinstance(record["flags"], (list, set, tuple, dict)) else record["flags"])))
+            rows += flag_rows(e, label, record["flags"])
         if a is assets[0]:
             rows += licence_rows(e, scan)
     return rows
 
 
+
+def flag_rows(e, label, flags):
+    """Risky calls (catalog_check: {file: {category: [calls]}}) against the entry's flags_reviewed. A category not listed there
+    makes the nightly build open a flag issue after merge, so it is named here with the exact field to add once a maintainer has
+    looked (TrackBoy and CTRL Manager merged without it, 2026-12-02)."""
+    cats = sorted({c for r in flags.values() for c in (r if isinstance(r, dict) else [])}) if isinstance(flags, dict) else []
+    files = ", ".join(sorted(flags)) if isinstance(flags, dict) else str(flags)
+    missing = [c for c in cats if c not in set(e.get("flags_reviewed") or [])]
+    if not cats:
+        return [(CHECK, "%s uses risky calls %s: a maintainer sets `flags_reviewed`" % (label, files))]
+    if not missing:
+        return [(PASS, "%s uses risky calls (%s), all listed in the entry's `flags_reviewed`" % (label, ", ".join(cats)))]
+    want = sorted(set(e.get("flags_reviewed") or []) | set(missing))
+    return [(CHECK, "%s uses risky calls (%s) in %s, not in `flags_reviewed`: a maintainer reviews them and adds "
+             "`\"flags_reviewed\": [%s]` to the entry before merging, or the nightly build opens a flag issue"
+             % (label, ", ".join(missing), files, ", ".join('\"%s\"' % c for c in want)))]
+
+
+def removed_trust_rows(old, new):
+    """A maintainer-only field the entry had and the PR drops. Usually not meant: the author edited a copy from before a
+    maintainer set it (#1328 dropped ctrl-manager's flags_reviewed while moving its screenshot to v1.6.0)."""
+    if not old:
+        return []
+    gone = [k for k in TRUST if k in old and k not in new]
+    return [(FAIL, "removes `%s` (%s), which a maintainer set: the PR was probably edited from an older copy of the entry. "
+             "Put it back unless removing it is the point" % (k, json.dumps(old[k]))) for k in gone]
+
 # ---------------------------------------------------------------- one entry, one PR
 def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_checks=True):
     """{id, name, tier, why, rows} for one added or changed registry entry."""
     tier, why = tier_of_change(old, e)
-    rows = []
+    rows = removed_trust_rows(old, e)
     for p in catalog_build.check_entry(e):
         rows.append((FAIL, "entry: " + p))
     if not rows:
