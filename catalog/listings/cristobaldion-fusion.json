@@ -17,8 +17,5 @@
     "console",
     "analog",
     "mixing"
-  ],
-  "devices": [
-    "mpc-sample"
   ]
 }

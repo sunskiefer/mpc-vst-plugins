@@ -16,8 +16,5 @@
     "analyzer",
     "tonal-balance",
     "master-bus"
-  ],
-  "devices": [
-    "mpc-sample"
   ]
 }

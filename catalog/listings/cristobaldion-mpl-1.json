@@ -16,8 +16,5 @@
     "loudness",
     "true-peak",
     "master-bus"
-  ],
-  "devices": [
-    "mpc-sample"
   ]
 }
