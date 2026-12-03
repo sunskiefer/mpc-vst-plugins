@@ -1087,6 +1087,21 @@ class BuildTest(Base):
         cat2, _ = catalog_build.build([self.ENTRY], gh, os.path.join(self.tmp, "cache"), set())
         self.assertNotIn("min_os", cat2["plugins"][0])
 
+    def test_min_os_sample_firmware(self):
+        """A Sample-only entry's min_os is the Sample firmware ("1.3"/"1.4"); anything else keeps the MPC OS value."""
+        import catalog_site
+        sample = dict(self.ENTRY, devices=["mpc-sample"])
+        self.assertEqual(catalog_build.check_entry(dict(sample, min_os="1.4")), [])
+        self.assertEqual(catalog_build.check_entry(dict(sample, min_os="1.3")), [])
+        self.assertTrue(catalog_build.check_entry(dict(sample, min_os="1.5")))
+        self.assertTrue(catalog_build.check_entry(dict(sample, min_os="3.10.1")))
+        self.assertTrue(catalog_build.check_entry(dict(self.ENTRY, min_os="1.4")))   # not Sample-only: MPC OS values only
+        gh = FakeGitHub({"acme/test-synth": [self.rel("v1.0.0", 1)]}, {1: self.build("1.0.0")})
+        cat, _ = catalog_build.build([dict(sample, min_os="1.4")], gh, os.path.join(self.tmp, "cache"), set())
+        self.assertEqual(cat["plugins"][0]["min_os"], "1.4")
+        cat["plugins"][0]["distribution"] = "release"
+        self.assertEqual(catalog_site.tsv(cat, []).splitlines()[1].split("\t")[-1], "1.4")
+
     def test_build_keeps_good_versions_and_reports_bad(self):
         good, newer = self.build("1.0.0"), self.build("1.1.0")
         bad = self.tamper(self.build("1.2.0"), "portable/Acme - VST - Test Synth/test_synth.so", lambda d: d + b"x")

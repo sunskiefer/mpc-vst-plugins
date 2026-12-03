@@ -306,8 +306,8 @@ def tsv(catalog, helpers):
     addins whose newest versions replace some of the same MPC functions as this one where one of the two may not pass the calls on;
     depends is ';'-joined id:rules:pick:pick64 ("percolator:>=2.0.0:2.1.0:-": rules comma-joined, '*' for any version, pick the version
     to install when the device has none that fits, per arch, '-' when none; tools/deps.py), conflicts a comma list of ids, devices a comma
-    list of the only devices the plugin is for ("mpc-sample"), '-' for every MPC; min_os the oldest MPC OS its author supports ("3.10.1"),
-    '-' for any the build runs on). Clients that read fewer
+    list of the only devices the plugin is for ("mpc-sample"), '-' for every MPC; min_os the oldest MPC OS its author supports ("3.10.1"; for an entry whose
+    devices is only "mpc-sample", the oldest MPC Sample firmware, "1.3" or "1.4"), '-' for any the build runs on). Clients that read fewer
     columns ignore the rest. An addin (kind 'addin') has no skin or uid ('-'): it installs to /data/mpc-addins/<id>."""
     out = ["#mpc-catalog-tsv 1"]
     for name, path in helpers:
