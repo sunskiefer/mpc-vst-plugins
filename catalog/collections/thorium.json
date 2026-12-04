@@ -1,0 +1,9 @@
+{
+  "id": "thorium",
+  "title": "Thorium",
+  "author": "Meltdown",
+  "repo": "MELTDOWN-PLUGINS/Thorium",
+  "summary": "Sample-accurate, click-free MIDI-triggered volume shaping suite for standalone Akai MPC hardware.",
+  "screenshot":"https://raw.githubusercontent.com/MELTDOWN-PLUGINS/Thorium/65d25933bea96c46221954cd33c11f6a810a17bd/4%20ThoriumShaper%20MAIN%20overview.jpg"
+}    
+
