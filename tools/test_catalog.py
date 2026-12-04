@@ -543,6 +543,23 @@ class CatalogTest(Base):
         finally:
             catalog_check.PREVIOUS_TEMPLATES = saved
 
+    def test_installer_names_with_an_apostrophe(self):
+        """A plugin or folder name with an apostrophe ("L'Cronx - VST - MAKINA") is shell-escaped on the assignment line only, the
+        result is a script the shell reads back as the same name, and release.py and the check agree on it (no false "differs")."""
+        import subprocess
+        skin = "L'Cronx - VST - MAKINA"
+        sub = {"@NAME@": "MAKINA", "@SO_NAME@": "makina.so", "@SKIN@": skin, "@EXTRAS@": "", "@VERSION@": "1.0.0",
+               "@UID@": "416e4d6b", "@LEGACY_SO@": "/sdcard/vst/makina.so", "@USER_DATA@": "", "@RETIRE@": "", "@ID@": "makina"}
+        for script in ("install.sh", "uninstall.sh"):
+            with open(os.path.join(catalog_check.HERE, "release", script)) as f:
+                text = catalog_check.render_installer(f.read(), sub)
+            self.assertNotIn("@SKIN@", text)
+            line = next(l for l in text.split("\n") if l.startswith("NAME='"))
+            self.assertIn("SKIN='L'\\''Cronx - VST - MAKINA'", line)
+            self.assertIn("portable/" + skin if script == "install.sh" else "MAKINA", text)   # comments keep the plain name
+            out = subprocess.run(["sh", "-c", line + '; printf %s "$SKIN"'], capture_output=True, text=True, check=True).stdout
+            self.assertEqual(out, skin)
+
     def test_shipped_previous_templates_are_templates(self):
         """Every file under tools/release/previous/ is a placeholder template with LF line endings, like the current ones."""
         root = catalog_check.PREVIOUS_TEMPLATES

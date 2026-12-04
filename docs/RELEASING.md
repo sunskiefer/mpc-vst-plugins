@@ -123,6 +123,10 @@ should handle (#1013: the zip installed to `/sdcard/Synths` on 3.10.1+; 8X8/9X9 
 it out is what makes `catalog_check.py` ask for a rebuild. The choice is a maintainer's: `tools/release/` is reviewed by a code
 reviewer and a maintainer (docs/CATALOG_REVIEW.md, "Code review"). `tools/release/previous/2026-11-26/` holds the templates from
 before the external-drive change (#1218).
+Placeholders are filled by `render_installer()` in `tools/catalog_check.py`, which `release.py` and the check share: on the
+`NAME='...'; SKIN='...'` assignment line an apostrophe in the plugin or folder name is written `'\\''` (so `L'Cronx - VST - X`
+is a valid shell string); comments and messages keep the plain name. Before 2026-12-04 `release.py` wrote the raw name there, which
+broke the script for such a name, and the check could not match a hand-escaped one (MAKINA 0.1.3, #1351: a false "differs" warning).
 
 Run on the device as root (`sh install.sh [-y] [-n] [-t <synths-dir>]`):
 1. Checks root, armv7, that `MPC.settings` exists and `SHA256SUMS`, and asks for confirmation.

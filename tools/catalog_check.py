@@ -236,6 +236,19 @@ def addin_manifest_problems(am):
 PREVIOUS_TEMPLATES = os.path.join(HERE, "release", "previous")   # retired installer templates a maintainer still accepts (docs/RELEASING.md)
 
 
+def render_installer(text, sub):
+    """Fill an installer template's @PLACEHOLDERS@. On the line that assigns them (NAME='...'; SKIN='...'; ...) the plugin and folder
+    names sit inside single quotes, so an apostrophe in one ("L'Cronx - VST - MAKINA") is written '\\'' there; elsewhere (comments,
+    messages) values go in as they are. release.py and the check below both use this, so a name with an apostrophe renders the same."""
+    out = []
+    for line in text.split("\n"):
+        assign = line.startswith("NAME='")
+        for k, v in sub.items():
+            line = line.replace(k, v.replace("'", "'\\''") if assign and k in ("@NAME@", "@SKIN@") else v)
+        out.append(line)
+    return "\n".join(out)
+
+
 def template_variants(script, addin=False):
     """Paths of the templates a release's installer script may match: this repo's current one first, then the same script in each
     tools/release/previous/<date>/ (addin scripts in .../addin/). Missing files are skipped; an empty list means no template to compare."""
@@ -530,10 +543,7 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
         if tpls and script in files:
             def rendered(tpl):
                 with open(tpl) as f:
-                    text = f.read()
-                for k, v in sub.items():
-                    text = text.replace(k, v)
-                return text.encode()
+                    return render_installer(f.read(), sub).encode()
             if not any(rendered(t) == files[script] for t in tpls):
                 warn("%s differs from this repo's current template (older release tool, or modified): review it" % script)
     canon = os.path.join(HERE, "release", "plugin_list.awk")
