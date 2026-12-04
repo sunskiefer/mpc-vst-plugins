@@ -1,0 +1,5 @@
+{ "id": "makina", "name": "MAKINA", "author": "L'Cronx", "repo": "sunskiefer/MAKINA",
+  "kind": "instrument", "style": "groovebox", "tags": ["groovebox", "sequencer", "machinedrum", "fm", "wavetable", "reese", "dub", "sidechain"],
+  "license": "GPL-3.0-only", "source_available": true, "asset_pattern": "*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/MAKINA/v0.1.3/docs/img/front.png",
+  "summary": "A 16-track groovebox built from Rafael Cruz's open-source USR machines for the Machinedrum (GPL-3.0), translated to C: 13 synths on the tracks and 7 always-on effects. Step sequencer per track with velocity and gate, a send from every track to every effect, track effects, 160 factory sounds, 16 kits. Tested on an Akai Force." }
