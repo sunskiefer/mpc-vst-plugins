@@ -7,7 +7,9 @@
 #   2. The PR is only fetched as git objects. tools/catalog_precheck.py reads its files with `git cat-file` (symlinks skipped),
 #      parses them as JSON, and never executes, imports or builds anything from the PR or from a downloaded release zip.
 #   3. Nothing from the PR (title, branch, body) is put into a shell command: it goes through env variables and files.
-#   4. The token only reads the repository and writes comments.
+#   4. The only extra install is tesseract-ocr from the runner's apt mirrors (no PR input in that step; it may fail, then the
+#      OCR row says it was skipped). Screenshot bytes are only handed to tesseract as a file this job names, never to a shell.
+#   5. The token only reads the repository and writes comments.
 # The report informs; this job never fails a PR, and nothing in it is an approval.
 name: Catalog pre-check
 on:
@@ -37,6 +39,9 @@ jobs:
         env:
           PR: ${{ github.event.pull_request.number }}
         run: git fetch --no-tags origin "+refs/pull/${PR}/head:refs/precheck/head"
+      - name: Install tesseract (OCR of the screenshot; optional)
+        continue-on-error: true
+        run: sudo apt-get install -y --no-install-recommends tesseract-ocr
       - name: Pre-check
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

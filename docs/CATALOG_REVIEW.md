@@ -27,11 +27,14 @@ Run it in order: the first items are mechanical and catch most problems.
 **Start from the automated pre-check.** `.github/workflows/catalog-precheck.yml` posts one comment on every PR that touches
 `catalog/` (and updates it on each push), made by `tools/catalog_precheck.py`. It does the mechanical half of items 1 to 7, 9, 12
 and 15 for each added or changed entry: the tier, the entry rules, a plain-ASCII summary, the screenshot (pinned to a tag or
-commit, the plugin's own repo, loads as an image), the newest release's zips (SHA-256 against the PR text,
+commit, the plugin's own repo, loads as an image, with a 320 px thumbnail of it in the comment and an OCR pass: tesseract
+reads the image and a manufacturer name in its text (Roland, Korg, Akai, Moog, Novation, Boss, Yamaha and more, listed in
+`BRANDS`) is a `CHECK` row; without tesseract on the runner the row says OCR was skipped), the newest release's zips (SHA-256 against the PR text,
 `catalog_check.py --catalog` with the tools at current `main`, files that look like ROMs or samples, the licence text in the
 zip against `license`), a "Tested on" claim against `tested.json`, and the registry check on the PR's files. Read it first: a
 `FAIL` or `CHECK` line is a point for the comment, a clean report still leaves the section at its end to you (names and
-branding, licence doubt, GPL source, trust fields, opening the screenshot). It runs for a fork's PR without a maintainer
+branding, licence doubt, GPL source, trust fields, opening the screenshot: the thumbnail saves the click for a first look, but OCR
+reads text only, so a logo drawn as a picture and a name OCR misreads still need your eyes). It runs for a fork's PR without a maintainer
 approving it (`pull_request_target`; it only reads the PR as data and never runs it), so it is there before you are. It informs;
 it never approves, and a release can change after it ran, so item 9's re-check before merging stays yours.
 

@@ -4227,6 +4227,91 @@ class PrecheckTest(Base):
         html = lambda url: (200, "text/html", 10, None)
         self.assertIn(self.pc.FAIL, self.levels(s(self.entry(screenshot=raw % ("a" * 40)), None, html, own)))
 
+    @staticmethod
+    def make_png(w=64, h=32, rgb=(30, 30, 30)):
+        import struct
+        import zlib
+        raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+        chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+        return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+    def test_brand_hits(self):
+        b = self.pc.brand_hits
+        self.assertEqual(b("ROLAND JUNO-106 chorus\nKorg"), ["Juno", "Korg", "Roland"])
+        self.assertEqual(b("Boss, Moog and Akai Pro"), ["Akai", "Boss", "Moog"])
+        self.assertEqual(b("Native Instruments"), ["Native Instruments"])
+        self.assertEqual(b("Cutoff Resonance Envelope bossa korgy"), [])   # whole words only
+        self.assertEqual(b(""), [])
+        self.assertEqual(b(None), [])
+
+    def test_ocr_rows(self):
+        png = self.make_png()
+        lv = lambda data, ocr: self.levels(self.pc.ocr_rows(data, ocr))
+        self.assertEqual(lv(png, lambda d: "Roland TR-808 Cutoff"), [self.pc.CHECK])
+        text = self.pc.ocr_rows(png, lambda d: "Roland TR-808")[0][1]
+        self.assertIn("`Roland`", text); self.assertIn("`TR-808`", text)
+        self.assertEqual(lv(png, lambda d: "Cutoff Res Drive"), [self.pc.PASS])
+        self.assertEqual(lv(png, lambda d: None), [self.pc.NOTE])        # no tesseract: skipped, never an error
+        self.assertEqual(lv(None, lambda d: "Roland"), [self.pc.NOTE])   # image not downloadable
+        def boom(d): raise RuntimeError("x")
+        self.assertEqual(lv(png, boom), [self.pc.NOTE])
+
+    def test_tesseract_missing_is_skipped(self):
+        old = os.environ.get("PATH")
+        os.environ["PATH"] = ""
+        try:
+            self.assertIsNone(self.pc.tesseract_ocr(self.make_png()))
+        finally:
+            os.environ["PATH"] = old
+
+    def test_thumbnail_markup_is_safe(self):
+        t = self.pc.thumbnail_md
+        ok = "https://raw.githubusercontent.com/acme/test-synth/%s/docs/a.png" % ("a" * 40)
+        self.assertIn('<img src="%s" width="320"' % ok, t(ok))
+        for bad in ("https://example.com/a.png", ok + '"onerror="x', ok + ")![x](y", ok + " x", ok + "<script>", "", None):
+            self.assertEqual(t(bad), "")
+
+    def test_entry_gets_thumbnail_and_ocr_row(self):
+        url = "https://raw.githubusercontent.com/acme/test-synth/%s/docs/a.png" % ("a" * 40)
+        png = self.make_png()
+        z = os.path.join(self.tmp if hasattr(self, "tmp") else tempfile.mkdtemp(), "x.zip")
+        with zipfile.ZipFile(z, "w") as zf:
+            zf.writestr("a/LICENSE", "MIT License\n\nPermission is hereby granted, free of charge")
+        gh = self.fake_gh(z)
+        run = lambda ocr, fetch=lambda u: png: self.pc.precheck_entry(
+            self.entry(screenshot=url), None, gh, tempfile.mkdtemp(), self.probe_ok, "HEAD", release_checks=False, fetch=fetch, ocr=ocr)
+        r = run(lambda d: "KORG Volca")
+        self.assertIn("<img", r["thumb"])
+        self.assertTrue(any(l == self.pc.CHECK and "`Korg`" in t for l, t in r["rows"]))
+        self.assertIn(r["thumb"], self.pc.render([r], "", []))
+        r = run(lambda d: "Cutoff")
+        self.assertTrue(any(l == self.pc.PASS and "OCR" in t for l, t in r["rows"]))
+        r = run(lambda d: None)
+        self.assertTrue(any(l == self.pc.NOTE and "OCR skipped" in t for l, t in r["rows"]))
+        r = self.pc.precheck_entry(self.entry(screenshot=url), None, gh, tempfile.mkdtemp(), self.probe_ok, "HEAD", release_checks=False)
+        self.assertFalse(any("OCR" in t for _, t in r["rows"]))   # no fetch/ocr injected: no OCR row
+        bad = lambda u: (404, "", 0, None)
+        r = self.pc.precheck_entry(self.entry(screenshot=url), None, gh, tempfile.mkdtemp(), bad, "HEAD", release_checks=False,
+                                   fetch=lambda u: png, ocr=lambda d: "Roland")
+        self.assertEqual(r["thumb"], "")   # a screenshot that does not load gets no thumbnail and no OCR
+
+    @unittest.skipUnless(shutil.which("tesseract"), "tesseract not installed")
+    def test_real_tesseract_reads_a_brand(self):
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        import io
+        im = Image.new("RGB", (600, 160), "white")
+        try:
+            font = ImageFont.load_default(size=72)
+        except TypeError:
+            self.skipTest("Pillow too old for a sized font")
+        ImageDraw.Draw(im).text((20, 30), "ROLAND", fill="black", font=font)
+        buf = io.BytesIO(); im.save(buf, "PNG")
+        self.assertIn("Roland", self.pc.brand_hits(self.pc.tesseract_ocr(buf.getvalue())))
+
     def test_removing_a_trust_field_fails_loudly(self):
         (lvl, text), = self.pc.removed_trust_rows({"id": "x", "flags_reviewed": ["network"]}, {"id": "x"})
         self.assertEqual(lvl, self.pc.FAIL); self.assertIn("removes `flags_reviewed`", text)

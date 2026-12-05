@@ -10,6 +10,9 @@ used to do by hand for each added or changed entry in catalog/plugins/:
   - the screenshot: a raw.githubusercontent.com URL pinned to a tag or commit, in the plugin's own repo, that loads as an image;
   - the newest release's zips: SHA-256, `catalog_check.py --catalog` (errors and warnings, run with these tools), files that
     look like ROMs or samples, the licence text in the zip against `license`;
+  - a thumbnail of the screenshot (the pinned raw URL as an <img>, GitHub's image proxy fetches it) and an OCR pass over it
+    (tesseract when installed, else skipped with a note): manufacturer names in the image text are a CHECK row. Logos drawn as
+    pictures are not read by OCR, so the "open it" point for a person stays;
   - a "Tested on" claim in the summary against the plugin repo's tested.json (a record with the entry's id).
 --registry-check also runs `catalog_build.py --check-registry` (these tools) on the PR's catalog/ files, copied out of git blobs
 into a temp directory. What it leaves to a person is listed at the end: names and branding, licence doubt, GPL source, trust fields.
@@ -24,6 +27,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -48,6 +52,15 @@ TESTED_CLAIM = re.compile(r"\b(tested|verified)\s+(on|with)\b", re.I)
 RAW = re.compile(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.+)")
 HEX = re.compile(r"[0-9a-f]{7,40}")
 SHA = re.compile(r"\b[0-9a-f]{64}\b")
+IMG_MAGIC = (b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF8", b"RIFF")   # PNG, JPEG, GIF, WebP
+MAX_IMAGE = 20 << 20
+THUMB_URL = re.compile(r"https://raw\.githubusercontent\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+")   # safe to put in markup
+# Manufacturer names (and a few model marks that name one) a plugin's screenshot should not show (docs/CATALOG_REVIEW.md items 4, 10)
+BRANDS = ("Roland", "Korg", "Akai", "Moog", "Novation", "Boss", "Yamaha", "Casio", "Arturia", "Behringer", "Sequential",
+          "Oberheim", "Elektron", "Native Instruments", "Waldorf", "Nord", "Clavia", "Fender", "Steinberg", "Ensoniq",
+          "Kurzweil", "Alesis", "Teenage Engineering", "Dave Smith", "Fairlight", "Mellotron", "Hammond", "Linn",
+          "Minimoog", "Prophet", "Juno", "Jupiter", "TR-808", "TR-909", "TB-303", "SH-101", "DX7", "Fairlight", "Ableton", "Pioneer")
+BRAND_RE = re.compile(r"(?<![a-z0-9])(" + "|".join(re.escape(b.lower()) for b in sorted(set(BRANDS), key=len, reverse=True)) + r")(?![a-z0-9])")
 PASS, NOTE, CHECK, FAIL = "pass", "note", "CHECK", "FAIL"
 ICON = {PASS: "✅", NOTE: "ℹ️", CHECK: "⚠️", FAIL: "❌"}
 
@@ -263,6 +276,65 @@ def tested_rows(e, records, repo_entries):
     return rows
 
 
+# ---------------------------------------------------------------- thumbnail and OCR (the fetch and the OCR are injected in tests)
+def thumbnail_md(url):
+    """An <img> of the screenshot for the comment, or "" unless the URL is a plain raw.githubusercontent.com one (no quote,
+    space, bracket or parenthesis can reach the markup)."""
+    if not isinstance(url, str) or not THUMB_URL.fullmatch(url) or not RAW.fullmatch(url):
+        return ""
+    return '<a href="%s"><img src="%s" width="320" alt="screenshot"></a>' % (url, url)
+
+
+def brand_hits(text):
+    """Sorted manufacturer names (as in BRANDS) found as whole words in OCR text, case-insensitive."""
+    found = {m.group(1) for m in BRAND_RE.finditer((text or "").lower())}
+    return sorted(b for b in set(BRANDS) if b.lower() in found)
+
+
+def ocr_rows(data, ocr):
+    """Rows for the OCR pass over image bytes. ocr(bytes) -> text, or None when OCR is unavailable (skipped, not an error)."""
+    if data is None:
+        return [(NOTE, "screenshot OCR skipped: the image could not be downloaded here")]
+    try:
+        text = ocr(data)
+    except Exception:
+        text = None
+    if text is None:
+        return [(NOTE, "screenshot OCR skipped (tesseract not available here): read the image for manufacturer names and logos yourself")]
+    hits = brand_hits(text)
+    if hits:
+        return [(CHECK, "screenshot text mentions %s (OCR): is it another company's product or branding? (items 4, 10)" % ", ".join("`%s`" % h for h in hits))]
+    return [(PASS, "no manufacturer name found in the screenshot text (OCR, %d characters read); a logo drawn as a picture is not caught: still look" % len(text.strip()))]
+
+
+def http_fetch(url):
+    """The bytes of an image URL (at most MAX_IMAGE), or None unless it is a 200 whose bytes start like a PNG, JPEG, GIF or WebP."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "mpc-vst-catalog-precheck"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            body = r.read(MAX_IMAGE + 1)
+    except Exception:
+        return None
+    return body if len(body) <= MAX_IMAGE and body.startswith(IMG_MAGIC) else None
+
+
+def tesseract_ocr(data):
+    """The text tesseract reads from image bytes, or None when it is not installed or fails. The bytes go to a file this
+    process names in a fresh temp directory; nothing from the PR is part of the command line."""
+    exe = shutil.which("tesseract")
+    if not exe:
+        return None
+    with tempfile.TemporaryDirectory(prefix="precheck-ocr-") as d:
+        img = os.path.join(d, "shot")
+        with open(img, "wb") as f:
+            f.write(data)
+        try:
+            r = subprocess.run([exe, img, "stdout", "--psm", "11"], capture_output=True, text=True, timeout=90)
+        except Exception:
+            return None
+    return r.stdout if r.returncode == 0 else None
+
+
 # ---------------------------------------------------------------- network (injected in tests)
 def http_probe(url):
     """(status, content-type, bytes, (w, h) or None) of a URL; the body is read up to 20 MB."""
@@ -379,7 +451,7 @@ def removed_trust_rows(old, new):
              "Put it back unless removing it is the point" % (k, json.dumps(old[k]))) for k in gone]
 
 # ---------------------------------------------------------------- one entry, one PR
-def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_checks=True):
+def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_checks=True, fetch=None, ocr=None):
     """{id, name, tier, why, rows} for one added or changed registry entry."""
     tier, why = tier_of_change(old, e)
     rows = removed_trust_rows(old, e)
@@ -397,7 +469,13 @@ def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_chec
             tags = {t["name"] for t in gh.list_tags("%s/%s" % m.group(1, 2))}
         except Exception:
             tags = None
-    rows += screenshot_rows(e, tags, probe, own)
+    shot_rows = screenshot_rows(e, tags, probe, own)
+    rows += shot_rows
+    thumb = ""
+    if any(l == PASS and t.startswith("screenshot loads") for l, t in shot_rows):
+        thumb = thumbnail_md(e.get("screenshot"))
+        if fetch is not None and ocr is not None:
+            rows += ocr_rows(fetch(e["screenshot"]), ocr)
     if old is not None and tier == 1:
         rows.append((NOTE, "tier 1 update: the release is not re-checked"))
     elif release_checks:
@@ -409,7 +487,7 @@ def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_chec
     except Exception:
         records = []
     rows += tested_rows(e, records, repo_entry_count(head, e["repo"]))
-    return {"id": e["id"], "name": e.get("name", e["id"]), "tier": tier, "why": why, "rows": rows,
+    return {"id": e["id"], "name": e.get("name", e["id"]), "tier": tier, "why": why, "rows": rows, "thumb": thumb,
             "license": e.get("license", ""), "author": e.get("author", "")}
 
 
@@ -436,6 +514,8 @@ def render(results, registry_log, nonplugin):
         out += ["### `%s` (%s): tier %d, %s" % (r["id"], r["name"], r["tier"], r["why"]), "", "| | Check |", "|---|---|"]
         out += ["| %s | %s |" % (ICON[l], t.replace("|", "\\|")) for l, t in r["rows"]]
         out.append("")
+        if r.get("thumb"):
+            out += [r["thumb"], ""]
     if registry_log:
         out += ["### Registry check", "", "```", registry_log.strip()[-1500:], "```", ""]
     out += ["### For a person", ""]
@@ -481,7 +561,8 @@ def main():
             needs = old is None or tier_of_change(old, e)[0] != 1
             allowed = needs and checks < MAX_RELEASE_CHECKS
             checks += 1 if needs else 0
-            results.append(precheck_entry(e, old, gh, work, http_probe, a.head, body_hashes, release_checks=allowed))
+            results.append(precheck_entry(e, old, gh, work, http_probe, a.head, body_hashes, release_checks=allowed,
+                                             fetch=http_fetch, ocr=tesseract_ocr))
         elif path.startswith("catalog/collections/"):
             nonplugin.append("collection `%s` (a new or changed collection is a maintainer decision)" % os.path.basename(path))
         elif path.startswith("catalog/listings/") or path == "catalog/alt_os.json":
