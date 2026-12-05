@@ -1,0 +1,19 @@
+{
+  "id": "genloss",
+  "name": "GenLoss",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/GenLoss",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Generation Loss MKII-style tape machine: wow, flutter, magnetic saturation, twelve tape-model EQs, failures (drops, snags, crinkles), hiss and hum, and tape stop. A Classic mode adds resonant filters and a sample-rate reducer. Hidden options, 16 dip switches, ramping, expression, two preset slots and a circuit-bent page.",
+  "style": "lofi-tape",
+  "tags": [
+    "tape",
+    "lo-fi",
+    "saturation",
+    "vintage",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/GenLoss/v0.2.1/docs/screenshots/genloss.png"
+}
