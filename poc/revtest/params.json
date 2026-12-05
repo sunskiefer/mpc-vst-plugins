@@ -1,0 +1,5 @@
+[
+ { "key": "level", "name": "Level", "min": 0, "max": 100, "default": 0 },
+ { "key": "drive", "name": "Drive", "min": 0, "max": 100, "default": 0 },
+ { "key": "pos", "name": "Pos", "min": 0, "max": 255, "default": 0, "display": "int", "nudge_pct": 2 }
+]
