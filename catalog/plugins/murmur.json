@@ -1,0 +1,19 @@
+{
+  "id": "murmur",
+  "name": "Murmur",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Murmur",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Granular instrument. Plays one or two WAV samples as a cloud of short grains, each split into Low, Body and Air layers. Scale-locked pitch spray, 8-voice clouds, two LFOs, a mod matrix, filter, delay, reverb, touch pad. 16 built-in sources. Writes outside its folder: a WAV loaded from elsewhere is copied to Murmur Samples on the plugin's drive.",
+  "style": "experimental",
+  "tags": [
+    "granular",
+    "sampler",
+    "ambient",
+    "pads",
+    "texture"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Murmur/v0.2.0/docs/screenshots/murmur.png"
+}

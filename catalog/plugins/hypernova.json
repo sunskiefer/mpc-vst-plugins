@@ -1,0 +1,20 @@
+{
+  "id": "hypernova",
+  "name": "HyperNova",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/HyperNova",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Supernova II-style polysynth. Needs your own OS EPROM images of the original (none included) for its factory programs, and writes outside its folder: ROMs/HyperNova/banks.dat and preset files in MPC Documents/Plugin Presets. Three oscillators with virtual sync, ring mod and FM, dual filters, three envelopes, two LFOs, arpeggiator, seven effects.",
+  "style": "polysynth",
+  "tags": [
+    "virtual-analog",
+    "supernova-style",
+    "rom-import",
+    "arpeggiator",
+    "unison",
+    "fm"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/HyperNova/v0.1.6/docs/screenshots/hypernova.png"
+}

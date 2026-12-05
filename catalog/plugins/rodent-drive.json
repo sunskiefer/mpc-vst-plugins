@@ -1,0 +1,20 @@
+{
+  "id": "rodent-drive",
+  "name": "Rodent Drive",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/RodentDrive",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "RAT-style op-amp distortion. Models the gain stage with a slew- and bandwidth-limited op-amp (LM308, OP07 or TL071), four clipping options (Si, LED, Ge, none), the Filter and Volume. Extra controls: Mix for parallel distortion, Tight low cut, Sub Blend for a clean low end, Gate and Battery sag. 2x oversampled. 8 programs.",
+  "style": "distortion",
+  "tags": [
+    "distortion",
+    "fuzz",
+    "saturation",
+    "analog-modelling",
+    "pedal",
+    "drums"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/RodentDrive/v1.0.0/docs/screenshots/rodent-drive.png"
+}

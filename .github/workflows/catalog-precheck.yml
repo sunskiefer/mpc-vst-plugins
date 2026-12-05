@@ -7,7 +7,9 @@
 #   2. The PR is only fetched as git objects. tools/catalog_precheck.py reads its files with `git cat-file` (symlinks skipped),
 #      parses them as JSON, and never executes, imports or builds anything from the PR or from a downloaded release zip.
 #   3. Nothing from the PR (title, branch, body) is put into a shell command: it goes through env variables and files.
-#   4. The token only reads the repository and writes comments.
+#   4. The only extra install is tesseract-ocr from the runner's apt mirrors (no PR input in that step; it may fail, then the
+#      OCR row says it was skipped). Screenshot bytes are only handed to tesseract as a file this job names, never to a shell.
+#   5. The token only reads the repository and writes comments.
 # The report informs; this job never fails a PR, and nothing in it is an approval.
 name: Catalog pre-check
 on:
@@ -37,6 +39,9 @@ jobs:
         env:
           PR: ${{ github.event.pull_request.number }}
         run: git fetch --no-tags origin "+refs/pull/${PR}/head:refs/precheck/head"
+      - name: Install tesseract (OCR of the screenshot; optional)
+        continue-on-error: true
+        run: sudo apt-get install -y --no-install-recommends tesseract-ocr
       - name: Pre-check
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -60,4 +65,18 @@ jobs:
             gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body="@$RUNNER_TEMP/precheck.md" >/dev/null
           else
             gh api -X POST "repos/$REPO/issues/$PR/comments" -F body="@$RUNNER_TEMP/precheck.md" >/dev/null
+          fi
+      - name: Label a clean PR
+        # `precheck-clean` is a filter for the maintainer ("show me the PRs with nothing to look at"), not an approval: it is set only when
+        # the report has no findings, touches nothing but plugin entries and is not tier 3, and is removed on any later push that has some.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if grep -q "no automated findings" "$RUNNER_TEMP/precheck.md" \
+             && ! grep -q -e "Files this PR touches beyond plugin entries" -e ": tier 3," "$RUNNER_TEMP/precheck.md"; then
+            gh api -X POST "repos/$REPO/issues/$PR/labels" -f "labels[]=precheck-clean" >/dev/null
+          else
+            gh api -X DELETE "repos/$REPO/issues/$PR/labels/precheck-clean" >/dev/null 2>&1 || true
           fi
