@@ -3,11 +3,16 @@
 
   tools/catalog_pr_bot.py stale     [--repo owner/name] [--dry-run]
   tools/catalog_pr_bot.py automerge [--repo owner/name] [--dry-run]
+  tools/catalog_pr_bot.py limit     [--repo owner/name] [--dry-run]
 
 stale: a catalog PR whose reviewer asked for changes (the latest review on it is "changes requested", or it carries the
 `waiting-on-author` label) and whose author has neither pushed nor commented since gets a reminder after WARN_DAYS and is closed
 after CLOSE_DAYS, with a note that it can be reopened at any time (the review doc's 30-day rule). A PR labelled `needs-maintainer`
 is waiting on us, not the author, and is left alone.
+
+limit: a first-time author (no merged commit in this repo yet: GitHub's author_association is not MEMBER, OWNER, COLLABORATOR or
+CONTRIBUTOR) may have OPEN_PR_LIMIT catalog PRs open at once (docs/POLICY.md, "Review and merging"). Each further PR, oldest
+first, gets one note asking the author to finish the open ones. It is a note, never a close: a maintainer decides.
 
 automerge: a tier 1 entry update (docs/CATALOG_REVIEW.md "Who decides what": only light fields such as `screenshot`, `summary`,
 `tags`, `tip` of one existing entry) is merged with a merge commit, pinned to the reviewed head, when all of these hold:
@@ -37,6 +42,9 @@ WARN_DAYS, CLOSE_DAYS = 23, 30
 WARN_MARK = "<!-- catalog-stale-warning -->"
 FOOTER = "\n\n---\n_Posted by the catalog PR bot (`tools/catalog_pr_bot.py`)._"
 ENTRY = re.compile(r"catalog/plugins/[^/]+\.json")
+OPEN_PR_LIMIT = 5
+LIMIT_MARK = "<!-- catalog-pr-limit -->"
+KNOWN = {"MEMBER", "OWNER", "COLLABORATOR", "CONTRIBUTOR"}
 HOLD = {"needs-maintainer", "do-not-merge"}
 
 
@@ -134,6 +142,39 @@ def automerge_reasons(pr):
     elif pr["mergeable"] is not True:
         why.append("GitHub has not worked out mergeability yet (next run)")
     return why
+
+
+def over_limit(prs, limit=OPEN_PR_LIMIT):
+    """PR numbers beyond `limit` per first-time author, newest ones first to be flagged. prs: [{number, author, assoc, catalog,
+    draft, noted}]; counts open catalog PRs only, and skips those already noted."""
+    by = {}
+    for p in sorted(prs, key=lambda p: p["number"]):
+        if p["catalog"] and p["assoc"] not in KNOWN:
+            by.setdefault(p["author"].lower(), []).append(p)
+    return sorted(p["number"] for ps in by.values() for p in ps[limit:] if not p["noted"])
+
+
+def limit_note(author, limit=OPEN_PR_LIMIT):
+    return ("%s\nThanks for the contributions, @%s. First-time authors may have %d catalog pull requests open at once, so each "
+            "gets a proper review. Please finish or close some of your open ones (a closed PR can be reopened); this one waits "
+            "until you are under the limit. A maintainer can make an exception (docs/POLICY.md, \"Review and merging\")."
+            % (LIMIT_MARK, author, limit) + FOOTER)
+
+
+def run_limit(repo, dry):
+    prs = []
+    for p in paged("repos/%s/pulls?state=open" % repo):
+        n = p["number"]
+        files = paged("repos/%s/pulls/%d/files" % (repo, n))
+        comments = paged("repos/%s/issues/%d/comments" % (repo, n))
+        prs.append({"number": n, "author": p["user"]["login"], "assoc": p.get("author_association", "NONE"),
+                    "catalog": any(f["filename"].startswith("catalog/") for f in files),
+                    "noted": any(LIMIT_MARK in (c.get("body") or "") for c in comments)})
+    who = {p["number"]: p["author"] for p in prs}
+    for n in over_limit(prs):
+        print("limit #%d" % n)
+        if not dry:
+            gh("api", "repos/%s/issues/%d/comments" % (repo, n), "-f", "body=" + limit_note(who[n]))
 
 
 # ---------------------------------------------------------------- GitHub
@@ -257,7 +298,7 @@ def run_automerge(repo, dry):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["stale", "automerge"])
+    ap.add_argument("command", choices=["stale", "automerge", "limit"])
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"))
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
@@ -265,7 +306,7 @@ def main():
         print("--repo owner/name is needed (or GITHUB_REPOSITORY)", file=sys.stderr)
         return 2
     try:
-        (run_stale if a.command == "stale" else run_automerge)(a.repo, a.dry_run)
+        {"stale": run_stale, "automerge": run_automerge, "limit": run_limit}[a.command](a.repo, a.dry_run)
     except FileNotFoundError:
         print("Error: the gh CLI is not installed or not on PATH", file=sys.stderr)
         return 1

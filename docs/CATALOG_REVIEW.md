@@ -153,8 +153,11 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 - **Someone else's product:** an emulation of hardware still on sale, anything that runs a manufacturer's firmware, or a
   name, skin or screenshot that may carry a brand.
 - **Risky calls:** the plugin opens network sockets or runs programs, or the entry adds or changes `flags_reviewed`.
-  Only a maintainer sets `flags_reviewed`. The pre-check names any risky-call category the entry doesn't list yet, with the exact
-  field to add: set it before merging, or the nightly build opens a flag issue for it (2026-12-02).
+  Only a maintainer sets `flags_reviewed`. The pre-check names any risky-call category the entry doesn't list yet and prints the
+  exact JSON line to paste into the entry: set it before merging, or the nightly build opens a flag issue for it (2026-12-02).
+  The strings are exactly the keys of `RISKY_CALLS` in `tools/catalog_check.py` (spelled and cased as here, no others are accepted):
+  `"network"`, `"runs programs"`, `"loads code at runtime"`, `"changes the system"`. List every category the pre-check names, e.g.
+  `"flags_reviewed": ["network", "runs programs"]`. `tools/test_catalog.py` checks the pre-check's line against `catalog_check.py`.
 - **Alternative OS entries** (`catalog/alt_os.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
 - **Other sources listings** (`catalog/listings/`): always. Check that `tools/catalog_listings.py` passes, the shop page works and
@@ -195,6 +198,9 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 - **Shared failures:** if `main` fails the same way, say so, so the author isn't blamed for it (#539, #834).
 - **Rights disputes:** state the principle and how other entries met it, then give the compliant path (the user's own ROM,
   stand-in data). Don't argue about other entries (#901, #938).
+- **Many open PRs from a first-time author:** the limit is 5 open catalog PRs at once (`OPEN_PR_LIMIT` in
+  `tools/catalog_pr_bot.py`, 2026-12-05). The daily bot adds a note to each further one; review the first five, and leave the
+  rest until the author closes or finishes some. A maintainer may make an exception (a collection split across PRs, say).
 - **First-time contributors:** when the PR doesn't follow the catalog flow, give a numbered guide from release to entry
   (#402, #549).
 
