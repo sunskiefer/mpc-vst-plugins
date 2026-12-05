@@ -1,0 +1,6 @@
+{ "id": "fm1exxl", "name": "FM1EXXL", "author": "L'Cronx", "repo": "sunskiefer/FM1EXXL",
+  "kind": "instrument", "style": "groovebox", "tags": ["synth", "groovebox", "fm", "sequencer", "drums", "experimental", "multi-engine", "firmware"],
+  "license": "GPL-3.0-or-later", "asset_pattern": "FM1EXXL-[0-9]*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/lcronx",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/FM1EXXL/v0.1.5/docs/media/page_screens_main.png",
+  "summary": "Four FM-1 firmwares at once, each compiled from its author's open source and running natively (190 in the engines pack, a separate download for each generation). Their screens on the page, a page per machine with the FM-1's knobs on the Q-Links, the 14 buttons, HOLD and keys, a mixer, and a loader for firmwares and setups. MPC OS 3.x." }
