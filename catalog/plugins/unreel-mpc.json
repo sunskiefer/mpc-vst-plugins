@@ -1,0 +1,20 @@
+{
+  "id": "unreel-mpc",
+  "name": "UNREEL",
+  "author": "anthonytheinventor",
+  "repo": "anthonytheinventor/unreel-mpc",
+  "kind": "effect",
+  "style": "lofi-tape",
+  "tags": [
+    "tape",
+    "saturation",
+    "analog",
+    "hysteresis",
+    "lo-fi"
+  ],
+  "license": "GPL-3.0-or-later",
+  "summary": "A physical model of magnetic tape: hysteresis with four solvers (RK2, RK4, NR4, neural STN), playback head loss, wow and flutter with tempo sync, chew, degrade and dropouts, plus a compressor, tone, input filters and mid/side. 93 programs, 2x or 4x oversampling, turning reels and VU meters. An unofficial port of CHOW Tape Model.",
+  "screenshot": "https://raw.githubusercontent.com/anthonytheinventor/unreel-mpc/v1.0.0/docs/images/deck.png",
+  "min_os": "3.10.1",
+  "tip": "https://ko-fi.com/anthonytheinventor"
+}
