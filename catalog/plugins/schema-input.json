@@ -6,6 +6,9 @@
   "kind": "effect",
   "license": "MIT",
   "min_os": "3.10.1",
+  "flags_reviewed": [
+    "network"
+  ],
   "style": "utility",
   "tags": [
     "modulation",

@@ -353,6 +353,90 @@ def http_probe(url):
         return 0, "", 0, None
 
 
+HW_HINTS = re.compile(r"\b(eprom|firmware|rom[- ]import|user[- ]?roms?|sysex[- ]import|os images?)\b", re.I)
+ORIGINAL_SAMPLES = re.compile(r"synthesi[sz]ed|made from code|generated (by|from)|our own|my own|original (samples|recordings|audio)|"
+                              r"no (recordings|third-party)|royalty[- ]free|public domain|cc0", re.I)
+
+
+def judgement_rows(e):
+    """What used to need a person's eye on the entry itself: a licence outside the open list, an author that is not the repo
+    owner, and hardware-emulation or ROM-import wording (docs/CATALOG_REVIEW.md items 8, 12 and "Hand it to a maintainer")."""
+    rows = []
+    lic = e.get("license", "")
+    if lic and not catalog_build.is_open_license(lic):
+        if e.get("source_available"):
+            rows.append((CHECK, "licence `%s` is not on the open list; the entry is `source_available` (Restricted use badge): a maintainer "
+                         "confirms (docs/POLICY.md)" % lic))
+        else:
+            rows.append((CHECK, "licence `%s` is not on the open list and the entry is not `source_available`: a maintainer decides" % lic))
+    owner = e["repo"].split("/")[0].lower()
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
+    author = (e.get("author") or "").strip()
+    if author and norm(author) and norm(owner) and norm(author) not in norm(owner) and norm(owner) not in norm(author):
+        rows.append((CHECK, "`author` is \"%s\" but the repo owner is `%s`: confirm the name with them, it is shown publicly (item 8)" % (author, owner)))
+    text = " ".join([e.get("summary", ""), " ".join(t for t in e.get("tags", []) if isinstance(t, str))])
+    m = HW_HINTS.search(text)
+    if m:
+        rows.append((CHECK, "the summary or tags mention `%s`: a plugin that imports a manufacturer's ROM or firmware data emulates "
+                     "someone else's product, which goes to a maintainer (principle 7)" % m.group(0)))
+    return rows
+
+
+def readme_sample_note(repo):
+    """' (README: ...)' when the repo's README says the bundled audio is original, else a prompt to ask. Never raises."""
+    try:
+        req = urllib.request.Request("https://raw.githubusercontent.com/%s/HEAD/README.md" % repo, headers={"User-Agent": "mpc-vst-catalog-precheck"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            text = r.read(1 << 20).decode("utf-8", "replace")
+    except Exception:
+        return " (README not readable: ask the author where the audio comes from)"
+    for line in text.splitlines():
+        if ORIGINAL_SAMPLES.search(line):
+            return " (README: \"%s\")" % line.strip().lstrip("-* ")[:140].replace("|", "/")
+    return " (the README says nothing about their origin: ask the author to state it, item 13)"
+
+
+def fallback_release(e):
+    """(release, assets) from git and the public release page, for when the REST API is not readable (rate limit, an unattached
+    repo in a sandbox). Looks at the newest five tags only."""
+    pat = e.get("asset_pattern", catalog_build.ZIP_PATTERN)
+    other = pat.replace("armv7", "aarch64") if "armv7" in pat else pat.replace("aarch64", "armv7")
+    out = subprocess.run(["git", "ls-remote", "--tags", "--refs", "https://github.com/%s" % e["repo"]],
+                         capture_output=True, text=True, timeout=60, check=True).stdout
+    tags = [l.split("refs/tags/", 1)[1] for l in out.splitlines() if "refs/tags/" in l]
+    tags.sort(key=lambda t: [int(x) for x in re.findall(r"\d+", t)] or [0])
+    for tag in reversed(tags[-5:]):
+        url = "https://github.com/%s/releases/expanded_assets/%s" % (e["repo"], tag)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "mpc-vst-catalog-precheck"}), timeout=60) as r:
+                html = r.read(2 << 20).decode("utf-8", "replace")
+            names = sorted(set(re.findall(r'/releases/download/[^"/]+/([^"?]+\.zip)', html)))
+        except Exception:
+            names = []
+        if not names:   # the page is not readable either: guess the names from the pattern and the tag, and probe the download URLs
+            ver = re.search(r"\d+(?:\.\d+)*", tag)
+            for pt in (pat, other):
+                if ver and pt.count("*") == 1 and "[" not in pt or ver and "[0-9]*" in pt:
+                    stems = [pt.replace("[0-9]*", ver.group(0)).replace("*", ver.group(0))]
+                    if pt.startswith("*"):   # no name before the star: try the entry's name and the repo's
+                        for nm in (e.get("name", ""), e["repo"].split("/")[1]):
+                            stems.append(pt.replace("*", nm.replace(" ", "-") + "-" + ver.group(0), 1))
+                    for guess in stems:
+                        dl = "https://github.com/%s/releases/download/%s/%s" % (e["repo"], tag, guess)
+                        try:
+                            urllib.request.urlopen(urllib.request.Request(dl, method="HEAD", headers={"User-Agent": "mpc-vst-catalog-precheck"}), timeout=60)
+                            names.append(guess)
+                            break
+                        except Exception:
+                            pass
+        hit = [n for n in names if fnmatch.fnmatch(n, pat)]
+        if hit:
+            hit += [n for n in names if other != pat and fnmatch.fnmatch(n, other)]
+            return {"tag_name": tag}, [{"name": n, "size": 0, "browser_download_url":
+                                        "https://github.com/%s/releases/download/%s/%s" % (e["repo"], tag, n)} for n in hit]
+    return None, []
+
+
 def newest_release(gh, e):
     """(release, [assets]) for the newest published release with an asset matching the entry's asset_pattern."""
     pat = e.get("asset_pattern", catalog_build.ZIP_PATTERN)
@@ -372,11 +456,20 @@ def release_rows(e, gh, work, body_hashes):
     rows = []
     if e.get("distribution", "release") != "release":
         return [(NOTE, "distribution `%s`: no release zip to download (build steps are checked by a person)" % e["distribution"])]
+    via_page = False
     try:
         rel, assets = newest_release(gh, e)
     except Exception as ex:
-        return [(CHECK, "could not list the releases of `%s` (%s)" % (e["repo"], ex))]
+        try:
+            rel, assets = fallback_release(e)
+            via_page = True
+        except Exception:
+            return [(CHECK, "could not list the releases of `%s` (%s)" % (e["repo"], ex))]
+    if via_page:
+        rows.append((NOTE, "the releases API was not readable (rate limit or access): the newest tags and the public release page were used instead"))
     if not rel:
+        if via_page:
+            return rows + [(CHECK, "no release page of the newest tags has an asset matching `%s`: check by hand" % e.get("asset_pattern", catalog_build.ZIP_PATTERN))]
         sdk = [a for r in gh.list_releases(e["repo"]) for a in r.get("assets", []) if a["name"].endswith("-mpc-sdk.zip")]
         if sdk:
             return [(NOTE, "no per-build zip, but an Akai SDK zip (`%s`): the catalog converts it itself (docs/CATALOG.md)" % sdk[0]["name"])]
@@ -415,7 +508,8 @@ def release_rows(e, gh, work, body_hashes):
         else:
             rows.append((PASS, "%s %s: `catalog_check.py --catalog` OK, 0 warnings" % (label, text)))
         if scan["suspicious"]:
-            rows.append((CHECK, "%s holds files that may be ROMs or samples: %s" % (label, ", ".join("`%s`" % os.path.basename(n) for n in scan["suspicious"][:6]))))
+            rows.append((CHECK, "%s holds files that may be ROMs or samples: %s%s" % (label, ", ".join("`%s`" % os.path.basename(n) for n in scan["suspicious"][:6]),
+                                                                      readme_sample_note(e["repo"]))))
         if record and record.get("flags"):
             rows += flag_rows(e, label, record["flags"])
         if a is assets[0]:
@@ -462,6 +556,7 @@ def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_chec
         rows.append((PASS, "entry fields valid; summary %d of %d characters" % (len(e["summary"]), catalog_build.MAX_SUMMARY)))
     if any(ord(c) > 127 for c in e.get("summary", "")):
         rows.append((CHECK, "summary has non-ASCII punctuation (plain ASCII only)"))
+    rows += judgement_rows(e)
     own = {e["repo"].lower()} | {r.lower() for r in e.get("previous_repos", []) if isinstance(r, str)}
     tags = None
     m = RAW.fullmatch(e.get("screenshot", "") or "")
