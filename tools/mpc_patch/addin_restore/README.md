@@ -91,7 +91,8 @@ All files are on the persistent content drive. They survive reboots and firmware
 order of `LD_PRELOAD`, same 8 s restart). `build.sh` cross-compiles it with Zig (`python3 -m pip install ziglang==0.13.0`) for aarch64 and
 armv7 against glibc 2.31, checks that the libraries need nothing but libc, and regenerates `addin-restore-patch.sh` from
 `script.template.sh`. Tests: `build.sh test` (12 cases of the library under ASan/UBSan, on the host) and `test_script.sh` (the script's
-status, install, update of 1.1.0 and uninstall, in Docker, for both CPUs).
+status, install, update of 1.2.0 and uninstall, in Docker, for both CPUs). Since 2026-12-05 the committed script is 1.3.0 (until
+then it was still the 1.2.0 build, so no device got boot hooks from it).
 
 ## Uninstall
 

@@ -1,12 +1,12 @@
 #!/bin/sh
-# Offline test of addin-restore-patch.sh: status, install, the update of an older install (1.1.0's library) and uninstall, in a
+# Offline test of addin-restore-patch.sh: status, install, the update of an older install (1.2.0's script) and uninstall, in a
 # throwaway container (it writes /nvme and /data) with a uname shim saying aarch64, then armv7. Needs Docker.
 #   tools/mpc_patch/addin_restore/test_script.sh
 set -eu
 cd "$(dirname "$0")"
-old=$(mktemp -d)   # the published 1.1.0 script, from main: a device that has it must see "older version" and get updated
-git show origin/main:tools/mpc_patch/addin_restore/addin-restore-patch.sh > "$old/old.sh" 2>/dev/null || git show main:tools/mpc_patch/addin_restore/addin-restore-patch.sh > "$old/old.sh"
-grep -q "^VERSION=1.1.0" "$old/old.sh" || { echo "main does not have the 1.1.0 script any more: update this test"; exit 1; }
+old=$(mktemp -d)   # the 1.2.0 script the catalog pinned: a device that has it must see "older version" and get updated
+git show 81569de28c9eb9bef29be06ccce721f5f520b0dc:tools/mpc_patch/addin_restore/addin-restore-patch.sh > "$old/old.sh"
+grep -q "^VERSION=1.2.0" "$old/old.sh" || { echo "the old script is not 1.2.0"; exit 1; }
 trap 'rm -rf "$old"' EXIT
 docker run --rm -v "$PWD":/t:ro -v "$old":/old:ro gcc:12 sh -euc '
 fail() { echo "FAIL $*"; exit 1; }
@@ -27,13 +27,13 @@ for arch in aarch64 armv7l; do
   sh $S install --confirmed | grep -q "Already installed" || fail "$arch: second install"
   echo "older library" > "$D/addin_restore.so"
   sh $S status | grep -qx "STATE state=old-patch supported=1" || fail "$arch: older not seen"
-  sh $S install --confirmed | grep -q "is replaced by 1.2.0" || fail "$arch: update"
+  sh $S install --confirmed | grep -q "is replaced by 1.3.0" || fail "$arch: update"
   sh $S status | grep -qx "STATE state=patched supported=1" || fail "$arch: not patched after update"
   sh $S uninstall --confirmed | grep -qx "STATE state=stock supported=1" || fail "$arch: uninstall"
   [ ! -d "$D" ] || fail "$arch: folder left"
-  sh /old/old.sh install --confirmed >/dev/null || fail "$arch: 1.1.0 install"
-  sh $S status | grep -qx "STATE state=old-patch supported=1" || fail "$arch: 1.1.0 not seen as older"
-  sh $S install --confirmed >/dev/null && sh $S status | grep -qx "STATE state=patched supported=1" || fail "$arch: 1.1.0 not updated"
+  sh /old/old.sh install --confirmed >/dev/null || fail "$arch: 1.2.0 install"
+  sh $S status | grep -qx "STATE state=old-patch supported=1" || fail "$arch: 1.2.0 not seen as older"
+  sh $S install --confirmed >/dev/null && sh $S status | grep -qx "STATE state=patched supported=1" || fail "$arch: 1.2.0 not updated"
   grep -q "^device=Addin Restore" "$D/addin_restore.ini" || fail "$arch: ini"
   sh $S uninstall --confirmed >/dev/null
   # a Gen2 unit without NVMe (an MPC One, a Key 37) keeps its content on the loopback drive at /storage (issue #1040): it is the
@@ -46,5 +46,5 @@ for arch in aarch64 armv7l; do
   sh $S install --confirmed >/dev/null || fail "$arch: install on /storage"
   [ -f "/storage/MPC Documents/Devices/Addin Restore/addin_restore.so" ] || fail "$arch: files not under /storage"
   sh $S uninstall --confirmed >/dev/null
-  echo "ok   $arch: status, install, older install updated, uninstall, 1.1.0 updated in place, /storage as the content root"
+  echo "ok   $arch: status, install, older install updated, uninstall, 1.2.0 updated in place, /storage as the content root"
 done'
