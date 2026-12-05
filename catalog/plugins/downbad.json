@@ -1,0 +1,19 @@
+{
+  "id": "downbad",
+  "name": "DownBad",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/DownBad",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "BAD MOOD-style wet channel, always-listening micro-looper and saturator on one stepped sample-rate clock (2k to 64k). Wet: Soup, Relay, Flip. Looper: Burst, Radio, Mask. Hidden options, 16 dip switches, ramping, tap tempo, MPC-tempo sync, two preset slots and a BENT page with six circuit bends. Controls use the pedal's MIDI CC values.",
+  "style": "multi-fx",
+  "tags": [
+    "looper",
+    "reverb",
+    "delay",
+    "lofi",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/DownBad/v0.1.0/docs/screenshots/downbad.png"
+}
