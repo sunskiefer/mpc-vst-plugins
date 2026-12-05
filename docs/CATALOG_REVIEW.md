@@ -35,6 +35,14 @@ branding, licence doubt, GPL source, trust fields, opening the screenshot). It r
 approving it (`pull_request_target`; it only reads the PR as data and never runs it), so it is there before you are. It informs;
 it never approves, and a release can change after it ran, so item 9's re-check before merging stays yours.
 
+The pre-check also raises the points that used to need a person's eye on the entry: a licence off the open list (with or without
+`source_available`), an `author` that is not the repo owner (item 8), ROM/EPROM/firmware-import wording (a maintainer call), and whether the
+README says bundled audio is original (item 13). When the releases API is not readable it falls back to the newest git tags and the public
+release page. A report with no findings, touching only plugin entries, labels the PR `precheck-clean`: a filter for the queue, not an approval.
+Maintainer commands (write access, typed by a person; GitHub's filter rewrites them in a comment a bot or Claude writes): `/merge-check` (one
+PR) or `/merge-check all` (every `precheck-clean` PR) re-checks the current head; `/reply <key> [<key> ...]` posts canned text from
+`tools/catalog_reply.py` (`--list` shows the keys) and adds `waiting-on-author`.
+
 ### A. Mechanics (tier 1 and 2)
 1. **CI is green.** The `build` check runs `tools/test_catalog.py` and the registry check. A red check is the author's to
    fix; quote the failing line from the log in your comment. Locally: `python3 tools/catalog_build.py --check-registry`.
@@ -234,5 +242,5 @@ release signing or root-on-device behaviour also gets a maintainer's review befo
    only for catalog and catalog-tool changes), and a required check that never starts blocks the PR for good. Reviewers and
    the merging maintainer look at the checks that did run. The workflows that push (`catalog.yml`'s mirror jobs) push to
    other repositories, so the ruleset doesn't affect them.
-3. Labels: `catalog`, `new-entry`, `needs-maintainer`, `waiting-on-author`.
+3. Labels: `catalog`, `new-entry`, `needs-maintainer`, `waiting-on-author`, `precheck-clean` (set by the pre-check).
 4. Add people to a reviewer team after a few reviews that a maintainer has looked over.
