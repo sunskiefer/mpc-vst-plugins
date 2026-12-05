@@ -364,9 +364,10 @@ def flag_rows(e, label, flags):
     if not missing:
         return [(PASS, "%s uses risky calls (%s), all listed in the entry's `flags_reviewed`" % (label, ", ".join(cats)))]
     want = sorted(set(e.get("flags_reviewed") or []) | set(missing))
-    return [(CHECK, "%s uses risky calls (%s) in %s, not in `flags_reviewed`: a maintainer reviews them and adds "
-             "`\"flags_reviewed\": [%s]` to the entry before merging, or the nightly build opens a flag issue"
-             % (label, ", ".join(missing), files, ", ".join('\"%s\"' % c for c in want)))]
+    line = '"flags_reviewed": [%s]' % ", ".join('"%s"' % c for c in want)
+    return [(CHECK, "%s uses risky calls (%s) in %s, not in `flags_reviewed`: a maintainer reviews them and adds this line to "
+             "the entry before merging, or the nightly build opens a flag issue: `%s`"
+             % (label, ", ".join(missing), files, line))]
 
 
 def removed_trust_rows(old, new):

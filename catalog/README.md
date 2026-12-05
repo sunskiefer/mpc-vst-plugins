@@ -61,6 +61,9 @@ These are the points reviewers most often send back:
 - **Other people's material:** no ROMs, firmware, samples or other copyrighted content (such as MIDI files of real songs).
   No tools in your repo that fetch a manufacturer's ROM from an unlicensed source.
 
+One thing to know before you open several: until your first PR is merged you can have at most 5 catalog pull requests open at
+once. A bot notes any beyond that and they wait until you finish or close some (a closed PR can be reopened).
+
 ## Change your listing
 A new screenshot, a better summary, tags or a tip link: change your own entry the same way you added it, with a PR. You don't
 need a clone or a command line:

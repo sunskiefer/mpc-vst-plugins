@@ -2078,6 +2078,24 @@ class StyleMapTest(unittest.TestCase):
         self.assertNotIn("utility", labels)   # different labels per kind: left to the slug ("Utility")
 
 
+class PrBotLimitTest(unittest.TestCase):
+    def test_first_time_author_over_limit_is_noted_oldest_kept(self):
+        import catalog_pr_bot as b
+        def pr(n, a="newbie", assoc="FIRST_TIME_CONTRIBUTOR", **kw):
+            d = {"number": n, "author": a, "assoc": assoc, "catalog": True, "noted": False}
+            d.update(kw)
+            return d
+        prs = [pr(n) for n in range(1, 8)]
+        self.assertEqual(b.OPEN_PR_LIMIT, 5)
+        self.assertEqual(b.over_limit(prs), [6, 7])
+        self.assertEqual(b.over_limit(prs[:5]), [])
+        self.assertEqual(b.over_limit([pr(n, assoc="CONTRIBUTOR") for n in range(1, 9)]), [])   # not first-time
+        self.assertEqual(b.over_limit([pr(n, catalog=False) for n in range(1, 9)]), [])
+        self.assertEqual(b.over_limit([pr(6, noted=True)] + [pr(n) for n in range(1, 6)] + [pr(7)]), [7])
+        self.assertEqual(b.over_limit([pr(n, a="A" if n % 2 else "a") for n in range(1, 11)]), [6, 7, 8, 9, 10])   # logins are case-insensitive
+        self.assertIn(b.LIMIT_MARK, b.limit_note("newbie"))
+
+
 class PrBotTest(unittest.TestCase):
     def setUp(self):
         import catalog_pr_bot
@@ -4242,6 +4260,15 @@ class PrecheckTest(Base):
         self.assertIn("(loads code at runtime) in x.so", text)
         (lvl, _), = self.pc.flag_rows({"flags_reviewed": ["network", "loads code at runtime"]}, "Z.zip", f)
         self.assertEqual(lvl, self.pc.PASS)
+
+    def test_flag_row_categories_match_catalog_check_and_json_parses(self):
+        import catalog_check
+        f = {"x.so": {c: ["x"] for c in catalog_check.RISKY_CALLS}}
+        (_, text), = self.pc.flag_rows({}, "Z.zip", f)
+        line = text.split("`")[-2]
+        self.assertEqual(sorted(json.loads("{%s}" % line)["flags_reviewed"]), sorted(catalog_check.RISKY_CALLS))
+        self.assertEqual(sorted(catalog_check.RISKY_CALLS),
+                         ["changes the system", "loads code at runtime", "network", "runs programs"])
 
     def test_licence_families_and_rows(self):
         f = self.pc.license_families

@@ -69,6 +69,8 @@ Plugin Manager, the installers and `catalog.json` never carry a listing. Free cl
   validated automatically; a version that fails validation is hidden and opens an issue.
 - **Who may merge:** maintainers with write access, listed in `MAINTAINERS` (with the owners). A maintainer does not merge their
   own plugin's first entry, or their own change to the tools, without a second maintainer's review.
+- **Open PR limit:** a first-time author (no merged commit here yet) may have 5 catalog pull requests open at once. The catalog
+  PR bot notes each further one and it waits until the author is under the limit; maintainers can make an exception.
 - Tiers are *Verified* (tested on real hardware and recorded in `tested.json`; the card says which generation and whether on
   MPC OS 3.10.1), *Listed* (passed automatic checks) and *Experimental* (new or unproven; hidden by default).
 - Third-party workflow references to this repo's reusable workflows are pinned by commit; changing them is a reviewed PR.
