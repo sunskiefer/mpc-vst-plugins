@@ -1,0 +1,19 @@
+{
+  "id": "old-habits",
+  "name": "Old Habits",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/OldHabits",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "HABIT-style echo with a memory: a 3 minute buffer that always records, two play heads that scan it, and a 50 ms to 60 s echo with six modifiers. IN / OUT / FEED routing, collect, loop, ramping, 16 dip switches, two preset slots and a BENT page of circuit bends. Tested on MPC Key 61.",
+  "style": "delay",
+  "tags": [
+    "delay",
+    "echo",
+    "looper",
+    "lo-fi",
+    "tape"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/OldHabits/v0.2.0/docs/screenshots/old-habits.png"
+}
