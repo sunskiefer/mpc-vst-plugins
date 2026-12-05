@@ -6,6 +6,11 @@
   "kind": "effect",
   "license": "MIT",
   "min_os": "3.10.1",
+  "flags_reviewed": [
+    "network",
+    "runs programs",
+    "loads code at runtime"
+  ],
   "style": "utility",
   "tags": [
     "dmx",
