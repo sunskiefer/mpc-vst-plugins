@@ -1,0 +1,21 @@
+{
+  "id": "grit",
+  "name": "Grit",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Grit",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Writes recordings and edits to Grit Samples at the top of its drive, and a shared-memory file in /dev/shm or /tmp. Lo-fi sampler: a sample (16 built in, your WAVs, or audio from Grit In) through 13 vintage-sampler-style machines and 9 filter models, beside oscillator, wavetable, additive and resonator engines, into drive, crusher, lossy and vinyl.",
+  "style": "sampler-rompler",
+  "tags": [
+    "sampler",
+    "lo-fi",
+    "vintage",
+    "bitcrusher",
+    "wavetable",
+    "vinyl"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Grit/grit-v0.3.0/docs/screenshots/grit.png",
+  "asset_pattern": "Grit-[0-9]*-mpc-armv7.zip"
+}
