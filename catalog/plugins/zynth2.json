@@ -1,0 +1,6 @@
+{ "id": "zynth2", "name": "ZYNTH2", "author": "L'Cronx", "repo": "sunskiefer/ZYNTH2",
+  "kind": "instrument", "style": "groovebox", "tags": ["synth", "groovebox", "chiptune", "fm", "sequencer", "tracker", "experimental", "lxr"],
+  "license": "LicenseRef-LXR02-Open", "source_available": true, "asset_pattern": "*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/lcronx",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/ZYNTH2/v0.2.0/docs/img/panel.png",
+  "summary": "An 8-track chip synth: each track picks one of 23 voices built on 1980s computer and console sound chips (PSG, FM, wavetable, sample, 1-bit). Step sequencer, four filter models, delay, chaos, frequency shifter, mixer, presets. Its LAB page adds tracker-style instrument tables, a wave sequence and circuit bending. MPC OS 3.x only." }
