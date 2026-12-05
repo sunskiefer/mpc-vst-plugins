@@ -1,0 +1,20 @@
+{
+  "id": "bathhouse",
+  "name": "Bathhouse",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Bathhouse",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Thermae-style analog delay that pitch-shifts its repeats in steps: a modelled 4-chip bucket brigade whose clock a sequencer moves (base, interval 1, interval 2). Glide, regen harmonies, hold, slowdown, step and modulation modes, 16 dip switches, ramping, tap tempo, MPC-tempo sync, two preset slots and a circuit-bent page.",
+  "style": "delay",
+  "tags": [
+    "delay",
+    "pitch-shifter",
+    "analog",
+    "bbd",
+    "tempo-sync",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Bathhouse/v0.1.0/docs/screenshots/bathhouse.png"
+}
