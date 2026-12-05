@@ -1,0 +1,19 @@
+{
+  "id": "loopsy",
+  "name": "Loopsy",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Loopsy",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Blooper-style modifier looper. Record a loop and stack up to eight layers with instant undo and redo. NORM, ADD and SAMP modes. Twelve modifiers change the speed, pitch, length and order of the loop, two at a time. Stability adds tape wear. 16 dip switches, ramping, MPC-tempo sync and a page of circuit bends.",
+  "style": "glitch-performance",
+  "tags": [
+    "looper",
+    "tape",
+    "lo-fi",
+    "performance",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Loopsy/v0.1.0/docs/screenshots/loopsy.png"
+}

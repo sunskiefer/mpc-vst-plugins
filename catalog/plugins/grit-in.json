@@ -1,0 +1,18 @@
+{
+  "id": "grit-in",
+  "name": "Grit In",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Grit",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Writes a small shared-memory file in /dev/shm or /tmp. Companion to the Grit instrument and only useful with it: sends this track's audio to Grit, which can record it as a sample, play it through its voices or feed it into its effects chain. Level sets the send (-24 to +24 dB), Thru keeps or mutes the track, Send turns the stream on or off.",
+  "style": "utility",
+  "tags": [
+    "sampling",
+    "routing",
+    "utility"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Grit/grit-in-v0.2.0/docs/screenshots/grit-in.png",
+  "asset_pattern": "Grit-In-*-mpc-armv7.zip"
+}

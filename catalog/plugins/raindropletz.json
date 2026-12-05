@@ -1,0 +1,19 @@
+{
+  "id": "raindropletz",
+  "name": "RainDropletz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/RainDropletz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Raindrops-style hybrid delay: modulated delay, pitch-shifted delay (-12 to +12 semitones) and delay with reverb, 50 ms to 1 s. Repeats past 700 ms turn lo-fi. Tap tempo with divider, two feedback stages, true stereo, tails, eight dip switches and a BENT page of circuit bends that leave the stock sound unchanged when off.",
+  "style": "delay",
+  "tags": [
+    "delay",
+    "reverb",
+    "pitch-shifter",
+    "lo-fi",
+    "pedal"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/RainDropletz/v0.1.0/docs/screenshots/raindropletz.png"
+}
