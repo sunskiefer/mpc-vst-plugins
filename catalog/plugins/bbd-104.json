@@ -1,0 +1,19 @@
+{
+  "id": "bbd-104",
+  "name": "BBD-104 Analog Delay",
+  "author": "sd88me",
+  "repo": "sd88me/mpc-vst-pedalrack",
+  "kind": "effect",
+  "style": "delay",
+  "tags": [
+    "analog",
+    "bucket-brigade",
+    "bbd",
+    "tempo-sync"
+  ],
+  "license": "AGPL-3.0-only",
+  "summary": "A circuit-modelled bucket-brigade analog delay: two 8192-stage chips, compander, LFO, tap tempo, tempo sync and spillover. 40-800 ms, 20 factory presets.",
+  "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-pedalrack/324468ee2e5720b4d634d086d9a30be3034f1621/docs/screenshots/bbd104.png",
+  "asset_pattern": "BBD-104-Analog-Delay-*-mpc-armv7.zip",
+  "collection": "analog-pedal-series"
+}
