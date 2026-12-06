@@ -15,7 +15,7 @@
   ],
   "license": "MIT",
   "summary": "CHIMERA's physical-model voice: a simulated airway (lungs, vocal folds, throat, mouth and nose) that sings your lyrics, speaks your lines and beatboxes, with no samples. Four bodies, typed words, a 16-step beat from the pads, and a head drawn live in 2D or 3D. An unofficial port of Jameson Hodge's CHIMERA, optimized for Gen 1 and Gen 2 MPCs.",
-  "screenshot": "https://raw.githubusercontent.com/anthonytheinventor/chimera-mpc/72b3d2c167ad62d54e36746eb2af74494f50b8dd/docs/images/sing-3d.png",
+  "screenshot": "https://raw.githubusercontent.com/anthonytheinventor/chimera-mpc/6c0e2ed38faadcf2428505292dde5d72bd99bc7a/docs/images/sing.png",
   "min_os": "3.10.1",
   "tip": "https://ko-fi.com/anthonytheinventor"
 }
