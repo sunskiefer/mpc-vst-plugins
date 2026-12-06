@@ -1,0 +1,19 @@
+{
+  "id": "ts808",
+  "name": "Overdrive TS808",
+  "author": "sd88me",
+  "repo": "sd88me/mpc-vst-pedalrack",
+  "kind": "effect",
+  "style": "distortion",
+  "tags": [
+    "analog",
+    "tube-screamer",
+    "overdrive",
+    "guitar-pedal"
+  ],
+  "license": "AGPL-3.0-only",
+  "summary": "Modelled on the Ibanez TS808 Tube Screamer. The 1979 circuit solved from a traced schematic (input follower, JRC4558 drive stage with diode pair, tone stage), within 0.1 dB of a circuit simulation. Drive, tone and level on one page; 14 factory presets, plus your own with + SAVE and - DELETE.",
+  "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-pedalrack/1d978fb5262c959446c3b8504883c9128a2cd3b6/pedals/ts808/docs/skin-preview/1_pedal.png",
+  "asset_pattern": "Overdrive-TS808-*-mpc-armv7.zip",
+  "collection": "analog-pedal-series"
+}

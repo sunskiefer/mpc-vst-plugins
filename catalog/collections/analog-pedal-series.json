@@ -3,5 +3,5 @@
   "title": "Analog Pedal Series",
   "author": "sd88me",
   "repo": "sd88me/mpc-vst-pedalrack",
-  "summary": "All time classic, circuit-modelled analog effects pedals from your favourite Dr. Bob and others: analog delay, ladder lowpass filter, phaser, resonant filter array, sync oscillator and chorus/flanger. Modelled part by part from the schematics, with Q-Links, tempo sync on the clocked and LFO effects, and factory and user presets."
+  "summary": "Classic analog effects pedals from your favourite Dr. Bob and others: analog delay, ladder lowpass filter, phaser, resonant filter array, sync oscillator, chorus/flanger, overdrive and two distortions. Modelled part by part from the schematics, with Q-Links, tempo sync on the clocked and LFO effects, and factory and user presets."
 }

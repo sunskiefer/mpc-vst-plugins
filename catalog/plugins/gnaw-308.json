@@ -1,0 +1,19 @@
+{
+  "id": "gnaw-308",
+  "name": "Distortion GNAW-308",
+  "author": "sd88me",
+  "repo": "sd88me/mpc-vst-pedalrack",
+  "kind": "effect",
+  "style": "distortion",
+  "tags": [
+    "analog",
+    "rat",
+    "fuzz",
+    "guitar-pedal"
+  ],
+  "license": "AGPL-3.0-only",
+  "summary": "Modelled on the ProCo RAT. The whole 1984 circuit (LM308 op amp, clipping diodes, filter network, JFET output buffer) solved sample by sample. Distortion, filter and volume on one page; factory presets, plus your own with + SAVE and - DELETE.",
+  "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-pedalrack/1d978fb5262c959446c3b8504883c9128a2cd3b6/pedals/rodent308/docs/skin-preview/1_pedal.png",
+  "asset_pattern": "Distortion-GNAW-308-*-mpc-armv7.zip",
+  "collection": "analog-pedal-series"
+}
