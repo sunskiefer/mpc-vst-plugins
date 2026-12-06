@@ -366,6 +366,9 @@ def check_build_yourself(e):
             p.append("build.docs_url must be an https:// link (\"{tag}\" in it becomes the shown version's git tag)")
         if "needs" in b and not (isinstance(b["needs"], list) and all(_nonempty_str(n) for n in b["needs"])):
             p.append("build.needs must be a list of strings")
+        if "builds" in b and not (isinstance(b["builds"], list) and b["builds"] and len(set(b["builds"])) == len(b["builds"])
+                                  and all(x in ("armv7", "aarch64") for x in b["builds"])):
+            p.append("build.builds must be a non-empty list of \"armv7\" and/or \"aarch64\" (the builds the script makes), no repeats")
     comps = e.get("components")
     if comps is not None:
         if not (isinstance(comps, list) and comps):
@@ -786,6 +789,7 @@ def tag_versions(e, src, yanked, tested, keep, problems):
     if not semver:
         problems.append({"id": e["id"], "tag": None, "error": "no vX.Y.Z tag found: tag a release to be listed"})
         return []
+    builds = e["build"].get("builds") or ["armv7"]   # what the script makes; omitted = a Gen1 (armv7) build only
     versions = []
     ordered = sorted(semver, key=lambda kt: kt[0], reverse=True)[:keep]
     for i, (key, t) in enumerate(ordered):
@@ -810,6 +814,10 @@ def tag_versions(e, src, yanked, tested, keep, problems):
             "warnings": [] if has_license else ["no LICENSE file at the root of this tag"],
             "tested": [{k: x.get(k, "") for k in ("device", "firmware", "date")} for x in tested if str(x["version"]).lstrip("v") == version],
         })
+        if "aarch64" in builds:   # as for a release zip: a Gen2 test counts only on a version with an aarch64 build
+            versions[-1]["gen2"] = True
+            if "armv7" not in builds:
+                versions[-1]["gen2_only"] = True
     return versions
 
 

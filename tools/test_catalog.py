@@ -2559,9 +2559,36 @@ class BuildYourselfTest(Base):
             "bad component uid": self.entry(components=[{"id": "a", "name": "x", "kind": "instrument", "uid": "toolong"}]),
             "duplicate component": self.entry(components=[{"id": "a", "name": "x", "kind": "instrument"}, {"id": "a", "name": "y", "kind": "effect"}]),
             "unknown distribution": self.entry(distribution="download"),
+            "builds not a list": self.entry(build=dict(BY_ENTRY["build"], builds="aarch64")),
+            "builds empty": self.entry(build=dict(BY_ENTRY["build"], builds=[])),
+            "builds unknown arch": self.entry(build=dict(BY_ENTRY["build"], builds=["armv7", "x86"])),
+            "builds repeated": self.entry(build=dict(BY_ENTRY["build"], builds=["armv7", "armv7"])),
         }
         for why, e in bad.items():
             self.assertTrue(catalog_build.check_entry(e, "x/fw-synth.json"), why)
+
+    def test_builds_decide_whether_a_gen2_test_counts(self):
+        gh = FakeTags(tags={"acme/fw-synth": ["v1.0.0"]},
+                      files={("acme/fw-synth", "v1.0.0", "release/build.sh"), ("acme/fw-synth", "v1.0.0", "LICENSE")},
+                      tested={"acme/fw-synth": [{"version": "1.0.0", "device": "MPC Live III (Gen2)", "firmware": "3.10.1", "date": "2026-11-22"}]})
+        def run(**build):
+            e = self.entry(build=dict(BY_ENTRY["build"], **build))
+            self.assertEqual(catalog_build.check_entry(e, "x/fw-synth.json"), [])
+            cat, _ = catalog_build.build([e], gh, os.path.join(self.tmp, "c"), set())
+            return cat["plugins"][0]
+        p = run()   # no builds: Gen1 only, as before; the Gen2 test does not count
+        self.assertNotIn("gen2", p["versions"][0])
+        self.assertEqual((p["tier"], p["verified_on"]), ("listed", []))
+        self.assertIn("tested", p["bar_missing"])
+        p = run(builds=["armv7", "aarch64"])
+        self.assertTrue(p["versions"][0]["gen2"])
+        self.assertNotIn("gen2_only", p["versions"][0])
+        self.assertEqual((p["tier"], p["verified_on"]), ("verified", ["gen2"]))
+        self.assertNotIn("tested-gen2", p["bar_missing"])
+        self.assertIn("tested", p["bar_missing"])   # the bar still asks for the generation not yet tested
+        p = run(builds=["aarch64"])
+        self.assertTrue(p["versions"][0]["gen2"] and p["versions"][0]["gen2_only"])
+        self.assertEqual(p["verified_on"], ["gen2"])
 
     def test_release_entries_cannot_carry_build_fields(self):
         e = dict(BuildTest.ENTRY, requires_user_files=BY_ENTRY["requires_user_files"])

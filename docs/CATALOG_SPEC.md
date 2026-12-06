@@ -136,6 +136,7 @@ fields below are additive and `distribution` defaults to `"release"`, so existin
 | `license` | an open SPDX id from the list in `tools/catalog_build.py`; `source_available` is rejected |
 | `requires_user_files` | required, non-empty: `{name, description}` each |
 | `build.command` | required; shown verbatim and must contain `build.script` |
+| `build.builds` | optional: the builds the script makes, `["armv7"]` (default), `["armv7", "aarch64"]` or `["aarch64"]`. `aarch64` sets `gen2` on every listed version (`gen2_only` when `armv7` is absent), so a Gen2 `tested.json` entry counts and the bar asks for the generation still missing; without it only Gen1 tests count |
 | `build.script` | required; a path inside the repo (no leading `/`, no `..`); a tag without it is not listed |
 | `build.docs_url` | required, `https://`; `{tag}` is replaced by the shown version's tag (`HEAD` if none) |
 | `build.needs` | optional list of strings (tools the build needs) |
