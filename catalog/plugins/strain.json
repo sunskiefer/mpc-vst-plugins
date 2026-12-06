@@ -1,0 +1,19 @@
+{
+  "id": "strain",
+  "name": "Strain",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Strain",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Paulstretch-style time-stretch sample instrument. Loads a WAV from any MPC drive and stretches it 1x to 1000x (FFT 1K to 64K, five windows), played from the keys with up to 8 voices. Spectral stages: harmonics, tonal/noise, octave and ratio mixers, spread, compressor, pitch and frequency shift, binaural beats, filters. Factory samples included.",
+  "style": "experimental",
+  "tags": [
+    "time-stretch",
+    "spectral",
+    "sampler",
+    "ambient",
+    "drone"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Strain/v0.3.3/docs/screenshots/strain.png"
+}

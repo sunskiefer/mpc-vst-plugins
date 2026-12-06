@@ -1,0 +1,19 @@
+{
+  "id": "found-lost",
+  "name": "Found & Lost",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/FoundAndLost",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Lost + Found-style two-channel multi-effect with twelve modes. Left: reverb, pitch or phaser and spectral warp. Right: tape or granular delay, sub-octave synth or pipe resonators, chorus or tape wobble. Series or parallel routing, bus compressor, hidden options, 16 dip switches, ramping, preset slots and a circuit-bend page.",
+  "style": "multi-fx",
+  "tags": [
+    "reverb",
+    "delay",
+    "pitch",
+    "granular",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/FoundAndLost/v0.1.0/docs/screenshots/found-lost.png"
+}

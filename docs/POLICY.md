@@ -23,7 +23,7 @@ listed as links, under "Other sources" below.
   for open source. This is what the catalog already does (`tools/catalog_build.py`, `catalog/README.md`; the JV-880's MAME
   licence is the example); an earlier draft of this file said `source_available` was not accepted, which did not match.
   Build-yourself entries still need a true open licence. A restricted licence gives the author a basis to object to resale;
-  it does not prevent it. **DECIDE:** adopt this wording (suggested: yes).
+  it does not prevent it. Decided 2026-09-29.
 - **No closed binaries and no copyrighted ROMs or firmware.** A plugin that needs the user's own ROMs says so (`user_files`) and
   ships none; a port that needs the user's own firmware to build lists as *build-yourself*: source and a build command, no download.
 - **No other company's branding** in skins, screenshots or plugin names: no manufacturer names, logos or wordmarks, no
@@ -69,6 +69,8 @@ Plugin Manager, the installers and `catalog.json` never carry a listing. Free cl
   validated automatically; a version that fails validation is hidden and opens an issue.
 - **Who may merge:** maintainers with write access, listed in `MAINTAINERS` (with the owners). A maintainer does not merge their
   own plugin's first entry, or their own change to the tools, without a second maintainer's review.
+- **Open PR limit:** a first-time author (no merged commit here yet) may have 5 catalog pull requests open at once. The catalog
+  PR bot notes each further one and it waits until the author is under the limit; maintainers can make an exception.
 - Tiers are *Verified* (tested on real hardware and recorded in `tested.json`; the card says which generation and whether on
   MPC OS 3.10.1), *Listed* (passed automatic checks) and *Experimental* (new or unproven; hidden by default).
 - Third-party workflow references to this repo's reusable workflows are pinned by commit; changing them is a reviewed PR.
