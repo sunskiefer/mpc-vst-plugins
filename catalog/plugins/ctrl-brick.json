@@ -3,4 +3,4 @@
   "license": "AGPL-3.0-only",
   "summary": "Maximum loudness. Zero unwanted distortion. CTRL Brick pushes your sound to the limit while preserving its clarity and character.",
   "asset_pattern": "CTRL-Brick-[0-9]*-mpc-armv7.zip",
-  "screenshot": "https://raw.githubusercontent.com/tonyalonsotech/CTRL-Brick/v1.1.0/docs/preview.png" }
+  "screenshot": "https://raw.githubusercontent.com/tonyalonsotech/CTRL-Brick/v1.2.0/docs/preview.png" }
