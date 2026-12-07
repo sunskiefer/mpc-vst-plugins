@@ -3303,4 +3303,32 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
   **Correction, 2026-12-03:** the first advice here, to leave `nudge_pct` out of a short range, was wrong for a port that needs
   every value reachable with both the Q-Links and the wheel: a data wheel click is about 2.55 counts on 0-255, so without
   `nudge_pct` six clicks settle on 3 each and `test_port.sh` fails (Griddler's own run, offline). So on a short range the drift
-  stays a known limitation of this PR; a fix is in progress on `claude/nudge-gesture` (offline only) and #1360.
+  stays a known limitation of #1287; fixed by the 2026-12-03 and 2026-12-05 entries below (#1360).
+  (Superseded 2026-12-05: leaving it out also lets the wheel skip counts, 2.55 a click; see "nudge_pct on a 0-255 range" below.)
+
+## 2026-12-03: nudge_pct during a slow sweep (#1287 follow-up, offline only)
+
+On a 0-255 param with `nudge_pct`, MPC's own value moves 1/128 of the range an event (about 2 counts) and the plugin one step, so MPC runs ahead.
+`|pos - cur|` passed `tickmax` after a few events and the next one landed outright as a jump (Griddler, MPC One 3.10.1). `set_param_now` now keeps when
+the host's last position arrived (`last_pos_ms`): within `NUDGE_GESTURE_MS` (300) of the previous event, once MPC is `tickmax` or more ahead, an event
+is a tick by how far MPC moved since the previous one (`pos - last_pos`), in that direction, and still one step from the plugin's value. Closer than
+`tickmax` the rule is unchanged (direction of `pos - cur`: MPC that sends the read-back plus a delta, which `steptest` models, has the wrong sign in
+`pos - last_pos`). Nothing resets `last_pos` but time: a mid-turn report from `rev_scan` may or may not be taken by MPC, and either way works.
+`poc/revtest` models the running value: 30 events of +1.99 move 30 steps (the old wrapper: 60, with six oversized steps), a reversal goes down one
+step an event, a turn after idle starts from the plugin's value, a value clamped at the top does not move it down. Not run on a device.
+
+## 2026-12-05: nudge_pct on a 0-255 range: a Q-Link event moves 2 counts, a wheel click 1 (#1360)
+
+Device-tested on an MPC One, MPC OS 3.10.1, Griddler 1.1.0 test builds, 2026-12-04/05 (MAP X/Y, 0-255, `"display": "int"`, `"nudge_pct": 3`). A device log
+(`pos`, `cur`, `last_pos` per event) showed that a Q-Link advances MPC's value by exactly 1/128 of the range per event (1.992 counts on 0-255), while a data
+wheel click does not: it repeats the same value or steps 2.55 counts (155.55, 155.55, 155.55, 158.10, 158.10, 160.65). Leaving `nudge_pct` out lets the wheel skip counts
+(2-3 at a time, which matters on a 25-node map that is interpolated between neighbours); keeping it makes both one step, and MPC then runs ahead during a sweep.
+The wrapper now tells the two apart: an event whose MPC value moved 1/128 of the range since the previous one (within 2%) is a Q-Link, and two in a row
+make a run; from the second one on, a Q-Link event moves `round(span / 128)` counts (2 on 0-255), the first of a run and every wheel click one. A wheel click
+can land on that step by chance (about 2 from the previous value), which is why two in a row are needed. The 2-count step applies only to spans of 256 or less,
+so a long bank list (up to 998) stays at one entry per event. `poc/revtest` and `tools/host_test.c` model MPC's running value on a 0-255 range: 30 events of
++1.99 move 1 + 1 + 28 x 2 = 58 steps, none bigger than two; a reversal steps down the same way; six wheel clicks of 2.55 counts move six; a long list stays
+one step per event. Device-verified for the Q-Link and wheel counts (build 32: Q-Link smooth at 2 counts, wheel exactly 1 per click, touch drag works); the
+knob still jiggles slightly on a Q-Link, because MPC keeps its own running value on whole-number params and re-reads the plugin's only at idle. On an option list
+MPC adopts the plugin's read-back (no jiggle), but a 256-entry list stepped 2-3 on the wheel and the nudge there jumped every ~7 Q-Link events on a device,
+so it was not taken further.
