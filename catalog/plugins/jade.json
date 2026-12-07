@@ -1,0 +1,5 @@
+{ "id": "jade", "name": "Jade", "author": "sd88me", "repo": "sd88me/mpc-vst-jade",
+  "kind": "instrument", "style": "sampler-rompler", "tags": ["emulation", "roland", "rompler", "vintage", "user-roms"], "license": "GPL-3.0-only",
+  "summary": "The Usual Suspects' Jade (gearmulator), an emulation of the Roland JD-990, with a touchscreen skin, patch and bank browser, expansion board support, macros and envelope graphs. You need your own JD-990 ROMs. Tried on a Gen2 MPC Live III as a beta; the Gen1 and Force build is untested and may be too slow.",
+  "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-jade/v0.1.0/docs/screenshots/tone.png",
+  "tip": "https://ko-fi.com/sd88me" }
