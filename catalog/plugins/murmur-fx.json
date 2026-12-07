@@ -5,7 +5,7 @@
   "repo": "GreasyCratez/MurmurFX",
   "kind": "effect",
   "license": "MIT",
-  "summary": "Live granular effect. Keeps the last 10 seconds of the input and plays grains from it: position, size, density, spray, scale-locked pitch spray, reverse, freeze and scan, feedback, tempo sync and duck, then filter, delay and reverb. The history is a touch pad with a ribbon and a bow mode. Has an MPC Sample Knob FX mapping.",
+  "summary": "Live granular effect. Keeps the last 10 seconds of the input and plays grains from it: position, size, density, spray, scale-locked pitch spray, reverse, freeze and scan, feedback, tempo sync and duck, then filter, delay and reverb. A touch strip reaches back in time (or plays a picked target), plus a cloud pad. Has an MPC Sample Knob FX mapping.",
   "style": "granular",
   "tags": [
     "granular",
@@ -15,5 +15,5 @@
     "ambient"
   ],
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/MurmurFX/v0.2.0/docs/screenshots/murmur-fx.png"
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/MurmurFX/v0.3.1/docs/screenshots/murmur-fx.png"
 }
