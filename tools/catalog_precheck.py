@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import catalog_build  # noqa: E402
 import catalog_check  # noqa: E402
+import tag_map  # noqa: E402
 
 MARK = "<!-- catalog-precheck -->"
 LIGHT = {"style", "tags", "summary", "screenshot", "tip"}   # fields a tier 1 update may change
@@ -546,6 +547,56 @@ def removed_trust_rows(old, new):
              "Put it back unless removing it is the point" % (k, json.dumps(old[k]))) for k in gone]
 
 # ---------------------------------------------------------------- one entry, one PR
+_TAG_COUNTS = {}
+
+
+def tag_rows(e):
+    """A hint, never a failure: tags from catalog/tags.json that the name or summary mentions and the entry does not carry, and the
+    group each of its own tags is in, so the author and the reviewer can see at a glance whether the tags describe the plugin."""
+    vocab = tag_map.load_vocab()
+    if not vocab.get("groups"):
+        return []
+    if not _TAG_COUNTS:
+        _TAG_COUNTS.update(tag_map.counts_of(vocab))
+    label = {t: g["label"] for g in vocab["groups"] for t in g["tags"]}
+    rows = []
+    have = [t for t in e.get("tags", []) if isinstance(t, str)]
+    if have:
+        rows.append((NOTE, "tags: %s" % ", ".join("`%s` (%s)" % (t, label.get(t, "not in catalog/tags.json")) for t in have)))
+    sug = tag_map.suggest(e, vocab, _TAG_COUNTS, limit=catalog_build.MAX_TAGS)
+    if sug:
+        rows.append((NOTE, "the summary mentions tags it does not carry, worth adding if they describe it: %s" % ", ".join("`%s`" % t for t in sug[:6])))
+    return rows
+
+
+def vocab_change(old_text, new_text):
+    """What a PR changes in the tag vocabulary, for the reviewer: new tags with their group, removed tags, new aliases."""
+    def load(t):
+        try:
+            d = json.loads(t or "{}")
+            return {x: g.get("label", g.get("id")) for g in d.get("groups", []) for x in g.get("tags", [])}, d.get("aliases", {})
+        except (ValueError, AttributeError):
+            return None, None
+    (ot, oa), (nt, na) = load(old_text), load(new_text)
+    if nt is None:
+        return "not valid JSON"
+    ot, oa = ot or {}, oa or {}
+    bits = []
+    add = sorted(set(nt) - set(ot))
+    if add:
+        bits.append("adds %s" % ", ".join("`%s` (%s)" % (t, nt[t]) for t in add))
+    gone = sorted(set(ot) - set(nt))
+    if gone:
+        bits.append("removes %s" % ", ".join("`%s`" % t for t in gone))
+    moved = sorted(t for t in set(ot) & set(nt) if ot[t] != nt[t])
+    if moved:
+        bits.append("moves %s" % ", ".join("`%s` to %s" % (t, nt[t]) for t in moved))
+    al = sorted(k for k in na if oa.get(k) != na[k])
+    if al:
+        bits.append("aliases %s" % ", ".join("`%s` -> `%s`" % (k, na[k]) for k in al))
+    return ("; ".join(bits) or "no tag change") + " (check a new tag isn't a spelling of one already there)"
+
+
 def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_checks=True, fetch=None, ocr=None):
     """{id, name, tier, why, rows} for one added or changed registry entry."""
     tier, why = tier_of_change(old, e)
@@ -557,6 +608,7 @@ def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_chec
     if any(ord(c) > 127 for c in e.get("summary", "")):
         rows.append((CHECK, "summary has non-ASCII punctuation (plain ASCII only)"))
     rows += judgement_rows(e)
+    rows += tag_rows(e)
     own = {e["repo"].lower()} | {r.lower() for r in e.get("previous_repos", []) if isinstance(r, str)}
     tags = None
     m = RAW.fullmatch(e.get("screenshot", "") or "")
@@ -663,6 +715,8 @@ def main():
             nonplugin.append("collection `%s` (a new or changed collection is a maintainer decision)" % os.path.basename(path))
         elif path.startswith("catalog/listings/") or path == "catalog/alt_os.json":
             nonplugin.append("`%s` (Other sources and Alt OS entries always go to a maintainer)" % path)
+        elif path == "catalog/tags.json":
+            nonplugin.append("`catalog/tags.json`: %s" % vocab_change(read_blob(a.base, path), read_blob(a.head, path)))
         elif os.path.basename(path) in TRUST_FILES and path.startswith("catalog/"):
             nonplugin.append("trust file `%s` (maintainers only)" % path)
         elif path.startswith("catalog/"):

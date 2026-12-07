@@ -66,8 +66,8 @@ offline: unit tests; no client reads it yet. Nothing versioned.
 maintainer adds a line when merging a new entry (not the contributor, so PRs don't conflict on one file); an entry without a line uses
 the date of its oldest release. Backfilled 2026-10-24 from the first commit that added each registry file.
 
-Length limits (checked by `tools/catalog_build.py`): `summary` at most 350 characters and `tags` at most 8, so cards and the page stay
-readable. Put the full feature list in the repo README. Maintainers may edit a summary or tags for length and consistency, but do not
+Length limits (checked by `tools/catalog_build.py`): `summary` at most 350 characters and `tags` 2 to 8 (since 2026-12-07; see "Tag
+vocabulary"), so cards and the page stay readable. Put the full feature list in the repo README. Maintainers may edit a summary or tags for length and consistency, but do not
 change claims about testing or safety without the author.
 
 ### Collections (2026-11-02; live 2026-11-02 (catalog build #770, checked on the published catalog.json, feed.xml and page))
@@ -298,7 +298,32 @@ free-form styles, half of them on one or two entries. `catalog/styles.json` hold
 the list for the entry's kind (MIDI means an instrument with `role: "midi"`). All 319 entries were moved over with `tools/style_map.py
 --apply` (old style, else tags, else a short reviewed override list; `--summary` gives the counts: instruments Polysynth 25, Drum
 machine 21, Sampler & rompler 17, Macro & hybrid 16, Mono & bass 14, Wavetable 14, ...). The site shows the labels. A new style is a
-PR to `styles.json`.
+PR to `styles.json`. Since 2026-12-07 `style` is required (one entry, HEADDRUMZ KNOCK, had none and got `dynamics`).
+
+### Tag vocabulary (2026-12-07, offline: unit tests, the registry check and the site browser tests)
+At 466 entries and 58 listings the tags had drifted: 637 distinct tags, 361 of them on one entry, spelling variants that split one
+filter in two or three (`lo-fi`/`lofi`, `physical-modelling`/`physical-modeling`, `poly`/`polyphonic`/`polysynth`,
+`analog-modelling`/`analog-modelled`/`analog-model`), tags that repeat what the catalog already knows (`synth` on 39, `midi` on MIDI
+plugins, `gen2`, `collection`, a reverb tagged `reverb`), and 70 entries and listings with 0 or 1 tag. A tag chip only helps if every
+plugin it should find carries it.
+- **`catalog/tags.json`**: every allowed tag, in groups with labels (Type & technique, Sounds like, Character, Features, Inspired by,
+  Built on, Genre & scene); `aliases` (a variant and the tag to use instead); `retired` (tags that repeat the kind, the device generation
+  or the collection, never valid). 538 tags after the cleanup.
+- **Rules** (`catalog_build.tag_problems`, used by `check_entry` for registry entries and by `catalog_listings.py` for listings): a tag
+  must be in a group; an alias is refused with the tag to use; a retired tag, or one equal to the entry's own kind, style or MIDI role, is
+  refused; no repeats; at most 8; a registry entry needs `style` and 2 to 8 tags (a listing has no minimum). An unknown tag's error names
+  the closest tags; a new tag is added to its group in the same PR.
+- **`tools/tag_map.py`**: applies `aliases` and drops retired and own-kind/style tags (`--apply`), prints what would change (default)
+  or the counts (`--summary`), and rewrites `tags.json` with the tags in use (`--write-vocab`). Run on 2026-12-07: 323 files changed; the
+  70 thin entries and listings got tags by hand from their summaries. `suggest()` lists vocabulary tags (and aliases) the name or summary
+  mentions and the entry lacks, only tags 2+ entries carry, minus words that mislead in summaries ("Akai MPC", "MPC pads", "port").
+- **PR check**: `catalog_precheck.py` adds two notes per entry, its tags with their groups and the suggested ones (never a failure).
+- **Site** (`index.template.html`, `catalog_site.py` `tag_groups()`, which puts the groups and aliases in the page): the tag chips show the
+  10 most used as before; "+N more" now lists every tag under its group's label. A tag filter also matches the style of the same name, so
+  `#tags=reverb` finds the Reverb-style plugins (which no longer carry the tag) and the multi-effects tagged `reverb`. Search splits on
+  spaces and needs every word somewhere (name, developer, style and its label, tags, summary, collection title) in any order; a hyphenated
+  word is one phrase (`lo-fi`), and a word that is an alias also matches its tag (`lofi`, `echo`, `warmth`). Under Recommended a search
+  lists the best match first: a word in the name, then in the tags or style, then anywhere. The card's style tag shows its label.
 
 ### Reuse by other lists and tools (2026-11-23, no code change)
 `catalog.json` is public and other projects read it: plugin managers, mirrors, community lists, some nightly. One in the wild (checked
@@ -394,7 +419,7 @@ here first and move to its own repo (recommended, for community ownership) once 
 
 ### Phase 3: The website
 - [x] `tools/catalog_site.py` generates the site from `catalog.json`; `catalog.yml` deploys with Pages on main (2026-09-29; checked in headless Chromium; Pages deploy live at https://sd88me.github.io/mpc-vst-plugins/).
-- [x] List with search, filters (kind, style, developer, tags, MPC OS 2.x / 3.x, Gen1/Gen2, tier, beta; the License and Distribution filters were removed 2026-11-05, and old links that carry `lic=` or `dist=` still load and ignore them; pick several tags, or click a tag on a card, and a plugin must carry all of them: `tags=a,b` in the URL hash) and sorting (updated, newest in catalog, downloads, name, developer, kind), state kept in the URL hash; plugin page with history, install steps, checksum, source link.
+- [x] List with search (every word, aliases and best match first since 2026-12-07; see "Tag vocabulary"), filters (kind, style, developer, tags, MPC OS 2.x / 3.x, Gen1/Gen2, tier, beta; the License and Distribution filters were removed 2026-11-05, and old links that carry `lic=` or `dist=` still load and ignore them; pick several tags, or click a tag on a card, and a plugin must carry all of them: `tags=a,b` in the URL hash) and sorting (updated, newest in catalog, downloads, name, developer, kind), state kept in the URL hash; plugin page with history, install steps, checksum, source link.
 - [x] Guide pages Install, Build and Workflow (Add yours was merged into Workflow on 2026-10-09; add.html redirects) (2026-09-29): Markdown in `catalog/pages/*.md`, rendered by `tools/catalog_site.py`
 - [x] Guide pages: FAQ page; images in pages (`![alt](img/x.png)` on its own line, files in `catalog/pages/img/`, copied to the site; only `img/` or https) (2026-11-02). Cards show "Needs your own ROM" and a Your files row from a release's required `user_files` (labels without "(optional)"), and an Install row pointing to the Plugin Manager.
 - [x] Install page guide (2026-11-03, offline + headless Chrome): a `::: guide` line becomes a "Find your steps" box filled by `tools/catalog_site/guide.js` (model, then MPC OS version, then the steps with the right Gen1/Gen2 zip, or the desktop installer link when the app is needed). The full page text stays below it; a test checks that every link the guide gives exists on the page. A `::: folds` line makes every later `##` section a collapsed fold (the Install page starts with only the guide and section titles open).

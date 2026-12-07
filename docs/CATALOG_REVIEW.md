@@ -125,7 +125,11 @@ PR) or `/merge-check all` (every `precheck-clean` PR) re-checks the current head
     `id` nor the `name` may take another author's plugin. A second port of the same plugin gets a distinct name and `id`
     (e.g. "OB-Xd by 3dthc"), or the existing author agrees to hand over their entry (#448, #453, #463). The `name` doesn't
     include "OpenMPC", because that reads as published by this project (#845).
-11. **`kind`, `style`, `tags`** match what the plugin is (CI checks `style` is on the kind's list in `catalog/styles.json`; you check it is the right one, and that a PR adding a style to that file is needed). If `min_os` is set it is `"3.10.1"` (CI enforces the value; `"1.3"` or `"1.4"` on a Sample-only entry, where it means the Sample's firmware) and
+11. **`kind`, `style`, `tags`** match what the plugin is (CI checks `style` is on the kind's list in `catalog/styles.json` and that there are 2 to 8
+    tags, all in `catalog/tags.json`; you check they are the right ones, and that a PR adding a style or a tag to those files is needed). The
+    precheck comment lists each tag with its group and the tags the summary mentions that the entry lacks: ask for the ones that describe
+    it (a tape delay without `tape`, a TR-808-style kit without `tr-808`). A new tag goes in the group where people would look for it, and
+    isn't a spelling of one already there (add an alias instead). If `min_os` is set it is `"3.10.1"` (CI enforces the value; `"1.3"` or `"1.4"` on a Sample-only entry, where it means the Sample's firmware) and
     the plugin really needs that MPC OS (or Sample firmware) or later: its README or `tested.json` says so. It only hides the card on older
     OS versions (`docs/CATALOG.md`), so a reviewer may approve it; ask the author if nothing supports it.
 

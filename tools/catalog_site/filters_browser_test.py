@@ -64,7 +64,17 @@ with sync_playwright() as p:
     pg.click("#tab-plugins"); pg.click("#tab-all"); pg.wait_for_timeout(100)
     pg.fill("#q", "reverb"); pg.wait_for_timeout(100)
     check("typing in Search still finds a tag (a collection holding such plugins matches too)", "OLD CATALOG" in names(pg) and "TEST SYNTH" not in names(pg), names(pg))
-    pg.fill("#q", "")
+    # 2a. search words, aliases, tag = style, best match first (2026-12-07, catalog/tags.json)
+    pg.fill("#q", "reverb shimmer"); pg.wait_for_timeout(100)
+    check("every search word must match, in any order", "PACK VERB" in pg.locator("#grid").inner_text() and "OLD CATALOG" not in names(pg), names(pg))
+    pg.goto(URL + "#tier=all&q=warmth"); pg.wait_for_timeout(300)   # Pack Drive is beta only, so experimental: show every tier
+    check("a search word that is an alias finds its tag or style (warmth -> saturation)", "PACK DRIVE" in pg.locator("#grid").inner_text(), names(pg))
+    pg.goto(URL); pg.wait_for_timeout(300)
+    pg.fill("#q", "synth"); pg.wait_for_timeout(100)
+    check("searching under Recommended lists a name match first", names(pg)[:1] == ["TEST SYNTH"], names(pg))
+    pg.fill("#q", ""); pg.goto(URL + "#tags=reverb"); pg.wait_for_timeout(300)
+    check("a tag filter also finds the style of the same name", "OLD CATALOG" in names(pg) and "PACK VERB" in pg.locator("#grid").inner_text() and "PACK GATE" not in pg.locator("#grid").inner_text(), names(pg))
+    pg.goto(URL); pg.wait_for_timeout(300)
     # 2b. the details fold and the downloads bar (community service down: just the downloads)
     card = pg.locator("article.card", has=pg.locator('a[data-open="test-synth"]')).first
     check("a card's Details are folded by default, with who tested it as a hint", card.locator("details.more").count() == 1 and card.locator("details.more").get_attribute("open") is None and not card.locator("dl.meta").is_visible() and "Not yet tested" in card.locator("details.more summary").inner_text(), card.locator("details.more summary").inner_text())
