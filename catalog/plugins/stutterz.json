@@ -1,0 +1,21 @@
+{
+  "id": "stutterz",
+  "name": "Stutterz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Stutterz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Onward-style glitch and freeze sampler: it listens to your playing, captures a moment and repeats it (Glitch) or sustains it (Freeze), with octave voices, sample-rate or drive texture, vibrato or chorus, random errors, ducking, sidechain, tempo sync, ramping and preset slots. A circuit-bent page adds bends.",
+  "style": "glitch-performance",
+  "tags": [
+    "glitch",
+    "stutter",
+    "freeze",
+    "tempo-sync",
+    "octave",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Stutterz/v0.1.2/docs/screenshots/stutterz.png"
+}
