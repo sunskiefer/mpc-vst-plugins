@@ -1,0 +1,18 @@
+{
+  "id": "vinylz",
+  "name": "Vinylz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Vinylz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Warped Vinyl HiFi-style bucket-brigade vibrato and chorus. Tone, Lag, Mix, RPM, Depth and Warp, two wave-shape toggles, tap tempo with divisions and hold modes, ramping and expression, 16 dip switches, two preset slots and MPC tempo sync. A BENT page adds seven circuit bends. Knob values are the pedal's own MIDI CC values.",
+  "style": "modulation",
+  "tags": [
+    "vibrato",
+    "chorus",
+    "lofi",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Vinylz/v0.1.0/docs/screenshots/vinylz.png"
+}

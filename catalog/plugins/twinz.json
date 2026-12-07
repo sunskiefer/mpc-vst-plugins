@@ -1,0 +1,19 @@
+{
+  "id": "twinz",
+  "name": "Twinz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Twinz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Brothers AM-style two-channel overdrive with a treble booster in front. Each channel has gain, tone, volume and boost, overdrive or distortion modes. Hidden presence, 16 dip switches, expression, momentary footswitches and a two-slot preset toggle. Every control uses the pedal's MIDI CC values. A BENT page adds circuit bends.",
+  "style": "distortion",
+  "tags": [
+    "overdrive",
+    "distortion",
+    "boost",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Twinz/v0.1.0/docs/screenshots/twinz.png"
+}

@@ -28,7 +28,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from user_files import user_files_problems  # noqa: E402
-from catalog_check import device_text, device_text_problems, max_glibc  # noqa: E402
+from catalog_check import device_text, device_text_problems, max_glibc, render_installer  # noqa: E402
 import skin_compat  # noqa: E402
 import deps  # noqa: E402
 
@@ -182,9 +182,7 @@ sub = {"@NAME@": name, "@SO_NAME@": so_path, "@SKIN@": skin_name,
        "@UID@": attr["uid"], "@LEGACY_SO@": legacy_so, "@USER_DATA@": " ".join(a.user_data),
        "@RETIRE@": ":".join(a.retire), "@ID@": plugin_id}
 for script in ("install.sh", "uninstall.sh"):
-    text = open(os.path.join(HERE, "release", script)).read()
-    for k, v in sub.items():
-        text = text.replace(k, v)
+    text = render_installer(open(os.path.join(HERE, "release", script)).read(), sub)
     p = os.path.join(root, script)
     open(p, "w", newline="\n").write(text)
     os.chmod(p, 0o755)

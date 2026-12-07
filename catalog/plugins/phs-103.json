@@ -1,0 +1,19 @@
+{
+  "id": "phs-103",
+  "name": "Phaser PHS-103",
+  "author": "sd88me",
+  "repo": "sd88me/mpc-vst-pedalrack",
+  "kind": "effect",
+  "style": "modulation",
+  "tags": [
+    "analog",
+    "phaser",
+    "ota",
+    "tempo-sync"
+  ],
+  "license": "AGPL-3.0-only",
+  "summary": "Modelled on the Moog MF-103. A circuit-modelled 6 or 12 stage OTA phaser with an LFO from 0.01 to 250 Hz, AUDIO and AUX outputs, resonance and tempo sync. 15 factory presets.",
+  "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-pedalrack/324468ee2e5720b4d634d086d9a30be3034f1621/docs/screenshots/phs103.png",
+  "asset_pattern": "Phaser-PHS-103-*-mpc-armv7.zip",
+  "collection": "analog-pedal-series"
+}

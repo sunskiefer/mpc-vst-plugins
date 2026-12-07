@@ -1,0 +1,23 @@
+{
+  "id": "schema-light",
+  "name": "Schéma Light",
+  "author": "Schema Lab",
+  "repo": "domjancik/schema-mpc",
+  "kind": "effect",
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "flags_reviewed": [
+    "network",
+    "runs programs",
+    "loads code at runtime"
+  ],
+  "style": "utility",
+  "tags": [
+    "dmx",
+    "art-net",
+    "modulation"
+  ],
+  "summary": "Requires MPC OS 3.10.1+. Edit lighting stacks and fixture patches, then output Art-Net or USB-DMX. Uses temporary ownership files and offers an optional LAN editor.",
+  "tip": "https://ko-fi.com/domjancik",
+  "asset_pattern": "schema-light-*-mpc-armv7.zip"
+}

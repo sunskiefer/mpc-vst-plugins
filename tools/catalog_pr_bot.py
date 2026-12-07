@@ -3,11 +3,16 @@
 
   tools/catalog_pr_bot.py stale     [--repo owner/name] [--dry-run]
   tools/catalog_pr_bot.py automerge [--repo owner/name] [--dry-run]
+  tools/catalog_pr_bot.py limit     [--repo owner/name] [--dry-run]
 
 stale: a catalog PR whose reviewer asked for changes (the latest review on it is "changes requested", or it carries the
 `waiting-on-author` label) and whose author has neither pushed nor commented since gets a reminder after WARN_DAYS and is closed
 after CLOSE_DAYS, with a note that it can be reopened at any time (the review doc's 30-day rule). A PR labelled `needs-maintainer`
 is waiting on us, not the author, and is left alone.
+
+limit: a first-time author (no merged commit in this repo yet: GitHub's author_association is not MEMBER, OWNER, COLLABORATOR or
+CONTRIBUTOR) may have OPEN_PR_LIMIT catalog PRs open at once (docs/POLICY.md, "Review and merging"). Each further PR, oldest
+first, gets one note asking the author to finish the open ones. It is a note, never a close: a maintainer decides.
 
 automerge: a tier 1 entry update (docs/CATALOG_REVIEW.md "Who decides what": only light fields such as `screenshot`, `summary`,
 `tags`, `tip` of one existing entry) is merged with a merge commit, pinned to the reviewed head, when all of these hold:
@@ -28,6 +33,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import catalog_precheck  # noqa: E402
@@ -36,6 +42,9 @@ WARN_DAYS, CLOSE_DAYS = 23, 30
 WARN_MARK = "<!-- catalog-stale-warning -->"
 FOOTER = "\n\n---\n_Posted by the catalog PR bot (`tools/catalog_pr_bot.py`)._"
 ENTRY = re.compile(r"catalog/plugins/[^/]+\.json")
+OPEN_PR_LIMIT = 5
+LIMIT_MARK = "<!-- catalog-pr-limit -->"
+KNOWN = {"MEMBER", "OWNER", "COLLABORATOR", "CONTRIBUTOR"}
 HOLD = {"needs-maintainer", "do-not-merge"}
 
 
@@ -74,6 +83,25 @@ def stale_action(pr, now):
     return None
 
 
+def eligible(pr):
+    """None when the PR is the kind auto-merge handles (a light-fields update of one existing entry), else why it never will be.
+    Those are a maintainer's to merge and are listed apart from candidates that are only waiting on something."""
+    f = pr["files"]
+    if len(f) != 1:
+        return "%d files" % len(f)
+    if not ENTRY.fullmatch(f[0]["filename"]):
+        return "not a plugin entry"
+    if f[0]["status"] == "added":
+        return "new entry (tier 2)"
+    if f[0]["status"] != "modified":
+        return "entry %s" % f[0]["status"]
+    if pr["old"] is not None and pr["new"] is not None:
+        tier, what = catalog_precheck.tier_of_change(pr["old"], pr["new"])
+        if tier != 1:
+            return "tier %d (%s)" % (tier, what)
+    return None
+
+
 def automerge_reasons(pr):
     """pr: {author, draft, labels, mergeable, files [{filename, status}], old, new (entry dicts), checks {name: conclusion},
     reviews [{user, state, commit}], head}. -> [] when it may be merged, else the reasons it may not."""
@@ -109,9 +137,44 @@ def automerge_reasons(pr):
         why.append("changes requested")
     if not any(r["state"] == "APPROVED" and r["commit"] == pr["head"] for r in latest.values()):
         why.append("no approval of the head commit")
-    if pr["mergeable"] is not True:
-        why.append("not mergeable (%s)" % pr["mergeable"])
+    if pr["mergeable"] is False:
+        why.append("merge conflict with main")
+    elif pr["mergeable"] is not True:
+        why.append("GitHub has not worked out mergeability yet (next run)")
     return why
+
+
+def over_limit(prs, limit=OPEN_PR_LIMIT):
+    """PR numbers beyond `limit` per first-time author, newest ones first to be flagged. prs: [{number, author, assoc, catalog,
+    draft, noted}]; counts open catalog PRs only, and skips those already noted."""
+    by = {}
+    for p in sorted(prs, key=lambda p: p["number"]):
+        if p["catalog"] and p["assoc"] not in KNOWN:
+            by.setdefault(p["author"].lower(), []).append(p)
+    return sorted(p["number"] for ps in by.values() for p in ps[limit:] if not p["noted"])
+
+
+def limit_note(author, limit=OPEN_PR_LIMIT):
+    return ("%s\nThanks for the contributions, @%s. First-time authors may have %d catalog pull requests open at once, so each "
+            "gets a proper review. Please finish or close some of your open ones (a closed PR can be reopened); this one waits "
+            "until you are under the limit. A maintainer can make an exception (docs/POLICY.md, \"Review and merging\")."
+            % (LIMIT_MARK, author, limit) + FOOTER)
+
+
+def run_limit(repo, dry):
+    prs = []
+    for p in paged("repos/%s/pulls?state=open" % repo):
+        n = p["number"]
+        files = paged("repos/%s/pulls/%d/files" % (repo, n))
+        comments = paged("repos/%s/issues/%d/comments" % (repo, n))
+        prs.append({"number": n, "author": p["user"]["login"], "assoc": p.get("author_association", "NONE"),
+                    "catalog": any(f["filename"].startswith("catalog/") for f in files),
+                    "noted": any(LIMIT_MARK in (c.get("body") or "") for c in comments)})
+    who = {p["number"]: p["author"] for p in prs}
+    for n in over_limit(prs):
+        print("limit #%d" % n)
+        if not dry:
+            gh("api", "repos/%s/issues/%d/comments" % (repo, n), "-f", "body=" + limit_note(who[n]))
 
 
 # ---------------------------------------------------------------- GitHub
@@ -167,45 +230,75 @@ def run_stale(repo, dry):
             gh("api", "-X", "PATCH", "repos/%s/pulls/%d" % (repo, n), "-f", "state=closed")
 
 
+def pull(repo, n, tries=4):
+    """The PR, re-read while GitHub is still computing "mergeable" (null on the first read after a push or a change to main)."""
+    for k in range(tries):
+        full = api("repos/%s/pulls/%d" % (repo, n))
+        if full.get("mergeable") is not None or k == tries - 1:
+            return full
+        time.sleep(3 * (k + 1))
+
+
+def summary(lines):
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a") as f:
+            f.write("\n".join(lines) + "\n")
+
+
 def run_automerge(repo, dry):
     token = os.environ.get("CATALOG_MERGE_TOKEN")
     if not token:
         print("CATALOG_MERGE_TOKEN is not set: reporting only (only maintainers can merge)")
         dry = True
+    merged, waiting, other = [], [], []
     for p in paged("repos/%s/pulls?state=open" % repo):
         n = p["number"]
         files = paged("repos/%s/pulls/%d/files" % (repo, n))
         if not any(f["filename"].startswith("catalog/plugins/") for f in files):
             continue
-        full = api("repos/%s/pulls/%d" % (repo, n))
-        head = full["head"]["sha"]
         path = files[0]["filename"] if len(files) == 1 else None
+        base = {"author": p["user"]["login"], "files": [{"filename": f["filename"], "status": f["status"]} for f in files]}
+        full = pull(repo, n) if path and files[0]["status"] == "modified" else p
+        base["old"] = entry_at(repo, path, full["base"]["sha"]) if path and files[0]["status"] == "modified" else None
+        base["new"] = entry_at(repo, path, full["head"]["sha"]) if path else None
+        not_ours = eligible(base)
+        if not_ours:
+            other.append((n, p["title"], not_ours))
+            continue
+        head = full["head"]["sha"]
         runs = api("repos/%s/commits/%s/check-runs?per_page=100" % (repo, head))["check_runs"]
-        pr = {"author": p["user"]["login"], "draft": p.get("draft", False), "labels": [l["name"] for l in p["labels"]],
-              "mergeable": full.get("mergeable"), "files": [{"filename": f["filename"], "status": f["status"]} for f in files],
-              "old": entry_at(repo, path, full["base"]["sha"]) if path else None,
-              "new": entry_at(repo, path, head) if path else None,
-              "checks": {r["name"]: r["conclusion"] or r["status"] for r in runs if r["conclusion"] != "skipped"},
-              "reviews": [{"user": r["user"]["login"], "state": r["state"], "commit": r.get("commit_id")}
-                          for r in paged("repos/%s/pulls/%d/reviews" % (repo, n))],
-              "head": head}
+        pr = dict(base, draft=p.get("draft", False), labels=[l["name"] for l in p["labels"]], mergeable=full.get("mergeable"),
+                  checks={r["name"]: r["conclusion"] or r["status"] for r in runs if r["conclusion"] != "skipped"},
+                  reviews=[{"user": r["user"]["login"], "state": r["state"], "commit": r.get("commit_id")}
+                           for r in paged("repos/%s/pulls/%d/reviews" % (repo, n))],
+                  head=head)
         why = automerge_reasons(pr)
         if why:
-            print("skip #%d: %s" % (n, "; ".join(why)))
+            waiting.append((n, p["title"], "; ".join(why)))
+            print("waiting #%d: %s" % (n, "; ".join(why)))
             continue
         approver = next(r["user"] for r in reversed(pr["reviews"]) if r["state"] == "APPROVED" and r["commit"] == head)
-        print("merge #%d at %s (approved by %s)" % (n, head[:8], approver))
+        print("merge #%d at %s (approved by %s)%s" % (n, head[:8], approver, " [dry run]" if dry else ""))
+        merged.append((n, p["title"], "approved by @%s at `%s`%s" % (approver, head[:8], " (dry run)" if dry else "")))
         if dry:
             continue
         gh("api", "-X", "PUT", "repos/%s/pulls/%d/merge" % (repo, n), "-f", "merge_method=merge", "-f", "sha=" + head, token=token)
         gh("api", "repos/%s/issues/%d/comments" % (repo, n), "-f", "body=Merged automatically: a tier 1 update of `%s` by the "
            "entry's own author, approved by @%s on `%s` with `build` and `precheck` green (docs/CATALOG_REVIEW.md).%s"
            % (path, approver, head[:12], FOOTER))
+    for n, t, why in other:
+        print("not for auto-merge #%d: %s" % (n, why))
+    rows = ["## Catalog auto-merge%s" % (" (report only)" if dry else ""), ""]
+    for head_, items in (("Merged", merged), ("Tier 1 candidates waiting", waiting), ("Not for auto-merge (a maintainer merges)", other)):
+        rows += ["### %s (%d)" % (head_, len(items)), ""] + (["| PR | Title | Why |", "|---|---|---|"] +
+                 ["| #%d | %s | %s |" % (n, t.replace("|", "/"), w) for n, t, w in items] if items else ["none"]) + [""]
+    summary(rows)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["stale", "automerge"])
+    ap.add_argument("command", choices=["stale", "automerge", "limit"])
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"))
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
@@ -213,7 +306,7 @@ def main():
         print("--repo owner/name is needed (or GITHUB_REPOSITORY)", file=sys.stderr)
         return 2
     try:
-        (run_stale if a.command == "stale" else run_automerge)(a.repo, a.dry_run)
+        {"stale": run_stale, "automerge": run_automerge, "limit": run_limit}[a.command](a.repo, a.dry_run)
     except FileNotFoundError:
         print("Error: the gh CLI is not installed or not on PATH", file=sys.stderr)
         return 1

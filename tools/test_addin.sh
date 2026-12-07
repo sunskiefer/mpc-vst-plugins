@@ -417,4 +417,21 @@ fresh; unit 'Restart=always'; mkdir -p "$T/root/usr/bin"; printf '#!/bin/sh\nexp
 run a install.sh
 cmp -s "$L" "$T/launcher-orig" && [ ! -e "$L.new" ] && grep -q "could not be edited" "$T/out" && ok "Hakai: an assignment it cannot parse leaves the launcher alone" || bad "Hakai odd shape: $(cat "$L"; cat "$T/out")"
 
+# a drive without room: refused before anything changes; a copy that fails leaves no half-made file (it would keep the drive full)
+export ADDIN_MOUNTS="$T/mounts-plain"
+stub() {   # stub <name> <body>: a folder holding a replacement for one command
+    mkdir -p "$T/stub-$1"; printf '#!/bin/sh\n%s\n' "$2" > "$T/stub-$1/$1"; chmod 755 "$T/stub-$1/$1"
+}
+stubrun() {   # stubrun <name>: install a, with that command replaced (the host sh: a BusyBox sh may run its own applet instead)
+    ADDIN_INSTALL_TEST=1 SYSTEMD_ROOT="$T/root" ADDIN_TEST_LOG="$T/log" PATH="$T/stub-$1:$PATH" sh "$T/pkg-a/install.sh" -y -t "$T/addins/a" > "$T/out" 2>&1
+}
+stub df 'echo "Filesystem 1024-blocks Used Available Capacity Mounted"; echo "x 100 99 1 99% /"'
+stub cp 'for last; do :; done; case "$last" in *a.dat.new) echo partial > "$last"; echo "cp: No space left on device" >&2; exit 1 ;; esac; exec /bin/cp "$@"'
+fresh; unit 'Restart=always'; run a install.sh; echo old > "$T/addins/a/a.dat"; : > "$T/log"
+! stubrun df && grep -q "not enough free space" "$T/out" && grep -q old "$T/addins/a/a.dat" && ! grep -q restart "$T/log" \
+  && ok "no room: refused, the installed addin untouched" || bad "no room: $(cat "$T/out")"
+! stubrun cp && [ -z "$(ls "$T/addins/a" | grep '\.new$')" ] && grep -q old "$T/addins/a/a.dat" \
+  && ok "a failed copy leaves no .new file" || bad "failed copy: $(ls "$T/addins/a"; cat "$T/out")"
+fresh; unit 'Restart=always'; ! stubrun df && [ ! -e "$T/addins/a" ] && ok "no room on a fresh install: no empty folder left" || bad "fresh, no room: $(ls "$T/addins/a" 2>&1)"
+
 [ $fails = 0 ] && echo "installer: all passed" || { echo "installer: $fails FAILED"; exit 1; }

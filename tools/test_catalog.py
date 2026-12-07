@@ -543,6 +543,23 @@ class CatalogTest(Base):
         finally:
             catalog_check.PREVIOUS_TEMPLATES = saved
 
+    def test_installer_names_with_an_apostrophe(self):
+        """A plugin or folder name with an apostrophe ("L'Cronx - VST - MAKINA") is shell-escaped on the assignment line only, the
+        result is a script the shell reads back as the same name, and release.py and the check agree on it (no false "differs")."""
+        import subprocess
+        skin = "L'Cronx - VST - MAKINA"
+        sub = {"@NAME@": "MAKINA", "@SO_NAME@": "makina.so", "@SKIN@": skin, "@EXTRAS@": "", "@VERSION@": "1.0.0",
+               "@UID@": "416e4d6b", "@LEGACY_SO@": "/sdcard/vst/makina.so", "@USER_DATA@": "", "@RETIRE@": "", "@ID@": "makina"}
+        for script in ("install.sh", "uninstall.sh"):
+            with open(os.path.join(catalog_check.HERE, "release", script)) as f:
+                text = catalog_check.render_installer(f.read(), sub)
+            self.assertNotIn("@SKIN@", text)
+            line = next(l for l in text.split("\n") if l.startswith("NAME='"))
+            self.assertIn("SKIN='L'\\''Cronx - VST - MAKINA'", line)
+            self.assertIn("portable/" + skin if script == "install.sh" else "MAKINA", text)   # comments keep the plain name
+            out = subprocess.run(["sh", "-c", line + '; printf %s "$SKIN"'], capture_output=True, text=True, check=True).stdout
+            self.assertEqual(out, skin)
+
     def test_shipped_previous_templates_are_templates(self):
         """Every file under tools/release/previous/ is a placeholder template with LF line endings, like the current ones."""
         root = catalog_check.PREVIOUS_TEMPLATES
@@ -1086,6 +1103,21 @@ class BuildTest(Base):
         self.assertEqual(catalog_site.tsv(cat, []).splitlines()[1].split("\t")[-1], "3.10.1")
         cat2, _ = catalog_build.build([self.ENTRY], gh, os.path.join(self.tmp, "cache"), set())
         self.assertNotIn("min_os", cat2["plugins"][0])
+
+    def test_min_os_sample_firmware(self):
+        """A Sample-only entry's min_os is the Sample firmware ("1.3"/"1.4"); anything else keeps the MPC OS value."""
+        import catalog_site
+        sample = dict(self.ENTRY, devices=["mpc-sample"])
+        self.assertEqual(catalog_build.check_entry(dict(sample, min_os="1.4")), [])
+        self.assertEqual(catalog_build.check_entry(dict(sample, min_os="1.3")), [])
+        self.assertTrue(catalog_build.check_entry(dict(sample, min_os="1.5")))
+        self.assertTrue(catalog_build.check_entry(dict(sample, min_os="3.10.1")))
+        self.assertTrue(catalog_build.check_entry(dict(self.ENTRY, min_os="1.4")))   # not Sample-only: MPC OS values only
+        gh = FakeGitHub({"acme/test-synth": [self.rel("v1.0.0", 1)]}, {1: self.build("1.0.0")})
+        cat, _ = catalog_build.build([dict(sample, min_os="1.4")], gh, os.path.join(self.tmp, "cache"), set())
+        self.assertEqual(cat["plugins"][0]["min_os"], "1.4")
+        cat["plugins"][0]["distribution"] = "release"
+        self.assertEqual(catalog_site.tsv(cat, []).splitlines()[1].split("\t")[-1], "1.4")
 
     def test_build_keeps_good_versions_and_reports_bad(self):
         good, newer = self.build("1.0.0"), self.build("1.1.0")
@@ -2046,6 +2078,24 @@ class StyleMapTest(unittest.TestCase):
         self.assertNotIn("utility", labels)   # different labels per kind: left to the slug ("Utility")
 
 
+class PrBotLimitTest(unittest.TestCase):
+    def test_first_time_author_over_limit_is_noted_oldest_kept(self):
+        import catalog_pr_bot as b
+        def pr(n, a="newbie", assoc="FIRST_TIME_CONTRIBUTOR", **kw):
+            d = {"number": n, "author": a, "assoc": assoc, "catalog": True, "noted": False}
+            d.update(kw)
+            return d
+        prs = [pr(n) for n in range(1, 8)]
+        self.assertEqual(b.OPEN_PR_LIMIT, 5)
+        self.assertEqual(b.over_limit(prs), [6, 7])
+        self.assertEqual(b.over_limit(prs[:5]), [])
+        self.assertEqual(b.over_limit([pr(n, assoc="CONTRIBUTOR") for n in range(1, 9)]), [])   # not first-time
+        self.assertEqual(b.over_limit([pr(n, catalog=False) for n in range(1, 9)]), [])
+        self.assertEqual(b.over_limit([pr(6, noted=True)] + [pr(n) for n in range(1, 6)] + [pr(7)]), [7])
+        self.assertEqual(b.over_limit([pr(n, a="A" if n % 2 else "a") for n in range(1, 11)]), [6, 7, 8, 9, 10])   # logins are case-insensitive
+        self.assertIn(b.LIMIT_MARK, b.limit_note("newbie"))
+
+
 class PrBotTest(unittest.TestCase):
     def setUp(self):
         import catalog_pr_bot
@@ -2079,6 +2129,15 @@ class PrBotTest(unittest.TestCase):
              "reviews": [{"user": "rev", "state": "APPROVED", "commit": "h1"}]}
         d.update(kw)
         return d
+
+    def test_eligible_separates_never_from_waiting(self):
+        m = self.mr()
+        self.assertIsNone(self.b.eligible(m))
+        self.assertEqual(self.b.eligible(self.mr(files=[{"filename": "catalog/plugins/x.json", "status": "added"}])), "new entry (tier 2)")
+        self.assertEqual(self.b.eligible(self.mr(files=m["files"] * 2)), "2 files")
+        self.assertTrue(self.b.eligible(self.mr(new=dict(m["old"], repo="alice/y"))).startswith("tier 3"))
+        self.assertIn("merge conflict", "; ".join(self.b.automerge_reasons(self.mr(mergeable=False))))
+        self.assertIn("not worked out", "; ".join(self.b.automerge_reasons(self.mr(mergeable=None))))
 
     def test_automerge_only_a_tier1_update_by_the_owner_approved_on_head_with_green_ci(self):
         self.assertEqual(self.b.automerge_reasons(self.mr()), [])
@@ -2500,9 +2559,36 @@ class BuildYourselfTest(Base):
             "bad component uid": self.entry(components=[{"id": "a", "name": "x", "kind": "instrument", "uid": "toolong"}]),
             "duplicate component": self.entry(components=[{"id": "a", "name": "x", "kind": "instrument"}, {"id": "a", "name": "y", "kind": "effect"}]),
             "unknown distribution": self.entry(distribution="download"),
+            "builds not a list": self.entry(build=dict(BY_ENTRY["build"], builds="aarch64")),
+            "builds empty": self.entry(build=dict(BY_ENTRY["build"], builds=[])),
+            "builds unknown arch": self.entry(build=dict(BY_ENTRY["build"], builds=["armv7", "x86"])),
+            "builds repeated": self.entry(build=dict(BY_ENTRY["build"], builds=["armv7", "armv7"])),
         }
         for why, e in bad.items():
             self.assertTrue(catalog_build.check_entry(e, "x/fw-synth.json"), why)
+
+    def test_builds_decide_whether_a_gen2_test_counts(self):
+        gh = FakeTags(tags={"acme/fw-synth": ["v1.0.0"]},
+                      files={("acme/fw-synth", "v1.0.0", "release/build.sh"), ("acme/fw-synth", "v1.0.0", "LICENSE")},
+                      tested={"acme/fw-synth": [{"version": "1.0.0", "device": "MPC Live III (Gen2)", "firmware": "3.10.1", "date": "2026-11-22"}]})
+        def run(**build):
+            e = self.entry(build=dict(BY_ENTRY["build"], **build))
+            self.assertEqual(catalog_build.check_entry(e, "x/fw-synth.json"), [])
+            cat, _ = catalog_build.build([e], gh, os.path.join(self.tmp, "c"), set())
+            return cat["plugins"][0]
+        p = run()   # no builds: Gen1 only, as before; the Gen2 test does not count
+        self.assertNotIn("gen2", p["versions"][0])
+        self.assertEqual((p["tier"], p["verified_on"]), ("listed", []))
+        self.assertIn("tested", p["bar_missing"])
+        p = run(builds=["armv7", "aarch64"])
+        self.assertTrue(p["versions"][0]["gen2"])
+        self.assertNotIn("gen2_only", p["versions"][0])
+        self.assertEqual((p["tier"], p["verified_on"]), ("verified", ["gen2"]))
+        self.assertNotIn("tested-gen2", p["bar_missing"])
+        self.assertIn("tested", p["bar_missing"])   # the bar still asks for the generation not yet tested
+        p = run(builds=["aarch64"])
+        self.assertTrue(p["versions"][0]["gen2"] and p["versions"][0]["gen2_only"])
+        self.assertEqual(p["verified_on"], ["gen2"])
 
     def test_release_entries_cannot_carry_build_fields(self):
         e = dict(BuildTest.ENTRY, requires_user_files=BY_ENTRY["requires_user_files"])
@@ -2707,6 +2793,42 @@ class InstallerTest(Base):
         self.assertEqual(len(e), 2)                                                 # replaced, not duplicated
         self.assertFalse(os.path.exists(os.path.join(self.legacy_root, "sdcard", "vst", "test_synth.so")))
         self.assertTrue([n for n in os.listdir(self.tmp) if n.startswith("MPC.settings.bak-")])
+
+    def stubbed(self, name, body, *args):
+        """install.sh with the command `name` replaced by a shell stub."""
+        d = os.path.join(self.tmp, "stub-" + name); os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, name), "w", newline="\n") as f:
+            f.write("#!/bin/sh\n" + body + "\n")
+        os.chmod(os.path.join(d, name), 0o755)
+        saved = os.environ["PATH"]; os.environ["PATH"] = d + os.pathsep + saved
+        try:
+            return self.run_script("install.sh", *args)
+        finally:
+            os.environ["PATH"] = saved
+
+    def leftovers(self):
+        return [n for n in os.listdir(self.synths) if n.endswith((".new", ".old"))]
+
+    def test_a_drive_without_room_is_refused_before_anything_changes(self):
+        self.assertEqual(self.run_script("install.sh").returncode, 0)
+        so = os.path.join(self.synths, self.SKIN, "test_synth.so"); open(so, "wb").write(b"the installed one")
+        before = open(self.settings_path, "rb").read()
+        r = self.stubbed("df", "echo 'Filesystem 1024-blocks Used Available Capacity Mounted'; echo 'x 100 99 1 99% /'")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("not enough free space", r.stderr)
+        self.assertEqual(open(so, "rb").read(), b"the installed one")
+        self.assertEqual(open(self.settings_path, "rb").read(), before)
+        self.assertEqual(self.leftovers(), [])
+        self.assertEqual(open(self.ctl_log).read().split()[-2:], ["stop", "start"])   # MPC is started again
+
+    def test_a_copy_that_fails_leaves_no_staged_folder(self):
+        self.assertEqual(self.run_script("install.sh").returncode, 0)
+        so = os.path.join(self.synths, self.SKIN, "test_synth.so"); open(so, "wb").write(b"the installed one")
+        for args in ((), ("-n",)):   # on its own, and as a batch caller (the Plugin Manager) runs it
+            r = self.stubbed("cp", 'for last; do :; done; mkdir -p "$last"; echo partial > "$last/partial"; echo "cp: No space left on device" >&2; exit 1', *args)
+            self.assertNotEqual(r.returncode, 0, args)
+            self.assertEqual(self.leftovers(), [], args)
+            self.assertEqual(open(so, "rb").read(), b"the installed one")
 
     def with_locations(self, *locs):
         """MPC.settings with a real SynthContentLocations block, CRLF like the device's."""
@@ -4150,6 +4272,97 @@ class PrecheckTest(Base):
         html = lambda url: (200, "text/html", 10, None)
         self.assertIn(self.pc.FAIL, self.levels(s(self.entry(screenshot=raw % ("a" * 40)), None, html, own)))
 
+    @staticmethod
+    def make_png(w=64, h=32, rgb=(30, 30, 30)):
+        import struct
+        import zlib
+        raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+        chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+        return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+    def test_brand_hits(self):
+        b = self.pc.brand_hits
+        self.assertEqual(b("ROLAND JUNO-106 chorus\nKorg"), ["Juno", "Korg", "Roland"])
+        self.assertEqual(b("Boss, Moog and Akai Pro"), ["Akai", "Boss", "Moog"])
+        self.assertEqual(b("Native Instruments"), ["Native Instruments"])
+        self.assertEqual(b("Cutoff Resonance Envelope bossa korgy"), [])   # whole words only
+        self.assertEqual(b(""), [])
+        self.assertEqual(b(None), [])
+
+    def test_ocr_rows(self):
+        png = self.make_png()
+        lv = lambda data, ocr: self.levels(self.pc.ocr_rows(data, ocr))
+        self.assertEqual(lv(png, lambda d: "Roland TR-808 Cutoff"), [self.pc.CHECK])
+        text = self.pc.ocr_rows(png, lambda d: "Roland TR-808")[0][1]
+        self.assertIn("`Roland`", text); self.assertIn("`TR-808`", text)
+        self.assertEqual(lv(png, lambda d: "Cutoff Res Drive"), [self.pc.PASS])
+        self.assertEqual(lv(png, lambda d: None), [self.pc.NOTE])        # no tesseract: skipped, never an error
+        self.assertEqual(lv(None, lambda d: "Roland"), [self.pc.NOTE])   # image not downloadable
+        def boom(d): raise RuntimeError("x")
+        self.assertEqual(lv(png, boom), [self.pc.NOTE])
+
+    def test_tesseract_missing_is_skipped(self):
+        old = os.environ.get("PATH")
+        os.environ["PATH"] = ""
+        try:
+            self.assertIsNone(self.pc.tesseract_ocr(self.make_png()))
+        finally:
+            os.environ["PATH"] = old
+
+    def test_thumbnail_markup_is_safe(self):
+        t = self.pc.thumbnail_md
+        ok = "https://raw.githubusercontent.com/acme/test-synth/%s/docs/a.png" % ("a" * 40)
+        self.assertIn('<img src="%s" width="320"' % ok, t(ok))
+        for bad in ("https://example.com/a.png", ok + '"onerror="x', ok + ")![x](y", ok + " x", ok + "<script>", "", None):
+            self.assertEqual(t(bad), "")
+
+    def test_entry_gets_thumbnail_and_ocr_row(self):
+        url = "https://raw.githubusercontent.com/acme/test-synth/%s/docs/a.png" % ("a" * 40)
+        png = self.make_png()
+        z = os.path.join(self.tmp if hasattr(self, "tmp") else tempfile.mkdtemp(), "x.zip")
+        with zipfile.ZipFile(z, "w") as zf:
+            zf.writestr("a/LICENSE", "MIT License\n\nPermission is hereby granted, free of charge")
+        gh = self.fake_gh(z)
+        run = lambda ocr, fetch=lambda u: png: self.pc.precheck_entry(
+            self.entry(screenshot=url), None, gh, tempfile.mkdtemp(), self.probe_ok, "HEAD", release_checks=False, fetch=fetch, ocr=ocr)
+        r = run(lambda d: "KORG Volca")
+        self.assertIn("<img", r["thumb"])
+        self.assertTrue(any(l == self.pc.CHECK and "`Korg`" in t for l, t in r["rows"]))
+        self.assertIn(r["thumb"], self.pc.render([r], "", []))
+        r = run(lambda d: "Cutoff")
+        self.assertTrue(any(l == self.pc.PASS and "OCR" in t for l, t in r["rows"]))
+        r = run(lambda d: None)
+        self.assertTrue(any(l == self.pc.NOTE and "OCR skipped" in t for l, t in r["rows"]))
+        r = self.pc.precheck_entry(self.entry(screenshot=url), None, gh, tempfile.mkdtemp(), self.probe_ok, "HEAD", release_checks=False)
+        self.assertFalse(any("OCR" in t for _, t in r["rows"]))   # no fetch/ocr injected: no OCR row
+        bad = lambda u: (404, "", 0, None)
+        r = self.pc.precheck_entry(self.entry(screenshot=url), None, gh, tempfile.mkdtemp(), bad, "HEAD", release_checks=False,
+                                   fetch=lambda u: png, ocr=lambda d: "Roland")
+        self.assertEqual(r["thumb"], "")   # a screenshot that does not load gets no thumbnail and no OCR
+
+    @unittest.skipUnless(shutil.which("tesseract"), "tesseract not installed")
+    def test_real_tesseract_reads_a_brand(self):
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        import io
+        im = Image.new("RGB", (600, 160), "white")
+        try:
+            font = ImageFont.load_default(size=72)
+        except TypeError:
+            self.skipTest("Pillow too old for a sized font")
+        ImageDraw.Draw(im).text((20, 30), "ROLAND", fill="black", font=font)
+        buf = io.BytesIO(); im.save(buf, "PNG")
+        self.assertIn("Roland", self.pc.brand_hits(self.pc.tesseract_ocr(buf.getvalue())))
+
+    def test_removing_a_trust_field_fails_loudly(self):
+        (lvl, text), = self.pc.removed_trust_rows({"id": "x", "flags_reviewed": ["network"]}, {"id": "x"})
+        self.assertEqual(lvl, self.pc.FAIL); self.assertIn("removes `flags_reviewed`", text)
+        self.assertEqual(self.pc.removed_trust_rows(None, {"id": "x"}), [])
+        self.assertEqual(self.pc.removed_trust_rows({"id": "x"}, {"id": "x", "flags_reviewed": ["network"]}), [])
+
     def test_flag_rows_name_the_missing_flags_reviewed(self):
         f = {"x.so": {"network": ["socket"], "loads code at runtime": ["dlopen"]}}
         (lvl, text), = self.pc.flag_rows({}, "Z.zip", f)
@@ -4159,6 +4372,15 @@ class PrecheckTest(Base):
         self.assertIn("(loads code at runtime) in x.so", text)
         (lvl, _), = self.pc.flag_rows({"flags_reviewed": ["network", "loads code at runtime"]}, "Z.zip", f)
         self.assertEqual(lvl, self.pc.PASS)
+
+    def test_flag_row_categories_match_catalog_check_and_json_parses(self):
+        import catalog_check
+        f = {"x.so": {c: ["x"] for c in catalog_check.RISKY_CALLS}}
+        (_, text), = self.pc.flag_rows({}, "Z.zip", f)
+        line = text.split("`")[-2]
+        self.assertEqual(sorted(json.loads("{%s}" % line)["flags_reviewed"]), sorted(catalog_check.RISKY_CALLS))
+        self.assertEqual(sorted(catalog_check.RISKY_CALLS),
+                         ["changes the system", "loads code at runtime", "network", "runs programs"])
 
     def test_licence_families_and_rows(self):
         f = self.pc.license_families
@@ -4204,6 +4426,35 @@ class PrecheckTest(Base):
         self.assertIn(sha, text)
         self.assertIn("matches the PR text", text)
         self.assertIn("record (MPC Live II 1.2.0)", text)
+
+    def test_judgement_rows(self):
+        txt = lambda e: "\n".join(t for _, t in self.pc.judgement_rows(e))
+        self.assertEqual(self.pc.judgement_rows(self.entry(author="Acme")), [])
+        self.assertEqual(self.pc.judgement_rows(self.entry(author="Stampman3000", repo="stampman3000-jpg/x")), [])
+        self.assertIn("repo owner is `acme`", txt(self.entry(author="Stephane Schmitz")))
+        self.assertIn("not `source_available`", txt(self.entry(license="PolyForm-Noncommercial-1.0.0")))
+        self.assertIn("Restricted use", txt(self.entry(license="PolyForm-Noncommercial-1.0.0", source_available=True)))
+        self.assertIn("EPROM", txt(self.entry(summary="Needs your own EPROM images (none included).")))
+        self.assertIn("user-roms", txt(self.entry(tags=["synth", "user-roms"])))
+
+    def test_readme_sample_note_and_fallback_never_raise_offline(self):
+        orig = self.pc.urllib.request.urlopen
+        self.pc.urllib.request.urlopen = lambda *a, **k: (_ for _ in ()).throw(OSError("offline"))
+        try:
+            self.assertIn("not readable", self.pc.readme_sample_note("acme/x"))
+        finally:
+            self.pc.urllib.request.urlopen = orig
+        self.assertTrue(self.pc.ORIGINAL_SAMPLES.search("The built-in samples are synthesised by a script"))
+        self.assertFalse(self.pc.ORIGINAL_SAMPLES.search("Plays your WAV files"))
+
+    def test_catalog_reply_renders_known_keys_and_rejects_unknown(self):
+        import catalog_reply
+        text = catalog_reply.render(["rebuild", "samples"])
+        self.assertIn("1. **Rebuild the release.**", text)
+        self.assertIn("2. **Bundled audio.**", text)
+        self.assertTrue(text.rstrip().endswith("_Generated by [Claude Code](https://claude.ai/code)_"))
+        self.assertEqual(catalog_reply.main(["no-such-key"]), 2)
+        self.assertEqual(catalog_reply.main(["--list"]), 0)
 
     def test_precheck_entry_catches_a_testing_claim_without_a_record_and_a_bad_zip(self):
         z = self.build()

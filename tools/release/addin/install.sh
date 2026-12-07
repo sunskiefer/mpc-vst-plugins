@@ -54,6 +54,22 @@ if [ $YES = 0 ]; then
 fi
 
 mkdir -p "$DIR"
+# however this ends, no half-made copy stays behind to keep the drive full
+cleanup() { for f in "$ADDIN_SO" $ADDIN_FILES $SELF_FILES; do rm -f "$DIR/$f.new"; done; rmdir "$DIR" 2>/dev/null || true; }
+trap cleanup EXIT
+cleanup; mkdir -p "$DIR"
+# room, asked before anything is written (a half-done update would leave old and new files mixed): the files are staged and renamed one
+# by one, so the most needed at any step is what the earlier ones grew by plus the one being staged
+BLOCK=$(stat -f -c %S "$DIR" 2>/dev/null || true); case "$BLOCK" in ""|*[!0-9]*|0) BLOCK=4096 ;; esac
+file_kb() { ls -lnL "$1" 2>/dev/null | awk -v b="$BLOCK" '/^-/ { n = int(($5 + b - 1) / b) * b } END { print int(n / 1024) }'; }
+NEED=0; GROWN=0
+for f in "$ADDIN_SO" $ADDIN_FILES $SELF_FILES; do
+    n=$(file_kb "$f"); [ $((GROWN + n)) -le $NEED ] || NEED=$((GROWN + n))
+    GROWN=$((GROWN + n - $(file_kb "$DIR/$f")))
+done
+NEED=$((NEED + 1024))
+FREE=$(df -Pk "$DIR" 2>/dev/null | awk 'NR==2 { print $4 }'); case "$FREE" in ""|*[!0-9]*) FREE=$NEED ;; esac   # unknown: let the copy tell
+[ "$FREE" -ge "$NEED" ] || die "not enough free space on the drive of $DIR: this needs about $(((NEED + 1023) / 1024)) MB, $((FREE / 1024)) MB free. Nothing was changed."
 for f in "$ADDIN_SO" $ADDIN_FILES; do   # staged, then renamed: a running MPC keeps the old file mapped
     cp "$f" "$DIR/$f.new"
     # executable by content too: a copy through a FAT or exFAT card or stick (no file modes) loses the bit

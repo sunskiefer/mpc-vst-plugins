@@ -1,0 +1,22 @@
+{
+  "id": "hs-heat",
+  "name": "HS Heat",
+  "author": "Henry Skillz",
+  "repo": "Holla-Back-Entertainment/hs-mpc-free",
+  "collection": "henry-skillz-free",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Modelled on the Elektron Analog Heat, not affiliated. Eight drive circuits into a multimode filter, with dirt, a 2-band EQ, an envelope follower and an LFO.",
+  "style": "distortion",
+  "tags": [
+    "drive",
+    "filter",
+    "lfo"
+  ],
+  "asset_pattern": "HS-Heat-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/1c874a843cc7f730e26e915139aefff5716fcb44/docs/screenshots/hs-heat.png",
+  "devices": [
+    "mpc-sample"
+  ],
+  "min_os": "1.4"
+}

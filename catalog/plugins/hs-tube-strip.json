@@ -1,0 +1,23 @@
+{
+  "id": "hs-tube-strip",
+  "name": "HS Tube Strip",
+  "author": "Henry Skillz",
+  "repo": "Holla-Back-Entertainment/hs-mpc-free",
+  "collection": "henry-skillz-free",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Control ranges follow the Avalon VT-737sp, not affiliated. Tube channel strip: drive, high-pass, opto compressor, 4-band EQ and a side-chain EQ.",
+  "style": "mixing",
+  "tags": [
+    "channel-strip",
+    "tube",
+    "compressor",
+    "eq"
+  ],
+  "asset_pattern": "HS-Tube-Strip-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/1c874a843cc7f730e26e915139aefff5716fcb44/docs/screenshots/hs-tube-strip.png",
+  "devices": [
+    "mpc-sample"
+  ],
+  "min_os": "1.4"
+}

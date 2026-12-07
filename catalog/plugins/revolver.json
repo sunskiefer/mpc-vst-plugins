@@ -1,0 +1,20 @@
+{
+  "id": "revolver",
+  "name": "Revolver",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Revolver",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Poly Evolver-style four-voice analog/digital hybrid. Per voice: two analog and two VS-style wave oscillators with FM, ring mod and wave sequencing, stereo 2/4-pole lowpass, feedback, distortion, three-tap delay; 4 x 16 step sequencer. Imports your own EPROM images (none ship) and .syx dumps. Writes outside its folder: ROMs/Revolver, MPC presets.",
+  "style": "polysynth",
+  "tags": [
+    "hybrid",
+    "analog",
+    "wavetable",
+    "step-sequencer",
+    "sysex-import",
+    "user-roms"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Revolver/v0.6.0/docs/screenshots/revolver.png"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "relapse",
+  "name": "Relapse",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Relapse",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Tonal Recall-style analog bucket-brigade delay with two models: BLUE (2 chips, up to 550 ms) and RED (4 chips, up to 1.1 s). S / L / B chip modes, compander noise, clock modulation, self-oscillating regen, tap tempo with divisions, MPC tempo sync, 16 dip switches for ramping, two preset slots and a circuit-bent page.",
+  "style": "delay",
+  "tags": [
+    "delay",
+    "analog",
+    "echo",
+    "chorus",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Relapse/v0.1.1/docs/screenshots/relapse.png"
+}
