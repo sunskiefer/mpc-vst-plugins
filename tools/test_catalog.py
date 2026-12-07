@@ -4281,6 +4281,16 @@ class TagVocabularyTest(unittest.TestCase):
         self.assertIn("`lo-fi` (Character)", rows[0][1])
         self.assertTrue(any("`reverb`" in t for _, t in rows[1:]), rows)
 
+    def test_precheck_comment_fits_github(self):
+        import catalog_precheck
+        short = "a\nb\n"
+        self.assertEqual(catalog_precheck.fit_comment(short), short)
+        big = "".join("- row %d\n" % i for i in range(20000))
+        cut = catalog_precheck.fit_comment(big)
+        self.assertLessEqual(len(cut), catalog_precheck.MAX_COMMENT)
+        self.assertIn("job summary", cut)
+        self.assertTrue(cut.startswith("- row 0\n"))
+
     def test_precheck_describes_a_vocabulary_change(self):
         import catalog_precheck
         old = json.dumps({"groups": [{"id": "sound", "label": "Character", "tags": ["lo-fi"]}], "aliases": {}})

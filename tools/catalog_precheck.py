@@ -681,11 +681,25 @@ def render(results, registry_log, nonplugin):
     return "\n".join(out) + "\n"
 
 
+MAX_COMMENT = 60000   # characters; GitHub refuses a comment over 65536 (HTTP 422), which a bulk edit of every entry reached (#1436)
+
+
+def fit_comment(report, limit=MAX_COMMENT):
+    """The report cut at a line to fit one PR comment, with a note saying so; unchanged when it fits."""
+    if len(report) <= limit:
+        return report
+    note = ("\n\n**The report is cut here: it is %d characters and a comment holds %d.** The whole report is in the precheck run's "
+            "job summary (Checks tab, precheck, Summary).\n" % (len(report), limit))
+    cut = report.rfind("\n", 0, limit - len(note))
+    return report[:cut if cut > 0 else limit - len(note)] + note
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", required=True)
     ap.add_argument("--head", required=True)
     ap.add_argument("--out", default="-")
+    ap.add_argument("--full", default=None, help="also write the whole, uncut report here (the comment in --out is cut to fit)")
     ap.add_argument("--body", help="the PR description (SHA-256s in it are compared with the zips)")
     ap.add_argument("--registry-check", action="store_true", help="also run catalog_build.py --check-registry on the PR's catalog/ files")
     a = ap.parse_args()
@@ -725,6 +739,10 @@ def main():
             nonplugin.append("`%s` (outside catalog/: tier 4, a code reviewer)" % path)
     log = registry_check(a.head) if a.registry_check else ""
     report = render(results, log, nonplugin)
+    if a.full:   # the whole report, for the run's job summary (a comment has a size limit)
+        with open(a.full, "w") as f:
+            f.write(report)
+    report = fit_comment(report)
     if a.out == "-":
         sys.stdout.write(report)
     else:

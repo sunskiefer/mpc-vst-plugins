@@ -42,6 +42,8 @@ The pre-check also raises the points that used to need a person's eye on the ent
 `source_available`), an `author` that is not the repo owner (item 8), ROM/EPROM/firmware-import wording (a maintainer call), and whether the
 README says bundled audio is original (item 13). When the releases API is not readable it falls back to the newest git tags and the public
 release page. A report with no findings, touching only plugin entries, labels the PR `precheck-clean`: a filter for the queue, not an approval.
+A report longer than a comment holds (a bulk edit of many entries) is cut, with a note; the whole report is in the precheck run's job
+summary (2026-12-07, after #1436's 466-entry report failed to post).
 Maintainer commands (write access, typed by a person; GitHub's filter rewrites them in a comment a bot or Claude writes): `/merge-check` (one
 PR) or `/merge-check all` (every `precheck-clean` PR) re-checks the current head; `/reply <key> [<key> ...]` posts canned text from
 `tools/catalog_reply.py` (`--list` shows the keys) and adds `waiting-on-author`.
