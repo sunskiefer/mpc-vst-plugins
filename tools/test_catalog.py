@@ -866,7 +866,7 @@ class AddinTest(Base):
     def test_registry_build_and_tsv(self):
         import catalog_build, catalog_site
         entry = {"id": "test-addin", "name": "Test addin", "author": "A", "repo": "acme/mpc-addin-test", "kind": "addin",
-                 "license": "MIT", "summary": "s"}
+                 "license": "MIT", "summary": "s", "style": "control", "tags": ["remote", "network"]}
         self.assertEqual(catalog_build.check_entry(entry), [])
         self.assertTrue(catalog_build.check_entry(dict(entry, distribution="build-yourself")))
         rel = lambda tag, aid: {"tag_name": tag, "prerelease": False, "draft": False, "published_at": "2026-10-02T00:00:00Z",
@@ -914,7 +914,7 @@ class FakeGitHub:
 
 class BuildTest(Base):
     ENTRY = {"id": "test-synth", "name": "Test Synth", "author": "A", "repo": "acme/test-synth", "kind": "instrument",
-             "license": "MIT", "summary": "s"}
+             "license": "MIT", "summary": "s", "style": "polysynth", "tags": ["analog", "pads"]}
 
     def rel(self, tag, aid, pre=False, name="x-mpc-armv7.zip", at="2026-09-29T00:00:00Z"):
         return {"tag_name": tag, "prerelease": pre, "draft": False, "published_at": at, "body": "notes",
@@ -1623,7 +1623,7 @@ class BuildTest(Base):
 
     def test_registry_length_limits(self):
         e = dict(self.ENTRY)
-        self.assertEqual(catalog_build.check_entry(dict(e, summary="x" * 350, tags=["t%d" % i for i in range(8)]), "x/test-synth.json"), [])
+        self.assertEqual(catalog_build.check_entry(dict(e, summary="x" * 350, tags=sorted(catalog_build.TAG_VOCAB)[:8]), "x/test-synth.json"), [])
         self.assertTrue(any("summary" in m for m in catalog_build.check_entry(dict(e, summary="x" * 351), "x/test-synth.json")))
         self.assertTrue(any("tags" in m for m in catalog_build.check_entry(dict(e, tags=["t%d" % i for i in range(9)]), "x/test-synth.json")))
 
@@ -2363,7 +2363,7 @@ class SiteTest(unittest.TestCase):
     def test_registry_style_and_source_available(self):
         e = dict(BuildTest.ENTRY, license="MAME license")
         self.assertTrue(catalog_build.check_entry(e))
-        self.assertEqual(catalog_build.check_entry(dict(e, source_available=True, style="sampler-rompler", tags=["jv-880"])), [])
+        self.assertEqual(catalog_build.check_entry(dict(e, source_available=True, style="sampler-rompler", tags=["rompler", "vintage"])), [])
         self.assertTrue(any("catalog/styles.json" in x for x in catalog_build.check_entry(dict(BuildTest.ENTRY, style="rompler"))))   # not on the fixed list
         self.assertEqual(catalog_build.check_entry(dict(BuildTest.ENTRY, kind="effect", style="reverb")), [])
         self.assertTrue(catalog_build.check_entry(dict(BuildTest.ENTRY, kind="effect", style="polysynth")))   # an instrument style on an effect
@@ -2391,7 +2391,7 @@ class SiteTest(unittest.TestCase):
             self.assertTrue(catalog_build.check_entry(dict(BuildTest.ENTRY, youtube=bad)), repr(bad))
 
     def test_registry_role_midi_only_on_an_instrument(self):
-        ok = dict(BuildTest.ENTRY, kind="instrument", role="midi")
+        ok = dict(BuildTest.ENTRY, kind="instrument", role="midi", style="generative")
         self.assertEqual(catalog_build.check_entry(ok), [])
         self.assertTrue(catalog_build.check_entry(dict(ok, role="synth")))
         self.assertTrue(catalog_build.check_entry(dict(ok, kind="effect")))
@@ -2527,7 +2527,7 @@ class FakeTags:
 
 BY_ENTRY = {
     "id": "fw-synth", "name": "Firmware Synth", "author": "A", "repo": "acme/fw-synth", "kind": "instrument", "license": "AGPL-3.0-only",
-    "summary": "s", "distribution": "build-yourself",
+    "summary": "s", "style": "polysynth", "tags": ["emulation", "user-roms"], "distribution": "build-yourself",
     "requires_user_files": [{"name": "OS.syx", "description": "Your own OS file."}],
     "build": {"command": "release/build.sh <OS.syx> [-d <ip>]", "script": "release/build.sh", "docs_url": "https://github.com/acme/fw-synth/blob/{tag}/README.md", "needs": ["Docker"]},
     "components": [{"id": "fw-one", "name": "FW One", "kind": "instrument", "uid": "FwOn"}, {"id": "fw-fx", "name": "FW FX", "kind": "effect", "uid": "FwFx"}],
@@ -4205,6 +4205,117 @@ class MirrorTest(unittest.TestCase):
         self.assertTrue(os.path.isdir(os.path.join(self.out, ".git")), "a git checkout is left untouched")
 
 
+class AddedDateTest(unittest.TestCase):
+    """catalog/added.json completed from the published catalog (2026-12-07): the join date needs no maintainer step."""
+
+    def test_added_with_previous(self):
+        import catalog_build
+        prev = {"plugins": [{"id": "old", "added": "2026-10-01"}, {"id": "nodate", "added": ""}]}
+        es = [{"id": "old"}, {"id": "nodate"}, {"id": "new"}, {"id": "listed"}]
+        got = catalog_build.added_with_previous({"listed": "2026-09-01"}, prev, es, today="2026-12-07")
+        self.assertEqual(got, {"listed": "2026-09-01", "old": "2026-10-01", "new": "2026-12-07"})
+        self.assertEqual(catalog_build.added_with_previous({"a": "x"}, {}, es, today="t"), {"a": "x"})   # no previous: nothing invented
+
+
+class TagVocabularyTest(unittest.TestCase):
+    """catalog/tags.json (2026-12-07): one vocabulary for registry entries and listings; check_entry refuses anything else."""
+
+    def setUp(self):
+        import catalog_build
+        self.cb = catalog_build
+
+    def test_the_vocabulary_file_is_consistent(self):
+        doc = json.load(open(self.cb.TAGS_FILE))
+        seen = {}
+        for g in doc["groups"]:
+            self.assertTrue(g["label"] and re.fullmatch(r"[a-z-]+", g["id"]), g)
+            for t in g["tags"]:
+                self.assertRegex(t, self.cb.ID.pattern)
+                self.assertNotIn(t, seen, "%s is in groups %s and %s" % (t, seen.get(t), g["id"]))
+                seen[t] = g["id"]
+        for a, t in doc["aliases"].items():
+            self.assertNotIn(a, seen, "alias %s is also a tag" % a)
+            self.assertIn(t, seen, "alias %s points at %s, which is in no group" % (a, t))
+        for t in doc["retired"]:
+            self.assertNotIn(t, seen)
+
+    def test_tag_rules(self):
+        e = dict(BuildTest.ENTRY, kind="effect", style="reverb", tags=["ambient", "shimmer"])
+        self.assertEqual(self.cb.check_entry(e), [])
+        cases = {"lofi": "spelled 'lo-fi'", "gen2": "works out itself", "reverb": "repeats its style", "effect": "repeats its kind",
+                 "shimer": "use 'shimmer'", "zzqx": "add it to the group"}
+        for bad, why in cases.items():
+            p = self.cb.check_entry(dict(e, tags=["ambient", bad]))
+            self.assertTrue(any(why in x for x in p), (bad, p))
+        self.assertTrue(any("at least 2" in x for x in self.cb.check_entry(dict(e, tags=["ambient"]))))
+        self.assertTrue(any("missing tags" in x for x in self.cb.check_entry(dict(e, tags=[]))))
+        self.assertTrue(any("missing style" in x for x in self.cb.check_entry({k: v for k, v in e.items() if k != "style"})))
+        self.assertTrue(any("repeat" in x for x in self.cb.check_entry(dict(e, tags=["ambient", "ambient"]))))
+        midi = dict(BuildTest.ENTRY, role="midi", style="generative", tags=["midi", "euclidean"])
+        self.assertTrue(any("MIDI role" in x for x in self.cb.check_entry(midi)))
+
+    def test_listings_use_the_same_vocabulary(self):
+        import catalog_listings
+        ok = self.cb.tag_problems({"kind": "effect", "tags": ["vocal", "pitch-correction"]})
+        self.assertEqual(ok, [])
+        self.assertTrue(self.cb.tag_problems({"kind": "effect", "tags": ["synths"]}))
+        self.assertIs(catalog_listings.catalog_build, self.cb)
+
+    def test_tag_map_and_suggest(self):
+        import tag_map
+        vocab = tag_map.load_vocab()
+        e = {"kind": "effect", "style": "delay", "tags": ["lofi", "delay", "gen2", "tape", "echo"],
+             "name": "Tape Thing", "summary": "A tape delay with wow and flutter, a spring reverb and a looper."}
+        self.assertEqual(tag_map.map_tags(e, vocab), ["lo-fi", "tape"])
+        sug = tag_map.suggest(e, vocab, counts={"spring": 5, "looper": 9, "reverb": 50, "flutter": 3})
+        self.assertEqual(sug[:2], ["reverb", "looper"])
+        self.assertNotIn("tape", sug)
+        self.assertNotIn("delay", sug)   # its own style
+
+    def test_precheck_shows_tag_groups_and_suggestions(self):
+        import catalog_precheck
+        e = {"id": "x", "kind": "effect", "style": "delay", "tags": ["tape", "lo-fi"], "name": "X",
+             "summary": "A tape delay with a spring reverb."}
+        rows = catalog_precheck.tag_rows(e)
+        self.assertTrue(all(level == catalog_precheck.NOTE for level, _ in rows), rows)
+        self.assertIn("`lo-fi` (Character)", rows[0][1])
+        self.assertTrue(any("`reverb`" in t for _, t in rows[1:]), rows)
+
+    def test_precheck_comment_fits_github(self):
+        import catalog_precheck
+        short = "a\nb\n"
+        self.assertEqual(catalog_precheck.fit_comment(short), short)
+        big = "".join("- row %d\n" % i for i in range(20000))
+        cut = catalog_precheck.fit_comment(big)
+        self.assertLessEqual(len(cut), catalog_precheck.MAX_COMMENT)
+        self.assertIn("job summary", cut)
+        self.assertTrue(cut.startswith("- row 0\n"))
+
+    def test_precheck_describes_a_vocabulary_change(self):
+        import catalog_precheck
+        old = json.dumps({"groups": [{"id": "sound", "label": "Character", "tags": ["lo-fi"]}], "aliases": {}})
+        new = json.dumps({"groups": [{"id": "sound", "label": "Character", "tags": ["lo-fi", "dusty"]}], "aliases": {"lofi": "lo-fi"}})
+        t = catalog_precheck.vocab_change(old, new)
+        self.assertIn("adds `dusty` (Character)", t)
+        self.assertIn("`lofi` -> `lo-fi`", t)
+        self.assertIn("not valid JSON", catalog_precheck.vocab_change(old, "{"))
+
+    def test_the_page_gets_the_groups_and_aliases(self):
+        import catalog_site
+        doc = json.loads(catalog_site.tag_groups())
+        self.assertEqual(doc["aliases"]["lofi"], "lo-fi")
+        self.assertIn("Inspired by", [g["label"] for g in doc["groups"]])
+        html = catalog_site.render({"schema": 1, "generated": "g", "plugins": []})
+        self.assertNotIn("/*TAG_GROUPS*/", html)
+
+    def test_registry_is_on_the_vocabulary(self):
+        import tag_map
+        vocab = tag_map.load_vocab()
+        for f in tag_map.files():
+            e = json.load(open(f))
+            self.assertEqual(tag_map.map_tags(e, vocab), e.get("tags", []), "%s: run tools/tag_map.py --apply" % f)
+
+
 class PrecheckTest(Base):
     """tools/catalog_precheck.py: the mechanical part of a catalog PR review, offline (a fake GitHub, no network)."""
     def setUp(self):
@@ -4214,7 +4325,7 @@ class PrecheckTest(Base):
 
     def entry(self, **kw):
         e = {"id": "test-synth", "name": "Test Synth", "author": "Acme", "repo": "acme/test-synth", "kind": "instrument",
-             "license": "MIT", "summary": "A test synth.", "style": "polysynth", "tags": ["test"]}
+             "license": "MIT", "summary": "A test synth.", "style": "polysynth", "tags": ["analog", "pads"]}
         e.update(kw)
         return e
 

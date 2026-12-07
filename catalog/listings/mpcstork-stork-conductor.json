@@ -12,8 +12,5 @@
     "contact": "https://mpcstork.com/support.html#contact",
     "response_days": 14
   },
-  "tags": [
-    "synths",
-    "drums"
-  ]
+  "tags": ["drums", "sequencer"]
 }

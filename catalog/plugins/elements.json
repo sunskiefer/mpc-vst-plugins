@@ -5,11 +5,7 @@
   "repo": "saustin2010/mpc-vst-modal-voice",
   "kind": "instrument",
   "style": "physical-modeling",
-  "tags": [
-    "modal",
-    "physical-modelling",
-    "eurorack"
-  ],
+  "tags": ["modal", "eurorack"],
   "license": "MIT",
   "summary": "Modal Voice: a modal synthesis voice you bow, blow and strike, with 12 presets, from Émilie Gillet's open-source Elements.",
   "screenshot": "https://raw.githubusercontent.com/saustin2010/mpc-vst-modal-voice/v1.2.1/screenshots/page_0.png"

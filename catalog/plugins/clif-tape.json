@@ -7,12 +7,7 @@
   "license": "MIT",
   "summary": "Stereo tape colour and digital degradation, expressive Wow/Flutter, twelve tone profiles, crackle, stereo spread, independent noise textures and Silence Gate. Fifteen presets and touchscreen Q-Links.",
   "style": "lofi-tape",
-  "tags": [
-    "tape",
-    "lo-fi",
-    "stereo",
-    "effect"
-  ],
+  "tags": ["tape", "lo-fi", "stereo"],
   "screenshot": "https://raw.githubusercontent.com/MagicStino/Clif-Tape/v0.2.0/catalog-thumbnail.png",
   "asset_pattern": "*-mpc-armv7.zip",
   "homepage": "https://github.com/MagicStino/Clif-Tape"

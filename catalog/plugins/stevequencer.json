@@ -6,12 +6,7 @@
   "kind": "instrument",
   "role": "midi",
   "style": "step-sequencer",
-  "tags": [
-    "step-sequencer",
-    "midi",
-    "q-links",
-    "melodic"
-  ],
+  "tags": ["q-links", "melodic"],
   "license": "MIT",
   "summary": "Melodic step sequencer edited from the Q-Links: 16 steps on a 4x4 grid, up to 64, with chance, ratchets and MOD lanes.",
   "screenshot": "https://raw.githubusercontent.com/saustin2010/mpc-vst-stevequencer/v1.0.1/screenshots/page_0.png"

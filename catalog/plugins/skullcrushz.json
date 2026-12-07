@@ -7,13 +7,7 @@
   "license": "MIT",
   "summary": "Three-flavour distortion: Club soft clip, Blade hard clip or Hammer wavefolder, 2x oversampled. Smash drive up to 60 dB, Body low thump, tilt Tone, an input-keyed noise Gate, Bias, Mix and a crush meter. A circuit-bent page adds bends and re-patches the signal path.",
   "style": "distortion",
-  "tags": [
-    "distortion",
-    "heavy",
-    "oversampled",
-    "gate",
-    "pedal-style"
-  ],
+  "tags": ["heavy", "oversampled", "gate", "pedal-style"],
   "min_os": "3.10.1",
   "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Skullcrushz/v0.3.0/docs/screenshots/skullcrushz.png"
 }

@@ -5,16 +5,7 @@
   "repo": "gonziWeb/gonzi-audio-mpc-plugins",
   "kind": "instrument",
   "style": "drum-machine",
-  "tags": [
-    "drums",
-    "808",
-    "909",
-    "step-sequencer",
-    "ratchet",
-    "techno",
-    "distortion",
-    "circuit-modeling"
-  ],
+  "tags": ["drums", "tr-808", "tr-909", "step-sequencer", "ratchet", "techno", "distortion", "circuit-modeling"],
   "license": "GPL-3.0-only",
   "min_os": "3.10.1",
   "asset_pattern": "Plastic-Rhythm-*-mpc-armv7.zip",

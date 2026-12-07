@@ -192,7 +192,7 @@ with sync_playwright() as p:
     pg.click("#modal-x"); pg.wait_for_function("document.getElementById('modal').hidden")
     check("Close closes a popup opened from a link", pg.locator("#modal").is_hidden() and "p=" not in pg.evaluate("location.hash"))
     for junk in ("nope", "<img src=x onerror=alert(1)>", "../test-synth"):
-        pg.goto(URL + "#p=" + junk); pg.reload()
+        pg.goto(URL + "#p=" + junk); pg.reload(); pg.wait_for_timeout(300)
         check("p=%s opens nothing" % junk, pg.locator("#modal").is_hidden())
     # Share pages (catalog_site.py share_page): link previews read Open Graph tags from p/<id>.html, and a browser goes on to the popup
     site = os.path.dirname(sys.argv[1])
@@ -292,7 +292,7 @@ with sync_playwright() as p:
     pg.goto(URL + "#c=acme-pack"); pg.reload()
     check("a #c= link opens the collection view", pg.locator("#modal").is_visible() and pg.locator("#modal h2").text_content() == "Acme Pack")
     for junk in ("nope", "<b>x</b>", "pack-kick"):
-        pg.goto(URL + "#c=" + junk); pg.reload()
+        pg.goto(URL + "#c=" + junk); pg.reload(); pg.wait_for_timeout(300)   # let the page draw after the reload before reading it
         check("c=%s opens nothing" % junk, pg.locator("#modal").is_hidden())
     cshare = open(os.path.join(site, "p", "c", "acme-pack.html"), encoding="utf-8").read()
     og = dict(re.findall(r'<meta (?:property|name)="([^"]+)" content="([^"]*)"', cshare))
@@ -313,8 +313,8 @@ with sync_playwright() as p:
     dd = pg.locator("#modal dl.meta").text_content()
     check("the popup lists what the version depends on and conflicts with", "Depends onTest Synth \u22651.1.0 (added for you by the installers)" in dd and "ConflictsThree Only" in dd, dd)
     check("the popup shows maintenance from the nightly build", "Maintenance4 open issues \u00b7 1 waiting over 60 days for a reply (oldest 2026-08-01)" in dd, dd)
-    pg.goto(URL + "#p=test-synth"); pg.reload()
-    check("no Maintenance row without the field", "Maintenance" not in pg.locator("#modal dl.meta").text_content())
+    pg.goto(URL + "#p=test-synth"); pg.reload(); pg.wait_for_timeout(300)
+    check("no Maintenance row without the field", "Maintenance" not in pg.locator("#modal dl.meta").text_content(), (pg.evaluate("location.hash"), pg.locator("#modal h2").first.text_content(), pg.locator("#modal dl.meta").text_content()[:200]))
     pg.goto(URL + "#p=tested-two"); pg.reload()
     pg.locator("#modal dd a[href='#p=test-synth']").click()
     pg.wait_for_function("document.querySelector('#modal h2').textContent === 'Test Synth'")

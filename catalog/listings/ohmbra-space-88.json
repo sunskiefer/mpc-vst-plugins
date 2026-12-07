@@ -15,9 +15,5 @@
     "response_days": 7
   },
   "style": "reverb",
-  "tags": [
-    "convolution",
-    "impulse-response",
-    "experimental"
-  ]
+  "tags": ["convolution", "experimental"]
 }

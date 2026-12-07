@@ -7,12 +7,6 @@
   "style": "macro-hybrid",
   "license": "MIT",
   "summary": "Hybrid synth: analogue chain into a digital wrecking stage, with a 32-step octave grid.",
-  "tags": [
-    "hybrid",
-    "arpeggiator",
-    "sequencer",
-    "bitcrush",
-    "vfd"
-  ],
+  "tags": ["hybrid", "arpeggiator", "sequencer", "bitcrusher", "vfd"],
   "screenshot": "https://raw.githubusercontent.com/ericscorpse/corpsesoniq-vk/be885ee44896122adcc5beed5bcd43b915fdee80/docs/screenshot.png"
 }

@@ -2,7 +2,7 @@
   "id": "mpcstork-b3000",
   "name": "B3000",
   "author": "MPC STORK",
-  "kind": "effect",
+  "kind": "effect", "tags": ["delay", "modulation", "pitch-shifter", "vintage"],
   "source": "closed",
   "price": "$10",
   "shop_url": "https://mpcstork.com/plugins/b3000.html",

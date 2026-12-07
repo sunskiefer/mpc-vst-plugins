@@ -5,16 +5,7 @@
   "repo": "gonziWeb/gonzi-audio-mpc-plugins",
   "kind": "instrument",
   "style": "mono-bass",
-  "tags": [
-    "bass",
-    "acid",
-    "303",
-    "step-sequencer",
-    "mono-synth",
-    "techno",
-    "distortion",
-    "circuit-modeling"
-  ],
+  "tags": ["bass", "acid", "tb-303", "step-sequencer", "monophonic", "techno", "distortion", "circuit-modeling"],
   "license": "GPL-3.0-only",
   "min_os": "3.10.1",
   "asset_pattern": "Plastic-Acid-*-mpc-armv7.zip",

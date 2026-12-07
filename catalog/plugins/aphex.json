@@ -5,12 +5,7 @@
   "repo": "saustin2010/mpc-vst-aphex",
   "kind": "instrument",
   "style": "mono-bass",
-  "tags": [
-    "ms-20",
-    "monophonic",
-    "patch-bay",
-    "analog-modelling"
-  ],
+  "tags": ["ms-20", "monophonic", "patch-bay", "analog-modeling"],
   "license": "MIT",
   "summary": "Korg MS-10/MS-20 style mono synth with a patch bay, an ESP section and both MS filters.",
   "screenshot": "https://raw.githubusercontent.com/saustin2010/mpc-vst-aphex/v1.1.1/screenshots/page_0.png"
