@@ -642,6 +642,26 @@ def load_previous(where):
         return {}
 
 
+def added_with_previous(added, previous, entries, today=None):
+    """catalog/added.json, completed from the published catalog (2026-12-07): an entry without a line keeps the date the published
+    catalog gave it, and an entry the published catalog does not list yet joins today. So the join date needs no maintainer step; a line
+    in added.json still wins. Without a readable --previous nothing is added (derive() falls back to the oldest release)."""
+    if not (previous or {}).get("plugins"):
+        return dict(added or {})
+    today = today or datetime.date.today().isoformat()
+    old = {p.get("id"): p.get("added") or "" for p in previous["plugins"]}
+    out = dict(added or {})
+    for e in entries:
+        i = e["id"]
+        if i in out:
+            continue
+        if i not in old:
+            out[i] = today
+        elif old[i]:
+            out[i] = old[i]
+    return out
+
+
 class GitHub:
     """Release listing and asset download over the GitHub API. Tests substitute a fake with the same two methods."""
     def __init__(self, token=None):
@@ -1138,7 +1158,8 @@ def derive(item, e, added=None):
     item["latest"] = next((v["version"] for v in versions if v["channel"] == "stable" and not v["yanked"]), None)
     item["latest_beta"] = next((v["version"] for v in versions if v["channel"] == "beta" and not v["yanked"]), None)
     item["updated"] = max((v["date"] for v in versions if not v["yanked"]), default="")
-    # when the entry joined the catalog (the site's "Newest in catalog" sort): catalog/added.json, else the oldest release
+    # when the entry joined the catalog (the site's "Newest in catalog" sort and its New row): catalog/added.json completed from the
+    # published catalog (added_with_previous), else the oldest release
     item["added"] = (added or {}).get(e["id"]) or min((v["date"] for v in versions if not v["yanked"] and v.get("date")), default="")
 
 
@@ -1396,8 +1417,10 @@ def main():
               % (len(a.require_portable), len(sel) - len(a.require_portable), len(bad)))
         sys.exit(1 if bad or reg_problems else 0)
     confirmed = json.load(open(a.confirmed)) if os.path.exists(a.confirmed) else {}
+    previous = load_previous(a.previous)
+    added = added_with_previous(added, previous, entries)
     catalog, problems = build(entries, GitHub(os.environ.get("GITHUB_TOKEN")), a.cache, yanked, a.keep, added=added, collections=collections,
-                              confirmed=confirmed, previous=load_previous(a.previous))
+                              confirmed=confirmed, previous=previous)
     os.makedirs(a.out, exist_ok=True)
     json.dump(catalog, open(os.path.join(a.out, "catalog.json"), "w"), indent=1)
     json.dump(problems, open(os.path.join(a.out, "problems.json"), "w"), indent=1)

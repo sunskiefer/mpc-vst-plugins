@@ -4205,6 +4205,18 @@ class MirrorTest(unittest.TestCase):
         self.assertTrue(os.path.isdir(os.path.join(self.out, ".git")), "a git checkout is left untouched")
 
 
+class AddedDateTest(unittest.TestCase):
+    """catalog/added.json completed from the published catalog (2026-12-07): the join date needs no maintainer step."""
+
+    def test_added_with_previous(self):
+        import catalog_build
+        prev = {"plugins": [{"id": "old", "added": "2026-10-01"}, {"id": "nodate", "added": ""}]}
+        es = [{"id": "old"}, {"id": "nodate"}, {"id": "new"}, {"id": "listed"}]
+        got = catalog_build.added_with_previous({"listed": "2026-09-01"}, prev, es, today="2026-12-07")
+        self.assertEqual(got, {"listed": "2026-09-01", "old": "2026-10-01", "new": "2026-12-07"})
+        self.assertEqual(catalog_build.added_with_previous({"a": "x"}, {}, es, today="t"), {"a": "x"})   # no previous: nothing invented
+
+
 class TagVocabularyTest(unittest.TestCase):
     """catalog/tags.json (2026-12-07): one vocabulary for registry entries and listings; check_entry refuses anything else."""
 

@@ -62,9 +62,12 @@ block. Added 2026-11-13). **On a Sample-only entry** (`"devices": ["mpc-sample"]
 "Firmware: MPC Sample 1.4 and later" in the popup; `catalog.json` and the TSV carry it in the same field. It is an opt-out from support, as
 above, not a block, and is declared by the author, so it is not evidence the plugin works there (that is `tested.json`). Added 2026-12-03,
 offline: unit tests; no client reads it yet. Nothing versioned.
-`catalog/added.json` (`{"<id>": "YYYY-MM-DD"}`) records when each entry joined the catalog, for the site's "Newest in catalog" sort. A
-maintainer adds a line when merging a new entry (not the contributor, so PRs don't conflict on one file); an entry without a line uses
-the date of its oldest release. Backfilled 2026-10-24 from the first commit that added each registry file.
+`catalog/added.json` (`{"<id>": "YYYY-MM-DD"}`) records when each entry joined the catalog, for the site's "Newest in catalog" sort and
+its "New in the catalog" row. Backfilled 2026-10-24 from the first commit that added each registry file. The maintainer step of adding a
+line on merge was missed for 315 of 466 entries by 2026-12-07 (they showed their oldest release date instead), so they were backfilled
+the same way, and since then no step is needed (offline: `AddedDateTest`): the nightly build (`added_with_previous`) gives an entry
+without a line the date the published catalog (`--previous`) gave it, and an entry the published catalog does not list yet today's
+date. A line in `added.json` still wins, for a correction. Without a readable `--previous` the build falls back to the oldest release.
 
 Length limits (checked by `tools/catalog_build.py`): `summary` at most 350 characters and `tags` 2 to 8 (since 2026-12-07; see "Tag
 vocabulary"), so cards and the page stay readable. Put the full feature list in the repo README. Maintainers may edit a summary or tags for length and consistency, but do not
@@ -324,6 +327,19 @@ plugin it should find carries it.
   spaces and needs every word somewhere (name, developer, style and its label, tags, summary, collection title) in any order; a hyphenated
   word is one phrase (`lo-fi`), and a word that is an alias also matches its tag (`lofi`, `echo`, `warmth`). Under Recommended a search
   lists the best match first: a word in the name, then in the tags or style, then anywhere. The card's style tag shows its label.
+
+### Finding things at 500 entries (2026-12-07, offline: `filters_browser_test.py` and a check on the published catalog.json)
+- **Developer view:** the "by" line on every card and collection card links to `#dev=<name>` (the Developer filter). While it is set, a
+  header above the grid gives the developer's plugins by kind, collections and total downloads, their tip jar (the first valid `tip` of
+  their entries), a GitHub link when all their repos share one owner, and "All developers" to clear it.
+- **New in the catalog:** on the plain view (no search, filter, tag or other sort) a row lists up to 10 plugins added in the 7 days
+  before the newest `added` date, newest first, with the tab, device and tier rules of the grid; its button switches to "Newest in
+  catalog". 66 entries on the published catalog of 2026-12-07.
+- **Load more:** the grid shows 60 cards (`GRID_PAGE`), then "Show 60 more (N left)". Any change of search, filter, tag, tab, device or
+  sort starts again at the first page; picking plugins for the install list doesn't.
+- **Similar plugins:** the popup ends with up to six plugins of the same kind (MIDI with MIDI, addins with addins) scored by the same
+  style (3) and each shared tag (2), at least 4 points (3 for an entry without tags), not from its own collection and not experimental
+  unless it is, ties in the Recommended order. It relies on the tag vocabulary above: shared tags only mean something once spellings agree.
 
 ### Reuse by other lists and tools (2026-11-23, no code change)
 `catalog.json` is public and other projects read it: plugin managers, mirrors, community lists, some nightly. One in the wild (checked

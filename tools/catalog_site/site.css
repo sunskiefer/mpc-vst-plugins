@@ -460,3 +460,14 @@ details.more > dl.meta { margin-top: 4px; }
 .elsewhere a { color: var(--accent); font-weight: 600; }
 .chip.tagchip { text-transform: none; letter-spacing: 0; font: 500 13px/1 var(--text); }
 #tagchips .linkbtn { margin-left: 4px; }
+/* developer header, New in the catalog row, Load more, Similar plugins (2026-12-07) */
+.devlink { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+.devlink:hover { text-decoration-color: currentColor; }
+.devhead { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 0 0 14px; }
+.devhead h2 { margin: 4px 0 2px; font-size: 20px; }
+.devhead p { margin: 0; color: var(--muted); font-size: 13px; }
+.devacts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.newrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; }
+.loadmore { text-align: center; margin: 18px 0; }
+.similar { margin: 16px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
+.similar h3 { font: 600 11px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }

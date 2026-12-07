@@ -99,7 +99,10 @@
   </div>
 
   <p class="elsewhere" id="elsewhere" hidden></p>
+  <section class="devhead" id="devhead" hidden aria-live="polite"></section>
+  <section class="newrow" id="newrow" hidden aria-label="New in the catalog"></section>
   <div class="grid" id="grid"></div>
+  <p class="loadmore" id="loadmore" hidden><button type="button" class="chip more" id="loadmore-btn"></button></p>
   <p class="empty" id="empty" hidden>No plugins match these filters.</p>
   <div class="modal" id="modal" hidden>
     <div class="modal-in" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -476,7 +479,7 @@ function collCard(it) {
   var chips = it.hit.slice(0, max).map(function (p) { return '<a class="chip" href="p/' + encodeURIComponent(p.id) + '.html" data-open="' + esc(p.id) + '">' + esc(p.name) + '</a>'; }).join("") +
     (it.hit.length > max ? '<a class="chip more" href="' + href + '" data-coll="' + esc(c.id) + '" title="See all ' + it.inTab.length + '">+' + (it.hit.length - max) + '</a>' : '');
   return '<article class="card coll" data-tier="' + tierOf(it) + '" data-collection="' + esc(c.id) + '">' + collShot(c, it.inTab, false) +
-    '<header><div><h2><a class="open" href="' + href + '" data-coll="' + esc(c.id) + '">' + esc(c.title) + '</a></h2><div class="by">by ' + esc(c.author) + '</div></div>' +
+    '<header><div><h2><a class="open" href="' + href + '" data-coll="' + esc(c.id) + '">' + esc(c.title) + '</a></h2><div class="by">by ' + devLink(c.author) + '</div></div>' +
     '<span class="ver" title="Plugins in this collection">' + it.inTab.length + ' plugins</span></header>' +
     collBar(c, it.downloads, false) +
     '<div class="tags">' + tags.join("") + '</div><p class="counts">' + esc(kindCount(it.inTab)) + '</p><p>' + esc(c.summary) + '</p>' +
@@ -610,7 +613,7 @@ function card(p, big) {
     : '<a class="shot" href="p/' + encodeURIComponent(p.id) + '.html" data-open="' + esc(p.id) + '" title="Open ' + esc(p.name) + '">' + img + '</a>';
   var crumb = col ? '<nav class="crumb" aria-label="Breadcrumb">Part of <a href="p/c/' + encodeURIComponent(col.id) + '.html" data-coll="' + esc(col.id) + '">' + esc(col.title) + '</a></nav>' : '';
   var head = '<article class="card' + (by ? " by" : "") + (big ? " big" : "") + '" data-tier="' + tierOf(p) + '">' + shot + crumb + '<header><div><h2' + (big ? ' id="modal-title">' + esc(p.name)
-    : '><a class="open" href="p/' + encodeURIComponent(p.id) + '.html" data-open="' + esc(p.id) + '">' + esc(p.name) + '</a>') + '</h2><div class="by">by ' + esc(p.author) + '</div></div></header>' +
+    : '><a class="open" href="p/' + encodeURIComponent(p.id) + '.html" data-open="' + esc(p.id) + '">' + esc(p.name) + '</a>') + '</h2><div class="by">by ' + devLink(p.author) + '</div></div></header>' +
     '<div class="metarow">' + (!by && v && !deviceTag(p) ? compatRow(v, p.kind === "addin") : "") + (v ? '<span class="ver" title="Latest ' + (by ? "tag" : esc(v.channel) + " release") + '">v' + esc(v.version) + (v.channel === "beta" ? " beta" : "") + '</span>' : '<span class="ver">' + (by ? "no tag" : "no release") + '</span>') + '</div>' +
     plugBar(p, big) +
     '<div class="tags">' + tags.join("") + '</div><p>' + esc(p.summary) + '</p>' + hooksLine(p) + (big && window.signalsDetail ? signalsDetail(p) : '');
@@ -641,6 +644,63 @@ function card(p, big) {
     '<dl class="meta"><dt>Updated</dt><dd>' + esc(p.updated || "n/a") + '</dd><dt>Downloads</dt><dd>' + p.downloads.toLocaleString() + '</dd>' + maintRow(p) + testedRow(v) + needsRow(v) + depsRow(v) + (deviceTag(p) ? '<dt>Devices</dt><dd>' + esc(p.devices.map(function (x) { return DEVICES[x] || x; }).join(", ")) + ' only</dd>' + sampleFwRow(p) : p.kind !== "addin" ? osRow(v, p) + genRow(v) : "") + romRow(v) + installRow(p) +
     (v && p.kind !== "addin" ? '<dt>Projects</dt><dd>Compat ' + v.param_compat + ' (saved projects break only when this changes)</dd>' : '') + '<dt>Source</dt><dd>' + esc(p.repo) + '</dd></dl></details>' + barLine(p) + hist + '</div></article>';
 }
+var GRID_PAGE = 60, gridShown = GRID_PAGE, gridSig = "";
+/* Developer view (2026-12-07): the "by" line is a link that filters to that developer (#dev=, the Developer filter); while it is set a
+   header sums up their plugins, collections and downloads, and links their tip jar and GitHub. */
+function devLink(a) { return '<a class="devlink" href="#dev=' + encodeURIComponent(a) + '" data-dev="' + esc(a) + '" title="All plugins by ' + esc(a) + '">' + esc(a) + '</a>'; }
+function devHead() {
+  var box = $("devhead"), d = state.dev, sec = secOf(state.tab);
+  if (!d || (sec !== "plugins" && sec !== "addin")) { box.hidden = true; return; }
+  var mine = P.filter(function (p) { return p.author === d; }), cols = {}, owners = {}, dl = 0, tip = "";
+  mine.forEach(function (p) { if (collOf(p)) cols[p.collection] = 1; owners[p.repo.split("/")[0]] = 1; dl += p.downloads || 0; if (!tip && typeof p.tip === "string" && TIP_RE.test(p.tip)) tip = p.tip; });
+  var kinds = kindCount(mine), own = Object.keys(owners), nc = Object.keys(cols).length;
+  box.innerHTML = '<div><span class="chips-l">Developer</span><h2>' + esc(d) + '</h2><p>' + mine.length + (mine.length === 1 ? " plugin" : " plugins") +
+    (kinds ? " (" + esc(kinds) + ")" : "") + (nc ? ", " + nc + (nc === 1 ? " collection" : " collections") : "") + ", " + dl.toLocaleString() + " downloads</p></div>" +
+    '<div class="devacts">' + (tip ? '<a class="btn-l" href="' + esc(tip) + '" rel="noopener">Tip</a>' : "") +
+    (own.length === 1 ? '<a class="btn-l" href="https://github.com/' + esc(own[0]) + '" rel="noopener">GitHub</a>' : "") +
+    '<button type="button" class="linkbtn" data-undev="1">All developers</button></div>';
+  box.hidden = false;
+}
+/* New in the catalog (2026-12-07): a row of the plugins added in the 7 days before the newest addition (catalog/added.json), shown on the
+   plain view only (no search, filter or other sort), with a link to the full "Newest in catalog" order. */
+var NEW_DAYS = 7;
+function newRow() {
+  var box = $("newrow"), s = state, sec = secOf(s.tab);
+  var plain = (sec === "plugins" || sec === "addin") && !s.q && !s.style && !s.dev && !s.tags.length && !s.os && !s.gen && !s.tier && s.sort === "recommended" && !s.rev;
+  var last = P.reduce(function (m, p) { return (p.added || "") > m ? p.added : m; }, "");
+  if (!plain || !last) { box.hidden = true; return; }
+  var from = new Date(Date.parse(last + "T00:00:00Z") - NEW_DAYS * 864e5).toISOString().slice(0, 10);
+  var fresh = P.filter(function (p) { return (p.added || "") >= from && match(p); }).sort(function (a, b) { return b.added.localeCompare(a.added) || a.name.localeCompare(b.name); });
+  if (!fresh.length) { box.hidden = true; return; }
+  box.innerHTML = '<span class="chips-l">New in the catalog</span>' + fresh.slice(0, 10).map(function (p) {
+    return '<a class="chip" href="p/' + encodeURIComponent(p.id) + '.html" data-open="' + esc(p.id) + '" title="Added ' + esc(p.added) + ' by ' + esc(p.author) + '">' + esc(p.name) + '</a>';
+  }).join("") + '<button type="button" class="linkbtn" data-newest="1">' + (fresh.length > 10 ? "All " + fresh.length + " new" : "Newest first") + '</button>';
+  box.hidden = false;
+}
+/* Similar plugins in the popup (2026-12-07): same kind, scored by the same style (3) and each shared tag (2), not in the same collection
+   (the popup links that already), not experimental unless this one is; the best six, ties to the Recommended order. */
+function similar(p) {
+  var tags = p.tags || [], mine = collOf(p), exp = tierOf(p) === "experimental";
+  var sc = function (q) {
+    if (q.id === p.id || (mine && collOf(q) === mine) || !platOk(q) || (!exp && tierOf(q) === "experimental")) return 0;
+    if ((q.kind === "addin") !== (p.kind === "addin") || (q.role === "midi") !== (p.role === "midi") || (p.kind !== "addin" && q.kind !== p.kind)) return 0;
+    var n = (q.style && q.style === p.style ? 3 : 0);
+    (q.tags || []).forEach(function (t) { if (tags.indexOf(t) >= 0) n += 2; });
+    return n;
+  };
+  return P.map(function (q) { return { q: q, n: sc(q) }; }).filter(function (x) { return x.n >= 4 || (x.n >= 3 && !tags.length); })
+    .sort(function (a, b) { return b.n - a.n || SORTS.recommended.cmp(a.q, b.q); }).slice(0, 6).map(function (x) { return x.q; });
+}
+function bigCard(p) {   /* the popup: the big card with Similar plugins as its last part */
+  var h = card(p, true), i = h.lastIndexOf("</article>");
+  return i < 0 ? h + similarHtml(p) : h.slice(0, i) + similarHtml(p) + h.slice(i);
+}
+function similarHtml(p) {
+  var s = similar(p);
+  return s.length ? '<section class="similar"><h3>Similar plugins</h3><div class="chips">' + s.map(function (q) {
+    return '<a class="chip" href="p/' + encodeURIComponent(q.id) + '.html" data-open="' + esc(q.id) + '" title="' + esc(q.summary) + '">' + esc(q.name) + ' <span class="n">' + esc(q.author) + '</span></a>';
+  }).join("") + '</div></section>' : "";
+}
 function render() {
   var out = P.filter(function (p) { return !collOf(p) && match(p); }), so = SORTS[state.sort];
   C.forEach(function (c) { var it = collItem(c); if (it) out.push(it); });
@@ -648,7 +708,15 @@ function render() {
   if (rel) out.forEach(function (p) { p._rel = relevance(p); });
   out.sort(function (a, b) { if (rel && a._rel !== b._rel) return b._rel - a._rel; var r = so.cmp(a, b); return (so.desc ? -r : r) * (state.rev ? -1 : 1); });
   if (state.plat === "sample") out = out.filter(function (p) { return !p.coll && deviceNames(p).length; }).concat(out.filter(function (p) { return p.coll || !deviceNames(p).length; }));   /* made for it first */
-  $("grid").innerHTML = out.map(function (p) { return p.coll ? collCard(p) : card(p); }).join("");
+  /* Load more (2026-12-07): the first GRID_PAGE cards, then a button for the next page; any change of search, filter or sort starts
+     again from the first page (picking plugins for the install list does not) */
+  var sig = JSON.stringify([state.tab, state.plat, state.q, state.style, state.dev, state.tags, state.os, state.gen, state.tier, state.sort, state.rev, state.beta]);
+  if (sig !== gridSig) { gridSig = sig; gridShown = GRID_PAGE; }
+  var page = out.slice(0, gridShown);
+  $("grid").innerHTML = page.map(function (p) { return p.coll ? collCard(p) : card(p); }).join("");
+  $("loadmore").hidden = out.length <= page.length;
+  $("loadmore-btn").textContent = "Show " + Math.min(GRID_PAGE, out.length - page.length) + " more (" + (out.length - page.length) + " left)";
+  newRow(); devHead();
   $("empty").hidden = out.length > 0;
   $("empty").textContent = state.plat === "sample" && !P.some(function (p) { return onSample(p); })
     ? "Nothing is confirmed on the MPC Sample yet. Have one? Find a plugin under MPC / Force and press Works for me with MPC Sample as the device."
@@ -862,7 +930,7 @@ var TIP_RE = /^https:\/\/(ko-fi\.com|www\.buymeacoffee\.com|buymeacoffee\.com|gi
 var YT_RE = /^https:\/\/(www\.|m\.|music\.)?youtube\.com\/[^\s]+$|^https:\/\/youtu\.be\/[^\s]+$/;
 function modal() {
   var p = state.open && BYID[state.open], c = !p && state.coll && COLL[state.coll];
-  $("modal-body").innerHTML = p ? card(p, true) : c ? collDetail(c) : "";
+  $("modal-body").innerHTML = p ? bigCard(p) : c ? collDetail(c) : "";
   var yt = p && typeof p.youtube === "string" && YT_RE.test(p.youtube) ? p.youtube : "";   /* the catalog's optional youtube line */
   $("modal-video").hidden = !yt; if (yt) $("modal-video").href = yt;
   var tip = p && typeof p.tip === "string" && TIP_RE.test(p.tip) ? p.tip : "";   /* the catalog's optional tip line (Ko-fi etc.) */
@@ -928,6 +996,25 @@ $("modal-share").addEventListener("click", function () {
   else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { prompt("Copy this link", link); });
   else prompt("Copy this link", link);
 });
+$("newrow").addEventListener("click", function (e) {
+  var a = e.target.closest("a[data-open]");
+  if (!a || !plainClick(e)) return;
+  e.preventDefault(); openPlugin(a.getAttribute("data-open"), a);
+});
+$("loadmore-btn").addEventListener("click", function () {
+  gridShown += GRID_PAGE; var n = $("grid").children.length; render();
+  var first = $("grid").children[n]; if (first) { var f = first.querySelector("a, button"); if (f) f.focus(); }
+});
+/* the developer links on cards and the developer header; the New row's "Newest first" */
+document.addEventListener("click", function (e) {
+  var a = e.target.closest("[data-dev], [data-undev], [data-newest]");
+  if (!a || !plainClick(e) || !(a.closest("#grid") || a.closest("#devhead") || a.closest("#newrow"))) return;
+  e.preventDefault(); e.stopPropagation();
+  if (a.hasAttribute("data-dev")) state.dev = a.getAttribute("data-dev");
+  else if (a.hasAttribute("data-undev")) state.dev = "";
+  else { state.sort = "added"; state.rev = false; }
+  sync(); render(); scrollTo({ top: $("grid").getBoundingClientRect().top + scrollY - 200 });
+}, true);
 $("modal").addEventListener("click", function (e) { if (e.target === $("modal") || e.target.closest("#modal-x")) closePlugin(); });
 addEventListener("keydown", function (e) { if (e.key === "Escape" && (state.open || state.coll)) closePlugin(); });
 function filterApps() {
@@ -1192,7 +1279,7 @@ put("pads", h);
   function repaintPopup() {
     if ($("modal").hidden) return;
     var top = $("modal").scrollTop;
-    if (state.open && BYID[state.open]) $("modal-body").innerHTML = card(BYID[state.open], true);
+    if (state.open && BYID[state.open]) $("modal-body").innerHTML = bigCard(BYID[state.open]);
     else if (state.coll && COLL[state.coll]) $("modal-body").innerHTML = collDetail(COLL[state.coll]);
     else return;
     $("modal").scrollTop = top;
