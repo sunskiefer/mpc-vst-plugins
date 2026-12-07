@@ -6,7 +6,7 @@
   "kind": "instrument",
   "license": "MIT AND LicenseRef-Patternarium",
   "source_available": true,
-  "summary": "πToniC is an 8-voice drum machine for Force and MPC, inspired by Microtonic. Each voice combines noise with synth, wavetable or sample playback, plus modulation, EQ and effects. Includes 150 Patternarium BEST kits, Microtonic .mtpreset import, and matching A+B patterns in the πClideaN MIDI sequencer.",
+  "summary": "πToniC is an 8-voice drum machine for Force and MPC, inspired by Microtonic. Each voice combines noise with synth, wavetable or sample playback, plus modulation, EQ and effects. Includes 150 Patternarium drum kits matching πClideaN's patterns",
   "style": "drum-machine",
   "tags": [
     "drum-machine",
