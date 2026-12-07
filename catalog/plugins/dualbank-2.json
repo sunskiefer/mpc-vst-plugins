@@ -1,0 +1,20 @@
+{
+  "id": "dualbank-2",
+  "name": "DualBank 2",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/DualBank",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Writes a small shared-memory file in /dev/shm or /tmp for its sidechain bus. Filterbank 2-style dual resonant filter: two LTC1060-style 12 dB filters with LP/BP/HP blend, serial or parallel routing, harmonic lock, pitch tracking, drive, ADSR/follower, AR-gated VCA, audio-rate LFO, FM, AM, feedback, 4 sidechain inputs and a circuit-bent page.",
+  "style": "filter-eq",
+  "tags": [
+    "filter",
+    "analog-modelling",
+    "lfo",
+    "drive",
+    "sidechain"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/DualBank/dualbank-2-v0.3.1/docs/screenshots/dualbank-2.png",
+  "asset_pattern": "DualBank-2-*-mpc-armv7.zip"
+}

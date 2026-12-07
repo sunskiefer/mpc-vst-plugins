@@ -1,0 +1,18 @@
+{
+  "id": "dualbank-sc-send",
+  "name": "DualBank SC Send",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/DualBank",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Writes a small shared-memory file in /dev/shm or /tmp for its sidechain bus. Companion to DualBank 2 and QuadBank, only useful with one of them: sends the audio of its track to their sidechain inputs SC 1-4 (trigger, envelope follower, FM, AM). Gain sets the sensitivity, Source picks L+R, left or right, and Thru off silences the track.",
+  "style": "utility",
+  "tags": [
+    "sidechain",
+    "utility",
+    "routing"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/DualBank/dualbank-sc-send-v0.1.2/docs/screenshots/dualbank-sc-send.png",
+  "asset_pattern": "DualBank-SC-Send-*-mpc-armv7.zip"
+}

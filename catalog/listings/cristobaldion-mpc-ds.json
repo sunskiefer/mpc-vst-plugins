@@ -1,0 +1,19 @@
+{
+  "id": "cristobaldion-mpc-ds",
+  "name": "MPC-DS",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://www.cristobaldion.com/mpc-ds-a-clean-multipurpose-de-esser-for-the-mpc-free/",
+  "homepage": "https://www.cristobaldion.com",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fd80ab964cff5bfa08482fc9f6a44bc50dfcbad6/cristobaldion-mpc-ds.png",
+  "summary": "A multipurpose de-esser for vocals, hi-hats, cymbals, overheads or a whole mix. Always 2x oversampled, stereo linked, 0.2 ms look-ahead, shelf or bell cut, a live response graph with detector and gain-reduction meters, and Delta listen to hear exactly what is removed.",
+  "style": "dynamics",
+  "tags": [
+    "de-esser",
+    "vocal",
+    "dynamics",
+    "mixing"
+  ]
+}

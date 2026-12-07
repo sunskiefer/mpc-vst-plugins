@@ -1,0 +1,4 @@
+{ "id": "isotope", "name": "Isotope", "author": "Stephane Schmitz", "repo": "eldontyrellcorp/mpc-plugin-isotope",
+  "kind": "instrument", "style": "mono-bass", "tags": ["analog", "paraphonic", "semi-modular", "patch-bay", "bass", "delay", "effects"], "license": "GPL-3.0-only",
+  "summary": "A paraphonic semi-modular analogue-style synthesizer: two morphing oscillators with sync, a self-oscillating 12 dB multimode filter, overdrive, two ADSRs, an LFO up to audio rate, a bucket-brigade delay, a 56-jack patch bay with eight cables and four effect slots with 38 types. 57 programs. Akai MPC Plugin SDK; Gen1 and Gen2.",
+  "screenshot": "https://raw.githubusercontent.com/eldontyrellcorp/mpc-plugin-isotope/v1.0.0/preview/01_panel.png" }

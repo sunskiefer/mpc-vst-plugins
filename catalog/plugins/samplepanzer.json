@@ -1,0 +1,17 @@
+{
+  "id": "samplepanzer",
+  "name": "SamplePanzer",
+  "author": "Saiasan",
+  "repo": "Saiasan/SamplePanzer",
+  "kind": "instrument",
+  "license": "GPL-3.0-or-later",
+  "summary": "Sample player for sound libraries in the SampleTank 2 format (.sti, .sth, .stw, .stip) with their effect chains. Needs your own copy of the libraries: no sounds are included apart from two free test presets in the repo. Pick the library folder on the SETUP page.",
+  "style": "sampler-rompler",
+  "tags": [
+    "rompler",
+    "sampler",
+    "multi-fx"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/Saiasan/SamplePanzer/v0.2.1/art/screenshot_home.png",
+  "asset_pattern": "*-mpc-armv7.zip"
+}

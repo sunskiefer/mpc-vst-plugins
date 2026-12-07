@@ -1,0 +1,19 @@
+{
+  "id": "jupe-6",
+  "name": "Jupe-6",
+  "author": "sd88me",
+  "repo": "sd88me/mpc-vst-jupe6",
+  "kind": "instrument",
+  "style": "polysynth",
+  "tags": [
+    "analog",
+    "poly",
+    "vintage",
+    "circuit-model",
+    "arpeggiator"
+  ],
+  "license": "AGPL-3.0-only",
+  "summary": "Six-voice analog polysynth, circuit-modelled from the Jupiter-6: two oscillators with sync and cross mod, a multimode filter (LPF, BPF, HPF), solo, unison and poly modes, arpeggio and 40 factory presets. CPU heavy: keep Quality on Auto on 32-bit units.",
+  "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-jupe6/v1.0.0/docs/images/catalog.png",
+  "tip": "https://ko-fi.com/sd88me"
+}

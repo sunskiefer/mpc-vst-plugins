@@ -1,0 +1,5 @@
+{ "id": "recorder", "name": "Recorder", "author": "Stampman3000", "repo": "stampman3000-jpg/mpc-recorder",
+  "kind": "effect", "style": "utility", "tags": ["utility", "recording"], "license": "GPL-3.0-only",
+  "summary": "Master-bus recorder insert. The mix passes through untouched in full float, and Record streams a stereo WAV (24, 16 or 8-bit) to the drive, up to 2 hours, with an input level meter. Verified on a Gen 1 MPC One (OS 3.10.1.12). Gen 2 packaged but untested.",
+  "screenshot": "https://raw.githubusercontent.com/stampman3000-jpg/mpc-recorder/v1.1.0/screenshots/recorder.png",
+  "asset_pattern": "Recorder-*-mpc-armv7.zip" }

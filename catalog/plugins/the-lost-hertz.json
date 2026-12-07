@@ -1,0 +1,19 @@
+{
+  "id": "the-lost-hertz",
+  "name": "The Lost Hertz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/TheLostHertz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Data-loss effect with a pedal-style screen. Spectral loss, dropped and repeated packets, a band filter, a lo-fi reverb and a spectral freeze, plus a real Opus codec stage: bitrate, packet drop, disorder, crunch, noise and re-encoded echoes. 15 dip switches for knob ramping and routing, hidden options, 13 programs.",
+  "style": "lofi-tape",
+  "tags": [
+    "lo-fi",
+    "glitch",
+    "codec",
+    "freeze",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/TheLostHertz/v1.0.0/docs/screenshots/the-lost-hertz.png"
+}

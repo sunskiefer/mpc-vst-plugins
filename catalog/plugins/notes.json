@@ -1,0 +1,5 @@
+{ "id": "notes", "name": "NOTES", "author": "L'Cronx", "repo": "sunskiefer/NOTES",
+  "kind": "instrument", "role": "midi", "style": "arp-chord", "tags": ["midi", "chords", "generative", "drone", "pad", "scales", "euclid", "mod-matrix"],
+  "license": "PolyForm-Noncommercial-1.0.0", "source_available": true, "asset_pattern": "*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/NOTES/v0.2.2/docs/images/all_pages.png",
+  "summary": "MIDI-only chord, drone, pad and motif generator, NDLR-style: key, 14 modes, chords from the pads or a chord sequencer, a pad, a drone and two motifs that run patterns through rhythms or euclid, Perlin, LFOs and an 8-slot mod matrix. Own MIDI ports. Follows the Force tempo or runs on its own. 160 presets. MPC OS 3.x." }

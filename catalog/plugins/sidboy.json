@@ -1,0 +1,5 @@
+{ "id": "sidboy", "name": "Sidboy", "author": "Stampman3000", "repo": "stampman3000-jpg/sidboy",
+  "kind": "instrument", "style": "polysynth", "tags": ["synth", "sid", "chiptune"], "license": "GPL-3.0-only",
+  "summary": "Three-voice chiptune synth built on the reSID SID chip emulation, with an original sound engine and skin. Verified on a Gen 1 MPC One (OS 3.10.1.12). Gen 2 packaged but untested.",
+  "screenshot": "https://raw.githubusercontent.com/stampman3000-jpg/sidboy/1ce44d19d392a2f5d6631fb25f885574d0f1af6c/screenshots/sidboy.png",
+  "asset_pattern": "Sidboy-*-mpc-armv7.zip" }

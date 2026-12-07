@@ -237,7 +237,7 @@ function shippedGens(p) {
    author's own record). A complete Verified plugin (every generation it ships is verified: a Gen1-only build tested on Gen1, a Gen2-only build
    tested on Gen2, or a dual build tested on both) is worth VERIFIED_POINTS, a dual build verified on one generation half that, Listed 0. The community
    adds its own points (window.communityScore, set by the community preview: people reporting the newest release working count 1 each, older
-   reports a quarter, likes a tenth), so 4 people confirming beat a Verified badge with no reports, and 2 do not. Experimental always sorts last.
+   reports a quarter, likes a fifth), so 4 people confirming beat a Verified badge with no reports, and 2 do not. Experimental always sorts last.
    Without the preview, or without counts, this is the old order: complete Verified, partly verified, Listed. */
 var VERIFIED_POINTS = 3;
 function verifiedPoints(p) {
@@ -353,6 +353,9 @@ function romRow(v) {
 }
 function installRow(p) {
   return p.kind === "addin" ? "" : '<dt>Install</dt><dd>With the <a href="install.html">OpenMPC Plugin Manager</a> on your MPC (MPC OS 3.10.1 or later: into VST2 Plugins), or the installer app.</dd>';
+}
+function sampleFwRow(p) {
+  return p && p.min_os ? '<dt>Firmware</dt><dd>MPC Sample ' + esc(p.min_os) + ' and later (the author does not support older firmware)</dd>' : "";
 }
 function osRow(v, p) {
   if (p && p.min_os) return '<dt>MPC OS</dt><dd>' + esc(p.min_os) + ' and later (the author does not support older MPC OS)</dd>';
@@ -602,7 +605,7 @@ function card(p, big) {
     (v && ID_RE.test(p.id) ? '<label class="pick"><input type="checkbox" data-pick="' + esc(p.id) + '"' + (state.sel.indexOf(p.id) >= 0 ? " checked" : "") + '> Add to install list</label>' : '') +
     '</div>' + '<div class="folds">' +
     '<details class="more fold"' + (big ? " open" : "") + '><summary>Details<span class="hint">' + esc(detailsHint(v)) + '</span></summary>' +
-    '<dl class="meta"><dt>Updated</dt><dd>' + esc(p.updated || "n/a") + '</dd><dt>Downloads</dt><dd>' + p.downloads.toLocaleString() + '</dd>' + maintRow(p) + testedRow(v) + needsRow(v) + depsRow(v) + (deviceTag(p) ? '<dt>Devices</dt><dd>' + esc(p.devices.map(function (x) { return DEVICES[x] || x; }).join(", ")) + ' only</dd>' : p.kind !== "addin" ? osRow(v, p) + genRow(v) : "") + romRow(v) + installRow(p) +
+    '<dl class="meta"><dt>Updated</dt><dd>' + esc(p.updated || "n/a") + '</dd><dt>Downloads</dt><dd>' + p.downloads.toLocaleString() + '</dd>' + maintRow(p) + testedRow(v) + needsRow(v) + depsRow(v) + (deviceTag(p) ? '<dt>Devices</dt><dd>' + esc(p.devices.map(function (x) { return DEVICES[x] || x; }).join(", ")) + ' only</dd>' + sampleFwRow(p) : p.kind !== "addin" ? osRow(v, p) + genRow(v) : "") + romRow(v) + installRow(p) +
     (v && p.kind !== "addin" ? '<dt>Projects</dt><dd>Compat ' + v.param_compat + ' (saved projects break only when this changes)</dd>' : '') + '<dt>Source</dt><dd>' + esc(p.repo) + '</dd></dl></details>' + barLine(p) + hist + '</div></article>';
 }
 function render() {
@@ -679,23 +682,42 @@ function load() {
    Same device rule as plugins: MPC / Force leaves out listings the developer says are for the MPC Sample only. */
 var LISTINGS = /*LISTINGS_JSON*/, okind = "";
 function listingDevOk(l, plat) { var d = l.devices || []; return (plat === undefined ? state.plat : plat) === "sample" ? d.indexOf("mpc-sample") >= 0 : !(d.length === 1 && d[0] === "mpc-sample"); }
+var orev = false;
 function renderOther() {
   if (!$("panel-other")) return;
   var q = $("o-q").value.trim().toLowerCase(), price = $("o-price").value, n = 0, byKind = { "": 0, instrument: 0, effect: 0 };
-  document.querySelectorAll("#others .card").forEach(function (c) {
-    var devs = (c.getAttribute("data-devices") || "").split(" ").filter(Boolean), dev = state.plat === "sample" ? devs.indexOf("mpc-sample") >= 0 : !(devs.length === 1 && devs[0] === "mpc-sample");
-    if (dev) { byKind[""]++; byKind[c.getAttribute("data-kind")]++; }
-    var ok = dev && (!okind || c.getAttribute("data-kind") === okind) && (!price || c.getAttribute("data-price") === price) && (!q || c.getAttribute("data-text").indexOf(q) >= 0);
+  var f = { style: $("o-style") ? $("o-style").value : "", tag: $("o-tag") ? $("o-tag").value : "", dev: $("o-dev").value, source: $("o-source").value }, sort = $("o-sort").value;
+  var box = $("others"), cards = Array.prototype.slice.call(box.querySelectorAll(".card")), g = function (c, k) { return c.getAttribute("data-" + k) || ""; };
+  var keys = { "": ["order"], name: ["name"], developer: ["author", "name"], price: ["amount", "name"], kind: ["kind", "name"], source: ["source", "name"] }[sort] || ["order"];
+  cards.sort(function (a, b) {
+    for (var i = 0; i < keys.length; i++) {
+      var x = g(a, keys[i]), y = g(b, keys[i]), r = keys[i] === "order" || keys[i] === "amount" ? Number(x) - Number(y) : x.toLowerCase().localeCompare(y.toLowerCase());
+      if (r) return orev ? -r : r;
+    }
+    return 0;
+  }).forEach(function (c) { box.appendChild(c); });
+  cards.forEach(function (c) {
+    var devs = g(c, "devices").split(" ").filter(Boolean), dev = state.plat === "sample" ? devs.indexOf("mpc-sample") >= 0 : !(devs.length === 1 && devs[0] === "mpc-sample");
+    if (dev) { byKind[""]++; byKind[g(c, "kind")]++; }
+    var ok = dev && (!okind || g(c, "kind") === okind) && (!price || g(c, "price") === price) && (!q || g(c, "text").indexOf(q) >= 0) &&
+      (!f.style || g(c, "style") === f.style) && (!f.tag || g(c, "tags").split(" ").indexOf(f.tag) >= 0) && (!f.dev || g(c, "author") === f.dev) && (!f.source || g(c, "source") === f.source);
     c.hidden = !ok; if (ok) n++;
   });
   ["", "instrument", "effect"].forEach(function (k) { $("n-o-" + (k || "all")).textContent = byKind[k]; });
   document.querySelectorAll("[data-okind]").forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-okind") === okind)); });
   $("o-count").textContent = n + " of " + byKind[""] + " listings";
+  $("o-dir").textContent = orev ? "Z-A / high-low" : "A-Z / low-high"; $("o-dir").hidden = !sort;
   $("o-empty").hidden = n > 0;
 }
 if ($("panel-other")) {
   $("o-kinds").addEventListener("click", function (e) { var b = e.target.closest("[data-okind]"); if (b) { okind = b.getAttribute("data-okind"); renderOther(); } });
-  $("o-q").addEventListener("input", renderOther); $("o-price").addEventListener("input", renderOther);
+  $("o-q").addEventListener("input", renderOther);
+  ["o-price", "o-sort", "o-style", "o-tag", "o-dev", "o-source"].forEach(function (id) { if ($(id)) $(id).addEventListener("change", function () { if (id === "o-sort") orev = false; renderOther(); }); });
+  $("o-dir").addEventListener("click", function () { orev = !orev; renderOther(); });
+  $("o-clear").addEventListener("click", function () {
+    ["o-q", "o-price", "o-sort", "o-style", "o-tag", "o-dev", "o-source"].forEach(function (id) { if ($(id)) $(id).value = ""; });
+    okind = ""; orev = false; renderOther();
+  });
 }
 /* While Plugins is filtered, say how many listings in Other sources match the same search, kind, style and tags. */
 function elsewhere() {
@@ -1142,15 +1164,19 @@ put("pads", h);
   }
 
   /* the Recommended sort adds this to the verification points: people reporting the newest release working (1 each), people who only reported
-     older releases (a quarter), and likes (a tenth) */
+     older releases (a quarter), likes (a fifth), and people who reported it working in the last 7 days (2.5 each, at most 6 people) */
   /* people who reported a plugin working on an MPC Sample (the service's "sample" count): evidence for the MPC Sample view */
   window.sampleReports = function (p) { return counts && counts[p.id] && counts[p.id].sample || 0; };
+  /* Trending (2026-12-01): "recent" is the service's count of distinct people who reported the plugin working in the last 7 days. Each adds
+     TREND_WEIGHT on top of the all-time points, capped at TREND_CAP people, so a plugin with a few fresh reports can pass a long-established one
+     and one burst cannot pin a plugin at the top. A service that does not send "recent" adds nothing. */
+  var TREND_WEIGHT = 2.5, TREND_CAP = 6, LIKE_WEIGHT = 0.2;   /* raised 2026-12-01 from 1.5, 4 and 0.1 */
   window.communityScore = function (p) {
     if (!counts) return 0;
     var one = function (q) {
       var c = counts[q.id]; if (!c) return 0;
-      var nv = newest(q), nw = (nv && c.versions[nv]) || 0;
-      return nw + 0.25 * Math.max(0, c.working - nw) + 0.1 * c.likes;
+      var nv = newest(q), nw = (nv && c.versions[nv]) || 0, tr = Math.min(Math.max(+c.recent || 0, 0), TREND_CAP);
+      return nw + 0.25 * Math.max(0, c.working - nw) + LIKE_WEIGHT * c.likes + TREND_WEIGHT * tr;
     };
     return p.coll ? p.hit.reduce(function (m, q) { return Math.max(m, one(q)); }, 0) : one(p);   /* a collection counts as its best matching plugin */
   };

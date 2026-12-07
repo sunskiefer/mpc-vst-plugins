@@ -10,6 +10,9 @@ used to do by hand for each added or changed entry in catalog/plugins/:
   - the screenshot: a raw.githubusercontent.com URL pinned to a tag or commit, in the plugin's own repo, that loads as an image;
   - the newest release's zips: SHA-256, `catalog_check.py --catalog` (errors and warnings, run with these tools), files that
     look like ROMs or samples, the licence text in the zip against `license`;
+  - a thumbnail of the screenshot (the pinned raw URL as an <img>, GitHub's image proxy fetches it) and an OCR pass over it
+    (tesseract when installed, else skipped with a note): manufacturer names in the image text are a CHECK row. Logos drawn as
+    pictures are not read by OCR, so the "open it" point for a person stays;
   - a "Tested on" claim in the summary against the plugin repo's tested.json (a record with the entry's id).
 --registry-check also runs `catalog_build.py --check-registry` (these tools) on the PR's catalog/ files, copied out of git blobs
 into a temp directory. What it leaves to a person is listed at the end: names and branding, licence doubt, GPL source, trust fields.
@@ -24,6 +27,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -48,6 +52,15 @@ TESTED_CLAIM = re.compile(r"\b(tested|verified)\s+(on|with)\b", re.I)
 RAW = re.compile(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.+)")
 HEX = re.compile(r"[0-9a-f]{7,40}")
 SHA = re.compile(r"\b[0-9a-f]{64}\b")
+IMG_MAGIC = (b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF8", b"RIFF")   # PNG, JPEG, GIF, WebP
+MAX_IMAGE = 20 << 20
+THUMB_URL = re.compile(r"https://raw\.githubusercontent\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+")   # safe to put in markup
+# Manufacturer names (and a few model marks that name one) a plugin's screenshot should not show (docs/CATALOG_REVIEW.md items 4, 10)
+BRANDS = ("Roland", "Korg", "Akai", "Moog", "Novation", "Boss", "Yamaha", "Casio", "Arturia", "Behringer", "Sequential",
+          "Oberheim", "Elektron", "Native Instruments", "Waldorf", "Nord", "Clavia", "Fender", "Steinberg", "Ensoniq",
+          "Kurzweil", "Alesis", "Teenage Engineering", "Dave Smith", "Fairlight", "Mellotron", "Hammond", "Linn",
+          "Minimoog", "Prophet", "Juno", "Jupiter", "TR-808", "TR-909", "TB-303", "SH-101", "DX7", "Fairlight", "Ableton", "Pioneer")
+BRAND_RE = re.compile(r"(?<![a-z0-9])(" + "|".join(re.escape(b.lower()) for b in sorted(set(BRANDS), key=len, reverse=True)) + r")(?![a-z0-9])")
 PASS, NOTE, CHECK, FAIL = "pass", "note", "CHECK", "FAIL"
 ICON = {PASS: "✅", NOTE: "ℹ️", CHECK: "⚠️", FAIL: "❌"}
 
@@ -177,12 +190,14 @@ def license_families(text):
     """The licence families a licence text is: GPL, LGPL, AGPL, MIT, Apache, BSD, MPL (a set)."""
     t = " ".join(text.split())
     fam = set()
-    if re.search(r"GNU AFFERO GENERAL PUBLIC LICENSE", t, re.I):
-        fam.add("AGPL")
-    elif re.search(r"GNU LESSER GENERAL PUBLIC LICENSE", t, re.I):
-        fam.add("LGPL")
-    elif re.search(r"GNU GENERAL PUBLIC LICENSE", t, re.I):
-        fam.add("GPL")
+    # The GNU licences name each other in their bodies (GPL v3 section 13 is "Use with the GNU Affero General Public License";
+    # the LGPL and AGPL refer to the GPL), so the title that comes first in the file decides, not any mention.
+    gnu = [(m.start(), name) for name, pat in (("AGPL", r"GNU AFFERO GENERAL PUBLIC LICENSE"),
+                                              ("LGPL", r"GNU (?:LESSER|LIBRARY) GENERAL PUBLIC LICENSE"),
+                                              ("GPL", r"GNU GENERAL PUBLIC LICENSE"))
+           for m in [re.search(pat, t, re.I)] if m]
+    if gnu:
+        fam.add(min(gnu)[1])
     if "Permission is hereby granted, free of charge" in t:
         fam.add("MIT")
     if re.search(r"Apache License", t):
@@ -261,6 +276,65 @@ def tested_rows(e, records, repo_entries):
     return rows
 
 
+# ---------------------------------------------------------------- thumbnail and OCR (the fetch and the OCR are injected in tests)
+def thumbnail_md(url):
+    """An <img> of the screenshot for the comment, or "" unless the URL is a plain raw.githubusercontent.com one (no quote,
+    space, bracket or parenthesis can reach the markup)."""
+    if not isinstance(url, str) or not THUMB_URL.fullmatch(url) or not RAW.fullmatch(url):
+        return ""
+    return '<a href="%s"><img src="%s" width="320" alt="screenshot"></a>' % (url, url)
+
+
+def brand_hits(text):
+    """Sorted manufacturer names (as in BRANDS) found as whole words in OCR text, case-insensitive."""
+    found = {m.group(1) for m in BRAND_RE.finditer((text or "").lower())}
+    return sorted(b for b in set(BRANDS) if b.lower() in found)
+
+
+def ocr_rows(data, ocr):
+    """Rows for the OCR pass over image bytes. ocr(bytes) -> text, or None when OCR is unavailable (skipped, not an error)."""
+    if data is None:
+        return [(NOTE, "screenshot OCR skipped: the image could not be downloaded here")]
+    try:
+        text = ocr(data)
+    except Exception:
+        text = None
+    if text is None:
+        return [(NOTE, "screenshot OCR skipped (tesseract not available here): read the image for manufacturer names and logos yourself")]
+    hits = brand_hits(text)
+    if hits:
+        return [(CHECK, "screenshot text mentions %s (OCR): is it another company's product or branding? (items 4, 10)" % ", ".join("`%s`" % h for h in hits))]
+    return [(PASS, "no manufacturer name found in the screenshot text (OCR, %d characters read); a logo drawn as a picture is not caught: still look" % len(text.strip()))]
+
+
+def http_fetch(url):
+    """The bytes of an image URL (at most MAX_IMAGE), or None unless it is a 200 whose bytes start like a PNG, JPEG, GIF or WebP."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "mpc-vst-catalog-precheck"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            body = r.read(MAX_IMAGE + 1)
+    except Exception:
+        return None
+    return body if len(body) <= MAX_IMAGE and body.startswith(IMG_MAGIC) else None
+
+
+def tesseract_ocr(data):
+    """The text tesseract reads from image bytes, or None when it is not installed or fails. The bytes go to a file this
+    process names in a fresh temp directory; nothing from the PR is part of the command line."""
+    exe = shutil.which("tesseract")
+    if not exe:
+        return None
+    with tempfile.TemporaryDirectory(prefix="precheck-ocr-") as d:
+        img = os.path.join(d, "shot")
+        with open(img, "wb") as f:
+            f.write(data)
+        try:
+            r = subprocess.run([exe, img, "stdout", "--psm", "11"], capture_output=True, text=True, timeout=90)
+        except Exception:
+            return None
+    return r.stdout if r.returncode == 0 else None
+
+
 # ---------------------------------------------------------------- network (injected in tests)
 def http_probe(url):
     """(status, content-type, bytes, (w, h) or None) of a URL; the body is read up to 20 MB."""
@@ -277,6 +351,90 @@ def http_probe(url):
         return ex.code, "", 0, None
     except Exception:
         return 0, "", 0, None
+
+
+HW_HINTS = re.compile(r"\b(eprom|firmware|rom[- ]import|user[- ]?roms?|sysex[- ]import|os images?)\b", re.I)
+ORIGINAL_SAMPLES = re.compile(r"synthesi[sz]ed|made from code|generated (by|from)|our own|my own|original (samples|recordings|audio)|"
+                              r"no (recordings|third-party)|royalty[- ]free|public domain|cc0", re.I)
+
+
+def judgement_rows(e):
+    """What used to need a person's eye on the entry itself: a licence outside the open list, an author that is not the repo
+    owner, and hardware-emulation or ROM-import wording (docs/CATALOG_REVIEW.md items 8, 12 and "Hand it to a maintainer")."""
+    rows = []
+    lic = e.get("license", "")
+    if lic and not catalog_build.is_open_license(lic):
+        if e.get("source_available"):
+            rows.append((CHECK, "licence `%s` is not on the open list; the entry is `source_available` (Restricted use badge): a maintainer "
+                         "confirms (docs/POLICY.md)" % lic))
+        else:
+            rows.append((CHECK, "licence `%s` is not on the open list and the entry is not `source_available`: a maintainer decides" % lic))
+    owner = e["repo"].split("/")[0].lower()
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
+    author = (e.get("author") or "").strip()
+    if author and norm(author) and norm(owner) and norm(author) not in norm(owner) and norm(owner) not in norm(author):
+        rows.append((CHECK, "`author` is \"%s\" but the repo owner is `%s`: confirm the name with them, it is shown publicly (item 8)" % (author, owner)))
+    text = " ".join([e.get("summary", ""), " ".join(t for t in e.get("tags", []) if isinstance(t, str))])
+    m = HW_HINTS.search(text)
+    if m:
+        rows.append((CHECK, "the summary or tags mention `%s`: a plugin that imports a manufacturer's ROM or firmware data emulates "
+                     "someone else's product, which goes to a maintainer (principle 7)" % m.group(0)))
+    return rows
+
+
+def readme_sample_note(repo):
+    """' (README: ...)' when the repo's README says the bundled audio is original, else a prompt to ask. Never raises."""
+    try:
+        req = urllib.request.Request("https://raw.githubusercontent.com/%s/HEAD/README.md" % repo, headers={"User-Agent": "mpc-vst-catalog-precheck"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            text = r.read(1 << 20).decode("utf-8", "replace")
+    except Exception:
+        return " (README not readable: ask the author where the audio comes from)"
+    for line in text.splitlines():
+        if ORIGINAL_SAMPLES.search(line):
+            return " (README: \"%s\")" % line.strip().lstrip("-* ")[:140].replace("|", "/")
+    return " (the README says nothing about their origin: ask the author to state it, item 13)"
+
+
+def fallback_release(e):
+    """(release, assets) from git and the public release page, for when the REST API is not readable (rate limit, an unattached
+    repo in a sandbox). Looks at the newest five tags only."""
+    pat = e.get("asset_pattern", catalog_build.ZIP_PATTERN)
+    other = pat.replace("armv7", "aarch64") if "armv7" in pat else pat.replace("aarch64", "armv7")
+    out = subprocess.run(["git", "ls-remote", "--tags", "--refs", "https://github.com/%s" % e["repo"]],
+                         capture_output=True, text=True, timeout=60, check=True).stdout
+    tags = [l.split("refs/tags/", 1)[1] for l in out.splitlines() if "refs/tags/" in l]
+    tags.sort(key=lambda t: [int(x) for x in re.findall(r"\d+", t)] or [0])
+    for tag in reversed(tags[-5:]):
+        url = "https://github.com/%s/releases/expanded_assets/%s" % (e["repo"], tag)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "mpc-vst-catalog-precheck"}), timeout=60) as r:
+                html = r.read(2 << 20).decode("utf-8", "replace")
+            names = sorted(set(re.findall(r'/releases/download/[^"/]+/([^"?]+\.zip)', html)))
+        except Exception:
+            names = []
+        if not names:   # the page is not readable either: guess the names from the pattern and the tag, and probe the download URLs
+            ver = re.search(r"\d+(?:\.\d+)*", tag)
+            for pt in (pat, other):
+                if ver and pt.count("*") == 1 and "[" not in pt or ver and "[0-9]*" in pt:
+                    stems = [pt.replace("[0-9]*", ver.group(0)).replace("*", ver.group(0))]
+                    if pt.startswith("*"):   # no name before the star: try the entry's name and the repo's
+                        for nm in (e.get("name", ""), e["repo"].split("/")[1]):
+                            stems.append(pt.replace("*", nm.replace(" ", "-") + "-" + ver.group(0), 1))
+                    for guess in stems:
+                        dl = "https://github.com/%s/releases/download/%s/%s" % (e["repo"], tag, guess)
+                        try:
+                            urllib.request.urlopen(urllib.request.Request(dl, method="HEAD", headers={"User-Agent": "mpc-vst-catalog-precheck"}), timeout=60)
+                            names.append(guess)
+                            break
+                        except Exception:
+                            pass
+        hit = [n for n in names if fnmatch.fnmatch(n, pat)]
+        if hit:
+            hit += [n for n in names if other != pat and fnmatch.fnmatch(n, other)]
+            return {"tag_name": tag}, [{"name": n, "size": 0, "browser_download_url":
+                                        "https://github.com/%s/releases/download/%s/%s" % (e["repo"], tag, n)} for n in hit]
+    return None, []
 
 
 def newest_release(gh, e):
@@ -298,11 +456,20 @@ def release_rows(e, gh, work, body_hashes):
     rows = []
     if e.get("distribution", "release") != "release":
         return [(NOTE, "distribution `%s`: no release zip to download (build steps are checked by a person)" % e["distribution"])]
+    via_page = False
     try:
         rel, assets = newest_release(gh, e)
     except Exception as ex:
-        return [(CHECK, "could not list the releases of `%s` (%s)" % (e["repo"], ex))]
+        try:
+            rel, assets = fallback_release(e)
+            via_page = True
+        except Exception:
+            return [(CHECK, "could not list the releases of `%s` (%s)" % (e["repo"], ex))]
+    if via_page:
+        rows.append((NOTE, "the releases API was not readable (rate limit or access): the newest tags and the public release page were used instead"))
     if not rel:
+        if via_page:
+            return rows + [(CHECK, "no release page of the newest tags has an asset matching `%s`: check by hand" % e.get("asset_pattern", catalog_build.ZIP_PATTERN))]
         sdk = [a for r in gh.list_releases(e["repo"]) for a in r.get("assets", []) if a["name"].endswith("-mpc-sdk.zip")]
         if sdk:
             return [(NOTE, "no per-build zip, but an Akai SDK zip (`%s`): the catalog converts it itself (docs/CATALOG.md)" % sdk[0]["name"])]
@@ -341,25 +508,55 @@ def release_rows(e, gh, work, body_hashes):
         else:
             rows.append((PASS, "%s %s: `catalog_check.py --catalog` OK, 0 warnings" % (label, text)))
         if scan["suspicious"]:
-            rows.append((CHECK, "%s holds files that may be ROMs or samples: %s" % (label, ", ".join("`%s`" % os.path.basename(n) for n in scan["suspicious"][:6]))))
+            rows.append((CHECK, "%s holds files that may be ROMs or samples: %s%s" % (label, ", ".join("`%s`" % os.path.basename(n) for n in scan["suspicious"][:6]),
+                                                                      readme_sample_note(e["repo"]))))
         if record and record.get("flags"):
-            rows.append((CHECK, "%s uses risky calls %s: a maintainer sets `flags_reviewed`" % (label, ", ".join(sorted(record["flags"])) if isinstance(record["flags"], (list, set, tuple, dict)) else record["flags"])))
+            rows += flag_rows(e, label, record["flags"])
         if a is assets[0]:
             rows += licence_rows(e, scan)
     return rows
 
 
+
+def flag_rows(e, label, flags):
+    """Risky calls (catalog_check: {file: {category: [calls]}}) against the entry's flags_reviewed. A category not listed there
+    makes the nightly build open a flag issue after merge, so it is named here with the exact field to add once a maintainer has
+    looked (TrackBoy and CTRL Manager merged without it, 2026-12-02)."""
+    cats = sorted({c for r in flags.values() for c in (r if isinstance(r, dict) else [])}) if isinstance(flags, dict) else []
+    files = ", ".join(sorted(flags)) if isinstance(flags, dict) else str(flags)
+    missing = [c for c in cats if c not in set(e.get("flags_reviewed") or [])]
+    if not cats:
+        return [(CHECK, "%s uses risky calls %s: a maintainer sets `flags_reviewed`" % (label, files))]
+    if not missing:
+        return [(PASS, "%s uses risky calls (%s), all listed in the entry's `flags_reviewed`" % (label, ", ".join(cats)))]
+    want = sorted(set(e.get("flags_reviewed") or []) | set(missing))
+    line = '"flags_reviewed": [%s]' % ", ".join('"%s"' % c for c in want)
+    return [(CHECK, "%s uses risky calls (%s) in %s, not in `flags_reviewed`: a maintainer reviews them and adds this line to "
+             "the entry before merging, or the nightly build opens a flag issue: `%s`"
+             % (label, ", ".join(missing), files, line))]
+
+
+def removed_trust_rows(old, new):
+    """A maintainer-only field the entry had and the PR drops. Usually not meant: the author edited a copy from before a
+    maintainer set it (#1328 dropped ctrl-manager's flags_reviewed while moving its screenshot to v1.6.0)."""
+    if not old:
+        return []
+    gone = [k for k in TRUST if k in old and k not in new]
+    return [(FAIL, "removes `%s` (%s), which a maintainer set: the PR was probably edited from an older copy of the entry. "
+             "Put it back unless removing it is the point" % (k, json.dumps(old[k]))) for k in gone]
+
 # ---------------------------------------------------------------- one entry, one PR
-def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_checks=True):
+def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_checks=True, fetch=None, ocr=None):
     """{id, name, tier, why, rows} for one added or changed registry entry."""
     tier, why = tier_of_change(old, e)
-    rows = []
+    rows = removed_trust_rows(old, e)
     for p in catalog_build.check_entry(e):
         rows.append((FAIL, "entry: " + p))
     if not rows:
         rows.append((PASS, "entry fields valid; summary %d of %d characters" % (len(e["summary"]), catalog_build.MAX_SUMMARY)))
     if any(ord(c) > 127 for c in e.get("summary", "")):
         rows.append((CHECK, "summary has non-ASCII punctuation (plain ASCII only)"))
+    rows += judgement_rows(e)
     own = {e["repo"].lower()} | {r.lower() for r in e.get("previous_repos", []) if isinstance(r, str)}
     tags = None
     m = RAW.fullmatch(e.get("screenshot", "") or "")
@@ -368,7 +565,13 @@ def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_chec
             tags = {t["name"] for t in gh.list_tags("%s/%s" % m.group(1, 2))}
         except Exception:
             tags = None
-    rows += screenshot_rows(e, tags, probe, own)
+    shot_rows = screenshot_rows(e, tags, probe, own)
+    rows += shot_rows
+    thumb = ""
+    if any(l == PASS and t.startswith("screenshot loads") for l, t in shot_rows):
+        thumb = thumbnail_md(e.get("screenshot"))
+        if fetch is not None and ocr is not None:
+            rows += ocr_rows(fetch(e["screenshot"]), ocr)
     if old is not None and tier == 1:
         rows.append((NOTE, "tier 1 update: the release is not re-checked"))
     elif release_checks:
@@ -380,7 +583,7 @@ def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_chec
     except Exception:
         records = []
     rows += tested_rows(e, records, repo_entry_count(head, e["repo"]))
-    return {"id": e["id"], "name": e.get("name", e["id"]), "tier": tier, "why": why, "rows": rows,
+    return {"id": e["id"], "name": e.get("name", e["id"]), "tier": tier, "why": why, "rows": rows, "thumb": thumb,
             "license": e.get("license", ""), "author": e.get("author", "")}
 
 
@@ -407,6 +610,8 @@ def render(results, registry_log, nonplugin):
         out += ["### `%s` (%s): tier %d, %s" % (r["id"], r["name"], r["tier"], r["why"]), "", "| | Check |", "|---|---|"]
         out += ["| %s | %s |" % (ICON[l], t.replace("|", "\\|")) for l, t in r["rows"]]
         out.append("")
+        if r.get("thumb"):
+            out += [r["thumb"], ""]
     if registry_log:
         out += ["### Registry check", "", "```", registry_log.strip()[-1500:], "```", ""]
     out += ["### For a person", ""]
@@ -452,7 +657,8 @@ def main():
             needs = old is None or tier_of_change(old, e)[0] != 1
             allowed = needs and checks < MAX_RELEASE_CHECKS
             checks += 1 if needs else 0
-            results.append(precheck_entry(e, old, gh, work, http_probe, a.head, body_hashes, release_checks=allowed))
+            results.append(precheck_entry(e, old, gh, work, http_probe, a.head, body_hashes, release_checks=allowed,
+                                             fetch=http_fetch, ocr=tesseract_ocr))
         elif path.startswith("catalog/collections/"):
             nonplugin.append("collection `%s` (a new or changed collection is a maintainer decision)" % os.path.basename(path))
         elif path.startswith("catalog/listings/") or path == "catalog/alt_os.json":

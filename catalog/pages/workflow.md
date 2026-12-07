@@ -68,7 +68,7 @@ Add a `tested.json` at the root of your repo's default branch to show it on the 
 ```
 
 ## List it in the catalog
-The catalog is a list of plugins you point it at. It reads versions, links and checksums from your GitHub releases, so you never edit it for a new version.
+The catalog is a list of plugins you point it at. It reads versions, links and checksums from your GitHub releases, so you never edit it for a new version. You can write the entry yourself or [have your AI agent do it](#or-have-your-ai-agent-do-it).
 
 ### What can be listed
 - **Open source**, or with public source and a license that limits use, such as non-commercial. Limited-use plugins carry a *Restricted use* badge.
@@ -111,6 +111,62 @@ Open a pull request to [mpc-vst-plugins](https://github.com/open-mpc/mpc-vst-plu
 | `collection` | Optional. The id of a `catalog/collections/<id>.json` for your repo, so several plugins show as one card. Needed when one repo lists more than 5 plugins by the same author; see [catalog/README.md](https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/README.md#many-plugins-from-one-repo-a-collection). |
 
 Do not put versions or checksums in this file. The catalog reads them from your release.
+
+### Or have your AI agent do it
+If you use a coding agent (Claude Code, Codex, Cursor, Copilot and the like), it can prepare the listing for you: check your release, write the entry file and open the pull request. You stay in charge of what gets published.
+
+1. Open the agent in a checkout of **your plugin's repo**, with a **published GitHub release** that has the zip.
+2. Paste the prompt below and fill in the two lines at the top.
+3. Read what it proposes. It should stop and ask before it pushes anything or opens the pull request.
+4. Check the pull request: your name, the one-line summary and the screenshot are public.
+
+```
+I want to list my MPC plugin in the Open MPC catalog.
+
+My plugin repo: <you/your-plugin-repo>
+Catalog id (lowercase letters, digits, hyphens; never changes): <your-plugin>
+
+Do this, in order, and stop to ask me before you push or open a pull request:
+
+1. Read these first, from https://github.com/open-mpc/mpc-vst-plugins (main):
+   catalog/README.md, docs/CATALOG_REVIEW.md, catalog/styles.json, and
+   https://open-mpc.github.io/workflow.html#list-it-in-the-catalog
+2. Check my repo meets the rules: public source, a root LICENSE file (tell me
+   the SPDX id), and a published GitHub release with a *-mpc-armv7.zip built by
+   tools/release.py or the vst-release.yml workflow with --repo and --license.
+   If anything is missing, tell me what and stop. Do not build or upload a
+   release without asking me.
+3. Download the release zip, run tools/catalog_check.py <zip> --catalog from the
+   current main of open-mpc/mpc-vst-plugins, and show me the output and the
+   zip's SHA-256. Fix nothing by guessing: report any warning.
+4. Fork open-mpc/mpc-vst-plugins and create a branch. Add ONE file,
+   catalog/plugins/<id>.json, with: id, name, author (the name I want shown
+   publicly: ask me), repo, kind (instrument or effect), license, a one-line
+   summary, style (one value from catalog/styles.json for my kind) and a few
+   lowercase tags. No versions or checksums: the catalog reads those from my
+   releases.
+5. The summary describes what the plugin sounds like or does, in plain ASCII,
+   with no credit lines. It says up front if the plugin restarts MPC, needs
+   root, writes outside its folder or works only on some MPC OS versions. It
+   claims only testing I tell you I did. Ask me if unsure.
+6. If I have a screenshot of the plugin's MPC screen committed to my repo, add
+   "screenshot" as an https://raw.githubusercontent.com link pinned to a tag or
+   commit, never a branch, and check that the file exists at that tag. Do not
+   add a screenshot from anywhere else.
+7. Run the registry check the repo's CI uses (tools/catalog_build.py
+   --check-registry, see catalog/README.md) and fix any complaint about the
+   entry.
+8. Show me the diff. Then, when I say so, push and open one pull request with
+   nothing else in it, filling in the repo's PR template with the catalog_check
+   output and the SHA-256.
+
+Never include ROMs, firmware, samples or Akai's own skins, and never put my
+secrets or tokens in the pull request.
+```
+
+- A maintainer reviews the first listing against the [review checklist](https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/CATALOG_REVIEW.md). Agents tend to oversell, so read the summary and make sure it only claims what you tested.
+- Plugins that need the user's own firmware to build can't ship a zip. Tell the agent to follow [Plugins that can't ship a zip](#plugins-that-can-t-ship-a-zip) instead of step 2.
+- Later changes (a new screenshot, a better summary) are a one-file pull request too. The agent can do them with the same prompt, skipping steps 2 and 3.
 
 ### Screenshots
 Add a `screenshot` field to your entry and the card shows that image at the top, edge to edge. Clicking it opens the full image.

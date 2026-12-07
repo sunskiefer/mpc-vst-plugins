@@ -1,0 +1,19 @@
+{
+  "id": "netherworld",
+  "name": "Netherworld",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Netherworld",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Dark World-style dual channel reverb. Dark channel: MOD (reverb through worn tape), SHIM (looped slices with octaves), BLACK (a loud note freezes the sound). World channel: HALL, PLATE, SPRING. Parallel or series routing, 16 dip switches, ramping, expression, two preset slots and a circuit-bend page.",
+  "style": "reverb",
+  "tags": [
+    "reverb",
+    "ambient",
+    "freeze",
+    "tape",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Netherworld/v0.1.1/docs/screenshots/netherworld.png"
+}

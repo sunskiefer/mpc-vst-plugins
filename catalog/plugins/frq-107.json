@@ -1,0 +1,19 @@
+{
+  "id": "frq-107",
+  "name": "Sync Oscillator FRQ-107",
+  "author": "sd88me",
+  "repo": "sd88me/mpc-vst-pedalrack",
+  "kind": "effect",
+  "style": "glitch-performance",
+  "tags": [
+    "analog",
+    "oscillator",
+    "sync",
+    "fm"
+  ],
+  "license": "AGPL-3.0-only",
+  "summary": "Modelled on the Moog MF-107 FreqBox. A circuit-modelled sync oscillator pedal: a VCO hard-synced and frequency-modulated by your playing, triangle to pulse, with MIDI pitch input. 15 factory presets.",
+  "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-pedalrack/324468ee2e5720b4d634d086d9a30be3034f1621/docs/screenshots/frq107.png",
+  "asset_pattern": "Sync-Oscillator-FRQ-107-*-mpc-armv7.zip",
+  "collection": "analog-pedal-series"
+}

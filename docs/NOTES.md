@@ -3236,3 +3236,71 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
   a C string literal (`"\"ph_\""` in `vst.json`); the build now fails otherwise. The engine table is set under a mutex
   rather than `pthread_once`, so that a NULL from `mpc_engine()` is asked again at the next `VSTPluginMain`, as before;
   `poc/wrapopts` checks both.
+
+## 2026-11-29: unpolled list tiles act at every touch by default, debounced on Gen2 only (offline only)
+- `ECHO_GUARD_POLLED_ONLY` (#1223, opt-in) is now the default. Without it, a `"poll": false` list tile that never lights acted
+  on one touch in three (`poc/wrapopts`, 2026-11-27): MPC reads it back as 0 and sends 1 at each touch, and the echo guard
+  drops every 1 after the first until a poll resets it, which an unpolled tile never gets.
+- The guard also absorbed the second press of one tap that a Gen2 MPC delivers as two presses (the section of 2026-10-30
+  above, "one tap on a drawn button arrives as two presses 30-140 ms apart": a user's trace on one Live III, MPC OS 3.9.1,
+  of the plugin manager's drawn keys, search button, BACK, CLEAR, HIDE and next-page arrow, eight presses 30, 50, 90, 90,
+  100, 100, 110 and 140 ms apart at 10 ms resolution; the momentary params' debounce came from it). Taken out of the guard, an unpolled tile is debounced
+  instead by `TILE_DEBOUNCE_MS`, set by architecture: **150 ms on aarch64 (Gen2)**, just above the longest doubled press
+  seen, and **0 on armv7 (Gen1)**, where no doubled press has been seen (Cadenza runs its tiles and momentary params with
+  no debounce on a Force, MPC OS 3.9.1, and an MPC One, MPC OS 3.10.1, repeated LOCK/UNLOCK taps alternating correctly).
+  The first press always acts at once; a deliberate tap is lost only if it follows the last one within the window (people
+  tap at 4 to 6 a second at their fastest, 170 to 250 ms apart: the finger-tapping test of the Halstead battery,
+  https://en.wikipedia.org/wiki/Tapping_rate, and computerised norms for 1 519 adults, https://pubmed.ncbi.nlm.nih.gov/24175464/;
+  so 150 ms keeps nearly all of them, where the momentary params' 250 ms does not).
+- **The 150 ms margin rests on that one trace and may need adjusting**: eight samples from one device and one plugin say
+  little about the longest interval; at 10 ms resolution the logged 140 ms may be up to about 150, so the window covers the
+  worst case observed with almost no margin; and the trace is of drawn buttons and keys, not list tiles, which may not
+  double at all. A doubled press later than 150 ms would act twice; a Gen2 owner's trace of a list tile would settle it. `"TILE_DEBOUNCE_MS"` in a
+  port's `"defines"` changes it; `"debounce_ms"` on a tile overrides it there.
+- Offline: `poc/wrapopts` (the option now by default, `TILE_DEBOUNCE_MS` set to Gen2's 150 so that the x86 test checks it)
+  checks three touches 200 ms apart (three actions) and two presses 50 ms apart (one); with `"ECHO_GUARD_POLLED_ONLY": 0`
+  the first fails, with `"TILE_DEBOUNCE_MS": 0` the second. The default resolves to 150 for aarch64 and 0 for armv7 and
+  x86 (clang, preprocessed). `tools/test_port.sh` PASSED with `poc/steptest`, `polltest`, `selfset`, `chunktest`,
+  `songpos` and Cadenza. Not on a device: a Gen2 run would confirm that list tiles see the doubled press, and its spread.
+- 2026-11-30, after review (#1273): the 150 ms default is for aarch64 **Linux** only (`defined(__aarch64__) &&
+  defined(__linux__)`): an Apple-silicon macOS build of the wrapper (a host test or a desktop build on a Mac) is aarch64
+  too and would otherwise have taken Gen2's debounce. Resolved by clang, preprocessed: 150 for aarch64 Linux, 0 for
+  aarch64 macOS, armv7 Linux and x86.
+
+## 2026-11-30: display_rev no longer echoes host writes; DISPLAY_REV_MS (offline only)
+- Reported on Griddler (#1256, MPC One, MPC OS 3.10.1): Q-Links flicked back on slow turns and values jumped on long ranges.
+  Cause: `rev_scan` compared each param with `last_norm`, which only the scan itself updated. After a host write, the next
+  changed `display_rev` (every 100 ms in a playing sequencer) reported the param again with the value the engine read, which
+  for an engine that rounds (an integer range) differs from what the host sent, and in a slow turn trails it. Fix: after
+  every host `setParameter`, `last_norm` takes the value as the engine now reads it (`rev_mark`), so the scan reports only
+  what the engine changed by itself.
+- `DISPLAY_REV_MS` (default 100, at least 10) sets the `display_rev` interval, for both the audio-thread scan and
+  `DISPLAY_REV_THREAD`. Asked for on Griddler, whose LEDs lagged by up to 100 ms.
+- Offline: `poc/revtest` (display_rev changes every block, integer values, `DISPLAY_REV_MS` 50). With the old wrapper, a
+  slow turn of eight host writes was reported back twice; with the fix, never. An engine-driven change is still reported
+  within one interval. `test_port.sh` PASSED with `uiprobe`, `wrapopts`, `steptest`, `polltest`, `selfset`, `chunktest`
+  and `songpos`. With `DISPLAY_REV_THREAD` the scan runs on wall-clock time, so the x86 test only checks the echo there.
+- **Device, 2026-12-01 (MPC One, MPC OS 3.10.1, Griddler, commit `817fe0b`, by the Griddler author):** the Q-Link and data
+  wheel flick-back is gone and knobs move more smoothly. With `DISPLAY_REV_MS` 50 the LEDs are a little more responsive. The
+  later review changes (atomics, VST3, and the nudge resync below) were checked offline only.
+- 2026-12-01, after review (#1287): `vst3_wrap.c` gets both (a host write records the engine's read-back in `reported[]`;
+  `DISPLAY_REV_MS` sets its poll); `tools/test_vst3.sh` passes with `revtest`, `uiprobe` and `selfset` (it has no echo check
+  of its own). `last_norm` is read and written with `__atomic`, as the host's thread and the scan's both write it.
+- 2026-12-01, the same device test: on 0-255 params with `nudge_pct`, a slow Q-Link sweep sometimes skipped numbers and the
+  pointer moved in coarser steps. Cause, found offline: the wrapper moves such a param one step per tick, not to the value
+  the host sent, and the scan's report had been what told MPC the real value; recording every host write as not-news
+  dropped that report, so MPC's running value drifted from the plugin's. Fix: `rev_mark` records the engine's value only when
+  it is within half a step of the host's (rounding); when the wrapper moved it further (a `nudge_pct` or `qlink_ticks`
+  tick, an option settled from a drag), it records the host's value, so the next scan reports the real one. `poc/revtest`
+  checks both (a direct set of 10.7 settles on 11, not reported; a tick of 1.85 from 11 moves to 12, reported once; the
+  second fails on the previous commit). Offline only: not yet re-run on the device. VST3 needs no change: it moves no value
+  per tick.
+- Device retest of `f4a9359`, 2026-12-01 (MPC One, MPC OS 3.10.1, Griddler 1.0.11, by its author): slow sweeps of its 0-255
+  params (`"display": "int"`, `"nudge_pct": 3`) still skip numbers. **Known limitation of `nudge_pct` on a short range:** it moves
+  one step per Q-Link event while MPC moves its own value 1/128 of the range (about 2 counts on 0-255), so during a continuous
+  sweep MPC runs ahead and the scan's report corrects it only once the knob stops. `nudge_pct` is for long lists (a bank list
+  of up to 998 entries), and it is unchanged in this PR, because a larger step would make long lists skip entries again.
+  **Correction, 2026-12-03:** the first advice here, to leave `nudge_pct` out of a short range, was wrong for a port that needs
+  every value reachable with both the Q-Links and the wheel: a data wheel click is about 2.55 counts on 0-255, so without
+  `nudge_pct` six clicks settle on 3 each and `test_port.sh` fails (Griddler's own run, offline). So on a short range the drift
+  stays a known limitation of this PR; a fix is in progress on `claude/nudge-gesture` (offline only) and #1360.

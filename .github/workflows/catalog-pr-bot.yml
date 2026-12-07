@@ -1,0 +1,55 @@
+# Scheduled housekeeping for catalog PRs (tools/catalog_pr_bot.py, docs/CATALOG_REVIEW.md "After the review").
+#   stale:     daily; a reminder after 23 days without a reply to "changes requested", closed after 30 (can be reopened).
+#   limit:     daily; a note on each catalog PR beyond 5 open at once from a first-time author (docs/POLICY.md).
+#   automerge: hourly; merges a tier 1 entry update by the entry's own author once someone else approved the head and CI is green.
+#              Only maintainers can merge (the branch ruleset), so it needs a maintainer's fine-grained token with
+#              "Pull requests: write" and "Contents: write" on this repo in the CATALOG_MERGE_TOKEN secret. Without it, it only reports.
+# Neither job checks out or runs anything from a PR: entries are read as JSON through the API.
+name: Catalog PR bot
+on:
+  schedule:
+    - cron: '17 * * * *'    # automerge
+    - cron: '41 5 * * *'    # stale (and automerge)
+  workflow_dispatch:
+    inputs:
+      command:
+        description: stale, automerge or limit
+        default: automerge
+      dry_run:
+        description: report only
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+concurrency:
+  group: catalog-pr-bot
+  cancel-in-progress: false
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Auto-merge tier 1 updates
+        if: ${{ github.event_name == 'schedule' || inputs.command == 'automerge' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CATALOG_MERGE_TOKEN: ${{ secrets.CATALOG_MERGE_TOKEN }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python3 tools/catalog_pr_bot.py automerge $DRY
+      - name: Remind and close stale PRs
+        if: ${{ github.event.schedule == '41 5 * * *' || inputs.command == 'stale' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python3 tools/catalog_pr_bot.py stale $DRY
+      - name: Note PRs over the first-time author limit
+        if: ${{ github.event.schedule == '41 5 * * *' || inputs.command == 'limit' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python3 tools/catalog_pr_bot.py limit $DRY

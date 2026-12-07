@@ -1,0 +1,5 @@
+{ "id": "resonator", "name": "Resonator", "author": "Stampman3000", "repo": "stampman3000-jpg/mpc-resonator",
+  "kind": "instrument", "style": "physical-modeling", "tags": ["physical-modelling", "fm", "percussion"], "license": "MIT",
+  "summary": "A physical-modelling toy box for MPC: strike, pluck and bow resonant bodies, then bend the sound with FM. Six body models, eight voices and 20 factory patches. Original code. Verified on a Gen 1 MPC One (OS 3.10.1.12). Gen 2 packaged but untested.",
+  "screenshot": "https://raw.githubusercontent.com/stampman3000-jpg/mpc-resonator/de03ae188b313e80940442daaa8e3454be0a3f0d/screenshots/resonator.png",
+  "asset_pattern": "Resonator-*-mpc-armv7.zip" }

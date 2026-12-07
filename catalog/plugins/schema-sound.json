@@ -1,0 +1,20 @@
+{
+  "id": "schema-sound",
+  "name": "Schéma Sound",
+  "author": "Schema Lab",
+  "repo": "domjancik/schema-mpc",
+  "kind": "instrument",
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "flags_reviewed": [
+    "network"
+  ],
+  "style": "polysynth",
+  "tags": [
+    "modulation",
+    "sound-design"
+  ],
+  "summary": "Requires MPC OS 3.10.1+. Play and edit polyphonic audio stacks with modulation, scopes, and block analysis exports for Schema Light.",
+  "tip": "https://ko-fi.com/domjancik",
+  "asset_pattern": "schema-sound-*-mpc-armv7.zip"
+}

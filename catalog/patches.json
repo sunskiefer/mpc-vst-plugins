@@ -56,13 +56,13 @@
     {
       "id": "addin-restore",
       "title": "MPC Add-Ins patch for 3.10: restore addins after a reboot",
-      "summary": "On MPC OS 3.10 (Gen2), addins load through a systemd drop-in in /run (tmpfs) that is lost after every reboot. This patch installs a Lua device script on the persistent content drive that MPC runs at every start. If addins in /data/mpc-addins are not loaded, it writes the /run drop-in and restarts MPC once. Since 1.2.0 it does the same for the 16-pad drum layout patch on Gen2 (the Plugin Manager installs it with that patch), with the same single restart; Apply updates an installed 1.1.0 in place. The user sees one automatic restart after a reboot; after that, all addins work. Does not modify the system image. 1.1.0 tested on a Live III (MPC OS 3.10, 2026-11-03): survives a full reboot, five addins restored; 1.2.0 offline only so far.",
+      "summary": "On MPC OS 3.10 (Gen2), addins load through a systemd drop-in in /run (tmpfs) that is lost after every reboot. This patch installs a Lua device script on the persistent content drive that MPC runs at every start. If addins in /data/mpc-addins are not loaded, it writes the /run drop-in and restarts MPC once. Since 1.2.0 it does the same for the 16-pad drum layout patch on Gen2 (the Plugin Manager installs it with that patch), with the same single restart; Apply updates an installed 1.1.0 in place. The user sees one automatic restart after a reboot; after that, all addins work. Does not modify the system image. Since 1.3.0 it also runs an addin's boot hook (ADDIN_BOOT) once per boot, for state in /run that is not a drop-in; Apply updates an older install in place. 1.1.0 tested on a Live III (MPC OS 3.10, 2026-11-03): survives a full reboot, five addins restored; 1.3.0's boot hooks are tested offline only.",
       "author": "sd88me",
       "license": "MIT",
       "docs": "tools/mpc_patch/addin_restore/README.md",
       "script": {
-        "url": "https://raw.githubusercontent.com/open-mpc/mpc-vst-plugins/81569de28c9eb9bef29be06ccce721f5f520b0dc/tools/mpc_patch/addin_restore/addin-restore-patch.sh",
-        "sha256": "a87cc4f74642f6b1240584dce62698d0adb61555daa8ee6fab50c20dcc488e12"
+        "url": "https://raw.githubusercontent.com/open-mpc/mpc-vst-plugins/38d8edb2ef0e4aa7c107c66217a8e1943beadfed/tools/mpc_patch/addin_restore/addin-restore-patch.sh",
+        "sha256": "a3aa8bb95c4ce78757873dfe4fa2b2eb6dcef9eafe5fa0b96371e6dcf90b2ff4"
       },
       "supports": {"os": "MPC OS 3.10 Gen2 (tested on Live III, 2026-11-03; MPC One G2: finds its content drive at /storage, install untested)", "arch": "aarch64"},
       "modifies": ["/nvme/MPC Documents/Devices/Addin Restore/addin_restore.ini", "/nvme/MPC Documents/Devices/Addin Restore/addin_restore.lua", "/nvme/MPC Documents/Devices/Addin Restore/addin_restore.so", "/sdcard/MPC Documents/Devices/Addin Restore/addin_restore.ini", "/sdcard/MPC Documents/Devices/Addin Restore/addin_restore.lua", "/sdcard/MPC Documents/Devices/Addin Restore/addin_restore.so", "/storage/MPC Documents/Devices/Addin Restore/addin_restore.ini", "/storage/MPC Documents/Devices/Addin Restore/addin_restore.lua", "/storage/MPC Documents/Devices/Addin Restore/addin_restore.so"],

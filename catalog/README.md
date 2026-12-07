@@ -4,6 +4,9 @@ Open-source MPC/Force VST plugins, with versions and download links discovered f
 Design: `docs/CATALOG.md`. Formats: `docs/CATALOG_SPEC.md`.
 
 ## Add your plugin
+Using an AI coding agent? The [workflow page](https://open-mpc.github.io/workflow.html#or-have-your-ai-agent-do-it) has a prompt that
+runs the steps below for you and stops for your approval before it opens the PR.
+
 1. Make a release zip with `tools/release.py` (or the `vst-release.yml` workflow) with `--repo owner/name --license <SPDX>`,
    and check it: `tools/catalog_check.py <zip> --catalog` (from the current `main` of this repo, and build with that `main` too:
    a warning that `install.sh` or `uninstall.sh` differs from the template means the zip was built with older tools and may lack
@@ -57,6 +60,9 @@ These are the points reviewers most often send back:
   branch, with one PR per entry and nothing unrelated in the diff.
 - **Other people's material:** no ROMs, firmware, samples or other copyrighted content (such as MIDI files of real songs).
   No tools in your repo that fetch a manufacturer's ROM from an unlicensed source.
+
+One thing to know before you open several: until your first PR is merged you can have at most 5 catalog pull requests open at
+once. A bot notes any beyond that and they wait until you finish or close some (a closed PR can be reopened).
 
 ## Change your listing
 A new screenshot, a better summary, tags or a tip link: change your own entry the same way you added it, with a PR. You don't
@@ -191,7 +197,7 @@ the card: a plugin with no badge is simply in the catalog (the Listed tier), and
 - **Experimental**: no stable release yet (a beta alone counts), or a maintainer capped the entry with `"tier": "experimental"`
   (for example a bulk port nobody has run). Hidden from the default catalog view, shown by the Tier filter.
 
-The default sort ("Recommended") lists featured plugins, then Verified, then Listed. Plugins are ordered by evidence points: a Verified plugin with every build tested earns 3 (a Gen1-only plugin tested on Gen1 counts as fully tested, as does a dual Gen1 and Gen2 plugin tested on both), a dual build tested on one generation 1.5, and a Listed plugin 0. Where the catalog shows community reports, each person who reported the newest release working adds 1 (an older release 0.25, a like 0.1), so a handful of independent confirmations can outrank one recorded test. Experimental plugins are always last. Ties go to the newest hardware-test date, then downloads, then name. `"featured": true` in the
+The default sort ("Recommended") lists featured plugins, then Verified, then Listed. Plugins are ordered by evidence points: a Verified plugin with every build tested earns 3 (a Gen1-only plugin tested on Gen1 counts as fully tested, as does a dual Gen1 and Gen2 plugin tested on both), a dual build tested on one generation 1.5, and a Listed plugin 0. Where the catalog shows community reports, each person who reported the newest release working adds 1 (an older release 0.25, a like 0.2), so a handful of independent confirmations can outrank one recorded test. Experimental plugins are always last. Ties go to the newest hardware-test date, then downloads, then name. `"featured": true` in the
 registry entry is a maintainer's pick and is ignored for Experimental plugins. A listing can be capped, never raised, by the
 registry: `"tier"` accepts only `"experimental"`.
 

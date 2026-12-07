@@ -1,0 +1,12 @@
+{
+  "id": "lyrics-viewer",
+  "name": "Lyrics",
+  "author": "GeorgeRain",
+  "repo": "somogyimarketing-ux/mpc-lyrics-viewer",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Shows lyrics, chord charts and notes from your own .txt files on the MPC touch screen in two columns, with three font sizes. Pick a file from a list and scroll with the data wheel. Audio passes through unchanged.",
+  "style": "utility",
+  "tags": ["lyrics", "text", "notes", "teleprompter", "utility"],
+  "screenshot": "https://raw.githubusercontent.com/somogyimarketing-ux/mpc-lyrics-viewer/5b64b368795556ce65649a7d8d51e701187d60d5/docs/screenshot.png"
+}

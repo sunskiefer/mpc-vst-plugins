@@ -1,0 +1,20 @@
+{
+  "id": "quadbank",
+  "name": "QuadBank",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/QuadBank",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Creates a small shared-memory file in /dev/shm (or /tmp) for its sidechain bus. Four-bank resonant filterbank: eight LTC1060-style filters as parallel bands, stereo pairs or one 96 dB/oct chain. Each bank has drive, ADSR or envelope follower, AR VCA, LFO, FM and AM. A patch bay connects the banks. Sweep and Spread macros move all eight cutoffs.",
+  "style": "filter-eq",
+  "tags": [
+    "filter",
+    "multiband",
+    "sidechain",
+    "modulation",
+    "modular"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/QuadBank/v0.1.1/docs/screenshots/quadbank.png",
+  "asset_pattern": "QuadBank-*-mpc-armv7.zip"
+}

@@ -1,0 +1,7 @@
+{ "id": "trackboy", "name": "TrackBoy", "author": "Stampman3000", "repo": "stampman3000-jpg/trackboy",
+  "kind": "instrument", "style": "groovebox", "tags": ["tracker", "step-sequencer", "midi", "clips"], "license": "MIT",
+  "summary": "Tracker-style sequencer for MPC. Sequences over MIDI on its own. With the optional Clip Bridge addin it can also read and write MPC sequence clips. Play and edit from a USB keyboard plugged into the MPC. Verified on a Gen 1 MPC One (OS 3.10.1.12). Gen 2 packaged but untested. Original Force runs in MIDI mode only.",
+  "screenshot": "https://raw.githubusercontent.com/stampman3000-jpg/trackboy/v1.1.0/screenshots/trackboy.png",
+  "youtube": "https://youtu.be/gORNSxW_34A",
+  "asset_pattern": "TrackBoy-*-mpc-armv7.zip",
+  "flags_reviewed": ["network", "loads code at runtime"] }

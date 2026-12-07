@@ -1,0 +1,22 @@
+{
+  "id": "hs-squash",
+  "name": "HS Squash",
+  "author": "Henry Skillz",
+  "repo": "Holla-Back-Entertainment/hs-mpc-free",
+  "collection": "henry-skillz-free",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Modelled on the Empirical Labs PUMP, not affiliated. Stepped feedback compressor, 1:1 to 20:1, with an Opto release, attack modifier and output saturation.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "opto",
+    "pumping"
+  ],
+  "asset_pattern": "HS-Squash-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/f58fdd9b0ad553238dd2c293b486f7878622b8d4/docs/screenshots/hs-squash.png",
+  "devices": [
+    "mpc-sample"
+  ],
+  "min_os": "1.4"
+}

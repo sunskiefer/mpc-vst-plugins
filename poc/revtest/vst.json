@@ -1,0 +1,10 @@
+{
+  "name": "MPC Display Rev Test",
+  "vendor": "open-mpc",
+  "uid": "RvTs",
+  "version": 1000,
+  "so": "revtest.so",
+  "params": "params.json",
+  "defines": {"REV_PROBE": 1, "HAS_DISPLAY_REV": 1, "DISPLAY_REV_MS": 50},
+  "build": {"root": "../..", "sources": ["poc/revtest/engine.c"], "cflags": [], "libs": ["-lm"]}
+}

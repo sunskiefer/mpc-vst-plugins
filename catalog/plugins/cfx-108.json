@@ -1,0 +1,19 @@
+{
+  "id": "cfx-108",
+  "name": "Chorus Flanger CFX-108",
+  "author": "sd88me",
+  "repo": "sd88me/mpc-vst-pedalrack",
+  "kind": "effect",
+  "style": "modulation",
+  "tags": [
+    "analog",
+    "chorus",
+    "flanger",
+    "bbd"
+  ],
+  "license": "AGPL-3.0-only",
+  "summary": "Modelled on the Moog MF-108M Cluster Flux. A circuit-modelled bucket-brigade chorus and flanger with positive and negative feedback, seven LFO waves, tap tempo, tempo sync and MIDI-tuned combs. 15 factory presets.",
+  "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-pedalrack/324468ee2e5720b4d634d086d9a30be3034f1621/docs/screenshots/cfx108.png",
+  "asset_pattern": "Chorus-Flanger-CFX-108-*-mpc-armv7.zip",
+  "collection": "analog-pedal-series"
+}

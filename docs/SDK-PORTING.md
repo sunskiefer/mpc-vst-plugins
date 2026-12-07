@@ -40,7 +40,7 @@ and use `vst-release.yml`, or attach per-CPU zips made with `release.py`.
 
 ## Where we differ from the SDK docs
 
-Citations in this document written as `SDK <path>:<line>` point into the vendored SDK (commit febd2ca, `vendor/mpc-plugin-builder-sdk`).
+Citations in this document written as `SDK <path>:<line>` point into the vendored SDK (SDK 1.1, commit c2a720c, `vendor/mpc-plugin-builder-sdk`).
 The SDK docs describe MPC OS 3.10.1+ only; most of our device findings were made on 3.9.1, a Force or a 3.10.0 image, so "differs"
 means the two sources disagree, not that either is wrong. Status is what we know today. Rows marked "3.10.1.12" were re-tested on an MPC Key 37
 (Gen1) on 2026-11-15 (NOTES.md "2026-11-15: SDK claims re-tested on a Key 37").
@@ -179,7 +179,7 @@ docs/PLAN-*.md         plan + dated status log (what was checked on which device
 - **MIDI out still goes through ALSA.** The MPC host discards a plugin's VST MIDI output (SDK docs/host-contract.md:50); the SDK framework itself does send it
   (`flushMidiOut()` posts `audioMasterProcessEvents`, SDK framework/mpc_plugin.h:483,598-614). A sequencer keeps its `snd_seq` port (one client per instance, "Name", "Name 2"; free the slot on close).
   ALSA means the SDK's zig build cannot be used: compile arm32 (`arm32v7/gcc:11-bullseye`, glibc 2.31 so it also loads on 3.9) and arm64 (`arm64v8/gcc:12-bookworm`) with gcc in Docker against
-  `-I<sdk>/framework` and `-Wl,--version-script=<sdk>/tools/exports.map`. Debian's bullseye security repo 404s: install `libasound2-dev` from main only. The validator's "libasound not on the MPC" (SDK tools/validate.py:28-29) is
+  `-I<sdk>/framework` and `-Wl,--version-script=<sdk>/tools/exports.map`. Debian's bullseye security repo 404s: install `libasound2-dev` from main only. The validator's "libasound not on the MPC" (SDK tools/validate.py:30-31) is
   an error you can leave (both device families have `/usr/lib/libasound.so.2`).
 - **Parameter 0 is nudged to 1 and back on every prepare.** If it is a momentary trigger (Acid: GENERATE), fire it only after ~40 ms high (worker thread); a real touch tap still works (verified on a Live III).
 - **Params the engine changes by itself** (edit cells, a snapped BLEND, running lights, readouts): flag them "pushed", read them back from a worker thread (10 ms, bounded per pass, round-robin) and
@@ -385,7 +385,7 @@ Port of [sd88me/mpc-vst-xenia](https://github.com/sd88me/mpc-vst-xenia) (branch 
 - **A project's state can arrive before an emulator boots.** Hold a state dump until the firmware first answers; and return the last given state from a save
   until the engine is ready (else the saved sound is lost).
 - **Engine logs on stdout break `host_sim dump`:** parse the first JSON object out of the output (`build-sdk.sh test`). `validate.py` refuses `<uiversion>` above
-  `0.1.0.0` (SDK tools/validate.py:34 `UIVERSION_MAX`) (the plugin would not load); `file32` missing is expected for an arm64-only plugin.
+  `0.1.0.0` (SDK tools/validate.py:36 `UIVERSION_MAX`) (the plugin would not load); `file32` missing is expected for an arm64-only plugin.
 - **Random patch for a ROM synth:** an engine verb (`random_sound`) that picks among the slots the engine knows to hold a sound, across every loaded bank, never
   the current one, so user banks added later are included without front-end changes.
 - **User SysEx banks:** MIDI files carry the dumps as SMF sysex events (`F0 <varlen> 3E 0E ...`), so scan `.mid` as well as `.syx` and parse each dump by its
@@ -477,7 +477,7 @@ empty. Before deleting a beta, diff its data folders (banks, carts, roms, favour
 - **Check what the 1.x wrapper did with a header flag.** The Sequencer's generated `params.h` had `HAS_CC_MAP`, but its hand-written wrapper never read CCs; only the generic wrapper (Voice) used the map. Port the behaviour, not the header.
 - **Re-derive the released table from the tag and its pinned tools commit** (`tools/make_released_tables.sh`: `gen_vst.py --params-h` at the release workflow's `tools_ref`), then check every key against the strings in the released `.so`. Two ids, two tools commits.
 - **host_sim's state check wants `ui_open` to round-trip.** Closing the lists on load fails "param N did not come back"; restore it as saved (it is UI-only and never reaches the engine).
-- **`validate.py` reports `libasound.so.2` as "not on the MPC"** (it is not in `ALLOWED_LIBS`, SDK tools/validate.py:28-29). It is there (Euclid 2 and Maze Sequencer 1.x link it); ignore that error for ALSA-port plugins.
+- **`validate.py` reports `libasound.so.2` as "not on the MPC"** (it is not in `ALLOWED_LIBS`, SDK tools/validate.py:30-31). It is there (Euclid 2 and Maze Sequencer 1.x link it); ignore that error for ALSA-port plugins.
 - **One SDK project per id in one repo:** `plugins/<id>/{plugin.json,params.json,params.lock,src}` with a shared `plugins/common/` header. The framework's build compiles `src/*.cpp` with `-Isrc` only, so the shared header and the engine are reached by relative includes, and a beta builds from a staging copy *beside* `plugins/<id>` (`plugins/.stage-<id>`) so those relative paths still resolve.
 - **Name ring commands apart from table flags.** A `kStep` ring command (3) shadowed the generated `kStep` flag (4) inside an anonymous namespace; `isStep()` then matched momentaries and read past a key. ASan caught it in the first host test run: prefix commands `kCmd*`.
 - **The MPC draws a skin Label's font at about 0.62 of its `height`.** A value at height 23 looks like a 14 px Pillow preview; previews that draw at full height make values look far too big. Scale preview text by that factor (`DEVICE_TEXT` in mpc-vst-maze `tools/make_tui.py`).

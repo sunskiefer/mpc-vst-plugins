@@ -1,0 +1,5 @@
+{ "id": "linear", "name": "Linear", "author": "Lightlike", "repo": "lightlikemusic/linear",
+  "kind": "instrument", "style": "polysynth", "tags": ["polysynth", "synth", "polyphonic", "pads", "vintage", "lo-fi", "chorus", "reverb"],
+  "license": "MIT",
+  "screenshot": "https://raw.githubusercontent.com/lightlikemusic/linear/v1.7.0/docs/screenshot.png",
+  "summary": "A layered polysynth in the spirit of Roland's 80s D series and its linear synthesis. Each note stacks a short attack (breath, mallet, pluck, bell and more, or your own WAVs) on a filtered analog-style body and a shimmering digital loop, then Lo-Fi grit, chorus and six reverbs. 64 presets in 8 banks." }

@@ -27,13 +27,24 @@ Run it in order: the first items are mechanical and catch most problems.
 **Start from the automated pre-check.** `.github/workflows/catalog-precheck.yml` posts one comment on every PR that touches
 `catalog/` (and updates it on each push), made by `tools/catalog_precheck.py`. It does the mechanical half of items 1 to 7, 9, 12
 and 15 for each added or changed entry: the tier, the entry rules, a plain-ASCII summary, the screenshot (pinned to a tag or
-commit, the plugin's own repo, loads as an image), the newest release's zips (SHA-256 against the PR text,
+commit, the plugin's own repo, loads as an image, with a 320 px thumbnail of it in the comment and an OCR pass: tesseract
+reads the image and a manufacturer name in its text (Roland, Korg, Akai, Moog, Novation, Boss, Yamaha and more, listed in
+`BRANDS`) is a `CHECK` row; without tesseract on the runner the row says OCR was skipped), the newest release's zips (SHA-256 against the PR text,
 `catalog_check.py --catalog` with the tools at current `main`, files that look like ROMs or samples, the licence text in the
 zip against `license`), a "Tested on" claim against `tested.json`, and the registry check on the PR's files. Read it first: a
 `FAIL` or `CHECK` line is a point for the comment, a clean report still leaves the section at its end to you (names and
-branding, licence doubt, GPL source, trust fields, opening the screenshot). It runs for a fork's PR without a maintainer
+branding, licence doubt, GPL source, trust fields, opening the screenshot: the thumbnail saves the click for a first look, but OCR
+reads text only, so a logo drawn as a picture and a name OCR misreads still need your eyes). It runs for a fork's PR without a maintainer
 approving it (`pull_request_target`; it only reads the PR as data and never runs it), so it is there before you are. It informs;
 it never approves, and a release can change after it ran, so item 9's re-check before merging stays yours.
+
+The pre-check also raises the points that used to need a person's eye on the entry: a licence off the open list (with or without
+`source_available`), an `author` that is not the repo owner (item 8), ROM/EPROM/firmware-import wording (a maintainer call), and whether the
+README says bundled audio is original (item 13). When the releases API is not readable it falls back to the newest git tags and the public
+release page. A report with no findings, touching only plugin entries, labels the PR `precheck-clean`: a filter for the queue, not an approval.
+Maintainer commands (write access, typed by a person; GitHub's filter rewrites them in a comment a bot or Claude writes): `/merge-check` (one
+PR) or `/merge-check all` (every `precheck-clean` PR) re-checks the current head; `/reply <key> [<key> ...]` posts canned text from
+`tools/catalog_reply.py` (`--list` shows the keys) and adds `waiting-on-author`.
 
 ### A. Mechanics (tier 1 and 2)
 1. **CI is green.** The `build` check runs `tools/test_catalog.py` and the registry check. A red check is the author's to
@@ -114,8 +125,8 @@ it never approves, and a release can change after it ran, so item 9's re-check b
     `id` nor the `name` may take another author's plugin. A second port of the same plugin gets a distinct name and `id`
     (e.g. "OB-Xd by 3dthc"), or the existing author agrees to hand over their entry (#448, #453, #463). The `name` doesn't
     include "OpenMPC", because that reads as published by this project (#845).
-11. **`kind`, `style`, `tags`** match what the plugin is (CI checks `style` is on the kind's list in `catalog/styles.json`; you check it is the right one, and that a PR adding a style to that file is needed). If `min_os` is set it is `"3.10.1"` (CI enforces the value) and
-    the plugin really needs MPC OS 3.10.1 or later: its README or `tested.json` says so. It only hides the card on older
+11. **`kind`, `style`, `tags`** match what the plugin is (CI checks `style` is on the kind's list in `catalog/styles.json`; you check it is the right one, and that a PR adding a style to that file is needed). If `min_os` is set it is `"3.10.1"` (CI enforces the value; `"1.3"` or `"1.4"` on a Sample-only entry, where it means the Sample's firmware) and
+    the plugin really needs that MPC OS (or Sample firmware) or later: its README or `tested.json` says so. It only hides the card on older
     OS versions (`docs/CATALOG.md`), so a reviewer may approve it; ask the author if nothing supports it.
 
 ### C. Licence and contents (tier 2)
@@ -150,7 +161,11 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 - **Someone else's product:** an emulation of hardware still on sale, anything that runs a manufacturer's firmware, or a
   name, skin or screenshot that may carry a brand.
 - **Risky calls:** the plugin opens network sockets or runs programs, or the entry adds or changes `flags_reviewed`.
-  Only a maintainer sets `flags_reviewed`.
+  Only a maintainer sets `flags_reviewed`. The pre-check names any risky-call category the entry doesn't list yet and prints the
+  exact JSON line to paste into the entry: set it before merging, or the nightly build opens a flag issue for it (2026-12-02).
+  The strings are exactly the keys of `RISKY_CALLS` in `tools/catalog_check.py` (spelled and cased as here, no others are accepted):
+  `"network"`, `"runs programs"`, `"loads code at runtime"`, `"changes the system"`. List every category the pre-check names, e.g.
+  `"flags_reviewed": ["network", "runs programs"]`. `tools/test_catalog.py` checks the pre-check's line against `catalog_check.py`.
 - **Alternative OS entries** (`catalog/alt_os.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
 - **Other sources listings** (`catalog/listings/`): always. Check that `tools/catalog_listings.py` passes, the shop page works and
@@ -164,10 +179,19 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 ## After the review
 - **All good:** approve, and leave a recommendation comment for the maintainer who merges: the tier, "recommend merge",
   what you checked and anything you couldn't (template below). For a tier 1 update one line is enough. The maintainer merges
-  with a merge commit, not a squash, so the author's commits are kept.
+  with a merge commit, not a squash, so the author's commits are kept. Right before merging, comment `/merge-check` on the PR
+  (write access needed): `catalog-merge-check.yml` re-runs the pre-check on the current head and posts the result, which covers
+  item 9's re-check of the release and its SHA-256s. A **tier 1 update by the entry's own author** needs no maintainer:
+  once someone else approves the head commit and `build` and `precheck` are green, the hourly `catalog-pr-bot.yml` merges it
+  (`tools/catalog_pr_bot.py automerge`; it needs a maintainer's token in the `CATALOG_MERGE_TOKEN` secret, and only reports
+  without one). Each run's summary page lists what it merged, the tier 1 candidates still waiting (and on what), and the PRs
+  that are a maintainer's to merge. The pre-check marks as FAIL a PR that removes a maintainer-only field (`flags_reviewed`,
+  `devices` and so on): that usually means the author edited an older copy of the entry (#1328, 2026-12-02).
 - **Small fix needed:** request changes with the exact edit, for example a shorter summary that you counted. For an
   entry update on a branch in this repo you may push the fix yourself; never push to someone else's fork.
-- **No reply for 30 days:** close it with a note that it can be reopened at any time.
+- **No reply for 30 days:** close it with a note that it can be reopened at any time. `catalog-pr-bot.yml` does this daily
+  (`tools/catalog_pr_bot.py stale`): a reminder after 23 days without a reply to "changes requested" (or the
+  `waiting-on-author` label), then the close. `needs-maintainer` PRs are left alone.
 - **The branch can't be updated:** a maintainer may reapply the change on current `main` and close the original with a link
   and the reason. The author keeps credit: either their commits are kept through a merge commit, or the new commit has a
   `Co-authored-by` line (#201, #586, #616, #672).
@@ -182,6 +206,9 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 - **Shared failures:** if `main` fails the same way, say so, so the author isn't blamed for it (#539, #834).
 - **Rights disputes:** state the principle and how other entries met it, then give the compliant path (the user's own ROM,
   stand-in data). Don't argue about other entries (#901, #938).
+- **Many open PRs from a first-time author:** the limit is 5 open catalog PRs at once (`OPEN_PR_LIMIT` in
+  `tools/catalog_pr_bot.py`, 2026-12-05). The daily bot adds a note to each further one; review the first five, and leave the
+  rest until the author closes or finishes some. A maintainer may make an exception (a collection split across PRs, say).
 - **First-time contributors:** when the PR doesn't follow the catalog flow, give a numbered guide from release to entry
   (#402, #549).
 
@@ -224,5 +251,5 @@ release signing or root-on-device behaviour also gets a maintainer's review befo
    only for catalog and catalog-tool changes), and a required check that never starts blocks the PR for good. Reviewers and
    the merging maintainer look at the checks that did run. The workflows that push (`catalog.yml`'s mirror jobs) push to
    other repositories, so the ruleset doesn't affect them.
-3. Labels: `catalog`, `new-entry`, `needs-maintainer`, `waiting-on-author`.
+3. Labels: `catalog`, `new-entry`, `needs-maintainer`, `waiting-on-author`, `precheck-clean` (set by the pre-check).
 4. Add people to a reviewer team after a few reviews that a maintainer has looked over.

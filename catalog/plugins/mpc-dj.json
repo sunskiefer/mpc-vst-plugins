@@ -1,0 +1,19 @@
+{
+  "id": "mpc-dj",
+  "name": "MPC DJ",
+  "author": "bigdoodah",
+  "repo": "bigdoodah/mpc-dj",
+  "kind": "instrument",
+  "style": "dj-players",
+  "license": "GPL-2.0-only",
+  "summary": "Touchscreen scratch instrument for Gen2 standalone MPCs with a crossfader, cue pads, Touch MIDI and stereo WAV export for recorded takes. Uses your own audio and stores banks and exports on device storage.",
+  "min_os": "3.10.1",
+  "flags_reviewed": ["loads code at runtime", "runs programs"],
+  "asset_pattern": "MPC-DJ-*-mpc-aarch64.zip",
+  "screenshot": "https://raw.githubusercontent.com/bigdoodah/mpc-dj/v1.0.0/preview.png",
+  "tags": [
+    "dj",
+    "sampler",
+    "performance"
+  ]
+}

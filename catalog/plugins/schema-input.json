@@ -1,0 +1,20 @@
+{
+  "id": "schema-input",
+  "name": "Schéma Input",
+  "author": "Schema Lab",
+  "repo": "domjancik/schema-mpc",
+  "kind": "effect",
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "flags_reviewed": [
+    "network"
+  ],
+  "style": "utility",
+  "tags": [
+    "modulation",
+    "audio-analysis"
+  ],
+  "summary": "Requires MPC OS 3.10.1+. Pass stereo audio through and send track peak and RMS to one of eight local Schema Light analysis buses.",
+  "tip": "https://ko-fi.com/domjancik",
+  "asset_pattern": "schema-input-*-mpc-armv7.zip"
+}

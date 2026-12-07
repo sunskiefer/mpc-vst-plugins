@@ -1,0 +1,21 @@
+{
+  "id": "cristobaldion-g-force-384",
+  "name": "G-Force 384",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://www.cristobaldion.com/g-force-384-a-measured-bus-compressor-for-the-mpc-free/",
+  "homepage": "https://www.cristobaldion.com",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fd80ab964cff5bfa08482fc9f6a44bc50dfcbad6/cristobaldion-g-force-384.png",
+  "summary": "A stereo bus compressor whose behaviour is a model fitted to published control-voltage measurements of a 1991 console bus compressor at 90 settings, not tuned by ear. Linked stereo feedback detection, two-capacitor AUTO release, native or 2x processing, and no hidden limiter or clipper: make-up is off, a loudness match or a peak maximizer.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "bus-compressor",
+    "glue",
+    "console",
+    "mixing",
+    "mastering"
+  ]
+}

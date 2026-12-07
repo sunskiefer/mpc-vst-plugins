@@ -1,0 +1,36 @@
+# "/reply <key> [<key> ...]" in a comment on a catalog PR, by someone with write access: posts the canned text from
+# tools/catalog_reply.py (docs/CATALOG_REVIEW.md, "Comment templates") and adds `waiting-on-author`, which starts catalog_pr_bot.py's
+# reminder and close clock. The comment text only ever reaches the shell through an env variable, and only [a-z-] words are passed on.
+name: Catalog reply
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  reply:
+    if: >-
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/reply ') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4          # the default branch: these are this repo's own tools
+        with:
+          persist-credentials: false
+      - name: Post the reply
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          COMMENT: ${{ github.event.comment.body }}
+        run: |
+          first=$(printf '%s' "$COMMENT" | head -n1)
+          keys=$(printf '%s' "$first" | sed -e 's#^/reply ##' | tr -cd 'a-z \-' )
+          # shellcheck disable=SC2086
+          python3 tools/catalog_reply.py $keys > "$RUNNER_TEMP/reply.md"
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -F body="@$RUNNER_TEMP/reply.md" >/dev/null
+          gh api -X POST "repos/$REPO/issues/$PR/labels" -f "labels[]=waiting-on-author" >/dev/null

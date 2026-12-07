@@ -32,10 +32,11 @@ vst.json (paths are relative to the vst.json's folder):
                                                  #   (HAS_LFO_BPM: host tempo as "lfo_bpm"; HAS_TRANSPORT: play/stop as "transport";
                                                  #   HAS_SONG_POS: the engine's song_pos(ppq, bpm, playing, frames) every block, for a MIDI generator)
                                                  #   (HAS_DISPLAY_REV: the DSP changes values by itself; the wrapper polls its "display_rev" and
-                                                 #   refreshes the host; PARAM_TEXT_MAX: readout length, default 24; STATE_MAX: state chunk bytes, default 8192;
+                                                 #   refreshes the host, every DISPLAY_REV_MS, default 100; PARAM_TEXT_MAX: readout length, default 24; STATE_MAX: state chunk bytes, default 8192;
                                                  #   ON_NO_UPDATE_PREFIX, LIT_UPDATE_ON_TEXT_POLL: fewer UpdateDisplays from a playing screen
                                                  #   (ON_NO_UPDATE_PREFIX a C string literal: "ON_NO_UPDATE_PREFIX": "\\"ph_\\"");
-                                                 #   ECHO_GUARD_POLLED_ONLY: unpolled list tiles act at every touch; OPTION_ANSWER_INDEX: a numeric
+                                                 #   ECHO_GUARD_POLLED_ONLY (default 1; 0: as before 2026-11-29): unpolled list tiles act at every
+                                                 #   touch, debounced by TILE_DEBOUNCE_MS (0 on armv7, 150 on aarch64 Linux); OPTION_ANSWER_INDEX: a numeric
                                                  #   option answer is an index first; NO_ENGINE_CHANGED: no mpc_engine_changed hook (Apple builds)
                                                  #   -- see wrapper/vst2_wrap.c and docs/PORTING.md)
       "build": {"root": "..", "sources": ["src/engine.c"], "cflags": ["-Isrc"], "libs": ["-lm"]}
@@ -220,8 +221,11 @@ def gen_params(cfg, params, out, shown=None):
         # write broke Q-Links on the automation screen (docs/NOTES.md, 2026-10-21). Polled readouts refresh on their own.
         refresh = int(bool(p.get("refresh_display")))
         # MPC delivers one tap on a drawn button as two presses 30-140 ms apart (the finger going down and lifting; Live III, 2026-10-30), so a
-        # momentary param ignores a second press within debounce_ms (default 250) of the last one it acted on; "debounce_ms": 0 turns it off
-        debounce = int(p.get("debounce_ms", 250 if p.get("momentary") else 0))
+        # momentary param ignores a second press within debounce_ms (default 250) of the last one it acted on; "debounce_ms": 0 turns it off.
+        # An unpolled list tile (a "display":"string" param not polled) without "debounce_ms" gets -1: the wrapper's TILE_DEBOUNCE_MS, 0 on
+        # Gen1 (armv7), 150 on Gen2 (aarch64 Linux), since ECHO_GUARD_POLLED_ONLY (default 1) takes it out of the echo guard, which had caught
+        # that second press.
+        debounce = int(p.get("debounce_ms", 250 if p.get("momentary") else -1 if is_str and no_poll else 0))
         # "automatable": false -- effCanBeAutomated answers no, so MPC keeps the param out of its automation lists and lanes (UI plumbing:
         # a browser, page or prev/next buttons, a readout). MPC caches the answer at load: turning it off later drops lanes saved projects have.
         auto = int(p.get("automatable", True) is not False)

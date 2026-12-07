@@ -62,7 +62,10 @@ for the pattern). This applies to every future port, not just ones that hit the 
       sequenced notes) instead of at the 128-frame block start. The engine's `render()` must then accept any 1..128 frames
       (check block-counting clocks, fixed-block cores) and `tools/test_port.sh` plus a bench (docs/BENCH.md) must pass.
 - [ ] Optional: an engine that changes values by itself (a worker thread, a state machine, status text) sets `"defines": {"HAS_DISPLAY_REV": 1}` and
-      bumps a `display_rev` value whenever something changed; the wrapper polls it every ~100 ms and tells the host (text, `when=` panels, meters). With a PRESET menu and live meters add
+      bumps a `display_rev` value whenever something changed; the wrapper polls it every ~100 ms and tells the host (text, `when=` panels, meters). Only
+      values the engine changed are reported: one the host just set (a Q-Link turn) is not echoed back (2026-11-30).
+      `"DISPLAY_REV_MS": <ms>` (default 100, at least 10) polls more often, so engine-driven LEDs lag less, for more engine
+      reads (on the audio thread unless `DISPLAY_REV_THREAD`); `poc/revtest` is the test engine. With a PRESET menu and live meters add
       `"DISPLAY_REV_NO_UPDATE": 1`: it reports only the moved values, no full `UpdateDisplay` (which closes the popup 10 times a second);
       text readouts then stop refreshing, so draw live numbers as `picture` widgets keyed on the same value (ottmpc: `vst/art/make_art.py`).
       Readouts longer than 24 characters need `"PARAM_TEXT_MAX": <n>` (NOTES.md; `poc/uiprobe` is the example).
@@ -87,9 +90,17 @@ for the pattern). This applies to every future port, not just ones that hit the 
       lit tile, a polled text or `display_rev` asks for 100 ms from the first such change, so the cells that change together
       (a bar line) cost one, although the polls read them at different blocks (not with `DISPLAY_REV_THREAD`). Both off by
       default; device: Cadenza on a Force (MPC OS 3.9.1) and an MPC One (MPC OS 3.10.1), NOTES 2026-11-26.
-- [ ] Optional, list tiles with `"poll": false` that MPC reads back as 0 (tiles that never light, used as buttons):
-      the list-tile echo guard ignores a second 1 until a poll resets it, and an unpolled tile is never polled, so it acts on
-      its first touch only. `"ECHO_GUARD_POLLED_ONLY": 1` keeps the guard to polled tiles. Off by default.
+- [ ] List tiles with `"poll": false` (tiles used as buttons, often never lit): the list-tile echo guard would ignore a
+      second 1 until a poll reset it, and an unpolled tile is never polled, so it acted on its first touch only. Since
+      2026-11-29 `ECHO_GUARD_POLLED_ONLY` is on by default: the guard keeps to polled tiles, and an unpolled tile is
+      debounced instead by `TILE_DEBOUNCE_MS`: **0 on Gen1 builds** (armv7: one press per tap, no debounce), **150 ms on
+      Gen2 builds** (aarch64 Linux; an Apple-silicon desktop build gets 0: one tap can arrive as two presses 30 to 140 ms apart). The first press always acts at once;
+      only a repeat within the window is dropped, so deliberate tapping up to about 6 a second still acts on Gen2. The
+      150 ms rests on one trace (NOTES, 2026-10-30, "one tap on a drawn button arrives as two presses 30-140 ms apart": a
+      user's Live III, MPC OS 3.9.1, the plugin manager's drawn keys and buttons, eight presses 30 to 140 ms apart at 10 ms
+      resolution); it covers that worst case with almost no margin, list tiles were not traced, and it may need adjusting:
+      `"defines": {"TILE_DEBOUNCE_MS": <ms>}` changes it, `"debounce_ms"` on a tile overrides it for that tile,
+      `"ECHO_GUARD_POLLED_ONLY": 0` restores the old guard (and no tile debounce).
 - [ ] Optional, an engine that answers every option param with its index while some labels are numbers ("1".."16"):
       since #859 an exact label wins, so the answer "9" reads as the label "9", index 8. `"OPTION_ANSWER_INDEX": 1` takes a
       fully numeric answer as the index first, as before #859. Off by default (VST2 wrapper only). `poc/wrapopts` is the
@@ -199,7 +210,10 @@ for the pattern). This applies to every future port, not just ones that hit the 
       a counted Q-Link felt sticky and uneven on whole numbers (NOTES.md "Q-Link slow-down prototypes on a Force"), so
       use it per param, only where it is wanted, and try it on the device. A long `"display": "int"` list (a bank list of up to
       998) has the opposite problem: a Q-Link event (1/128 of the range) or wheel click (1/100) crosses eight to ten entries, so
-      add `"nudge_pct": 10` (a move up to 10% of the range is one step; a bigger one sets outright). A two-column `list` can
+      add `"nudge_pct": 10` (a move up to 10% of the range is one step; a bigger one sets outright). On a short range such as
+      0-255 it has a known limitation: MPC moves its own value about 2 counts per Q-Link event while the plugin moves 1, so a
+      sweep can drift and jump (NOTES 2026-12-01). Leaving it out is not a fix when the data wheel must also reach every value
+      (a click is about 2.55 counts there). A fix is in progress (NOTES 2026-12-03). A two-column `list` can
       number down each column first with `order=cols`, so it reads and steps top to bottom.
 - [ ] MPC OS 2.x: skins are written in the MPC OS 3.x format by default. `SHADOW_SKIN_MPC_OS=2` in the environment of the build
       (`tools/build_port.sh` passes it on) writes the older shape MPC OS 2.15.1 reads, which a Force on 3.x reads too (docs/OS2_SKINS.md).

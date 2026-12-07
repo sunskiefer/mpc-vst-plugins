@@ -1,0 +1,22 @@
+{
+  "id": "hs-bass-focus",
+  "name": "HS Bass Focus",
+  "author": "Henry Skillz",
+  "repo": "Holla-Back-Entertainment/hs-mpc-free",
+  "collection": "henry-skillz-free",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Splits at a crossover (30 to 500 Hz) and makes the lows mono. The highs pass untouched.",
+  "style": "mixing",
+  "tags": [
+    "bass",
+    "mono",
+    "utility"
+  ],
+  "asset_pattern": "HS-Bass-Focus-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/1c874a843cc7f730e26e915139aefff5716fcb44/docs/screenshots/hs-bass-focus.png",
+  "devices": [
+    "mpc-sample"
+  ],
+  "min_os": "1.4"
+}

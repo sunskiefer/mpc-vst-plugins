@@ -1,0 +1,20 @@
+{
+  "id": "cristobaldion-gamma-specter-equalizer",
+  "name": "Gamma Specter Equalizer",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://www.cristobaldion.com/gamma-specter-equalizer-a-master-bus-eq-with-visualizationfree/",
+  "homepage": "https://www.cristobaldion.com",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fd80ab964cff5bfa08482fc9f6a44bc50dfcbad6/cristobaldion-gamma-specter-equalizer.png",
+  "summary": "A mastering EQ with a live picture of the tonal balance: the display is tilted 4.5 dB per octave, so a well-balanced master draws a flat line. Low and high cuts, two shelves and two bells, each with its own IN button. An ANALOG engine derived from a console EQ circuit and a DIGITAL engine fitted to it give a true A/B of the same moves.",
+  "style": "mixing",
+  "tags": [
+    "eq",
+    "mastering",
+    "analyzer",
+    "tonal-balance",
+    "master-bus"
+  ]
+}

@@ -44,6 +44,12 @@
 #ifndef HAS_DISPLAY_REV
 #define HAS_DISPLAY_REV 0
 #endif
+#ifndef DISPLAY_REV_MS
+#define DISPLAY_REV_MS 100   /* HAS_DISPLAY_REV: how often display_rev is read (ms), as vst2_wrap.c */
+#endif
+#if DISPLAY_REV_MS < 10
+#error "DISPLAY_REV_MS below 10 ms"
+#endif
 #ifndef SAMPLE_ACCURATE
 #define SAMPLE_ACCURATE 0
 #endif
@@ -474,7 +480,7 @@ static void fill_out(v3_t *w, int need) {
 static void report(v3_t *w, ProcessData *d) {
     if (HAS_DISPLAY_REV && (w->rev_poll -= d->numSamples) <= 0) {
         char rev[16];
-        w->rev_poll = (int)(w->rate / 10);
+        w->rev_poll = (int)(w->rate * DISPLAY_REV_MS / 1000);
         if (eng_get(w, "display_rev", rev, sizeof rev) > 0 && strcmp(rev, w->last_rev)) {
             snprintf(w->last_rev, sizeof w->last_rev, "%s", rev);
             for (int i = 0; i < NPARAMS; i++)
@@ -727,7 +733,9 @@ static tresult proc_process(void *s, ProcessData *d) {
 #endif
             } else if (is_param(id)) {
                 apply_param(w, (int)id, clamp01(v));
-                w->reported[id] = clamp01(v);
+                /* the value as the engine now reads it (an integer range rounds it), so a display_rev report does not
+                 * send the rounding back to the host as a change (vst2_wrap.c rev_mark, #1287) */
+                w->reported[id] = get_norm(w, (int)id);
             }
         }
     }

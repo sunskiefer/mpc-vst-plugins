@@ -64,6 +64,10 @@ ZIP_PATTERN = "*-mpc-armv7.zip"
 # "min_os": the author supports only this MPC OS and later (2026-11-13). "3.10.1": not offered on 3.9.1 and earlier, where the plugin
 # would install through the old Synths registration (the Plugin Manager hides it there; the site says "MPC OS 3.10.1 and later").
 MIN_OS = ("3.10.1",)
+# An entry limited to the MPC Sample alone ("devices": ["mpc-sample"]) uses min_os for the Sample's own firmware numbering instead
+# ("MPC Sample 1.3.0": not MPC OS 3.x): the author supports only that firmware line and later (2026-12-03). Clients that know the
+# Sample's version hide it on older firmware; the site says "MPC Sample firmware 1.4 and later".
+MIN_OS_SAMPLE = ("1.3", "1.4")
 # SPDX ids accepted as open source; anything else needs a human decision (edit this list in the PR that adds it).
 MAX_SUMMARY = 350   # characters; longer detail belongs in the repo README (docs/CATALOG.md)
 MAX_TAGS = 8
@@ -134,8 +138,13 @@ def check_entry(e, fname=None):
     if "devices" in e and not (isinstance(e["devices"], list) and e["devices"] and all(d in DEVICES for d in e["devices"])
                                and len(set(e["devices"])) == len(e["devices"])):
         p.append("devices must list the only devices it is for, from: %s (leave it out for every MPC)" % ", ".join(DEVICES))
-    if "min_os" in e and e["min_os"] not in MIN_OS:
-        p.append("min_os must be one of %s (leave it out to support every MPC OS the build runs on)" % ", ".join(MIN_OS))
+    if "min_os" in e:
+        sample_only = e.get("devices") == ["mpc-sample"]
+        ok = MIN_OS_SAMPLE if sample_only else MIN_OS
+        if e["min_os"] not in ok:
+            p.append("min_os must be one of %s%s (leave it out to support every %s the build runs on)" % (
+                ", ".join(ok), " for an entry limited to the MPC Sample (its firmware, not MPC OS)" if sample_only else "",
+                "firmware" if sample_only else "MPC OS"))
     if "tags" in e and not (isinstance(e["tags"], list) and all(isinstance(t, str) and ID.fullmatch(t) for t in e["tags"])):
         p.append("tags must be a list of lowercase slugs")
     elif len(e.get("tags", [])) > MAX_TAGS:
@@ -357,6 +366,9 @@ def check_build_yourself(e):
             p.append("build.docs_url must be an https:// link (\"{tag}\" in it becomes the shown version's git tag)")
         if "needs" in b and not (isinstance(b["needs"], list) and all(_nonempty_str(n) for n in b["needs"])):
             p.append("build.needs must be a list of strings")
+        if "builds" in b and not (isinstance(b["builds"], list) and b["builds"] and len(set(b["builds"])) == len(b["builds"])
+                                  and all(x in ("armv7", "aarch64") for x in b["builds"])):
+            p.append("build.builds must be a non-empty list of \"armv7\" and/or \"aarch64\" (the builds the script makes), no repeats")
     comps = e.get("components")
     if comps is not None:
         if not (isinstance(comps, list) and comps):
@@ -777,6 +789,7 @@ def tag_versions(e, src, yanked, tested, keep, problems):
     if not semver:
         problems.append({"id": e["id"], "tag": None, "error": "no vX.Y.Z tag found: tag a release to be listed"})
         return []
+    builds = e["build"].get("builds") or ["armv7"]   # what the script makes; omitted = a Gen1 (armv7) build only
     versions = []
     ordered = sorted(semver, key=lambda kt: kt[0], reverse=True)[:keep]
     for i, (key, t) in enumerate(ordered):
@@ -801,6 +814,10 @@ def tag_versions(e, src, yanked, tested, keep, problems):
             "warnings": [] if has_license else ["no LICENSE file at the root of this tag"],
             "tested": [{k: x.get(k, "") for k in ("device", "firmware", "date")} for x in tested if str(x["version"]).lstrip("v") == version],
         })
+        if "aarch64" in builds:   # as for a release zip: a Gen2 test counts only on a version with an aarch64 build
+            versions[-1]["gen2"] = True
+            if "armv7" not in builds:
+                versions[-1]["gen2_only"] = True
     return versions
 
 
@@ -890,8 +907,8 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                 continue   # another plugin's release in a shared repo, an old release from before the pattern existed, or another
                            # product's release in the same repo (its tags have another prefix: "desktop-v0.5.2" next to "v1.0.0")
             if len(assets) != 1:
-                failed.append(({"id": e["id"], "tag": tag, "error": "expected one asset matching %s, found %d" % (
-                                    e.get("asset_pattern", "*-mpc-armv7.zip"), len(assets))},
+                failed.append(({"id": e["id"], "tag": tag, "error": "expected one asset matching %s, found %d%s" % (
+                                    e.get("asset_pattern", "*-mpc-armv7.zip"), len(assets), asset_hint(e, rel) if not assets else "")},
                                rel.get("published_at") or ""))
                 continue
             pub = rel.get("published_at") or ""
@@ -1224,6 +1241,27 @@ def tag_prefix(tag):
     m = re.search(r"v\d+(\.\d+)*.*$", tag)
     return tag[:m.start()] if m else re.sub(r"\d+(\.\d+)*.*$", "", tag)
 
+
+
+
+def asset_hint(e, rel):
+    """For "found 0": what the release does carry, a pattern that would match its armv7 zip, and the repo's current name when the
+    API answered under another one (a renamed repo). Makes the nightly issue say how to fix the entry (#1319: a plugin renamed
+    from PROPHETIC 6 to PROBLEM 6 failed every release with only "found 0")."""
+    zips = sorted(a["name"] for a in rel.get("assets", []) if a.get("name", "").endswith(".zip"))
+    out = []
+    if zips:
+        out.append("the release has %s" % ", ".join(zips[:6]) + (" and %d more" % (len(zips) - 6) if len(zips) > 6 else ""))
+        arm = [z for z in zips if z.endswith("-mpc-armv7.zip")]
+        ver = re.escape(str(rel.get("tag_name") or "").lstrip("v")) if rel.get("tag_name") else None
+        if len(arm) == 1 and ver and re.search(ver, arm[0]):
+            out.append('"asset_pattern": "%s" would match it' % re.sub(ver, "*", arm[0], count=1))
+    else:
+        out.append("the release has no .zip assets")
+    m = re.search(r"/repos/([^/]+/[^/]+)/releases/", rel.get("url") or "")
+    if m and m.group(1).lower() != rel.get("_repo", e["repo"]).lower():
+        out.append('the repo now answers as %s: update "repo"' % m.group(1))
+    return " (" + "; ".join(out) + ")"
 
 def hook_overlaps_of(plugins):
     """[{ids, versions, symbols, unchained}] for each pair of addins whose newest versions (stable, else beta) define the same functions
