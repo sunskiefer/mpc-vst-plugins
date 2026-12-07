@@ -78,7 +78,7 @@
   <div class="chips" id="stylechips" role="group" aria-label="Style" hidden></div>
   <div class="chips" id="tagchips" role="group" aria-label="Tags" hidden></div>
   <div class="tools main">
-    <label class="search">Search<input id="q" type="search" placeholder="Name, developer, style or tag"></label>
+    <label class="search">Search<input id="q" type="search" placeholder="Name, developer, style, tag or words"></label>
     <label>Sort by<select id="sort"></select></label>
     <button type="button" class="morebtn" id="more-btn" aria-expanded="false" aria-controls="morebox">More filters<span class="n" id="more-n"></span></button>
   </div>
@@ -280,8 +280,16 @@ function fillTags() {
   var names = Object.keys(n).filter(function (t) { return n[t] >= 2 && state.tags.indexOf(t) < 0; }).sort(function (a, b) { return n[b] - n[a] || a.localeCompare(b); });
   var shown = moreTags ? names : names.slice(0, TAG_SHOW), rest = names.length - shown.length;
   var chip = function (t, on) { return '<button type="button" class="chip tagchip" data-tagchip="' + esc(t) + '" aria-pressed="' + on + '">' + esc(t) + (n[t] ? ' <span class="n">' + n[t] + '</span>' : "") + '</button>'; };
+  /* "+N more" open: every tag, under its group's label from catalog/tags.json (Type & technique, Sounds like, Inspired by, ...) */
+  var grouped = function () {
+    var gs = (TAG_DOC.groups || []).concat([{ id: "", label: "Other" }]);
+    return gs.map(function (g) {
+      var ts = names.filter(function (t) { return (TAG_GROUP[t] || "") === g.id; });
+      return ts.length ? '<span class="chips-g">' + esc(g.label) + '</span>' + ts.map(function (t) { return chip(t, false); }).join("") : "";
+    }).join("");
+  };
   box.hidden = !names.length && !state.tags.length;
-  box.innerHTML = '<span class="chips-l">Tags</span>' + state.tags.map(function (t) { return chip(t, true); }).join("") + shown.map(function (t) { return chip(t, false); }).join("") +
+  box.innerHTML = '<span class="chips-l">Tags</span>' + state.tags.map(function (t) { return chip(t, true); }).join("") + (moreTags ? grouped() : shown.map(function (t) { return chip(t, false); }).join("")) +
     (rest || moreTags && names.length > TAG_SHOW ? '<button type="button" class="chip more" data-moretags="1">' + (moreTags ? "Fewer" : "+" + rest + " more") + '</button>' : "") +
     (state.tags.length ? '<button type="button" class="linkbtn" data-untag="*">Clear tags</button>' : "");
 }
@@ -301,6 +309,31 @@ fillSelect("f-os", "Any MPC OS", ["2x", "3x"], function (v) { return v === "2x" 
 fillSelect("f-gen", "Any device", ["gen2", "gen1"], function (v) { return v === "gen2" ? "Has a Gen2 (aarch64) build" : "Gen1 only"; });
 var STYLE_LABELS = /*STYLE_LABELS*/;   /* labels from catalog/styles.json (the proposed fixed styles); any other style is shown from its slug */
 function styleLabel(s) { return STYLE_LABELS[s] || title(s); }
+/* catalog/tags.json (2026-12-07): the tag groups (labels over the chips when "+N more" is open) and the aliases, so a search for "lofi"
+   finds "lo-fi" and "echo" finds "delay". */
+var TAG_DOC = /*TAG_GROUPS*/, TAG_GROUP = {};
+(TAG_DOC.groups || []).forEach(function (g) { g.tags.forEach(function (t) { TAG_GROUP[t] = g.id; }); });
+/* a tag filter also matches the style of the same name: "reverb" finds Reverb-style plugins (which don't repeat it as a tag) and
+   the multi-effects tagged reverb */
+function hasTag(p, t) { return (p.tags || []).indexOf(t) >= 0 || p.style === t; }
+function norm(s) { return " " + String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " "; }
+/* search words split on spaces only: "lo-fi" stays one phrase ("lo fi"), not "lo" and "fi", which would match almost everything */
+function words(q) { return String(q).toLowerCase().split(/\s+/).map(function (w) { return norm(w).trim(); }).filter(Boolean); }
+function hayOf(p) {
+  return p._hay || (p._hay = {
+    name: norm(p.name), tags: norm((p.tags || []).join(" ") + " " + (p.style || "") + " " + (p.style ? styleLabel(p.style) : "")),
+    all: norm([p.name, p.author, p.style || "", p.style ? styleLabel(p.style) : "", (p.tags || []).join(" "), p.summary, collOf(p) ? collOf(p).title : ""].join(" "))
+  });
+}
+/* a search word matches as typed, or as the tag it is an alias of ("lofi" -> "lo-fi"); every word must match somewhere */
+function wordIn(h, w) { var a = (TAG_DOC.aliases || {})[w]; return h.indexOf(w) >= 0 || !!a && h.indexOf(norm(a).trim()) >= 0; }
+/* best match first while searching under Recommended: a word in the name counts most, then in the tags or style, then anywhere */
+function relevance(p) {
+  if (!state.q) return 0;
+  if (p.coll) return p.hit.reduce(function (m, x) { return Math.max(m, relevance(x)); }, wordIn(norm(p.name), words(state.q)[0] || "") ? 3 : 0);
+  var h = hayOf(p);
+  return words(state.q).reduce(function (n, w) { return n + (wordIn(h.name, w) ? (h.name.indexOf(" " + w) >= 0 ? 4 : 3) : wordIn(h.tags, w) ? 2 : wordIn(h.all, w) ? 1 : 0); }, 0);
+}
 fillSelect("f-style", "All styles", uniq(function (p) { return p.style; }), styleLabel);
 fillSelect("f-dev", "All developers", uniq(function (p) { return p.author; }));
 $("sort").innerHTML = Object.keys(SORTS).map(function (k) { return '<option value="' + k + '">' + SORTS[k].label + '</option>'; }).join("");
@@ -371,14 +404,14 @@ function platOk(p, plat) {
   return (plat === undefined ? state.plat : plat) === "sample" ? onSample(p) : !deviceNames(p).length;
 }
 function match(p, anyText) {   /* anyText: the search already matched (a collection's own title or summary) */
-  var s = state, hay = [p.name, p.author, p.style || "", (p.tags || []).join(" "), p.summary].join(" ").toLowerCase();
-  if (s.q && !anyText && hay.indexOf(s.q.toLowerCase()) < 0) return false;
+  var s = state;
+  if (s.q && !anyText) { var hay = hayOf(p).all; if (!words(s.q).every(function (w) { return wordIn(hay, w); })) return false; }
   if (PLUGIN_TABS.indexOf(s.tab) >= 0 && !inTabKind(p, s.tab)) return false;
   if (s.tier === "all") {} else if (/^verified-/.test(s.tier)) { if (verifiedOn(p).indexOf(s.tier.slice(9)) < 0) return false; }
   else if (s.tier) { if (tierOf(p) !== s.tier) return false; } else if (tierOf(p) === "experimental") return false;
   if (s.style && p.style !== s.style) return false;
   if (s.dev && p.author !== s.dev) return false;
-  if (s.tags.length) { var pt = p.tags || []; if (!s.tags.every(function (t) { return pt.indexOf(t) >= 0; })) return false; }
+  if (s.tags.length && !s.tags.every(function (t) { return hasTag(p, t); })) return false;
   if (!platOk(p)) return false;
   var sv = shown(p);
   if (s.gen && !s.plat) { if (!sv || !!sv.gen2 !== (s.gen === "gen2")) return false; }
@@ -560,7 +593,7 @@ function card(p, big) {
   if (by) tags.push('<span class="tag build" title="No download: you build it from your own files">Build it yourself</span>');
   tags = tags.concat(tierTags(p));
   tags.push(p.kind === "addin" ? '<span class="tag" title="Loaded into MPC when it starts (LD_PRELOAD), not a plugin on a track">addin</span>' : '<span class="tag">' + esc(p.kind) + '</span>');
-  if (p.style) tags.push('<span class="tag">' + esc(title(p.style)) + '</span>');
+  if (p.style) tags.push('<span class="tag">' + esc(styleLabel(p.style)) + '</span>');
   tags.push('<span class="tag">' + esc(p.license) + '</span>');
   if (p.source_available) tags.push('<span class="tag warn" title="Source is public but the license limits how it may be used">Restricted use</span>');
   if (!by && p.kind !== "addin" && osTag(v)) tags.push(osTag(v));
@@ -611,7 +644,9 @@ function card(p, big) {
 function render() {
   var out = P.filter(function (p) { return !collOf(p) && match(p); }), so = SORTS[state.sort];
   C.forEach(function (c) { var it = collItem(c); if (it) out.push(it); });
-  out.sort(function (a, b) { var r = so.cmp(a, b); return (so.desc ? -r : r) * (state.rev ? -1 : 1); });
+  var rel = state.q && state.sort === "recommended" && !state.rev;
+  if (rel) out.forEach(function (p) { p._rel = relevance(p); });
+  out.sort(function (a, b) { if (rel && a._rel !== b._rel) return b._rel - a._rel; var r = so.cmp(a, b); return (so.desc ? -r : r) * (state.rev ? -1 : 1); });
   if (state.plat === "sample") out = out.filter(function (p) { return !p.coll && deviceNames(p).length; }).concat(out.filter(function (p) { return p.coll || !deviceNames(p).length; }));   /* made for it first */
   $("grid").innerHTML = out.map(function (p) { return p.coll ? collCard(p) : card(p); }).join("");
   $("empty").hidden = out.length > 0;

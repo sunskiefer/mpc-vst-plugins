@@ -430,6 +430,7 @@ details.more > dl.meta { margin-top: 4px; }
 /* Style chips (inside a kind), the short filter row and the More filters fold (2026-11-23) */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
 .chips-l { font: 600 11px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.chips-g { flex-basis: 100%; font: 600 11px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
 .chip { font: 600 12px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); background: var(--panel);
   border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; cursor: pointer; }
 .chip:hover { border-color: var(--fg); }
