@@ -16,6 +16,6 @@
   ],
   "min_os": "3.10.1",
   "homepage": "https://kimswork.app/plugins/crate-dice/",
-  "screenshot": "https://raw.githubusercontent.com/Sunghyun23/kimswork/crate-dice/v0.6.5/mpc-software/plugins/public/CrateDice/design/device-0.6.4/main-pad-types.png",
+  "screenshot": "https://raw.githubusercontent.com/Sunghyun23/kimswork/82d882bd70ebb4ab77678a39664377ea4f652a0e/mpc-software/plugins/public/CrateDice/design/device-0.6.4/main-pad-types.png",
   "asset_pattern": "crate-dice-*-mpc-armv7.zip"
 }
