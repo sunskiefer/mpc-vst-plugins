@@ -1,0 +1,18 @@
+{
+  "id": "tire-firez",
+  "name": "Tire Firez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/TireFirez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Pitch shifter set on fire: a delay-line shifter with Shift, Nightmare (clean, swarm, glitch, sub rumble), Smolder feedback, Stink lo-fi and Mix. A circuit-bent page adds bends and re-patches the signal path.",
+  "style": "pitch-vocal",
+  "tags": [
+    "pitch-shifter",
+    "distortion",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/TireFirez/v0.3.0/docs/screenshots/tire-firez.png"
+}
