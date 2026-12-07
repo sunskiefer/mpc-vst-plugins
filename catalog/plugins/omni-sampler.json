@@ -1,5 +1,5 @@
 { "id": "omni-sampler", "name": "Omni Sampler", "author": "MrHighMan", "repo": "B0ss-M/MrHighMan",
   "kind": "instrument", "style": "sampler-rompler", "tags": ["akai", "emu", "roland", "kontakt", "soundfont", "disk-images"],
   "license": "LicenseRef-OmniSampler-2.3", "source_available": true, "asset_pattern": "Omni-Sampler-*-mpc-armv7.zip",
-  "screenshot": "https://raw.githubusercontent.com/B0ss-M/MrHighMan/33763a54dce949d4f23a5c0822255f9dae06c03f/docs/screenshot.png",
+  "screenshot": "https://raw.githubusercontent.com/B0ss-M/MrHighMan/a95b8babf655a44c4c565a2bedde45fe2c936c95/docs/screenshot.png",
   "summary": "Multi-format sampler: plays Akai, E-mu, Roland, Kontakt/Maschine, SF2 and SFZ instruments straight from their files or sampler disk images, with layers, keyswitching, a mod matrix and its own screen skin. Tested on MPC Live III with official MPC OS 3.10.1 and on MPC Live II with MPC OS 3.9.1 (Hakai)." }
