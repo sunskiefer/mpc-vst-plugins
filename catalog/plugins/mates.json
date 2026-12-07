@@ -1,0 +1,6 @@
+{ "id": "mates", "name": "Mates", "author": "ModConcepts", "repo": "ModConcepts/Mates",
+  "kind": "instrument", "style": "macro-hybrid", "tags": ["mutable-instruments", "plaits", "rings", "granular", "generative", "eurorack", "q-links"], "license": "MIT",
+  "summary": "Eurorack-style instrument after Mutable Instruments: a Plaits macro oscillator (stock engines or your own Plaits Palette builds) with a Rings bank, a Ripples-style filter, Beads granular and reverb, four Maths-style function generators, a mod matrix and a Marbles-style random sequencer that plays notes or modulates. Gen2 only.",
+  "screenshot": "https://raw.githubusercontent.com/ModConcepts/Mates/f3884369d5085408dbb81ed855909414f54cfbad/docs/screenshots/card.png",
+  "asset_pattern": "*-mpc-aarch64.zip", "min_os": "3.10.1",
+  "tip": "https://ko-fi.com/E2O82BZ5D8" }
