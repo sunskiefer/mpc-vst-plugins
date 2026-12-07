@@ -423,9 +423,6 @@ details.more > dl.meta { margin-top: 4px; }
 .kinds [role=tab]:hover { border-color: var(--fg); }
 .kinds [role=tab][aria-selected=true] { color: var(--lcd-fg); background: var(--lcd-bg); border-color: var(--lcd-bg); }
 .kinds .n { font: 500 12px var(--text); letter-spacing: 0; margin-left: 4px; opacity: .7; }
-.notice310 { margin-top: .6em; padding: 8px 12px; font-size: 14px; line-height: 1.45; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 4px; }
-.notice310 ul { margin: .25em 0 .25em 1.1em; padding: 0; }
-.notice310 li { margin: .05em 0; }
 
 /* Style chips (inside a kind), the short filter row and the More filters fold (2026-11-23) */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
