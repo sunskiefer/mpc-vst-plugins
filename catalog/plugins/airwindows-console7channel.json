@@ -6,12 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "distortion",
-  "tags": [
-    "airwindows",
-    "console",
-    "saturation",
-    "summing"
-  ],
+  "tags": ["airwindows", "console", "saturation"],
   "license": "MIT",
   "summary": "Console7 channel stage: analog-style console saturation behind a fader.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/Console7Channel.jpg",

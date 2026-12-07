@@ -12,7 +12,5 @@
     "contact": "https://mpcstork.com/support.html#contact",
     "response_days": 14
   },
-  "tags": [
-    "utility"
-  ]
+  "tags": ["utility", "playlist", "performance"]
 }

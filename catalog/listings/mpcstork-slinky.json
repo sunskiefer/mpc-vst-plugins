@@ -2,7 +2,7 @@
   "id": "mpcstork-slinky",
   "name": "SLINKY",
   "author": "MPC STORK",
-  "kind": "effect",
+  "kind": "effect", "tags": ["filter-bank", "modulation", "tempo-sync"],
   "source": "closed",
   "price": "$10",
   "shop_url": "https://mpcstork.com/plugins/slinky.html",

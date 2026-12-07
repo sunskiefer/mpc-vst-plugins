@@ -6,12 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "distortion",
-  "tags": [
-    "airwindows",
-    "saturation",
-    "distortion",
-    "density"
-  ],
+  "tags": ["airwindows", "saturation", "density"],
   "license": "MIT",
   "summary": "Density saturation with a highpass, for thickening and fattening sounds.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/Density2.jpg",

@@ -6,12 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "modulation",
-  "tags": [
-    "airwindows",
-    "chorus",
-    "ensemble",
-    "modulation"
-  ],
+  "tags": ["airwindows", "chorus", "ensemble"],
   "license": "MIT",
   "summary": "Lush multi-tap ensemble chorus.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/ChorusEnsemble.jpg",

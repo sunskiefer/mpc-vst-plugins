@@ -5,11 +5,7 @@
   "repo": "gmorb/mpc-vst-dragonfly-early-reflections",
   "kind": "effect",
   "style": "reverb",
-  "tags": [
-    "reverb",
-    "early-reflections",
-    "dragonfly"
-  ],
+  "tags": ["early-reflections", "dragonfly"],
   "license": "GPL-3.0-or-later",
   "summary": "Dragonfly Early Reflections as a native insert effect, with a touchscreen skin and Q-Links.",
   "asset_pattern": "Early-Reflections-*-mpc-armv7.zip",

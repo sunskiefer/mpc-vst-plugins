@@ -5,10 +5,7 @@
  "repo": "tonyalonsotech/CTRL-Manager",
  "kind": "instrument",
  "style": "utility",
- "tags": [
-  "utility",
-  "installer"
- ],
+ "tags": ["installer", "browser"],
  "license": "AGPL-3.0-only",
  "summary": "Install and update the CTRL plugins from the MPC's own screen, and browse, preview, download and upload CTRL presets.",
  "asset_pattern": "CTRL-Manager-[0-9]*-mpc-armv7.zip",

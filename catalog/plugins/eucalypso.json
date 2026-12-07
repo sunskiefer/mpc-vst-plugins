@@ -6,12 +6,7 @@
   "kind": "instrument",
   "role": "midi",
   "style": "generative",
-  "tags": [
-    "euclidean",
-    "midi",
-    "polyrhythm",
-    "generative"
-  ],
+  "tags": ["euclidean", "polyrhythm"],
   "license": "MIT",
   "summary": "Four-lane Euclidean sequencer that turns the notes you hold into interlocking rhythms for other tracks.",
   "screenshot": "https://raw.githubusercontent.com/saustin2010/mpc-vst-eucalypso/v1.0.1/screenshots/page_0.png"

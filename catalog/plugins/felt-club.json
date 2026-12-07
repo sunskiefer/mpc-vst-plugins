@@ -3,11 +3,7 @@
   "name": "Felt Club",
   "kind": "instrument",
   "style": "physical-modeling",
-  "tags": [
-    "keys",
-    "physical-modeling",
-    "neo-soul"
-  ],
+  "tags": ["keys", "neo-soul"],
   "homepage": "https://kimswork.app/plugins/felt-club/",
   "asset_pattern": "felt-club-*-mpc-armv7.zip",
   "author": "kim",

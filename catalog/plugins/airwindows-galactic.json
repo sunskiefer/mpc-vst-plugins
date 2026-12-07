@@ -6,12 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "reverb",
-  "tags": [
-    "airwindows",
-    "reverb",
-    "ambient",
-    "shimmer"
-  ],
+  "tags": ["airwindows", "ambient", "shimmer"],
   "license": "MIT",
   "summary": "Huge, dark, shimmering ambient space reverb.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/Galactic.jpg",

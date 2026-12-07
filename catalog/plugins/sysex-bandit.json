@@ -1,7 +1,7 @@
 { "id": "sysex-bandit", "name": "Sysex Bandit", "author": "Dream Static Sounds", "repo": "dreamstaticsounds/sysex-bandit",
   "kind": "instrument", "license": "MIT",
   "summary": "Send and receive MIDI System Exclusive from a track: pick or hand-edit a .syx message, aim it at one output device, listen on one input and save what arrives. Makes no sound.",
-  "style": "utility", "tags": ["midi", "sysex", "utility"],
+  "style": "utility", "tags": ["midi", "sysex"],
   "screenshot": "https://raw.githubusercontent.com/dreamstaticsounds/sysex-bandit/main/docs/img/sysex-bandit-send.png",
   "asset_pattern": "*-mpc-armv7.zip",
   "tip": "https://www.patreon.com/dreamstatic" }

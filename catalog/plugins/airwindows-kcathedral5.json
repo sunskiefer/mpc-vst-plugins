@@ -6,11 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "reverb",
-  "tags": [
-    "airwindows",
-    "reverb",
-    "cathedral"
-  ],
+  "tags": ["airwindows", "cathedral"],
   "license": "MIT",
   "summary": "Cathedral-sized reverb with early reflections and position control.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/kCathedral5.jpg",
