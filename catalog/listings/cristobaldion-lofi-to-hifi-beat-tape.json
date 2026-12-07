@@ -1,0 +1,22 @@
+{
+  "id": "cristobaldion-lofi-to-hifi-beat-tape",
+  "name": "LoFi-to-HiFi Beat-Tape",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://www.cristobaldion.com/lofi-to-hifi-beat-tape-emulation-of-legendary-tape-decks-for-the-mpc-free/",
+  "homepage": "https://www.cristobaldion.com",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fc13f14918796fa1e4df6e94dbe0481cd9406323/cristobaldion-lofi-to-hifi-beat-tape.png",
+  "summary": "Three tape machines measured with test tones, on one selector from lo-fi to hi-fi: a consumer cassette deck, a reference Japanese cassette deck and a legendary reel-to-reel. Each keeps its measured response, saturation, wow and flutter; you set the drive into the tape. Level-matched, optional 4x oversampling, turning reels on screen.",
+  "style": "saturation",
+  "tags": [
+    "tape",
+    "saturation",
+    "lofi",
+    "cassette",
+    "reel-to-reel",
+    "wow-flutter",
+    "analog"
+  ]
+}
