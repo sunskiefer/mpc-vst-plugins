@@ -1,0 +1,21 @@
+{
+  "id": "night-terrorz",
+  "name": "Night Terrorz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/NightTerrorz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Constellation delay: one stereo delay line with up to four taps in even, dotted or golden-ratio patterns that drift slowly like stars, a dark loop filter, allpass smear on the repeats and tempo sync. A circuit-bent page adds bends and re-patches the signal path.",
+  "style": "delay",
+  "tags": [
+    "delay",
+    "multi-tap",
+    "tempo-sync",
+    "allpass",
+    "dark",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/NightTerrorz/v0.3.0/docs/screenshots/night-terrorz.png"
+}
