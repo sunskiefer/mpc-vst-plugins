@@ -364,16 +364,21 @@ static void rev_tests(void) {
     {
         float mpc = (float)lroundf(c->getP(c, ps) * 255);
         long start = lroundf(c->getP(c, ps) * 255), prev = start, big = 0;
-        for (int k = 0; k < 30; k++) { mpc += 1.99f; c->setP(c, ps, mpc / 255); run(c, 2); long v = lroundf(c->getP(c, ps) * 255); if (labs(v - prev) > 1) big++; prev = v; }
-        CHECK(big == 0 && prev == start + 30, "nudge_pct sweep: 30 events of +1.99 move 30 steps, none bigger than one (%ld biggest-step events, moved %ld)", big, prev - start);
-        for (int k = 0; k < 10; k++) { mpc -= 1.99f; c->setP(c, ps, mpc / 255); run(c, 2); long v = lroundf(c->getP(c, ps) * 255); if (labs(v - prev) > 1) big++; prev = v; }
-        CHECK(big == 0 && prev == start + 20, "nudge_pct sweep: turned back, 10 events of -1.99 move 10 steps down (%ld, at %ld)", big, prev - start);
+        for (int k = 0; k < 30; k++) { mpc += 1.99f; c->setP(c, ps, mpc / 255); run(c, 2); long v = lroundf(c->getP(c, ps) * 255); if (labs(v - prev) > 2) big++; prev = v; }
+        CHECK(big == 0 && prev == start + 58, "nudge_pct sweep: 30 events of +1.99 move 1 + 1 + 28 x 2 = 58 steps, none bigger than two (%ld bigger events, moved %ld)", big, prev - start);
+        for (int k = 0; k < 10; k++) { mpc -= 1.99f; c->setP(c, ps, mpc / 255); run(c, 2); long v = lroundf(c->getP(c, ps) * 255); if (labs(v - prev) > 2) big++; prev = v; }
+        CHECK(big == 0 && prev == start + 38, "nudge_pct sweep: turned back, 10 events of -1.99 step down 2 each, the same way (%ld, at %ld)", big, prev - start);
         run(c, 40);   /* idle: the scan reports where the plugin is, and MPC reads it back */
         mpc = (float)prev;
         mpc += 1.99f; c->setP(c, ps, mpc / 255); run(c, 2);
         CHECK(lroundf(c->getP(c, ps) * 255) == prev + 1, "nudge_pct sweep: a new turn after idle starts from the plugin's value (%ld, was %ld)", lroundf(c->getP(c, ps) * 255), prev);
         mpc = 255.0f; c->setP(c, ps, 1.0f); run(c, 2);
         CHECK(lroundf(c->getP(c, ps) * 255) >= prev + 1, "nudge_pct sweep: a value clamped at the top of the range does not move the plugin down (%ld)", lroundf(c->getP(c, ps) * 255));
+        /* data wheel (#1360): a click is about 1% of the range (2.55 counts, or a repeat of the same value) from the read-back value,
+         * never Q-Link-sized steps of 1/128: six clicks move six counts, one each */
+        c->setP(c, ps, 100.0f / 255); run(c, 40);
+        { int ok = 1; for (int k = 1; k <= 6; k++) { c->setP(c, ps, (c->getP(c, ps) * 255 + 2.55f) / 255); run(c, 2); if (lroundf(c->getP(c, ps) * 255) != 100 + k) ok = 0; }
+          CHECK(ok, "nudge_pct wheel: six clicks of 2.55 counts from the read-back value move one count each (%ld)", lroundf(c->getP(c, ps) * 255)); }
     }
     c->d(c, 1, 0, 0, 0, 0);
 }
@@ -687,20 +692,20 @@ int main(void) {
     for (int i = 0; i < NPARAMS; i++) {   /* a long whole-number list (a bank list): nudge_pct makes each Q-Link event and wheel click one step */
         const param_t *p = &PARAMS[i];
         if (is_legacy(i) || p->nopts || !p->int_display || p->nudge_pct <= 0 || p->max - p->min < 2) continue;
-        float range = p->max - p->min, rate[2] = {1.0f / 128, 0.01f};   /* a Q-Link event and a data wheel click, of the whole range */
+        float range = p->max - p->min, rate[2] = {1.0f / 128, 0.01f}, per[2] = {range <= 256.0f ? fmaxf(1.0f, roundf(range / 128.0f)) : 1.0f, 1.0f};   /* a Q-Link event and a data wheel click, of the whole range */
         const char *who[2] = {"Q-Link events", "data wheel clicks"};
         for (int r = 0; r < 2; r++) {
-            a->setP(a, i, 0); int ok = 1;
+            a->setP(a, i, 0); int ok = 1; float mpos = 0;   /* on a range up to 256 MPC keeps its own running value: a Q-Link steps it 1/128 an event whatever the plugin reads back; a longer list is modelled as reading the plugin's value back (the one-step-per-event contract) */
             for (int k = 1; k <= 6; k++) {
-                a->setP(a, i, a->getP(a, i) + rate[r]);
-                if (fabsf(a->getP(a, i) * range - k) > 0.05f) ok = 0;
+                mpos = (r || range > 256.0f) ? a->getP(a, i) + rate[r] : mpos + rate[r]; a->setP(a, i, mpos);
+                if (fabsf(a->getP(a, i) * range - (r ? k : (k ? 1 + (k - 1) * per[r] : 0))) > 0.05f) ok = 0;
             }
-            CHECK(ok, "%s: six %s step six, not %.0f at a time (%.2f)", p->key, who[r], range * rate[r], a->getP(a, i) * range);
+            CHECK(ok, "%s: six %s step: one count each on a long list, the 2-count rule on 0-255 (%.2f)", p->key, who[r], a->getP(a, i) * range);
             ok = 1;
             for (int k = 5; k >= 0; k--) {   /* and back down to the minimum, MPC clamping what it sends at 0 */
-                float v = a->getP(a, i) - rate[r];
+                float v = (r || range > 256.0f) ? a->getP(a, i) - rate[r] : mpos - rate[r]; mpos = v;
                 a->setP(a, i, v < 0 ? 0 : v);
-                if (fabsf(a->getP(a, i) * range - k) > 0.05f) ok = 0;
+                if (fabsf(a->getP(a, i) * range - (r ? k : (k ? 1 + (k - 1) * per[r] : 0))) > 0.05f && !(v < 0 && a->getP(a, i) < 1e-3f)) ok = 0;   /* clamped at 0 by MPC: lands on the minimum */
             }
             CHECK(ok, "%s: six %s step back down to the minimum (%.2f)", p->key, who[r], a->getP(a, i) * range);
         }

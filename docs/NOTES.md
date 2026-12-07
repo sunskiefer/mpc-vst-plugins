@@ -3300,6 +3300,7 @@ boot, so `/etc` overlay drop-ins (addins, connman's restart policy) were not see
   one step per Q-Link event while MPC moves its own value 1/128 of the range (about 2 counts on 0-255), so during a continuous
   sweep MPC runs ahead and the scan's report corrects it only once the knob stops. `nudge_pct` is for long lists (a bank list
   of up to 998 entries); on a short range, leave it out, and a Q-Link event moves about 2 counts in step with MPC.
+  (Superseded 2026-12-05: leaving it out also lets the wheel skip counts, 2.55 a click; see "nudge_pct on a 0-255 range" below.)
   Recommended to the author on #1287; `nudge_pct` itself is unchanged, because a larger step would make long lists skip entries again.
 
 ## 2026-12-03: nudge_pct during a slow sweep (#1287 follow-up, offline only)
@@ -3312,3 +3313,19 @@ is a tick by how far MPC moved since the previous one (`pos - last_pos`), in tha
 `pos - last_pos`). Nothing resets `last_pos` but time: a mid-turn report from `rev_scan` may or may not be taken by MPC, and either way works.
 `poc/revtest` models the running value: 30 events of +1.99 move 30 steps (the old wrapper: 60, with six oversized steps), a reversal goes down one
 step an event, a turn after idle starts from the plugin's value, a value clamped at the top does not move it down. Not run on a device.
+
+## 2026-12-05: nudge_pct on a 0-255 range: a Q-Link event moves 2 counts, a wheel click 1 (#1360)
+
+Device-tested on an MPC One, MPC OS 3.10.1, Griddler 1.1.0 test builds, 2026-12-04/05 (MAP X/Y, 0-255, `"display": "int"`, `"nudge_pct": 3`). A device log
+(`pos`, `cur`, `last_pos` per event) showed that a Q-Link advances MPC's value by exactly 1/128 of the range per event (1.992 counts on 0-255), while a data
+wheel click does not: it repeats the same value or steps 2.55 counts (155.55, 155.55, 155.55, 158.10, 158.10, 160.65). Leaving `nudge_pct` out lets the wheel skip counts
+(2-3 at a time, which matters on a 25-node map that is interpolated between neighbours); keeping it makes both one step, and MPC then runs ahead during a sweep.
+The wrapper now tells the two apart: an event whose MPC value moved 1/128 of the range since the previous one (within 2%) is a Q-Link, and two in a row
+make a run; from the second one on, a Q-Link event moves `round(span / 128)` counts (2 on 0-255), the first of a run and every wheel click one. A wheel click
+can land on that step by chance (about 2 from the previous value), which is why two in a row are needed. The 2-count step applies only to spans of 256 or less,
+so a long bank list (up to 998) stays at one entry per event. `poc/revtest` and `tools/host_test.c` model MPC's running value on a 0-255 range: 30 events of
++1.99 move 1 + 1 + 28 x 2 = 58 steps, none bigger than two; a reversal steps down the same way; six wheel clicks of 2.55 counts move six; a long list stays
+one step per event. Device-verified for the Q-Link and wheel counts (build 32: Q-Link smooth at 2 counts, wheel exactly 1 per click, touch drag works); the
+knob still jiggles slightly on a Q-Link, because MPC keeps its own running value on whole-number params and re-reads the plugin's only at idle. On an option list
+MPC adopts the plugin's read-back (no jiggle), but a 256-entry list stepped 2-3 on the wheel and the nudge there jumped every ~7 Q-Link events on a device,
+so it was not taken further.

@@ -491,7 +491,9 @@ static void set_param_now(AEffect *e, int32_t i, float n) {
                 if (fabsf(w->qacc[i]) < p->qlink_ticks) return;   /* the host reads the same value back */
                 w->qacc[i] = 0;
             }
-            steps = roundf(cur) + (d > 0 ? 1 : -1);
+            int qstep = p->nudge_pct > 0 && p->qlink_ticks <= 1 && span <= 256.0f && lastp >= 0 && fabsf(fabsf(pos - lastp) * 128.0f / span - 1.0f) < 0.02f;   /* MPC moved 1/128 since its last event: a Q-Link, not a wheel click */
+            if (p->qlink_ticks <= 1) w->qacc[i] = qstep ? w->qacc[i] + 1 : 0;   /* two in a row before it counts: a wheel click can land on that step by chance */
+            steps = roundf(cur) + (d > 0 ? 1 : -1) * (qstep && w->qacc[i] >= 2 ? fmaxf(1.0f, roundf(span / 128.0f)) : 1.0f);
         } else {
             w->qacc[i] = 0;
             steps = settle(pos, cur, lastp);
