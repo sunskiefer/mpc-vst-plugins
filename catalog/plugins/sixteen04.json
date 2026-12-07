@@ -10,8 +10,10 @@
   "tags": [
     "sequencer",
     "step-sequencer",
-    "patchbay",
-    "analog"
+    "synth",
+    "analog",
+    "midi",
+    "patchbay"
   ],
   "screenshot": "https://raw.githubusercontent.com/esazhin/sixteen04/v0.2.2/docs/screenshots/seq.png"
 }
