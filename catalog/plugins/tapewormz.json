@@ -1,0 +1,20 @@
+{
+  "id": "tapewormz",
+  "name": "Tapewormz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Tapewormz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Tape machine with something living in it: six faces of dysfunction (Warble, Flutter, Dropout, Chewed, Drag, Possessed), Abuse, Speed, Age, Saturate and a Collar that holds the faces back. A circuit-bent page adds bends and re-patches the signal path.",
+  "style": "lofi-tape",
+  "tags": [
+    "tape",
+    "wow-flutter",
+    "dropout",
+    "lo-fi",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Tapewormz/v0.3.0/docs/screenshots/tapewormz.png"
+}
