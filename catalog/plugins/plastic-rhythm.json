@@ -1,0 +1,23 @@
+{
+  "id": "plastic-rhythm",
+  "name": "Plastic Rhythm",
+  "author": "Gonzi Audio",
+  "repo": "gonziWeb/gonzi-audio-mpc-plugins",
+  "kind": "instrument",
+  "style": "drum-machine",
+  "tags": [
+    "drums",
+    "808",
+    "909",
+    "step-sequencer",
+    "ratchet",
+    "techno",
+    "distortion",
+    "circuit-modeling"
+  ],
+  "license": "GPL-3.0-only",
+  "min_os": "3.10.1",
+  "asset_pattern": "Plastic-Rhythm-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/gonziWeb/gonzi-audio-mpc-plugins/plastic-rhythm-v1.0.0/plugins/Plastic%20Rhythm/publish/plastic-rhythm-1280x628.png",
+  "summary": "Needs MPC OS 3.10.1 or later (VST2 Plugins folder, no root). An 808 and a 909 in one drum machine: circuit-modelled engines, the whole 16-step grid on screen as lit keys, TR-style step edit, per-step ratchets, 8 patterns with copy / paste, a distortion pedal and a techno kick rumble, 12 programs. Tested on a first-generation MPC One."
+}
