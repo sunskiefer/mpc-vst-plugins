@@ -47,9 +47,10 @@ with sync_playwright() as p:
     check("tags in a shared link are applied; unknown and repeated ones are dropped", names(pg) == ["TESTED TWO"] and pressed() == 2, (names(pg), tags()))
     pg.locator("#clear").click(); pg.wait_for_timeout(100)
     check("Clear filters also clears the tags", len(names(pg)) == total and pressed() == 0)
-    # 2a. style chips: only inside a kind, the styles that kind has; one-offs fold only when enough stay in view; in step with the dropdown
+    # 2a. style chips: under All every kind's styles (2026-12-07), inside a kind the styles that kind has; in step with the dropdown
     pg.goto(URL); pg.wait_for_timeout(300)
-    check("no style chips under All", pg.locator("#stylechips").is_hidden())
+    allst = [c.split(" ")[0].upper() for c in pg.locator("#stylechips [data-style]").all_inner_texts()]
+    check("style chips under All list the styles of every kind", not pg.locator("#stylechips").is_hidden() and "SYNTH" in allst and "REVERB" in allst, allst)
     pg.click("#tab-instrument"); pg.wait_for_timeout(100)
     chips = lambda: pg.locator("#stylechips [data-style]").all_inner_texts()
     check("Instruments: All styles, then the kind's styles by count", chips()[0].upper() == "ALL STYLES" and chips()[1].upper().startswith("SYNTH") and not any(c.upper().startswith(("REVERB", "SEQUENCER")) for c in chips()), chips())
@@ -60,7 +61,7 @@ with sync_playwright() as p:
     check("a style picked on the chips is not counted on More filters", pg.locator("#more-n").inner_text() == "")
     pg.click("#tab-effect"); pg.wait_for_timeout(100)
     check("changing to a kind without that style drops it", pg.locator("#f-style").input_value() == "" and "style=" not in pg.evaluate("location.hash"))
-    check("Effects: its own styles, none folded (all are one-offs)", sorted(c.split(" ")[0].upper() for c in chips()[1:]) == ["DYNAMICS", "REVERB", "SATURATION"] and pg.locator("#stylechips .more").count() == 0, chips())
+    check("Effects: its own styles, none folded (all are one-offs)", sorted(c.split(" ")[0].upper() for c in chips()[1:]) == ["DYNAMICS", "REVERB", "SATURATION"] and pg.locator("#stylechips .more:not([hidden])").count() == 0, chips())
     pg.click("#tab-plugins"); pg.click("#tab-all"); pg.wait_for_timeout(100)
     pg.fill("#q", "reverb"); pg.wait_for_timeout(100)
     check("typing in Search still finds a tag (a collection holding such plugins matches too)", "OLD CATALOG" in names(pg) and "TEST SYNTH" not in names(pg), names(pg))
@@ -84,6 +85,13 @@ with sync_playwright() as p:
     check("New in the catalog lists the plugins added in the 7 days before the newest, experimental ones left out",
           not pg.locator("#newrow").is_hidden() and "PACK VERB" in pg.locator("#newrow").inner_text().upper() and "TESTED TWO" not in pg.locator("#newrow").inner_text().upper() and "TEST SYNTH" not in pg.locator("#newrow").inner_text().upper()
           and "PACK DRIVE" not in pg.locator("#newrow").inner_text().upper(), pg.locator("#newrow").inner_text())
+    check("New in the catalog is a folding section of small cards, open at first", pg.locator("#newrow details").get_attribute("open") is not None and pg.locator("#newrow a.newcard").count() >= 1)
+    pg.click("#newrow summary"); pg.wait_for_timeout(100); pg.reload(); pg.wait_for_timeout(300)
+    check("folding it is remembered", pg.locator("#newrow details").get_attribute("open") is None)
+    pg.click("#newrow summary"); pg.wait_for_timeout(100)
+    pg.locator("#newrow a.newcard").first.click(); pg.wait_for_timeout(150)
+    check("a new card opens the plugin's popup", "p=" in pg.evaluate("location.hash") and pg.locator("#modal").is_visible())
+    pg.goto(URL); pg.wait_for_timeout(300)
     pg.click('#newrow [data-newest]'); pg.wait_for_timeout(150)
     check("its button switches to Newest in catalog, and the row hides on a non-default view", pg.locator("#sort").input_value() == "added" and pg.locator("#newrow").is_hidden())
     pg.goto(URL); pg.wait_for_timeout(300)
@@ -199,6 +207,18 @@ with sync_playwright() as p:
     check("between two Listed plugins, more community evidence first", cmp(dict(listed, id="l"), dict(listed, id="l2")) < 0 and cmp(dict(listed, id="l2"), dict(listed, id="l")) > 0)
     # 5. phone width
     ctx.close(); ctx = b.new_context(viewport={"width": 375, "height": 800}); pg = ctx.new_page(); pg.route("https://shots.invalid/**", lambda r: r.fulfill(status=404)); pg.goto(URL + "#tags=synth,fm"); pg.wait_for_timeout(300)
+    one_row = """sel => { var b = document.querySelector(sel); if (!b || b.hidden) return null;
+      var vis = Array.prototype.filter.call(b.querySelectorAll('.chip'), function (c) { return c.offsetParent !== null; });
+      return vis.length ? vis.every(function (c) { return Math.abs(c.getBoundingClientRect().top - vis[0].getBoundingClientRect().top) < 4; }) : true; }"""
+    pg.goto(URL); pg.wait_for_timeout(300)
+    folded = pg.locator("#stylechips [data-style]:not([hidden])").count() < pg.locator("#stylechips [data-style]").count()
+    check("phone: a folded chip row is one line, its +N more on that line", pg.evaluate(one_row, "#stylechips") and pg.evaluate(one_row, "#tagchips") is not False
+          and (not folded or "more" in pg.locator("#stylechips [data-morestyles]").inner_text().lower()), (folded, pg.locator("#stylechips").inner_text()))
+    if folded:
+        pg.click("#stylechips [data-morestyles]"); pg.wait_for_timeout(100)
+        check("phone: +N more opens every style and offers Fewer", pg.locator("#stylechips [data-style]:not([hidden])").count() == pg.locator("#stylechips [data-style]").count()
+              and pg.locator("#stylechips [data-morestyles]").inner_text().lower() == "fewer")
+    pg.goto(URL + "#tags=synth,fm"); pg.wait_for_timeout(300)
     check("phone: no horizontal scroll with tag chips shown", pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), pg.evaluate("[document.documentElement.scrollWidth, innerWidth]"))
     check("no page errors", not errs, errs)
     ctx.close(); b.close()

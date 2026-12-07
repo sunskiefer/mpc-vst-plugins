@@ -281,8 +281,7 @@ function fillTags() {
     (p.tags || []).forEach(function (t) { n[t] = (n[t] || 0) + 1; });
   });
   var names = Object.keys(n).filter(function (t) { return n[t] >= 2 && state.tags.indexOf(t) < 0; }).sort(function (a, b) { return n[b] - n[a] || a.localeCompare(b); });
-  var shown = moreTags ? names : names.slice(0, TAG_SHOW), rest = names.length - shown.length;
-  var chip = function (t, on) { return '<button type="button" class="chip tagchip" data-tagchip="' + esc(t) + '" aria-pressed="' + on + '">' + esc(t) + (n[t] ? ' <span class="n">' + n[t] + '</span>' : "") + '</button>'; };
+  var chip = function (t, on) { return '<button type="button" class="chip tagchip" data-tagchip="' + esc(t) + '"' + (on ? "" : " data-fold") + ' aria-pressed="' + on + '">' + esc(t) + (n[t] ? ' <span class="n">' + n[t] + '</span>' : "") + '</button>'; };
   /* "+N more" open: every tag, under its group's label from catalog/tags.json (Type & technique, Sounds like, Inspired by, ...) */
   var grouped = function () {
     var gs = (TAG_DOC.groups || []).concat([{ id: "", label: "Other" }]);
@@ -292,10 +291,31 @@ function fillTags() {
     }).join("");
   };
   box.hidden = !names.length && !state.tags.length;
-  box.innerHTML = '<span class="chips-l">Tags</span>' + state.tags.map(function (t) { return chip(t, true); }).join("") + (moreTags ? grouped() : shown.map(function (t) { return chip(t, false); }).join("")) +
-    (rest || moreTags && names.length > TAG_SHOW ? '<button type="button" class="chip more" data-moretags="1">' + (moreTags ? "Fewer" : "+" + rest + " more") + '</button>' : "") +
+  box.classList.toggle("open", moreTags);
+  box.innerHTML = '<span class="chips-l">Tags</span>' + state.tags.map(function (t) { return chip(t, true); }).join("") + (moreTags ? grouped() : names.map(function (t) { return chip(t, false); }).join("")) +
+    '<button type="button" class="chip more" data-moretags="1">' + (moreTags ? "Fewer" : "") + '</button>' +
     (state.tags.length ? '<button type="button" class="linkbtn" data-untag="*">Clear tags</button>' : "");
+  if (!moreTags) fitRow(box, box.querySelector("[data-moretags]"));
 }
+/* One row (2026-12-07): a folded chip row keeps the chips that fit on its first line and ends with "+N more" on that same line; the
+   chips that don't fit are hidden (the pressed ones always stay). Runs after the row is drawn, and again when the window is resized. */
+function fitRow(box, moreBtn, extra) {
+  if (!box || box.hidden) return 0;
+  var fold = Array.prototype.filter.call(box.querySelectorAll("[data-fold]"), function (c) { return c.getAttribute("aria-pressed") !== "true"; });
+  fold.forEach(function (c) { c.hidden = false; });
+  var first = box.querySelector(".chip"); if (!first) return 0;
+  var top = first.getBoundingClientRect().top, half = first.getBoundingClientRect().height / 2, right = box.getBoundingClientRect().right + 1;
+  /* past the first line, or (on a phone, where a row doesn't wrap) past the right edge */
+  var below = function (el) { var r = el.getBoundingClientRect(); return r.top > top + half || r.right > right; };
+  var hid = 0, i;
+  for (i = 0; i < fold.length; i++) if (below(fold[i])) { fold[i].hidden = true; hid++; }
+  var label = function () { moreBtn.textContent = "+" + (hid + (extra || 0)) + " more"; moreBtn.hidden = !(hid + (extra || 0)); };
+  label();
+  var vis = fold.filter(function (c) { return !c.hidden; }), tail = box.lastElementChild;
+  while (vis.length && (below(moreBtn) || (tail && !tail.hidden && below(tail)))) { vis.pop().hidden = true; hid++; label(); }
+  return hid;
+}
+var fitTimer; addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { styleChips(); fillTags(); }, 120); });
 function uniq(f) { var o = {}; P.forEach(function (p) { var v = f(p); if (v) o[v] = 1; }); return Object.keys(o).sort(); }
 function fillSelect(id, all, values, label) {
   $(id).innerHTML = '<option value="">' + all + '</option>' + values.map(function (v) { return '<option value="' + esc(v) + '">' + esc(label ? label(v) : v) + '</option>'; }).join("");
@@ -652,18 +672,28 @@ function devHead() {
   var box = $("devhead"), d = state.dev, sec = secOf(state.tab);
   if (!d || (sec !== "plugins" && sec !== "addin")) { box.hidden = true; return; }
   var mine = P.filter(function (p) { return p.author === d; }), cols = {}, owners = {}, dl = 0, tip = "";
-  mine.forEach(function (p) { if (collOf(p)) cols[p.collection] = 1; owners[p.repo.split("/")[0]] = 1; dl += p.downloads || 0; if (!tip && typeof p.tip === "string" && TIP_RE.test(p.tip)) tip = p.tip; });
-  var kinds = kindCount(mine), own = Object.keys(owners), nc = Object.keys(cols).length;
+  mine.forEach(function (p) { if (collOf(p)) cols[p.collection] = 1; var o = p.repo.split("/")[0]; owners[o] = (owners[o] || 0) + 1; dl += p.downloads || 0; if (!tip && typeof p.tip === "string" && TIP_RE.test(p.tip)) tip = p.tip; });
+  var kinds = kindCount(mine), nc = Object.keys(cols).length;
+  /* their GitHub: the repo owner spelled like the developer's name, else the owner of most of their repos (a few may sit in an org) */
+  var gh = Object.keys(owners).filter(function (o) { return o.toLowerCase() === d.toLowerCase(); })[0] ||
+           Object.keys(owners).sort(function (a, b) { return owners[b] - owners[a] || a.localeCompare(b); })[0];
   box.innerHTML = '<div><span class="chips-l">Developer</span><h2>' + esc(d) + '</h2><p>' + mine.length + (mine.length === 1 ? " plugin" : " plugins") +
     (kinds ? " (" + esc(kinds) + ")" : "") + (nc ? ", " + nc + (nc === 1 ? " collection" : " collections") : "") + ", " + dl.toLocaleString() + " downloads</p></div>" +
     '<div class="devacts">' + (tip ? '<a class="btn-l" href="' + esc(tip) + '" rel="noopener">Tip</a>' : "") +
-    (own.length === 1 ? '<a class="btn-l" href="https://github.com/' + esc(own[0]) + '" rel="noopener">GitHub</a>' : "") +
+    (gh ? '<a class="btn-l" href="https://github.com/' + encodeURIComponent(gh) + '" rel="noopener">GitHub</a>' : "") +
     '<button type="button" class="linkbtn" data-undev="1">All developers</button></div>';
   box.hidden = false;
 }
-/* New in the catalog (2026-12-07): a row of the plugins added in the 7 days before the newest addition (catalog/added.json), shown on the
-   plain view only (no search, filter or other sort), with a link to the full "Newest in catalog" order. */
-var NEW_DAYS = 7;
+/* New in the catalog (2026-12-07): on the plain view (no search, filter, tag or other sort), a folding section above the grid with a
+   strip of small cards (screenshot, name, developer, style, date added) for the plugins added in the NEW_DAYS before the newest addition
+   (catalog/added.json), newest first, and a last card that switches to the "Newest in catalog" order. Open or folded is remembered in
+   this browser (localStorage openmpc.newOpen). */
+var NEW_DAYS = 7, NEW_MAX = 16;
+function newOpen() { try { return localStorage.getItem("openmpc.newOpen") !== "0"; } catch (e) { return true; } }
+function ago(d) {
+  var days = Math.round((Date.parse(CAT.generated || new Date().toISOString()) - Date.parse(d + "T00:00:00Z")) / 864e5);
+  return days <= 0 ? "today" : days === 1 ? "yesterday" : days < 14 ? days + " days ago" : d;
+}
 function newRow() {
   var box = $("newrow"), s = state, sec = secOf(s.tab);
   var plain = (sec === "plugins" || sec === "addin") && !s.q && !s.style && !s.dev && !s.tags.length && !s.os && !s.gen && !s.tier && s.sort === "recommended" && !s.rev;
@@ -672,9 +702,15 @@ function newRow() {
   var from = new Date(Date.parse(last + "T00:00:00Z") - NEW_DAYS * 864e5).toISOString().slice(0, 10);
   var fresh = P.filter(function (p) { return (p.added || "") >= from && match(p); }).sort(function (a, b) { return b.added.localeCompare(a.added) || a.name.localeCompare(b.name); });
   if (!fresh.length) { box.hidden = true; return; }
-  box.innerHTML = '<span class="chips-l">New in the catalog</span>' + fresh.slice(0, 10).map(function (p) {
-    return '<a class="chip" href="p/' + encodeURIComponent(p.id) + '.html" data-open="' + esc(p.id) + '" title="Added ' + esc(p.added) + ' by ' + esc(p.author) + '">' + esc(p.name) + '</a>';
-  }).join("") + '<button type="button" class="linkbtn" data-newest="1">' + (fresh.length > 10 ? "All " + fresh.length + " new" : "Newest first") + '</button>';
+  var mini = function (p) {
+    var shot = p.screenshot && safeUrl(p.screenshot) !== "#" ? '<img src="' + esc(p.screenshot) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
+    return '<a class="newcard" href="p/' + encodeURIComponent(p.id) + '.html" data-open="' + esc(p.id) + '"><span class="nshot">' + shot + '</span>' +
+      '<b>' + esc(p.name) + '</b><small>' + esc(p.author) + (p.style ? " · " + esc(styleLabel(p.style)) : "") + '</small><small class="when">Added ' + esc(ago(p.added)) + '</small></a>';
+  };
+  box.innerHTML = '<details' + (newOpen() ? " open" : "") + '><summary><span class="chips-l">New in the catalog</span><span class="ncount">' + fresh.length +
+    ' in the last ' + NEW_DAYS + ' days</span></summary><div class="newstrip">' + fresh.slice(0, NEW_MAX).map(mini).join("") +
+    '<button type="button" class="newcard all" data-newest="1"><b>' + (fresh.length > NEW_MAX ? "All " + fresh.length + " new" : "Newest first") + '</b><small>Sort the catalog by date added</small></button></div></details>';
+  box.querySelector("details").addEventListener("toggle", function () { try { localStorage.setItem("openmpc.newOpen", this.open ? "1" : "0"); } catch (e) {} });
   box.hidden = false;
 }
 /* Similar plugins in the popup (2026-12-07): same kind, scored by the same style (3) and each shared tag (2), not in the same collection
@@ -844,17 +880,17 @@ var moreStyles = false;
 function styleChips() {
   var box = $("stylechips"), sec = secOf(state.tab);
   if (!box) return;
-  if (sec !== "addin" && (sec !== "plugins" || state.tab === "all")) { box.hidden = true; return; }
+  if (sec !== "addin" && sec !== "plugins") { box.hidden = true; return; }   /* under All too (2026-12-07): every kind's styles, to jump to one */
   var n = {};
   P.forEach(function (p) { if (p.style && inTabKind(p, state.tab) && platOk(p)) n[p.style] = (n[p.style] || 0) + 1; });
   var all = Object.keys(n).sort(function (a, b) { return n[b] - n[a] || a.localeCompare(b); });
   if (state.style && !n[state.style]) all.push(state.style), n[state.style] = 0;
-  var main = all.filter(function (k) { return n[k] > 1 || k === state.style; }), rare = all.length - main.length;
-  if (main.length < 3) { main = all; rare = 0; }   /* folding only helps when enough styles stay in view */
   box.hidden = all.length < 2;
-  var chip = function (v, label, c) { return '<button type="button" class="chip" data-style="' + esc(v) + '" aria-pressed="' + (state.style === v) + '">' + esc(label) + (c != null ? ' <span class="n">' + c + '</span>' : "") + '</button>'; };
-  box.innerHTML = '<span class="chips-l">Style</span>' + chip("", "All styles") + (moreStyles ? all : main).map(function (k) { return chip(k, styleLabel(k), n[k]); }).join("") +
-    (rare ? '<button type="button" class="chip more" data-morestyles="1">' + (moreStyles ? "Fewer" : "+" + rare + " more") + '</button>' : "");
+  var chip = function (v, label, c) { return '<button type="button" class="chip" data-style="' + esc(v) + '"' + (v ? " data-fold" : "") + ' aria-pressed="' + (state.style === v) + '">' + esc(label) + (c != null ? ' <span class="n">' + c + '</span>' : "") + '</button>'; };
+  box.classList.toggle("open", moreStyles);
+  box.innerHTML = '<span class="chips-l">Style</span>' + chip("", "All styles") + all.map(function (k) { return chip(k, styleLabel(k), n[k]); }).join("") +
+    '<button type="button" class="chip more" data-morestyles="1">' + (moreStyles ? "Fewer" : "") + '</button>';
+  if (!moreStyles) fitRow(box, box.querySelector("[data-morestyles]"));
 }
 $("stylechips").addEventListener("click", function (e) {
   var b = e.target.closest("button"); if (!b) return;

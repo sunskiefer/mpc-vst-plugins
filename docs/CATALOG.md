@@ -235,7 +235,7 @@ screen (the draw handler, the rack) loads and does nothing on a Live III. A regi
   Plugins); the filter row is Search (short), Tag, Sort by and a "More filters" button that opens Style, Developer, MPC OS, Device
   and Tier (it opens by itself when a link carries one of them, and shows how many are set). Inside a kind (and in Addins) the
   styles that kind has on the chosen device show as chips; styles with one entry fold behind "+N more". The Style dropdown stays
-  in step with the chips.
+  in step with the chips. (Since 2026-12-07 the chips also show under All, and both rows fold to one line: "Finding things at 500 entries".)
   Tags are chips too (no Tag dropdown): the tags present in what the section, kind, device and style leave, used by two or more of
   them, ten at a time ("+N more"), counted without the tag filter itself so you can move from one tag to another; chosen tags show
   pressed, several must all match, "Clear tags" drops them (2026-11-23, offline: `filters_browser_test.py`).
@@ -331,10 +331,17 @@ plugin it should find carries it.
 ### Finding things at 500 entries (2026-12-07, offline: `filters_browser_test.py` and a check on the published catalog.json)
 - **Developer view:** the "by" line on every card and collection card links to `#dev=<name>` (the Developer filter). While it is set, a
   header above the grid gives the developer's plugins by kind, collections and total downloads, their tip jar (the first valid `tip` of
-  their entries), a GitHub link when all their repos share one owner, and "All developers" to clear it.
-- **New in the catalog:** on the plain view (no search, filter, tag or other sort) a row lists up to 10 plugins added in the 7 days
-  before the newest `added` date, newest first, with the tab, device and tier rules of the grid; its button switches to "Newest in
-  catalog". 66 entries on the published catalog of 2026-12-07.
+  their entries), a GitHub link (the repo owner spelled like the developer's name, else the owner of most of their repos: sd88me has 2
+  repos under open-mpc) and "All developers" to clear it.
+- **New in the catalog:** on the plain view (no search, filter, tag or other sort) a folding section above the grid, open by default and
+  remembered per browser (`localStorage` `openmpc.newOpen`): "N in the last 7 days" and a sideways strip of up to 16 small cards
+  (screenshot, name, developer, style, "Added today / yesterday / N days ago") for the plugins added in the 7 days before the newest
+  `added` date, newest first, with the tab, device and tier rules of the grid; the last card switches to "Newest in catalog". 66 entries
+  on the published catalog of 2026-12-07.
+- **One-row chip rows:** the Style and Tags rows show the chips that fit on one line (pressed ones always) and end with "+N more" on that
+  line (`fitRow`, run again on resize; on a phone, where a row doesn't wrap, the chips past the right edge fold the same way). "+N more"
+  opens the whole row (tags under their groups) and "Fewer" folds it. Style chips now show under All too (every kind's styles with their
+  counts), to jump to a style from there.
 - **Load more:** the grid shows 60 cards (`GRID_PAGE`), then "Show 60 more (N left)". Any change of search, filter, tag, tab, device or
   sort starts again at the first page; picking plugins for the install list doesn't.
 - **Similar plugins:** the popup ends with up to six plugins of the same kind (MIDI with MIDI, addins with addins) scored by the same

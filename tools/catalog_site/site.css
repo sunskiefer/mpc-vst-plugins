@@ -452,6 +452,7 @@ details.more > dl.meta { margin-top: 4px; }
   .morebtn { flex: 1 1 100%; }
   .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
+  .chips.open { flex-wrap: wrap; overflow-x: visible; }   /* an opened row (+N more) wraps on a phone too */
   .chip { white-space: nowrap; }
 }
 /* Other sources: its tab sits apart at the right end of the section row; the line on Plugins that points to it */
@@ -467,7 +468,19 @@ details.more > dl.meta { margin-top: 4px; }
 .devhead h2 { margin: 4px 0 2px; font-size: 20px; }
 .devhead p { margin: 0; color: var(--muted); font-size: 13px; }
 .devacts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.newrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; }
+.newrow { margin: 0 0 16px; }
+.newrow summary { cursor: pointer; display: flex; gap: 10px; align-items: baseline; padding: 4px 0; }
+.newrow .ncount { color: var(--muted); font-size: 13px; }
+.newstrip { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding: 8px 2px 10px; }
+.newcard { flex: 0 0 180px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: var(--fg); text-align: left;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; cursor: pointer; }
+.newcard:hover { border-color: var(--fg); }
+.newcard .nshot { display: block; aspect-ratio: 2 / 1; border-radius: 6px; overflow: hidden; background: var(--panel-2, var(--line)); margin-bottom: 4px; }
+.newcard .nshot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.newcard b { font: 600 13px/1.2 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.newcard small { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.newcard.all { justify-content: center; align-items: center; text-align: center; border-style: dashed; color: var(--accent); }
+.chips [hidden] { display: none !important; }
 .loadmore { text-align: center; margin: 18px 0; }
 .similar { margin: 16px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
 .similar h3 { font: 600 11px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
