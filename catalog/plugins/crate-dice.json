@@ -1,0 +1,21 @@
+{
+  "id": "crate-dice",
+  "name": "Crate Dice",
+  "author": "kim",
+  "repo": "Sunghyun23/kimswork",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "16-pad WAV-folder sampler with locked kit randomization, touch sequencing and pad/master distortion. Exports XPM, MIDI and full-FX WAV. No samples bundled. UI/export checked on MPC XL OS3.10.1.12; other models not tested. Requires OS3.10.1+.",
+  "style": "drum-machine",
+  "tags": [
+    "drums",
+    "sampler",
+    "sequencer",
+    "random",
+    "distortion"
+  ],
+  "min_os": "3.10.1",
+  "homepage": "https://kimswork.app/plugins/crate-dice/",
+  "screenshot": "https://raw.githubusercontent.com/Sunghyun23/kimswork/crate-dice/v0.6.5/mpc-software/plugins/public/CrateDice/design/device-0.6.4/main-pad-types.png",
+  "asset_pattern": "crate-dice-*-mpc-armv7.zip"
+}
