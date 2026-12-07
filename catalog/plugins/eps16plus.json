@@ -6,7 +6,7 @@
   "kind": "instrument",
   "style": "sampler-rompler",
   "license": "GPL-3.0-only",
-  "summary": "An Ensoniq EPS-16 Plus as a native instrument: a 68000 running Ensoniq's own operating system, with the OTIS voice engine, the ESP effects, a live 15-segment VFD and an emulated Gotek disk browser. You supply your own EPS-16 Plus boot EPROM dumps and an OS floppy image; none are included. Built on dudumil's emulator.",
+  "summary": "An Ensoniq EPS-16 Plus as a native instrument: a 68000 running Ensoniq's own operating system, with the OTIS voice engine, the ESP effects, a live 15-segment VFD and an emulated Gotek disk browser. Needs your own EPS-16 Plus boot EPROM dumps and an OS floppy image to run at all; no ROM or OS is included or redistributed.",
   "tags": [
     "emulation",
     "sampler",
@@ -15,5 +15,6 @@
     "vfd",
     "floppy"
   ],
-  "screenshot": "https://raw.githubusercontent.com/ericscorpse/corpsesoniq-eps16-plus/3524dbbc7c9b09d0f73745ef73926350f69fd4c8/docs/screenshot.png"
+  "screenshot": "https://raw.githubusercontent.com/ericscorpse/corpsesoniq-eps16-plus/3524dbbc7c9b09d0f73745ef73926350f69fd4c8/docs/screenshot.png",
+  "asset_pattern": "EPS16-Plus-*-mpc-armv7.zip"
 }
