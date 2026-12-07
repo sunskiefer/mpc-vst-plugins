@@ -1,0 +1,23 @@
+{
+  "id": "plastic-acid",
+  "name": "Plastic Acid",
+  "author": "Gonzi Audio",
+  "repo": "gonziWeb/gonzi-audio-mpc-plugins",
+  "kind": "instrument",
+  "style": "mono-bass",
+  "tags": [
+    "bass",
+    "acid",
+    "303",
+    "step-sequencer",
+    "mono-synth",
+    "techno",
+    "distortion",
+    "circuit-modeling"
+  ],
+  "license": "GPL-3.0-only",
+  "min_os": "3.10.1",
+  "asset_pattern": "Plastic-Acid-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/gonziWeb/gonzi-audio-mpc-plugins/plastic-acid-v1.0.0/plugins/Plastic%20Acid/publish/plastic-acid-1280x628.png",
+  "summary": "Needs MPC OS 3.10.1 or later (VST2 Plugins folder, no root). An acid bass line synth with its own 16-step sequencer on screen: 8 patterns, note / tie / rest grid, accent and slide, a RANDOM key, an Open303 diode-ladder engine with analog saturation, two circuit-modelled pedals, echo, oscilloscope, 20 programs. Tested on a first-generation MPC One."
+}
