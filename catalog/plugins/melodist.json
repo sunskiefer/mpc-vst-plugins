@@ -1,0 +1,18 @@
+{
+  "id": "melodist",
+  "name": "Melodist",
+  "author": "Cmackg",
+  "repo": "Cmackg/melodist-mpc",
+  "kind": "instrument",
+  "role": "midi",
+  "style": "generative",
+  "tags": [
+    "melody",
+    "chords",
+    "sequencer"
+  ],
+  "license": "MIT",
+  "summary": "Melody generator: pick chords on the pads (scale, Chordsmith sets or your own) and it plays a 1-8 bar melody over them in time with the sequencer, on its own MIDI port. Generate, vary, edit notes on the roll, loop chord changes or play a built-in progression; chords can go out on a second port.",
+  "screenshot": "https://raw.githubusercontent.com/Cmackg/melodist-mpc/496e126b4b7b57089f88254ecb537e77b79e56dc/docs/melodist.png",
+  "asset_pattern": "Melodist-*-mpc-armv7.zip"
+}
