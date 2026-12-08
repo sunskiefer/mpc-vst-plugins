@@ -3332,3 +3332,15 @@ one step per event. Device-verified for the Q-Link and wheel counts (build 32: Q
 knob still jiggles slightly on a Q-Link, because MPC keeps its own running value on whole-number params and re-reads the plugin's only at idle. On an option list
 MPC adopts the plugin's read-back (no jiggle), but a 256-entry list stepped 2-3 on the wheel and the nudge there jumped every ~7 Q-Link events on a device,
 so it was not taken further.
+
+## 2026-12-07: mpc-store.sh without -t missed a VST2 Plugins folder on a mounted drive (device: MPC One+, MPC OS 3.10.1)
+- An MPC One+ (Gen1) keeps its plugins in `/media/MPCDATA/VST2 Plugins` on an SSD; the internal drive (`/storage`, the same
+  overlay as `/media/acvs-content`) has no `VST2 Plugins` folder. `mpc-store.sh install` with no `-t` looked for `VST2 Plugins` on
+  the internal drives only, found none and fell back to `/storage/Synths`: 22 plugins were installed there, with their
+  `.mpc-store` record, and 3.10.1's browser did not list them. The per-plugin `install.sh` was fixed for this on 2026-11-26
+  (`drive_list`), but mpc-store passes its own `-t`, so the fix never applied to catalog installs.
+- Fix (offline test; the device was repaired by hand with `-t "/media/MPCDATA/VST2 Plugins"`): `mpc-store.sh` now uses the same
+  `drive_list` (internal drives first, then every mounted `/media/<drive>` except Akai's `az01-`/`acvs-` mounts), and on 3.10.1+ with
+  no `VST2 Plugins` folder anywhere it warns instead of installing into a `Synths` folder silently.
+- Three releases installed that way had no `plugin.json` (DroneXXL 0.1.0, MPC Multihead Echo 1.0.3, Clif Tape 0.2.0); written with
+  `vst2_migrate.sh --json`.
