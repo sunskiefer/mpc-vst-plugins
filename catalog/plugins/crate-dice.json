@@ -16,6 +16,6 @@
   ],
   "min_os": "3.10.1",
   "homepage": "https://kimswork.app/plugins/crate-dice/",
-  "screenshot": "https://raw.githubusercontent.com/Sunghyun23/kimswork/7171383ca11e2d07197e53ae77cc116bd3761ca6/mpc-software/plugins/public/CrateDice/design/device-0.8.0/groove.png",
+  "screenshot": "https://raw.githubusercontent.com/Sunghyun23/kimswork/6145bf5fc7520ee0aa23ad4bf3300b270617a592/mpc-software/plugins/public/CrateDice/design/device-0.8.1/break.png",
   "asset_pattern": "crate-dice-*-mpc-armv7.zip"
 }
