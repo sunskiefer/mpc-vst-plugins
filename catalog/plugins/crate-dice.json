@@ -5,7 +5,7 @@
   "repo": "Sunghyun23/kimswork",
   "kind": "instrument",
   "license": "MIT",
-  "summary": "16-pad WAV-folder sampler with locked kit/groove Dice, per-drum generation rules, END FILL and BREAK. Pad/master FX; XPM, MIDI and WAV export. No samples bundled. UI checked on MPC XL OS3.10.1.12; requires OS3.10.1+.",
+  "summary": "16-pad WAV-folder sampler with locked kit/groove Dice and live per-drum generation controls. END FILL, BREAK, pad/master FX; XPM, MIDI and WAV export. No samples bundled. UI checked on MPC XL OS3.10.1.12; requires OS3.10.1+.",
   "style": "drum-machine",
   "tags": [
     "drums",
@@ -16,6 +16,6 @@
   ],
   "min_os": "3.10.1",
   "homepage": "https://kimswork.app/plugins/crate-dice/",
-  "screenshot": "https://raw.githubusercontent.com/Sunghyun23/kimswork/6145bf5fc7520ee0aa23ad4bf3300b270617a592/mpc-software/plugins/public/CrateDice/design/device-0.8.1/break.png",
+  "screenshot": "https://raw.githubusercontent.com/Sunghyun23/kimswork/refs/tags/crate-dice/v0.9.0/mpc-software/plugins/public/CrateDice/design/device-0.9.0/groove-dice-restored.png",
   "asset_pattern": "crate-dice-*-mpc-armv7.zip"
 }
