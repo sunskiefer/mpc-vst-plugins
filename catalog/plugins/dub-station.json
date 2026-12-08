@@ -5,14 +5,7 @@
   "repo": "nachtaktiv303/mpc-vst-dub-station",
   "kind": "effect",
   "style": "delay",
-  "tags": [
-    "dub",
-    "delay",
-    "tape",
-    "reverb",
-    "space-echo",
-    "multi-effect"
-  ],
+  "tags": ["dub", "tape", "reverb", "tape-echo", "multi-fx"],
   "license": "MIT",
   "summary": "Dub-techno multi-effect: two independent tape delays, a huge modulated reverb, tape grit, a noise/crackle ambience bed, phaser, ducking and a panic kill.",
   "screenshot": "https://raw.githubusercontent.com/nachtaktiv303/mpc-vst-dub-station/main/preview_0.png",

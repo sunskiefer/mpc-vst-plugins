@@ -17,6 +17,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import catalog_build  # noqa: E402  (the tag vocabulary is shared with the registry)
 
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 KINDS = ("instrument", "effect")             # no addins: they change how MPC loads plugins
@@ -66,10 +67,8 @@ def check_listing(e, fname=None):
             p.append("%s must be an https link (no spaces, at most %d characters)" % (k, MAX_URL))
     if "style" in e and not (isinstance(e["style"], str) and ID.fullmatch(e["style"])):
         p.append("style must be a lowercase slug, e.g. sampler, synth, reverb")
-    if "tags" in e and not (isinstance(e["tags"], list) and all(isinstance(t, str) and ID.fullmatch(t) for t in e["tags"])):
-        p.append("tags must be a list of lowercase slugs")
-    elif len(e.get("tags", [])) > MAX_TAGS:
-        p.append("%d tags, the limit is %d" % (len(e["tags"]), MAX_TAGS))
+    if "tags" in e:
+        p += catalog_build.tag_problems(e)   # the same vocabulary as the registry (catalog/tags.json)
     if "devices" in e and not (isinstance(e["devices"], list) and e["devices"] and all(d in DEVICES for d in e["devices"])
                                and len(set(e["devices"])) == len(e["devices"])):
         p.append("devices must list the devices the developer says it works on, from: %s (leave it out for every MPC)"

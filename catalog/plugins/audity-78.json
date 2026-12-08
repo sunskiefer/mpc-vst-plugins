@@ -7,6 +7,6 @@
   "license": "MIT",
   "summary": "Wavetable synth: two morphing oscillators, SSM2040-style filters, chorus, delay, reverb. 16 sounds. Bright tables alias on high notes.",
   "style": "wavetable",
-  "tags": ["wavetable", "polyphonic", "chorus", "reverb"],
+  "tags": ["polyphonic", "chorus", "reverb"],
   "screenshot": "https://raw.githubusercontent.com/Luminous-Works/mpc-vst-audity-78/v0.2.0/docs/screenshots/audity-78.png"
 }

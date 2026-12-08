@@ -2,7 +2,7 @@
   "id": "mpcstork-spectra",
   "name": "SPECTRA",
   "author": "MPC STORK",
-  "kind": "effect",
+  "kind": "effect", "tags": ["saturation", "modulation", "texture"],
   "source": "closed",
   "price": "$10",
   "shop_url": "https://mpcstork.com/plugins/spectra.html",

@@ -5,12 +5,7 @@
   "repo": "saustin2010/mpc-vst-raffosynth",
   "kind": "instrument",
   "style": "mono-bass",
-  "tags": [
-    "minimoog",
-    "monophonic",
-    "ladder-filter",
-    "analog-modelling"
-  ],
+  "tags": ["minimoog", "monophonic", "ladder-filter", "analog-modeling"],
   "license": "MIT",
   "summary": "RaffoSynth: a Minimoog-style mono synth with four oscillators and a ladder filter.",
   "screenshot": "https://raw.githubusercontent.com/saustin2010/mpc-vst-raffosynth/v1.3.1/screenshots/page_0.png"

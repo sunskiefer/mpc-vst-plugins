@@ -7,12 +7,7 @@
   "license": "MPL-2.0",
   "summary": "A port of the PROBLEM 6 firmware for the M-VAVE FM-1: a 7-voice analogue-style poly with two oscillators (sub, noise, sync, poly mod), a high-pass into a resonant 4-pole low-pass, two LFOs, distortion, chorus, delay, five reverbs, an arp on the MPC tempo and a low split. HIGH and ECO quality. Panel-style touch pages.",
   "style": "polysynth",
-  "tags": [
-    "analog-modelling",
-    "polyphonic",
-    "subtractive",
-    "arpeggiator"
-  ],
+  "tags": ["analog-modeling", "polyphonic", "subtractive", "arpeggiator"],
   "asset_pattern": "PROBLEM-6-*-mpc-armv7.zip",
   "screenshot": "https://raw.githubusercontent.com/swtdr34mz-afk/PROBLEM-6-VST/v1.1.0/mpc/catalog/screenshot.png"
 }

@@ -50,8 +50,8 @@ jobs:
         run: |
           printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.txt"
           python3 tools/catalog_precheck.py --base "$BASE_SHA" --head refs/precheck/head \
-            --body "$RUNNER_TEMP/pr-body.txt" --registry-check --out "$RUNNER_TEMP/precheck.md"
-          cat "$RUNNER_TEMP/precheck.md" >> "$GITHUB_STEP_SUMMARY"
+            --body "$RUNNER_TEMP/pr-body.txt" --registry-check --out "$RUNNER_TEMP/precheck.md" --full "$RUNNER_TEMP/precheck-full.md"
+          cat "$RUNNER_TEMP/precheck-full.md" >> "$GITHUB_STEP_SUMMARY"   # whole; the comment may be cut to GitHub's size limit
       - name: Post or update the comment
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

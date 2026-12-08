@@ -15,9 +15,5 @@
     "response_days": 7
   },
   "style": "synth",
-  "tags": [
-    "analog",
-    "polysynth",
-    "self-oscillation"
-  ]
+  "tags": ["analog", "polyphonic", "self-oscillation"]
 }

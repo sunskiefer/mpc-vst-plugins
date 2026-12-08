@@ -4,6 +4,7 @@
   "author": "HEADDRUMZ",
   "repo": "HEADDRUMZ/HEADDRUMZ-KNOCK",
   "kind": "effect",
+  "style": "dynamics",
   "license": "MIT",
   "summary": "Free drum impact effect for kicks and 808s, with transient shaping, saturation, EQ and level-matched A/B. Gen 2 MPCs only, MPC OS 3.10.1 or later.",
   "tags": [
