@@ -1,0 +1,19 @@
+{
+  "id": "springz",
+  "name": "Springz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Springz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Physically modelled spring reverb in the style of classic standalone and amp reverb tanks: eight tanks, dwell and tone, shake to crash the springs, filter, LFO, envelope and a mod matrix. A BENT page adds physical spring abuse: kick, rattle, finger, pull, howl and scrape. 46 programs.",
+  "style": "reverb",
+  "tags": [
+    "spring",
+    "physical-modeling",
+    "dub",
+    "vintage",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Springz/v1.4.0/docs/screenshots/springz.png"
+}
