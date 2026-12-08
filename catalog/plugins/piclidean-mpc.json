@@ -9,5 +9,5 @@
   "summary": "16-lane MIDI sequencer for Akai Force and MPC with Euclidean patterns, step locks, A/B variations, and four dual-LFO modulation slots. Chain twelve patterns in BANK and import Patternarium kits. Includes 150 Patternarium presets matching piToniC kits.",
   "style": "generative",
   "tags": ["sequencer", "euclidean"],
-  "screenshot": "https://raw.githubusercontent.com/timomacquis/piClideaN-MPC/1bc809241764624fc6901dfa5ec14ef62cc168ca/docs/images/Remote%20Screen%202026-12-07%2018.32.36.png"
+  "screenshot": "https://raw.githubusercontent.com/timomacquis/piClideaN-MPC/6336fe846e01dd1c21f7ef94cf76fe19a7a0b5c7/Cover.png"
 }
