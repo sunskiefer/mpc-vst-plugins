@@ -1,0 +1,6 @@
+{ "id": "weasel-208", "name": "Weasel-208", "author": "sd88me", "repo": "sd88me/mpc-vst-weasel208",
+  "kind": "instrument", "style": "experimental", "tags": ["circuit-modeling", "west-coast", "low-pass-gate", "wavefolder", "semi-modular", "monophonic", "sequencer", "vintage"], "license": "AGPL-3.0-only",
+  "summary": "A circuit-modelled west coast synth voice after the Buchla 208, patched with cables on the screen: complex and modulation oscillators, wavefolder, dual low-pass gate, sequencer, envelope and pulser, with 35 factory programs. Beta, Gen2 only, tested on an MPC Live III.",
+  "asset_pattern": "*-mpc-aarch64.zip",
+  "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-weasel208/v0.1.0/docs/screenshots/panel.png",
+  "tip": "https://ko-fi.com/sd88me" }
