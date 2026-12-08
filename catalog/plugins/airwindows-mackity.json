@@ -6,12 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "distortion",
-  "tags": [
-    "airwindows",
-    "saturation",
-    "distortion",
-    "console"
-  ],
+  "tags": ["airwindows", "saturation", "console"],
   "license": "MIT",
   "summary": "Mackie-style console distortion: drive it with the input trim, tame it with the output pad.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/Mackity.jpg",

@@ -6,12 +6,7 @@
   "kind": "instrument",
   "role": "midi",
   "style": "arp-chord",
-  "tags": [
-    "midi",
-    "chords",
-    "rhythm",
-    "grooves"
-  ],
+  "tags": ["chords", "rhythm", "grooves"],
   "license": "MIT",
   "summary": "Replays the chord you hold in genre grooves from its library, with swing, strum and latch, through its own MIDI port.",
   "screenshot": "https://raw.githubusercontent.com/saustin2010/mpc-vst-groovebank/v1.1.1/screenshots/page_0.png"

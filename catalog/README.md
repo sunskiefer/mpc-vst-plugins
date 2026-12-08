@@ -28,10 +28,10 @@ runs the steps below for you and stops for your approval before it opens the PR.
    ```json
    { "id": "my-synth", "name": "My Synth", "author": "Your name", "repo": "you/my-synth-vst",
      "kind": "instrument", "license": "MIT", "summary": "One line.",
-     "style": "sampler-rompler", "tags": ["rompler"], "screenshot": "optional https URL", "youtube": "optional https://youtu.be/... link", "asset_pattern": "*-mpc-armv7.zip" }
+     "style": "sampler-rompler", "tags": ["rompler", "vintage"], "screenshot": "optional https URL", "youtube": "optional https://youtu.be/... link", "asset_pattern": "*-mpc-armv7.zip" }
    ```
    `style` is one of the fixed styles for your plugin's kind (`catalog/styles.json`, which also has their labels; CI refuses any
-   other); `tags` are free lowercase slugs. Both feed the site's chips and search. The styles:
+   other); `tags` are 2 to 8 from `catalog/tags.json` (CI refuses others, see below). Both feed the site's chips and search. The styles:
    - Instruments: `polysynth`, `mono-bass`, `wavetable`, `fm`, `macro-hybrid`, `physical-modeling`, `keys-organ`, `drum-machine`, `sampler-rompler`, `groovebox`, `experimental`, `dj-players`, `utility`
    - MIDI (`role: "midi"`): `step-sequencer`, `generative`, `arp-chord`, `utility`
    - Effects: `reverb`, `delay`, `modulation`, `distortion`, `lofi-tape`, `dynamics`, `filter-eq`, `granular`, `pitch-vocal`, `glitch-performance`, `multi-fx`, `mixing`, `utility`
@@ -41,8 +41,13 @@ runs the steps below for you and stops for your approval before it opens the PR.
    its own license text shown. `screenshot` is an `https://` link to an image (a raw GitHub link to a PNG/JPG in your
    repo, pinned to a tag or commit); the card shows it in a 2:1 frame, cropping other shapes. Anything but `https://` is ignored.
    `youtube` is an optional `https://youtube.com/...` or `https://youtu.be/...` link (a demo video or playlist); the plugin's popup on the catalog
-   page shows a Video button next to "Copy link". Any other address fails the registry check. `tags` are clickable on the cards and drive the Tag
-   filter (the dropdown lists tags used by two or more plugins), so reuse common ones before inventing new ones.
+   page shows a Video button next to "Copy link". Any other address fails the registry check.
+   **Tags** are clickable on the cards and drive the tag chips. Pick 2 to 8 from `catalog/tags.json`, which groups them: *Type & technique*
+   (`granular`, `tape-echo`, `subtractive`), *Sounds like* (`drums`, `pads`, `vocal`), *Character* (`lo-fi`, `ambient`, `vintage`),
+   *Features* (`tempo-sync`, `multi-out`, `user-roms`), *Inspired by* (`tr-808`, `dx7`), *Built on* (`airwindows`, `vcv-rack`) and *Genre &
+   scene*. Don't repeat your kind or style (a reverb's style is already `reverb`; the Reverb tag filter finds it). CI refuses a spelling
+   variant and names the one to use (`lofi` -> `lo-fi`), and refuses a tag not in the file; if nothing fits, add your tag to the right group in
+   the same PR. The PR check lists your tags with their groups and suggests ones your summary mentions.
    A plugin that exists for Gen2 (aarch64) only, because its engine can't run on 32-bit ARM, sets `"asset_pattern": "*-mpc-aarch64.zip"` and
    ships just that zip (docs/GEN2.md); it is listed as "Gen2 only".
 3. CI checks the entry and your latest release. Once merged, new releases appear automatically (nightly, or

@@ -6,12 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "reverb",
-  "tags": [
-    "airwindows",
-    "reverb",
-    "sci-fi",
-    "ambient"
-  ],
+  "tags": ["airwindows", "sci-fi", "ambient"],
   "license": "MIT",
   "summary": "Enormous sci-fi space reverb from the kCathedral family.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/kAlienSpaceship.jpg",

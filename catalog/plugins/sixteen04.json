@@ -7,13 +7,6 @@
   "license": "MIT",
   "summary": "1601-style step sequencer with its own voices: 4 pages of 16 lit faders, lanes and standalone stages, note entry, stage copy/paste, 8 voices with stacks, a 48-jack patch bay, FX and MIDI out. Akai MPC Plugin SDK; MPC OS 3.10.1+; Gen1 and Gen2 builds, tested on MPC Live III.",
   "style": "groovebox",
-  "tags": [
-    "sequencer",
-    "step-sequencer",
-    "synth",
-    "analog",
-    "midi",
-    "patchbay"
-  ],
+  "tags": ["sequencer", "step-sequencer", "analog", "midi", "patch-bay"],
   "screenshot": "https://raw.githubusercontent.com/esazhin/sixteen04/b717888f7b470472ce571e722c4e5603fe5780a8/docs/screenshots/seq.png"
 }

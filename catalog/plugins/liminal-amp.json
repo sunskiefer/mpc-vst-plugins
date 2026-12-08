@@ -6,13 +6,7 @@
   "kind": "effect",
   "style": "distortion",
   "license": "MIT",
-  "tags": [
-    "nam",
-    "guitar",
-    "amp",
-    "cab-ir",
-    "lightweight"
-  ],
+  "tags": ["nam", "guitar", "amp-sim", "cab-ir", "lightweight"],
   "summary": "Lightweight, official-sound Neural Amp Modeler: A2 captures with cab IR, gate and tone stack, resampled like the official plugin; browses models/ and irs/ folders on any drive. One MPC OS 3.10.1 folder for every MPC.",
   "homepage": "https://github.com/gmorb/mpc-vst-liminal-amp",
   "asset_pattern": "Liminal-Amp-*-mpc-armv7.zip",

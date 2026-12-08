@@ -15,9 +15,5 @@
     "response_days": 7
   },
   "style": "synth",
-  "tags": [
-    "digital",
-    "samples",
-    "pads"
-  ]
+  "tags": ["digital", "sampler", "pads"]
 }

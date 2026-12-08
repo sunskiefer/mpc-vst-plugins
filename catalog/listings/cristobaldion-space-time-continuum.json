@@ -10,12 +10,5 @@
   "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fd80ab964cff5bfa08482fc9f6a44bc50dfcbad6/cristobaldion-space-time-continuum.png",
   "summary": "A high-definition stereo algorithmic reverb, smooth and dense with no metallic ringing or grainy tail. A 16-line feedback delay network with low, mid and high decay times, early reflections calculated from a real room shape, very subtle modulation, and five algorithms, each with its own structure.",
   "style": "reverb",
-  "tags": [
-    "reverb",
-    "algorithmic",
-    "fdn",
-    "room",
-    "hall",
-    "plate"
-  ]
+  "tags": ["algorithmic", "fdn", "room", "hall", "plate"]
 }

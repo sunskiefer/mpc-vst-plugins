@@ -7,10 +7,7 @@
  "license": "MIT",
  "summary": "PlayStation 1 SPU reverb emulation: model, decay, reverb level, input and mix over the console's own comb and allpass structure, grainy character intact.",
  "style": "reverb",
- "tags": [
-  "reverb",
-  "playstation"
- ],
+ "tags": ["playstation", "lo-fi", "emulation"],
  "asset_pattern": "PSX-Verb-*-mpc-armv7.zip",
  "collection": "schwung-ports"
 }

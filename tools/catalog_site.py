@@ -190,6 +190,15 @@ def style_labels(path=os.path.join(os.path.dirname(HERE), "catalog", "styles.jso
     return json.dumps(labels, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
 
 
+def tag_groups(path=os.path.join(os.path.dirname(HERE), "catalog", "tags.json")):
+    """The tag groups ({id, label, tags}) and aliases from catalog/tags.json, as JSON for the page ("{}" without the file)."""
+    if not os.path.isfile(path):
+        return "{}"
+    doc = json.load(open(path, encoding="utf-8"))
+    out = {"groups": [{"id": g["id"], "label": g["label"], "tags": g["tags"]} for g in doc.get("groups", [])], "aliases": doc.get("aliases", {})}
+    return json.dumps(out, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
+
+
 def render(catalog, pages=(), helper_hashes=None, patches_html="", apps_html="", n_patches=0, n_apps=0, fw_html="", n_fw=0, listings_doc=None):
     """The catalog page HTML for a catalog dict. The JSON is embedded in a <script type=application/json>, so '<' is escaped."""
     data = json.dumps(catalog, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
@@ -205,7 +214,7 @@ def render(catalog, pages=(), helper_hashes=None, patches_html="", apps_html="",
         .replace("/*ALT_OS_HTML*/", fw_html) \
         .replace("<!--OTHER_TAB-->", site_listings.tab_html() if listings_doc else "") \
         .replace("<!--OTHER_PANEL-->", site_listings.panel_html(listings_doc) if listings_doc else "") \
-        .replace("/*STYLE_LABELS*/", style_labels()) \
+        .replace("/*STYLE_LABELS*/", style_labels()).replace("/*TAG_GROUPS*/", tag_groups()) \
         .replace("/*LISTINGS_JSON*/", site_listings.data_json(listings_doc) if listings_doc else "[]").replace(marker, data)
 
 

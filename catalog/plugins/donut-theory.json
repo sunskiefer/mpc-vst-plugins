@@ -7,11 +7,7 @@
   "license": "MIT",
   "summary": "Analog-inspired bass, keys, leads and pads with dual oscillators/LFOs and 16 chord slots. UI and current pad policy checked on MPC XL OS3.10.1.12; other models not tested for this release. Requires OS3.10.1+.",
   "style": "polysynth",
-  "tags": [
-    "synth",
-    "analog",
-    "chords"
-  ],
+  "tags": ["analog", "chords"],
   "min_os": "3.10.1",
   "homepage": "https://kimswork.app/plugins/donut-theory/",
   "screenshot": "https://raw.githubusercontent.com/Sunghyun23/kimswork/donut-theory/v1.15.4/mpc-software/plugins/public/DonutTheory/design/device-1.15.1/actual-final.png",

@@ -7,6 +7,6 @@
   "license": "MIT",
   "summary": "MPC OS 3.x ARM32 four-layer FM synthesizer with four selectable FM engines.",
   "style": "fm",
-  "tags": ["fm", "synth"],
+  "tags": ["multi-engine", "layers"],
   "asset_pattern": "SILICON-*-mpc-armv7.zip"
 }

@@ -29,6 +29,7 @@ Standard library only. See docs/CATALOG.md and docs/CATALOG_SPEC.md.
 import argparse
 import datetime
 import fnmatch
+import difflib
 import glob
 import hashlib
 import json
@@ -58,6 +59,12 @@ DEVICES = {"mpc-sample": "MPC Sample"}
 # the fixed styles per kind (catalog/styles.json; "midi" is an instrument with role "midi"), 2026-11-23
 STYLES_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "catalog", "styles.json")
 STYLES = {k: [s["id"] for s in v] for k, v in json.load(open(STYLES_FILE))["styles"].items()} if os.path.isfile(STYLES_FILE) else {}
+# the tag vocabulary (catalog/tags.json, 2026-12-07): every tag must be in one of its groups; aliases and retired tags are refused
+TAGS_FILE = os.path.join(os.path.dirname(STYLES_FILE), "tags.json")
+TAG_DOC = json.load(open(TAGS_FILE)) if os.path.isfile(TAGS_FILE) else {}
+TAG_VOCAB = {t for g in TAG_DOC.get("groups", []) for t in g["tags"]}
+TAG_ALIASES = TAG_DOC.get("aliases", {})
+TAG_RETIRED = set(TAG_DOC.get("retired", []))
 BUILD_YOURSELF_FIELDS = ("requires_user_files", "build", "components")
 TAG_VERSION = re.compile(r"v?(\d+)\.(\d+)\.(\d+)")
 ZIP_PATTERN = "*-mpc-armv7.zip"
@@ -71,9 +78,10 @@ MIN_OS_SAMPLE = ("1.3", "1.4")
 # SPDX ids accepted as open source; anything else needs a human decision (edit this list in the PR that adds it).
 MAX_SUMMARY = 350   # characters; longer detail belongs in the repo README (docs/CATALOG.md)
 MAX_TAGS = 8
+MIN_TAGS = 2   # a registry entry needs at least this many, so the tag chips find it (docs/CATALOG.md, "Tag vocabulary")
 MAX_UNCOLLECTED = 5   # entries one repo may list per author without a collection (docs/CATALOG.md, "Collections")
 COLLECTION_FIELDS = ("id", "title", "author", "repo", "summary")
-CATALOG_FILES = {"added.json", "apps.json", "confirmed.json", "downloads.json", "patches.json", "alt_os.json", "styles.json", "yanked.json"}   # the only JSON directly in catalog/; plugin entries live in plugins/
+CATALOG_FILES = {"added.json", "apps.json", "confirmed.json", "downloads.json", "patches.json", "alt_os.json", "styles.json", "tags.json", "yanked.json"}   # the only JSON directly in catalog/; plugin entries live in plugins/
 OPEN_LICENSES = {"MIT", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Apache-2.0", "GPL-2.0-only", "GPL-2.0-or-later",
                  "GPL-3.0-only", "GPL-3.0-or-later", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only",
                  "LGPL-3.0-or-later", "AGPL-3.0-only", "AGPL-3.0-or-later", "MPL-2.0", "Unlicense", "CC0-1.0", "Zlib"}
@@ -85,6 +93,36 @@ def is_open_license(lic):
     ids = lic.replace("(", " ").replace(")", " ").split()
     return bool(ids) and len(ids) % 2 == 1 and all(t in OPEN_LICENSES for t in ids[::2]) \
         and all(t in ("AND", "OR") for t in ids[1::2])
+
+
+def tag_problems(e, min_tags=0):
+    """Problems with an entry's (or a listing's) tags against the vocabulary in catalog/tags.json."""
+    tags = e.get("tags", [])
+    if not (isinstance(tags, list) and all(isinstance(t, str) and ID.fullmatch(t) for t in tags)):
+        return ["tags must be a list of lowercase slugs"]
+    p = []
+    if len(tags) > MAX_TAGS:
+        p.append("%d tags, the limit is %d: keep the ones people would filter by" % (len(tags), MAX_TAGS))
+    elif tags and len(tags) < min_tags:
+        p.append("%d tag, give at least %d from catalog/tags.json so the tag filters find it" % (len(tags), min_tags))
+    if len(set(tags)) != len(tags):
+        p.append("tags repeat: %s" % ", ".join(sorted({t for t in tags if tags.count(t) > 1})))
+    if not TAG_VOCAB:
+        return p
+    own = {e.get("kind"): "its kind", e.get("style"): "its style", "midi" if e.get("role") == "midi" else None: "its MIDI role"}
+    for t in tags:
+        if t in own and t:
+            p.append("tag %r repeats %s, which the filters already use: drop it" % (t, own[t]))
+        elif t in TAG_ALIASES:
+            p.append("tag %r is spelled %r in catalog/tags.json: use that" % (t, TAG_ALIASES[t]))
+        elif t in TAG_RETIRED:
+            p.append("tag %r repeats what the catalog works out itself (kind, device generation, collection): drop it" % t)
+        elif t not in TAG_VOCAB:
+            near = difflib.get_close_matches(t, sorted(TAG_VOCAB | set(TAG_ALIASES)), n=3, cutoff=0.75)
+            near = [TAG_ALIASES.get(x, x) for x in near]
+            p.append("tag %r is not in catalog/tags.json: %s" % (t, ("use %s, or add it to the group it belongs in there, in this PR"
+                     % " or ".join(repr(x) for x in dict.fromkeys(near))) if near else "add it to the group it belongs in there, in this PR"))
+    return p
 
 
 def check_entry(e, fname=None):
@@ -145,10 +183,11 @@ def check_entry(e, fname=None):
             p.append("min_os must be one of %s%s (leave it out to support every %s the build runs on)" % (
                 ", ".join(ok), " for an entry limited to the MPC Sample (its firmware, not MPC OS)" if sample_only else "",
                 "firmware" if sample_only else "MPC OS"))
-    if "tags" in e and not (isinstance(e["tags"], list) and all(isinstance(t, str) and ID.fullmatch(t) for t in e["tags"])):
-        p.append("tags must be a list of lowercase slugs")
-    elif len(e.get("tags", [])) > MAX_TAGS:
-        p.append("%d tags, the limit is %d: keep the ones people would filter by" % (len(e["tags"]), MAX_TAGS))
+    if not e.get("style"):
+        p.append("missing style: pick one of the %s styles in catalog/styles.json" % ("midi" if e.get("role") == "midi" else e["kind"]))
+    if not e.get("tags"):
+        p.append("missing tags: give %d to %d from catalog/tags.json (what it sounds like, what it is, what it is inspired by)" % (MIN_TAGS, MAX_TAGS))
+    p += tag_problems(e, min_tags=MIN_TAGS)
     p += deps.check_lists(e.get("depends"), e.get("conflicts"), e["id"])
     if e.get("distribution", "release") != "release" and ("depends" in e or "conflicts" in e):
         p.append("depends and conflicts apply to release entries (the installers can't install a build-yourself plugin)")
@@ -601,6 +640,26 @@ def load_previous(where):
     except Exception as ex:
         print("warning: --previous %s not read (%s): a tested.json that can't be read loses its results" % (where, ex), file=sys.stderr)
         return {}
+
+
+def added_with_previous(added, previous, entries, today=None):
+    """catalog/added.json, completed from the published catalog (2026-12-07): an entry without a line keeps the date the published
+    catalog gave it, and an entry the published catalog does not list yet joins today. So the join date needs no maintainer step; a line
+    in added.json still wins. Without a readable --previous nothing is added (derive() falls back to the oldest release)."""
+    if not (previous or {}).get("plugins"):
+        return dict(added or {})
+    today = today or datetime.date.today().isoformat()
+    old = {p.get("id"): p.get("added") or "" for p in previous["plugins"]}
+    out = dict(added or {})
+    for e in entries:
+        i = e["id"]
+        if i in out:
+            continue
+        if i not in old:
+            out[i] = today
+        elif old[i]:
+            out[i] = old[i]
+    return out
 
 
 class GitHub:
@@ -1099,7 +1158,8 @@ def derive(item, e, added=None):
     item["latest"] = next((v["version"] for v in versions if v["channel"] == "stable" and not v["yanked"]), None)
     item["latest_beta"] = next((v["version"] for v in versions if v["channel"] == "beta" and not v["yanked"]), None)
     item["updated"] = max((v["date"] for v in versions if not v["yanked"]), default="")
-    # when the entry joined the catalog (the site's "Newest in catalog" sort): catalog/added.json, else the oldest release
+    # when the entry joined the catalog (the site's "Newest in catalog" sort and its New row): catalog/added.json completed from the
+    # published catalog (added_with_previous), else the oldest release
     item["added"] = (added or {}).get(e["id"]) or min((v["date"] for v in versions if not v["yanked"] and v.get("date")), default="")
 
 
@@ -1357,8 +1417,10 @@ def main():
               % (len(a.require_portable), len(sel) - len(a.require_portable), len(bad)))
         sys.exit(1 if bad or reg_problems else 0)
     confirmed = json.load(open(a.confirmed)) if os.path.exists(a.confirmed) else {}
+    previous = load_previous(a.previous)
+    added = added_with_previous(added, previous, entries)
     catalog, problems = build(entries, GitHub(os.environ.get("GITHUB_TOKEN")), a.cache, yanked, a.keep, added=added, collections=collections,
-                              confirmed=confirmed, previous=load_previous(a.previous))
+                              confirmed=confirmed, previous=previous)
     os.makedirs(a.out, exist_ok=True)
     json.dump(catalog, open(os.path.join(a.out, "catalog.json"), "w"), indent=1)
     json.dump(problems, open(os.path.join(a.out, "problems.json"), "w"), indent=1)

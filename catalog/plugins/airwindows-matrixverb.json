@@ -6,11 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "reverb",
-  "tags": [
-    "airwindows",
-    "reverb",
-    "algorithmic"
-  ],
+  "tags": ["airwindows", "algorithmic"],
   "license": "MIT",
   "summary": "Classic algorithmic reverb with filter, damping, modulation and room size.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/MatrixVerb.jpg",

@@ -5,12 +5,7 @@
   "repo": "zay2001-beatsbylonza/Zay-o-Nator",
   "kind": "effect",
   "style": "utility",
-  "tags": [
-    "meter",
-    "visualizer",
-    "spectrum",
-    "network"
-  ],
+  "tags": ["metering", "visualizer", "spectrum", "network"],
   "license": "MIT",
   "summary": "Backlit VU meters, LED peak meters and a spectrum on your MPC or Force screen, in classic cream or noir black. Optional Wi-Fi meter sending (UDP, local network only, no audio) for the ZaY-o-Nator Display, sold separately.",
 

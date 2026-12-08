@@ -5,11 +5,7 @@
   "repo": "Adison-Negron/Poli-Plugins",
   "kind": "effect",
   "style": "reverb",
-  "tags": [
-    "reverb",
-    "space",
-    "tempo-sync"
-  ],
+  "tags": ["space", "tempo-sync"],
   "license": "MIT",
   "summary": "Stereo reverb with 14 spaces, tempo-synced pre-delay, reflection probability and 101 presets. Gen2 only.",
   "asset_pattern": "Poli-verb-*-mpc-aarch64.zip",

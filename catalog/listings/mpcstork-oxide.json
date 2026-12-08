@@ -2,7 +2,7 @@
   "id": "mpcstork-oxide",
   "name": "OXIDE",
   "author": "MPC STORK",
-  "kind": "effect",
+  "kind": "effect", "tags": ["looper", "tape", "freeze", "overdub"],
   "source": "closed",
   "price": "$10",
   "shop_url": "https://mpcstork.com/plugins/oxide.html",

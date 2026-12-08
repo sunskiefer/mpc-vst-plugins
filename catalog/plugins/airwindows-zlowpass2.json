@@ -6,11 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "filter-eq",
-  "tags": [
-    "airwindows",
-    "filter",
-    "lowpass"
-  ],
+  "tags": ["airwindows", "filter"],
   "license": "MIT",
   "summary": "Smooth lowpass filter with a choice of slopes.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/ZLowpass2.jpg",
