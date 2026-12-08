@@ -1,0 +1,21 @@
+{
+  "id": "puddlez",
+  "name": "Puddlez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Puddlez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Shallow Water-style random-modulation vibrato and chorus with a low-pass gate: a short delay line pushed around by random, non-periodic voltages (rate, damp, depth), a recovery filter that opens with your playing, mix and volume, plus tempo sync, input jumpers, stereo width and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "vibrato",
+    "chorus",
+    "random-modulation",
+    "low-pass-gate",
+    "lo-fi",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Puddlez/v0.1.1/docs/screenshots/puddlez.png"
+}
