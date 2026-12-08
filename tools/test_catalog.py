@@ -3672,6 +3672,40 @@ class StoreTest(Base):
         r = run("prune")
         self.assertNotIn("no SD card found", r.stderr)
 
+    def test_no_t_on_3_10_1_finds_vst2_plugins_on_a_mounted_drive(self):
+        """MPC OS 3.10.1, VST2 Plugins only on a /media drive (an MPC One+ SSD, 2026-12-07): before, mpc-store looked only on the
+        internal drives and fell back to a Synths folder, which 3.10.1's browser does not list. Akai's own mounts are never used."""
+        dev, media = os.path.join(self.tmp, "device"), os.path.join(self.tmp, "media")
+        internal = os.path.join(dev, "storage")
+        ssd, akai = os.path.join(media, "MY SSD"), os.path.join(media, "acvs-content")
+        for d in (os.path.join(internal, "Synths"), os.path.join(ssd, "VST2 Plugins"), os.path.join(akai, "VST2 Plugins")):
+            os.makedirs(d)
+        mounts = os.path.join(self.tmp, "mounts")
+        open(mounts, "w").write("/dev/root / ext4 rw 0 0\noverlay %s overlay rw 0 0\n/dev/sda2 %s exfat rw,noexec 0 0\n"
+                                % (akai, ssd.replace(" ", "\\040")))
+        env = dict(os.environ, MPC_INSTALL_TEST="1", MPC_SETTINGS=self.settings_path, MPC_TEST_LOG=self.log, MPC_STORE_TMP=self.tmp,
+                   MPC_LEGACY_ROOT=os.path.join(self.tmp, "nolegacy"), MPC_ADDINS=os.path.join(self.tmp, "addins"),
+                   MPC_TEST_OSV="3.10.1.12", MPC_TEST_DRIVES=internal, MPC_TEST_MEDIA=media, MPC_MOUNTS=mounts)
+        if os.environ.get("INSTALLER_TEST_PATH"):
+            env["PATH"] = os.environ["INSTALLER_TEST_PATH"]
+        run = lambda *a: subprocess.run(["sh", os.path.join(HERE, "mpc-store.sh"), "-y", "--url", "http://127.0.0.1:%d/catalog.tsv" % self.port, *a],
+                                        env=env, capture_output=True, text=True)
+        r = run("install", "test-synth")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.isfile(os.path.join(ssd, "VST2 Plugins", self.SKIN, "test_synth.so")))
+        self.assertTrue(os.path.isfile(os.path.join(ssd, "VST2 Plugins", ".mpc-store")))
+        self.assertFalse(os.path.exists(os.path.join(akai, "VST2 Plugins", self.SKIN)))
+        self.assertEqual(os.listdir(os.path.join(internal, "Synths")), [])
+        os.makedirs(os.path.join(internal, "VST2 Plugins"))                     # an internal VST2 Plugins folder comes first
+        r = run("install", "test-synth")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.isfile(os.path.join(internal, "VST2 Plugins", self.SKIN, "test_synth.so")))
+        self.assertNotIn("warning", r.stderr)
+        for d in (os.path.join(internal, "VST2 Plugins"), os.path.join(ssd, "VST2 Plugins")):
+            shutil.rmtree(d)
+        r = run("list")                                                         # no VST2 Plugins anywhere: say so
+        self.assertIn("no drive has that folder", r.stderr)
+
     def test_a_gen2_device_installs_the_aarch64_zip(self):
         self.with_gen2()
         r = self.store("install", "test-synth", env_extra={"MPC_STORE_ARCH": "aarch64"})
