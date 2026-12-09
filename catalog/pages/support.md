@@ -9,12 +9,6 @@ summary: The catalog is free and independent. Here is what tips pay for, how to 
 
 Open MPC is an independent community project, not affiliated with or endorsed by Akai Professional or inMusic.
 
-## What tips pay for
-
-- Hosting the catalog site and downloads.
-- The tooling used to review and maintain the catalog.
-- Nothing else: any surplus goes toward next year's costs, and a short "where the money went" update is posted each June and December.
-
 ## Support the plugin authors too
 
 - Most plugins are made by other people, and many take tips.

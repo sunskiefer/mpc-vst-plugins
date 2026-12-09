@@ -179,8 +179,9 @@ def _money(d, v):
 def goal_card_html(d):
     """The Support page's card: what the site costs, a progress bar for this month, and the Ko-fi button."""
     e = html_escape
-    return ('<div class="supportcard"><div class="sc-text"><h2>The site</h2><ul><li>Run in spare time, mostly reviewing plugins and keeping the catalog working.</li>'
-            '<li>Tips cover hosting and the AI tooling behind the reviews, about <b>%s a month</b>.</li></ul></div>'
+    return ('<div class="supportcard"><div class="sc-text"><h2>The site</h2><p>I run Open MPC in my free time, mostly reviewing plugins and keeping the catalog and installer working. '
+            'Tips cover hosting and the AI tooling I use to review and maintain it, about <b>%s a month</b>. '
+            'Anything extra goes toward next year\'s costs, and I post a short update on where the money went each June and December. Thank you!</p></div>'
             '<div class="sc-goal"><span><b>%s</b> of %s running costs</span>'
             '<div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="%d"><i class="sc-fill" style="width:%d%%"></i></div>'
             '<small>%s &middot; %s still needed</small></div>'
