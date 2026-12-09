@@ -1,0 +1,22 @@
+{
+  "id": "pd-patch-host",
+  "name": "Pd Patch Host",
+  "author": "iridescence",
+  "repo": "iridescence-audio/norms-mpc",
+  "kind": "effect",
+  "license": "GPL-3.0-or-later",
+  "style": "multi-fx",
+  "tags": [
+    "port",
+    "sampler",
+    "looper",
+    "granular",
+    "touch",
+    "screen",
+    "midi",
+    "experimental"
+  ],
+  "asset_pattern": "Pd-Patch-Host-*-mpc-armv7.zip",
+  "collection": "norms-mpc",
+  "summary": "Runs Organelle-format Pure Data patches (libpd) as an audio effect, with the instrument's panel and keys on the touchscreen. 100 open-source patches included. Writes to MPC Documents/Pd Patch Host. Optional browser screen opens a network port. Tested on Live II, MPC OS 3.10.1."
+}
