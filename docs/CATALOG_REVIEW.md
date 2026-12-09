@@ -164,6 +164,8 @@ Don't approve, and don't reject either. Comment that you have asked a maintainer
 mention `@open-mpc/maintainers` with one line on why. Hand over when:
 - **Licence doubt:** a non-OSI or non-commercial licence (PolyForm, CC-NC, "free for personal use"), source said to be
   available but not found, or a port of freeware whose redistribution terms are unclear (#901).
+  An unlicensed abandonware engine is the one case a maintainer may accept, under the conditions in `docs/POLICY.md` ("Abandonware",
+  if adopted); never approve it as a reviewer.
 - **Someone else's product:** an emulation of hardware still on sale, anything that runs a manufacturer's firmware, or a
   name, skin or screenshot that may carry a brand.
 - **Risky calls:** the plugin opens network sockets or runs programs, or the entry adds or changes `flags_reviewed`.

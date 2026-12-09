@@ -26,6 +26,18 @@ listed as links, under "Other sources" below.
   it does not prevent it. Decided 2026-09-29.
 - **No closed binaries and no copyrighted ROMs or firmware.** A plugin that needs the user's own ROMs says so (`user_files`) and
   ships none; a port that needs the user's own firmware to build lists as *build-yourself*: source and a build command, no download.
+- **Abandonware (a narrow exception, decided by a maintainer for each listing; proposed 2026-12-09, **DECIDE**: adopt or drop).** A
+  plugin that embeds third-party code with no licence at all, from a product whose publisher no longer exists or no longer sells or
+  supports it, may be listed as `"source_available": true` (the "Restricted use" badge) when all of these hold:
+  - the summary says plainly that the engine is unlicensed abandonware and names it;
+  - the repo publishes the complete source of the released binary and credits the original work and any reconstruction in the zip
+    and the README;
+  - the author gives evidence that the publisher is gone (a sales page or a statement of the current rights holder), because the
+    author's own claim is not evidence;
+  - it carries no firmware, ROMs or samples from a product still on sale, and no other company's branding;
+  - a rights holder's objection means delisting at once (the yank rules below apply).
+  It is not a general permission for freeware or "free for personal use": those stay a licence doubt, and a reviewer never approves
+  one. Build-yourself is unchanged (a true open licence is still required). No new entry field: the badge and the summary carry it.
 - **No other company's branding** in skins, screenshots or plugin names: no manufacturer names, logos or wordmarks, no
   logo-bearing panel art. "X-style" is fine; implying the maker's endorsement is not.
 - **Lighter checks where the install is only a folder copy (MPC OS 3.10.1+).** On 3.10.1 a plugin installs as a
