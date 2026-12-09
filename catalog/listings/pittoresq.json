@@ -1,0 +1,14 @@
+{
+  "id": "pittoresq",
+  "name": "πTToresQ",
+  "author": "Timo",
+  "kind": "instrument",
+  "style": "drum-machine",
+  "tags": ["percussion", "drums", "sequencer"],
+  "source": "closed",
+  "price": "Free",
+  "homepage": "https://github.com/timomacquis/piTToresQ-MPC",
+  "shop_url": "https://github.com/timomacquis/piTToresQ-MPC/releases/latest",
+  "summary": "Eight-voice drum machine and step sequencer for Akai Force and MPC. Each voice supports synthesis, wavetables or WAV samples. Includes a live mixer, Tidal Verb, Dub Station and 250 Patternarium kits. Free for noncommercial use under PolyForm Noncommercial 1.0.0.",
+  "screenshot": "https://raw.githubusercontent.com/timomacquis/piTToresQ-MPC/e10bb53275a7e7a0ecf1f996c4c52317129819cf/docs/images/1.1.1/mixer.png"
+}
