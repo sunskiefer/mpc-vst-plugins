@@ -2503,6 +2503,14 @@ class PagesTest(unittest.TestCase):
         self.assertNotIn("/*NAV*/", idx)
 
 class SupportGoalTest(unittest.TestCase):
+    def test_lede_false_drops_the_summary_line_only(self):
+        page = {"slug": "x", "title": "T", "nav": "T", "summary": "Card text", "body": "Hello", "hidden": False, "lede": False}
+        html = catalog_site.render_page(page, [page])
+        self.assertNotIn('class="lede"', html)
+        self.assertIn("Card text", html)   # the summary still feeds the meta description
+        page["lede"] = True
+        self.assertIn('class="lede"', catalog_site.render_page(page, [page]))
+
     def test_goal_percent_chip_and_card(self):
         import tempfile
         d = tempfile.mkdtemp()

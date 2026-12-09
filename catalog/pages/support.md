@@ -2,12 +2,15 @@
 title: Support Open MPC
 nav: Support
 order: 80
-summary: A free, independent catalog of plugins for Akai MPC standalone devices. What it offers, how plugins are checked, and how to help keep it running.
+summary: A free, independent catalog of plugins for Akai MPC standalone devices, and how to help keep it running.
+lede: false
 ---
 
-Open MPC is a free catalog of plugins for Akai MPC standalone devices, with an installer that puts them on your MPC in a few taps. As of December 2026 it lists **467 plugins from 95 authors**, downloaded about 1.19 million times. It is an independent community project, not affiliated with or endorsed by Akai Professional or inMusic.
+Open MPC is a free catalog of plugins for Akai MPC standalone devices. The catalog and installer give independent developers a platform to share their creations, and end users a seamless, safe, supported method to browse, install, and try.
 
-Every plugin is checked before it is listed:
+As of December 2026 the catalog lists **467 plugins from 95 authors**, downloaded about 1.19 million times. It is an independent community project, not affiliated with or endorsed by Akai Professional or inMusic.
+
+Every plugin is checked before it is listed, to confirm that:
 
 - It installs and removes cleanly, and the download is the file that was reviewed.
 - It is legal to share, with the original authors credited and nothing copied from anyone else.
@@ -33,11 +36,11 @@ Every plugin is checked before it is listed:
 
 ## What is planned
 
-- **Already here:** sign in to follow plugins, like them, report that they work, and get a personal update feed.
+- **Already here:** sign in to follow plugins, like them, report that they work.
 - A community forum and a news page.
 - Email notifications for plugins you follow.
 - Bookmarks and saved filters.
-- More sorting: trending, most verified, newest, and by your MPC model and software version.
+- More sorting features.
 - A short changelog on each plugin.
 - Starter packs for new users, built from the existing collections.
 - A dashboard for plugin authors with download figures and feedback.

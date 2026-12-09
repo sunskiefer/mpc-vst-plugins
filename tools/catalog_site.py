@@ -43,7 +43,8 @@ def load_pages(pages_dir):
         name = os.path.splitext(os.path.basename(f))[0]
         pages.append({"slug": name, "title": meta.get("title", name), "nav": meta.get("nav", meta.get("title", name)),
                       "order": int(meta.get("order", 50)), "summary": meta.get("summary", ""), "body": src,
-                      "hidden": str(meta.get("hidden", "")).lower() == "true"})   # hidden: no menu entry and no card; linked from the footer
+                      "hidden": str(meta.get("hidden", "")).lower() == "true",
+                      "lede": str(meta.get("lede", "")).lower() != "false"})   # lede: false drops the summary line under the title (the summary still feeds the menu card and meta description)   # hidden: no menu entry and no card; linked from the footer
     return sorted(pages, key=lambda p: (p["order"], p["slug"]))
 
 
@@ -179,9 +180,8 @@ def _money(d, v):
 def goal_card_html(d):
     """The Support page's card: what the site costs, a progress bar for this month, and the Ko-fi button."""
     e = html_escape
-    return ('<div class="supportcard"><div class="sc-text"><h2>The site</h2><p>I run Open MPC in my free time, mostly reviewing plugins and keeping the catalog and installer working. '
-            'Tips cover hosting and the AI tooling I use to review and maintain it, about <b>%s a month</b>. '
-            'Anything extra goes toward next year\'s costs, and I post a short update on where the money went each June and December. Thank you!</p></div>'
+    return ('<div class="supportcard"><div class="sc-text"><h2>The site</h2><p>I run Open MPC in my free time, reviewing catalog additions, developing and keeping the catalog and installer working, and keeping things up to date with Akai updates. '
+            'Tips cover hosting and the tooling used to review and maintain it, about <b>%s a month</b>. Thank you!</p></div>'
             '<div class="sc-goal"><span><b>%s</b> of %s running costs</span>'
             '<div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="%d"><i class="sc-fill" style="width:%d%%"></i></div>'
             '<small>%s &middot; %s still needed</small></div>'
@@ -207,7 +207,7 @@ def easy_pin():
 
 def render_page(page, pages):
     """A guide page as full HTML."""
-    body = '<h1>%s</h1>\n<p class="lede">%s</p>\n%s' % (html_escape(page["title"]), catalog_md.inline(page["summary"]), page["html"] if "html" in page else catalog_md.render(page["body"]))
+    body = '<h1>%s</h1>\n%s%s' % (html_escape(page["title"]), ('<p class="lede">%s</p>\n' % catalog_md.inline(page["summary"])) if page.get("lede", True) else "", page["html"] if "html" in page else catalog_md.render(page["body"]))
     goal = support_goal()
     body = body.replace("<p>{{support-goal}}</p>", goal_card_html(goal) if goal else "")   # the Support page's goal card (catalog/pages/support.json)
     tpl = read("page.template.html")
