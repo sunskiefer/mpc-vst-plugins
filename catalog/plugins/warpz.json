@@ -1,0 +1,22 @@
+{
+  "id": "warpz",
+  "name": "Warpz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Warpz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Tensor-style tape time warp: live tape stop, rewind and reverse, time stretch and pitch shift of what you play, with hold loops (record, overdub, next), random glitches and stutters, MPC tempo sync and a circuit-bent BENT page. Controls sit on the pedal's MIDI values.",
+  "style": "glitch-performance",
+  "tags": [
+    "tape-stop",
+    "reverse",
+    "time-stretch",
+    "pitch-shifter",
+    "looper",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Warpz/v0.1.2/docs/screenshots/warpz.png"
+}
