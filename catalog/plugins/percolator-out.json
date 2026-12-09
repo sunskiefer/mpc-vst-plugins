@@ -5,11 +5,7 @@
   "repo": "saustin2010/mpc-vst-percolator",
   "kind": "effect",
   "style": "utility",
-  "tags": [
-    "routing",
-    "multi-out",
-    "drum"
-  ],
+  "tags": ["routing", "multi-out", "drums"],
   "license": "MIT",
   "depends": ["percolator>=2.0.0"],
   "asset_pattern": "FX-Percolator-OUT-*-mpc-armv7.zip",

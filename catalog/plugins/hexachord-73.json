@@ -7,11 +7,7 @@
   "kind": "instrument",
   "license": "GPL-3.0-or-later",
   "style": "polysynth",
-  "tags": [
-    "chord",
-    "polyphonic",
-    "stereo"
-  ],
+  "tags": ["chords", "polyphonic", "stereo"],
   "summary": "Stereo chord synthesizer with four engines, eight chords, four voicings and a touchscreen chord diagram.",
   "screenshot": "https://raw.githubusercontent.com/Eurikon/mpc-vst-plugins/9eed16e63f97e5ad87621a21cead85b6a7fee35b/media/hexachord-73.png"
 }

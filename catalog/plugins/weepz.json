@@ -1,0 +1,19 @@
+{
+  "id": "weepz",
+  "name": "Weepz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Weepz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Multi-voice chorus that cries: 2, 4 or 6 voices with Rate, Depth, Sorrow (the voices sag flat), Wobble, Spread, Tone and Mix. A circuit-bent page adds bends and re-patches the signal path.",
+  "style": "modulation",
+  "tags": [
+    "chorus",
+    "multi-voice",
+    "dark",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Weepz/v0.3.0/docs/screenshots/weepz.png"
+}

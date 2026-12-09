@@ -2,7 +2,7 @@
   "id": "mpcstork-tempest",
   "name": "TEMPEST",
   "author": "MPC STORK",
-  "kind": "instrument",
+  "kind": "instrument", "tags": ["ambient", "texture", "sfx"],
   "source": "closed",
   "price": "$10",
   "shop_url": "https://mpcstork.com/plugins/tempest.html",

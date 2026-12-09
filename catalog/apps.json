@@ -137,6 +137,37 @@
         "device": "MPC One (Gen2) and Force, from Windows and macOS",
         "os": "MPC OS 3.10.1"
       }
+    },
+    {
+      "id": "live-remote",
+      "title": "Live Remote",
+      "summary": "Turns the MPC into a remote for Ableton Live on your Mac, over Wi-Fi: Song, Track, Clip, Session, Mixer, Browser and device pages on the MPC's screen, driven by the pads, Q-Links, wheel and keys; Arrangement automation shown on the clips; audio from Live on the MPC's outputs or Bluetooth headphones (Link Audio). While it runs it takes the stock MPC app's place (started from its launcher plugin, Home > Exit brings the MPC app back). The Mac app installs and checks everything, the MPC side over SSH, and offers to lock SSH to keys.",
+      "author": "TheGreatElemonade",
+      "screenshot": "https://raw.githubusercontent.com/MrMatch246/Live-Remote-MPC/v1.0.0/docs/images/automation.png",
+      "license": "GPL-2.0-or-later",
+      "repo": "MrMatch246/Live-Remote-MPC",
+      "release": "https://github.com/MrMatch246/Live-Remote-MPC/releases/tag/v1.0.0",
+      "version": "1.0.0",
+      "platforms": [
+        "macos"
+      ],
+      "needs": [
+        "MPC One+ (other models not supported yet)",
+        "Root SSH on the device: Developer Mode on MPC OS 3.10.1",
+        "Ableton Live 12.4 or later with Link Audio, macOS 14 or later",
+        "An SD card or USB drive in the MPC for the launcher plugin"
+      ],
+      "tested": {
+        "device": "MPC One+",
+        "os": "MPC OS 3.10.1 (Developer Mode)"
+      },
+      "assets": [
+        {
+          "platform": "macos",
+          "label": "macOS (dmg, Apple Silicon + Intel)",
+          "pattern": "Live-Remote-*.dmg"
+        }
+      ]
     }
   ]
 }

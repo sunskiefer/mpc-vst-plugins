@@ -1,0 +1,6 @@
+{ "id": "groover", "name": "Groover", "author": "Stampman3000", "repo": "stampman3000-jpg/groover",
+  "kind": "effect", "style": "utility", "tags": ["groove", "clips", "timing"], "license": "MIT",
+  "summary": "Bakes groove templates into MPC note clips — not a realtime groove effect. It rewrites note timing and velocity through the free Clip Bridge addin (required, 1.4.0+) on a rooted MPC; Undo restores them. 47 factory grooves, humaniser, Quantize/Base, and user imports. Verified on a Gen 1 MPC One (OS 3.10.1.12). Gen 2 packaged but untested.",
+  "screenshot": "https://raw.githubusercontent.com/stampman3000-jpg/groover/2e3daefd2b69a77e67c20e010b9db3fa278be4b0/screenshots/groover.png",
+  "asset_pattern": "Groover-*-mpc-armv7.zip",
+  "flags_reviewed": ["network", "runs programs"] }

@@ -1,0 +1,12 @@
+{
+  "id": "reddeth",
+  "name": "Red Deth Reverb",
+  "author": "Corpsesoniq",
+  "repo": "ericscorpse/corpsesoniq-red-deth-reverb",
+  "kind": "effect",
+  "style": "reverb",
+  "license": "MIT",
+  "summary": "A reverb whose decay time is a sixteen-step sequence rather than a knob position. Three bands read that sequence at different offsets, so SPREAD pulls them apart in time and the lows still bloom while the highs have already slammed shut. A second lane arms the distortion on chosen steps only. Tempo-synced, with a resonant filter ahead of the grit.",
+  "tags": ["sequencer", "rhythmic", "multiband", "distortion", "tempo-sync"],
+  "screenshot": "https://raw.githubusercontent.com/ericscorpse/corpsesoniq-red-deth-reverb/dbe6b1f7c6645a17bd3bf22b1b1459e0146b2f9a/docs/screenshot.png"
+}

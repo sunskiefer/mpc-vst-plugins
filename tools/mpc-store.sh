@@ -65,6 +65,22 @@ sample_card_synths() {
     done
     return 0
 }
+# drive_list: the drives a "VST2 Plugins" folder may be on, one per line, as in the packages' install.sh: the internal ones, then
+# every mounted /media/<drive> (Akai's own az01-/acvs- mounts excluded).
+drive_list() {
+    if [ -n "$MPC_TEST_DRIVES" ]; then printf '%s\n' $MPC_TEST_DRIVES; else printf '%s\n' /nvme /storage /media/az01-internal /sdcard; fi
+    MEDIA="${MPC_TEST_MEDIA:-/media}" awk '{ m = $2; gsub(/\\040/, " ", m); p = ENVIRON["MEDIA"] "/"
+        if (index(m, p) == 1) { r = substr(m, length(p) + 1); if (r != "" && r !~ /\// && r !~ /^(az01-|acvs-)/) print m } }' \
+        "${MPC_MOUNTS:-/proc/mounts}" 2>/dev/null || true
+    return 0
+}
+# first_vst2: the first drive's "VST2 Plugins" folder; nothing when there is none.
+first_vst2() {
+    drive_list | while IFS= read -r d; do
+        if [ -d "$d/VST2 Plugins" ]; then echo "$d/VST2 Plugins"; break; fi
+    done
+    return 0
+}
 # No -t: the folder this device loads plugins from, as the packages' install.sh picks it.
 if [ $TSET = 0 ] && [ "$DEVICE" = mpc-sample ]; then
     # The MPC Sample: its SD card's Synths folder (its root, /sdcard included, is read-only)
@@ -72,12 +88,16 @@ if [ $TSET = 0 ] && [ "$DEVICE" = mpc-sample ]; then
     [ -n "$SYNTHS" ] || [ "$CMD" = list ] || die "no SD card found: the MPC Sample keeps plugins on its card (/media/<card>/Synths). Insert it and run this again, or pass -t <folder>"
     [ -n "$SYNTHS" ] || SYNTHS=/sdcard/Synths
 elif [ $TSET = 0 ]; then
-    # MPC OS 3.10.1+ (read from /usr/bin/MPC) loads plugins from <drive>/VST2 Plugins: the first internal drive that has that folder
-    OSV=$( [ -n "$MPC_INSTALL_TEST" ] || grep -ao '3\.1[0-9]\.[0-9][0-9]*\(\.[0-9][0-9]*\)*' /usr/bin/MPC 2>/dev/null | sort -uV | tail -n 1)
+    # MPC OS 3.10.1+ (read from /usr/bin/MPC) loads plugins from <drive>/VST2 Plugins: the first drive that has that folder, the
+    # internal ones first, then every mounted /media/<drive> (Akai's own az01-/acvs- mounts excluded), as install.sh's drive_list.
+    # Before, only internal drives were tried: an MPC One+ whose VST2 Plugins folder is on its SSD (/media/MPCDATA) got
+    # /storage/Synths, which 3.10.1 does not list (device, 2026-12-07). Tests name the drives with MPC_TEST_DRIVES, MPC_TEST_MEDIA
+    # (with MPC_MOUNTS) and the OS with MPC_TEST_OSV.
+    OSV=${MPC_TEST_OSV:-$( [ -n "$MPC_INSTALL_TEST" ] || grep -ao '3\.1[0-9]\.[0-9][0-9]*\(\.[0-9][0-9]*\)*' /usr/bin/MPC 2>/dev/null | sort -uV | tail -n 1)}
     case "$OSV" in 3.1[1-9]*|3.10.[1-9]*)
-        for d in /nvme /storage /media/az01-internal /sdcard; do
-            [ -d "$d/VST2 Plugins" ] && { SYNTHS="$d/VST2 Plugins"; break; }
-        done ;;
+        V=$(first_vst2)
+        if [ -n "$V" ]; then SYNTHS="$V"
+        else echo "warning: MPC OS $OSV lists plugins only from <drive>/VST2 Plugins and no drive has that folder: make one, or pass -t \"<drive>/VST2 Plugins\"" >&2; fi ;;
     esac
     # Gen2 (the Live III, MPC OS 3.x aarch64): /sdcard isn't mounted, so the writable internal drive is /nvme/Synths.
     # Fall back to it when the /sdcard default is in effect and absent (harmless on Gen1/Force).

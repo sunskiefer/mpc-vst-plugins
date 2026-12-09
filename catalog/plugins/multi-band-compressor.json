@@ -1,0 +1,18 @@
+{
+  "id": "multi-band-compressor",
+  "name": "Multi-Band Compressor",
+  "author": "Cmackg",
+  "repo": "Cmackg/multi-band-compressor-mpc",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "multiband",
+    "mixing",
+    "analyzer"
+  ],
+  "license": "MIT",
+  "summary": "Five-band compressor with a touch screen: drag the crossovers on the graph, set each band's input, ratio and output. The graph shows each band's gain change live (red when compressing, green when raised) over a real-time analyzer. Flat Linkwitz-Riley crossovers, parallel MIX, zero latency.",
+  "screenshot": "https://raw.githubusercontent.com/Cmackg/multi-band-compressor-mpc/f809dd947ec9a8085abc4bb52422ac02733b8c9c/docs/multi-band-compressor.png",
+  "asset_pattern": "Multi-Band-Compressor-*-mpc-armv7.zip"
+}

@@ -2,7 +2,7 @@
   "id": "mpcstork-bird-in-the-clouds",
   "name": "BIRD IN THE CLOUDS",
   "author": "MPC STORK",
-  "kind": "effect",
+  "kind": "effect", "tags": ["granular", "looper", "freeze", "spectral", "time-stretch"],
   "source": "closed",
   "price": "$10",
   "shop_url": "https://mpcstork.com/plugins/bird-in-the-clouds.html",

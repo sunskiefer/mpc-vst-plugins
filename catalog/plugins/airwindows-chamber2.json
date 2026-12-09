@@ -6,11 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "reverb",
-  "tags": [
-    "airwindows",
-    "reverb",
-    "chamber"
-  ],
+  "tags": ["airwindows", "chamber"],
   "license": "MIT",
   "summary": "Chamber reverb with delay, regeneration and thickness controls.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/Chamber2.jpg",

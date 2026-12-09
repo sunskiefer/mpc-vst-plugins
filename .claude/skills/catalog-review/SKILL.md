@@ -54,3 +54,17 @@ disagree, the doc wins: tell the user so they can fix the skill.
 ## Several PRs at once
 Review each, then give one table: PR, tier, verdict, one-line reason. Note PRs that touch the same entry, and any whose
 order matters (an entry update that depends on another PR).
+
+## Batch mode (a day's queue)
+For "review the open PRs" start with the queue, not with one PR:
+1. List open PRs and drop the ones waiting on the author (a `waiting-on-author` label, a draft, or a reviewer's CHANGES_REQUESTED / last
+   comment after the author's last push). Read each reviewer comment before deciding: a later comment from a maintainer can be an open ask.
+2. Group by **author and repo** (one author with many PRs, two entries from one repo: `tested.json` needs an `id` per record) and by the
+   pre-check's findings. A PR labelled `precheck-clean` has none: it still needs items 4, 5 and 10 of the doc (names, the opened screenshot).
+3. Open the screenshots as **one contact sheet** (ImageMagick `montage` of the downloaded PNGs, nine per sheet) instead of one by one, and
+   read the sheet for manufacturer names, logos and Akai chrome.
+4. Take the pre-check's judgement rows as the hand-over list (licence off the open list, author is not the repo owner, ROM/EPROM import,
+   risky calls). Do not re-derive them.
+5. Give the one table, then **drafts**: use `tools/catalog_reply.py <keys>` for the recurring points rather than rewriting them.
+Never post `/merge-check` yourself: GitHub's filter rewrites bot commands in a Claude-authored comment, so the workflow skips it. Ask the
+maintainer to type `/merge-check all` (every PR labelled `precheck-clean`) or `/merge-check` on one PR.

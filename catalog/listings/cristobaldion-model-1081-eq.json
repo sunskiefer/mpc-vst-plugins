@@ -1,0 +1,14 @@
+{
+  "id": "cristobaldion-model-1081-eq",
+  "name": "Model 1081 EQ",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://www.cristobaldion.com/model-1081-eq-a-circuit-derived-console-eq-for-the-mpc-free/",
+  "homepage": "https://www.cristobaldion.com",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fc13f14918796fa1e4df6e94dbe0481cd9406323/cristobaldion-model-1081-eq.png",
+  "summary": "A four-band console EQ with high- and low-pass filters, computed from a circuit model of published reissue drawings of a classic British console module with inductor presence bands. Every band, filter and switch of the drawings is in the model, with a round VU meter on a console-style panel. It stops computing on silence.",
+  "style": "mixing",
+  "tags": ["eq", "console", "analog", "circuit-modeling"]
+}

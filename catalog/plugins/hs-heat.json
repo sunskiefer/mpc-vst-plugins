@@ -8,11 +8,7 @@
   "license": "MIT",
   "summary": "Modelled on the Elektron Analog Heat, not affiliated. Eight drive circuits into a multimode filter, with dirt, a 2-band EQ, an envelope follower and an LFO.",
   "style": "distortion",
-  "tags": [
-    "drive",
-    "filter",
-    "lfo"
-  ],
+  "tags": ["saturation", "filter", "lfo"],
   "asset_pattern": "HS-Heat-*-mpc-armv7.zip",
   "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/1c874a843cc7f730e26e915139aefff5716fcb44/docs/screenshots/hs-heat.png",
   "devices": [

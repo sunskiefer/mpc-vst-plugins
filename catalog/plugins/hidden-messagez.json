@@ -1,0 +1,13 @@
+{
+  "id": "hidden-messagez",
+  "name": "Hidden Messagez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/HiddenMessagez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Chaotic reverser: plays the last chunk of your audio backwards, over and over, with random chunk lengths, pitch jumps, skips and forward chunks. Size, Chaos, Feedback, Tone, Smear, Mix and tempo sync. A circuit-bent page adds bends and re-patches the signal path.",
+  "style": "glitch-performance",
+  "tags": ["reverse", "glitch", "chaos", "tempo-sync", "circuit-bent", "pedal-style"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/HiddenMessagez/v0.3.0/docs/screenshots/hidden-messagez.png"
+}

@@ -89,11 +89,11 @@ Warnings (need a human look): `install.sh`/`uninstall.sh`/`plugin_list.awk` diff
 ```json
 { "id": "my-synth", "name": "My Synth", "author": "Someone", "repo": "someone/my-synth-vst",
   "kind": "instrument", "license": "MIT", "summary": "One line.",
-  "style": "polysynth", "tags": ["poly"], "source_available": false,
+  "style": "polysynth", "tags": ["analog", "pads"], "source_available": false,
   "screenshot": "optional https URL", "youtube": "optional https://youtu.be/... link", "asset_pattern": "*-mpc-armv7.zip" }
 ```
 `tip` (optional) is an https tip-jar link (ko-fi.com, buymeacoffee.com, github.com/sponsors, patreon.com, liberapay.com, paypal.me, opencollective.com); `catalog.json` copies it and the popup shows a Tip button. `youtube` (optional) is a `youtube.com` or `youtu.be` https link (a video or playlist, at most 200 characters, no spaces); `catalog.json` copies it
-to the plugin item and the catalog page's popup shows a Video button next to Copy link. `style` (one of the fixed styles for the entry's kind in `catalog/styles.json`, refused otherwise; an instrument with `role: "midi"` takes the MIDI styles) and `tags` (free slugs) are optional and drive the site filters. `role` is optional, `"midi"` only, and only on an `instrument`: the plugin is a MIDI generator or sequencer that plays other tracks (or outboard gear) rather than making its own sound; the catalog page and the installer list it under their MIDI tab instead of Instruments. A synth with a built-in arpeggiator is not `midi`. `source_available: true` is required
+to the plugin item and the catalog page's popup shows a Video button next to Copy link. `style` (one of the fixed styles for the entry's kind in `catalog/styles.json`, refused otherwise; an instrument with `role: "midi"` takes the MIDI styles) and `tags` (2 to 8 from the vocabulary in `catalog/tags.json`, never the entry's own kind or style; since 2026-12-07) are required and drive the site filters. `role` is optional, `"midi"` only, and only on an `instrument`: the plugin is a MIDI generator or sequencer that plays other tracks (or outboard gear) rather than making its own sound; the catalog page and the installer list it under their MIDI tab instead of Instruments. A synth with a built-in arpeggiator is not `midi`. `source_available: true` is required
 when `license` is not on the open-source list; the site shows a "Restricted use" badge.
 No version fields: they are read from the releases (or, for `build-yourself`, the git tags). `id` must equal the manifest `id`, `repo` the manifest
 `source_repo`. Stable releases are GitHub releases that are not prereleases; prereleases form the beta channel.
@@ -136,6 +136,7 @@ fields below are additive and `distribution` defaults to `"release"`, so existin
 | `license` | an open SPDX id from the list in `tools/catalog_build.py`; `source_available` is rejected |
 | `requires_user_files` | required, non-empty: `{name, description}` each |
 | `build.command` | required; shown verbatim and must contain `build.script` |
+| `build.builds` | optional: the builds the script makes, `["armv7"]` (default), `["armv7", "aarch64"]` or `["aarch64"]`. `aarch64` sets `gen2` on every listed version (`gen2_only` when `armv7` is absent), so a Gen2 `tested.json` entry counts and the bar asks for the generation still missing; without it only Gen1 tests count |
 | `build.script` | required; a path inside the repo (no leading `/`, no `..`); a tag without it is not listed |
 | `build.docs_url` | required, `https://`; `{tag}` is replaced by the shown version's tag (`HEAD` if none) |
 | `build.needs` | optional list of strings (tools the build needs) |
@@ -323,7 +324,7 @@ fetched or resolved: a listing has no versions, zip or checksum. Unknown fields 
 | `shop_url` | required https link: the page where people buy or download it |
 | `support` | required for a paid listing: `{contact, response_days}`, an https link and 1 to 14 |
 | `demo_url`, `homepage`, `screenshot` | optional https links (`screenshot` pinned, as for a registry entry) |
-| `style`, `tags` | optional, as for a registry entry (lowercase slugs, at most 8 tags) |
+| `style`, `tags` | optional, lowercase slugs; tags at most 8, from `catalog/tags.json` as for a registry entry (no minimum) |
 | `devices` | optional: `["mpc-sample"]` if the developer says it works on the MPC Sample. A developer claim, shown as one ("Developer says it works on"); MPC / Force leaves out a listing whose only device is the Sample |
 
 ## Portable paths (for engines)

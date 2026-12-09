@@ -1,0 +1,14 @@
+{
+  "id": "modularmpc",
+  "name": "ModularMPC",
+  "author": "OpenMPC",
+  "repo": "open-mpc/modularmpc",
+  "kind": "instrument",
+  "style": "experimental",
+  "tags": ["modular", "analog", "circuit-modeling", "polyphonic", "vintage"],
+  "license": "AGPL-3.0-only",
+  "summary": "A modular synthesizer rack for the touchscreen: patch real cables between circuit-modelled and open-source modules (oscillators, filters, envelopes, mixers, LFOs, sequencers), with presets, Patch Mode, bypass and a CPU meter. More modules download from inside the plugin. Tested on the MPC Live III.",
+  "screenshot": "https://raw.githubusercontent.com/open-mpc/modularmpc/fca5a1c142c91ac85512f0fcd9fda29608a63d12/docs/site/shots/mix-2.png",
+  "homepage": "https://open-mpc.github.io/modularmpc/",
+  "min_os": "3.10.1"
+}

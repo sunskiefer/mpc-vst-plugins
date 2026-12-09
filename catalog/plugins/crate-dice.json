@@ -1,0 +1,21 @@
+{
+  "id": "crate-dice",
+  "name": "Crate Dice",
+  "author": "kim",
+  "repo": "Sunghyun23/kimswork",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "16-pad WAV-folder sampler and groove generator with locked Dice, pad/master FX and named XPJ, XPM, MIDI and full-FX WAV export. No samples bundled. UI/export checked on MPC XL OS3.10.1.12; requires OS3.10.1+.",
+  "style": "drum-machine",
+  "tags": [
+    "drums",
+    "sampler",
+    "sequencer",
+    "random",
+    "distortion"
+  ],
+  "min_os": "3.10.1",
+  "homepage": "https://kimswork.app/plugins/crate-dice/",
+  "screenshot": "https://raw.githubusercontent.com/Sunghyun23/kimswork/99a063aebe8a19f33b07b5c7ca947b949c901bdd/mpc-software/plugins/public/CrateDice/design/device-0.9.1/main.png",
+  "asset_pattern": "crate-dice-*-mpc-armv7.zip"
+}

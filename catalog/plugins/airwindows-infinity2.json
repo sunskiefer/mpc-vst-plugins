@@ -6,12 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "reverb",
-  "tags": [
-    "airwindows",
-    "reverb",
-    "ambient",
-    "freeze"
-  ],
+  "tags": ["airwindows", "ambient", "freeze"],
   "license": "MIT",
   "summary": "Infinite-sustain reverb with filtering, damping and allpass diffusion.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/Infinity2.jpg",

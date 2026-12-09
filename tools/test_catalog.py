@@ -866,7 +866,7 @@ class AddinTest(Base):
     def test_registry_build_and_tsv(self):
         import catalog_build, catalog_site
         entry = {"id": "test-addin", "name": "Test addin", "author": "A", "repo": "acme/mpc-addin-test", "kind": "addin",
-                 "license": "MIT", "summary": "s"}
+                 "license": "MIT", "summary": "s", "style": "control", "tags": ["remote", "network"]}
         self.assertEqual(catalog_build.check_entry(entry), [])
         self.assertTrue(catalog_build.check_entry(dict(entry, distribution="build-yourself")))
         rel = lambda tag, aid: {"tag_name": tag, "prerelease": False, "draft": False, "published_at": "2026-10-02T00:00:00Z",
@@ -914,7 +914,7 @@ class FakeGitHub:
 
 class BuildTest(Base):
     ENTRY = {"id": "test-synth", "name": "Test Synth", "author": "A", "repo": "acme/test-synth", "kind": "instrument",
-             "license": "MIT", "summary": "s"}
+             "license": "MIT", "summary": "s", "style": "polysynth", "tags": ["analog", "pads"]}
 
     def rel(self, tag, aid, pre=False, name="x-mpc-armv7.zip", at="2026-09-29T00:00:00Z"):
         return {"tag_name": tag, "prerelease": pre, "draft": False, "published_at": at, "body": "notes",
@@ -1623,7 +1623,7 @@ class BuildTest(Base):
 
     def test_registry_length_limits(self):
         e = dict(self.ENTRY)
-        self.assertEqual(catalog_build.check_entry(dict(e, summary="x" * 350, tags=["t%d" % i for i in range(8)]), "x/test-synth.json"), [])
+        self.assertEqual(catalog_build.check_entry(dict(e, summary="x" * 350, tags=sorted(catalog_build.TAG_VOCAB)[:8]), "x/test-synth.json"), [])
         self.assertTrue(any("summary" in m for m in catalog_build.check_entry(dict(e, summary="x" * 351), "x/test-synth.json")))
         self.assertTrue(any("tags" in m for m in catalog_build.check_entry(dict(e, tags=["t%d" % i for i in range(9)]), "x/test-synth.json")))
 
@@ -2078,6 +2078,24 @@ class StyleMapTest(unittest.TestCase):
         self.assertNotIn("utility", labels)   # different labels per kind: left to the slug ("Utility")
 
 
+class PrBotLimitTest(unittest.TestCase):
+    def test_first_time_author_over_limit_is_noted_oldest_kept(self):
+        import catalog_pr_bot as b
+        def pr(n, a="newbie", assoc="FIRST_TIME_CONTRIBUTOR", **kw):
+            d = {"number": n, "author": a, "assoc": assoc, "catalog": True, "noted": False}
+            d.update(kw)
+            return d
+        prs = [pr(n) for n in range(1, 8)]
+        self.assertEqual(b.OPEN_PR_LIMIT, 5)
+        self.assertEqual(b.over_limit(prs), [6, 7])
+        self.assertEqual(b.over_limit(prs[:5]), [])
+        self.assertEqual(b.over_limit([pr(n, assoc="CONTRIBUTOR") for n in range(1, 9)]), [])   # not first-time
+        self.assertEqual(b.over_limit([pr(n, catalog=False) for n in range(1, 9)]), [])
+        self.assertEqual(b.over_limit([pr(6, noted=True)] + [pr(n) for n in range(1, 6)] + [pr(7)]), [7])
+        self.assertEqual(b.over_limit([pr(n, a="A" if n % 2 else "a") for n in range(1, 11)]), [6, 7, 8, 9, 10])   # logins are case-insensitive
+        self.assertIn(b.LIMIT_MARK, b.limit_note("newbie"))
+
+
 class PrBotTest(unittest.TestCase):
     def setUp(self):
         import catalog_pr_bot
@@ -2345,7 +2363,7 @@ class SiteTest(unittest.TestCase):
     def test_registry_style_and_source_available(self):
         e = dict(BuildTest.ENTRY, license="MAME license")
         self.assertTrue(catalog_build.check_entry(e))
-        self.assertEqual(catalog_build.check_entry(dict(e, source_available=True, style="sampler-rompler", tags=["jv-880"])), [])
+        self.assertEqual(catalog_build.check_entry(dict(e, source_available=True, style="sampler-rompler", tags=["rompler", "vintage"])), [])
         self.assertTrue(any("catalog/styles.json" in x for x in catalog_build.check_entry(dict(BuildTest.ENTRY, style="rompler"))))   # not on the fixed list
         self.assertEqual(catalog_build.check_entry(dict(BuildTest.ENTRY, kind="effect", style="reverb")), [])
         self.assertTrue(catalog_build.check_entry(dict(BuildTest.ENTRY, kind="effect", style="polysynth")))   # an instrument style on an effect
@@ -2373,7 +2391,7 @@ class SiteTest(unittest.TestCase):
             self.assertTrue(catalog_build.check_entry(dict(BuildTest.ENTRY, youtube=bad)), repr(bad))
 
     def test_registry_role_midi_only_on_an_instrument(self):
-        ok = dict(BuildTest.ENTRY, kind="instrument", role="midi")
+        ok = dict(BuildTest.ENTRY, kind="instrument", role="midi", style="generative")
         self.assertEqual(catalog_build.check_entry(ok), [])
         self.assertTrue(catalog_build.check_entry(dict(ok, role="synth")))
         self.assertTrue(catalog_build.check_entry(dict(ok, kind="effect")))
@@ -2509,7 +2527,7 @@ class FakeTags:
 
 BY_ENTRY = {
     "id": "fw-synth", "name": "Firmware Synth", "author": "A", "repo": "acme/fw-synth", "kind": "instrument", "license": "AGPL-3.0-only",
-    "summary": "s", "distribution": "build-yourself",
+    "summary": "s", "style": "polysynth", "tags": ["emulation", "user-roms"], "distribution": "build-yourself",
     "requires_user_files": [{"name": "OS.syx", "description": "Your own OS file."}],
     "build": {"command": "release/build.sh <OS.syx> [-d <ip>]", "script": "release/build.sh", "docs_url": "https://github.com/acme/fw-synth/blob/{tag}/README.md", "needs": ["Docker"]},
     "components": [{"id": "fw-one", "name": "FW One", "kind": "instrument", "uid": "FwOn"}, {"id": "fw-fx", "name": "FW FX", "kind": "effect", "uid": "FwFx"}],
@@ -2541,9 +2559,36 @@ class BuildYourselfTest(Base):
             "bad component uid": self.entry(components=[{"id": "a", "name": "x", "kind": "instrument", "uid": "toolong"}]),
             "duplicate component": self.entry(components=[{"id": "a", "name": "x", "kind": "instrument"}, {"id": "a", "name": "y", "kind": "effect"}]),
             "unknown distribution": self.entry(distribution="download"),
+            "builds not a list": self.entry(build=dict(BY_ENTRY["build"], builds="aarch64")),
+            "builds empty": self.entry(build=dict(BY_ENTRY["build"], builds=[])),
+            "builds unknown arch": self.entry(build=dict(BY_ENTRY["build"], builds=["armv7", "x86"])),
+            "builds repeated": self.entry(build=dict(BY_ENTRY["build"], builds=["armv7", "armv7"])),
         }
         for why, e in bad.items():
             self.assertTrue(catalog_build.check_entry(e, "x/fw-synth.json"), why)
+
+    def test_builds_decide_whether_a_gen2_test_counts(self):
+        gh = FakeTags(tags={"acme/fw-synth": ["v1.0.0"]},
+                      files={("acme/fw-synth", "v1.0.0", "release/build.sh"), ("acme/fw-synth", "v1.0.0", "LICENSE")},
+                      tested={"acme/fw-synth": [{"version": "1.0.0", "device": "MPC Live III (Gen2)", "firmware": "3.10.1", "date": "2026-11-22"}]})
+        def run(**build):
+            e = self.entry(build=dict(BY_ENTRY["build"], **build))
+            self.assertEqual(catalog_build.check_entry(e, "x/fw-synth.json"), [])
+            cat, _ = catalog_build.build([e], gh, os.path.join(self.tmp, "c"), set())
+            return cat["plugins"][0]
+        p = run()   # no builds: Gen1 only, as before; the Gen2 test does not count
+        self.assertNotIn("gen2", p["versions"][0])
+        self.assertEqual((p["tier"], p["verified_on"]), ("listed", []))
+        self.assertIn("tested", p["bar_missing"])
+        p = run(builds=["armv7", "aarch64"])
+        self.assertTrue(p["versions"][0]["gen2"])
+        self.assertNotIn("gen2_only", p["versions"][0])
+        self.assertEqual((p["tier"], p["verified_on"]), ("verified", ["gen2"]))
+        self.assertNotIn("tested-gen2", p["bar_missing"])
+        self.assertIn("tested", p["bar_missing"])   # the bar still asks for the generation not yet tested
+        p = run(builds=["aarch64"])
+        self.assertTrue(p["versions"][0]["gen2"] and p["versions"][0]["gen2_only"])
+        self.assertEqual(p["verified_on"], ["gen2"])
 
     def test_release_entries_cannot_carry_build_fields(self):
         e = dict(BuildTest.ENTRY, requires_user_files=BY_ENTRY["requires_user_files"])
@@ -3627,6 +3672,40 @@ class StoreTest(Base):
         r = run("prune")
         self.assertNotIn("no SD card found", r.stderr)
 
+    def test_no_t_on_3_10_1_finds_vst2_plugins_on_a_mounted_drive(self):
+        """MPC OS 3.10.1, VST2 Plugins only on a /media drive (an MPC One+ SSD, 2026-12-07): before, mpc-store looked only on the
+        internal drives and fell back to a Synths folder, which 3.10.1's browser does not list. Akai's own mounts are never used."""
+        dev, media = os.path.join(self.tmp, "device"), os.path.join(self.tmp, "media")
+        internal = os.path.join(dev, "storage")
+        ssd, akai = os.path.join(media, "MY SSD"), os.path.join(media, "acvs-content")
+        for d in (os.path.join(internal, "Synths"), os.path.join(ssd, "VST2 Plugins"), os.path.join(akai, "VST2 Plugins")):
+            os.makedirs(d)
+        mounts = os.path.join(self.tmp, "mounts")
+        open(mounts, "w").write("/dev/root / ext4 rw 0 0\noverlay %s overlay rw 0 0\n/dev/sda2 %s exfat rw,noexec 0 0\n"
+                                % (akai, ssd.replace(" ", "\\040")))
+        env = dict(os.environ, MPC_INSTALL_TEST="1", MPC_SETTINGS=self.settings_path, MPC_TEST_LOG=self.log, MPC_STORE_TMP=self.tmp,
+                   MPC_LEGACY_ROOT=os.path.join(self.tmp, "nolegacy"), MPC_ADDINS=os.path.join(self.tmp, "addins"),
+                   MPC_TEST_OSV="3.10.1.12", MPC_TEST_DRIVES=internal, MPC_TEST_MEDIA=media, MPC_MOUNTS=mounts)
+        if os.environ.get("INSTALLER_TEST_PATH"):
+            env["PATH"] = os.environ["INSTALLER_TEST_PATH"]
+        run = lambda *a: subprocess.run(["sh", os.path.join(HERE, "mpc-store.sh"), "-y", "--url", "http://127.0.0.1:%d/catalog.tsv" % self.port, *a],
+                                        env=env, capture_output=True, text=True)
+        r = run("install", "test-synth")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.isfile(os.path.join(ssd, "VST2 Plugins", self.SKIN, "test_synth.so")))
+        self.assertTrue(os.path.isfile(os.path.join(ssd, "VST2 Plugins", ".mpc-store")))
+        self.assertFalse(os.path.exists(os.path.join(akai, "VST2 Plugins", self.SKIN)))
+        self.assertEqual(os.listdir(os.path.join(internal, "Synths")), [])
+        os.makedirs(os.path.join(internal, "VST2 Plugins"))                     # an internal VST2 Plugins folder comes first
+        r = run("install", "test-synth")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.isfile(os.path.join(internal, "VST2 Plugins", self.SKIN, "test_synth.so")))
+        self.assertNotIn("warning", r.stderr)
+        for d in (os.path.join(internal, "VST2 Plugins"), os.path.join(ssd, "VST2 Plugins")):
+            shutil.rmtree(d)
+        r = run("list")                                                         # no VST2 Plugins anywhere: say so
+        self.assertIn("no drive has that folder", r.stderr)
+
     def test_a_gen2_device_installs_the_aarch64_zip(self):
         self.with_gen2()
         r = self.store("install", "test-synth", env_extra={"MPC_STORE_ARCH": "aarch64"})
@@ -4160,6 +4239,117 @@ class MirrorTest(unittest.TestCase):
         self.assertTrue(os.path.isdir(os.path.join(self.out, ".git")), "a git checkout is left untouched")
 
 
+class AddedDateTest(unittest.TestCase):
+    """catalog/added.json completed from the published catalog (2026-12-07): the join date needs no maintainer step."""
+
+    def test_added_with_previous(self):
+        import catalog_build
+        prev = {"plugins": [{"id": "old", "added": "2026-10-01"}, {"id": "nodate", "added": ""}]}
+        es = [{"id": "old"}, {"id": "nodate"}, {"id": "new"}, {"id": "listed"}]
+        got = catalog_build.added_with_previous({"listed": "2026-09-01"}, prev, es, today="2026-12-07")
+        self.assertEqual(got, {"listed": "2026-09-01", "old": "2026-10-01", "new": "2026-12-07"})
+        self.assertEqual(catalog_build.added_with_previous({"a": "x"}, {}, es, today="t"), {"a": "x"})   # no previous: nothing invented
+
+
+class TagVocabularyTest(unittest.TestCase):
+    """catalog/tags.json (2026-12-07): one vocabulary for registry entries and listings; check_entry refuses anything else."""
+
+    def setUp(self):
+        import catalog_build
+        self.cb = catalog_build
+
+    def test_the_vocabulary_file_is_consistent(self):
+        doc = json.load(open(self.cb.TAGS_FILE))
+        seen = {}
+        for g in doc["groups"]:
+            self.assertTrue(g["label"] and re.fullmatch(r"[a-z-]+", g["id"]), g)
+            for t in g["tags"]:
+                self.assertRegex(t, self.cb.ID.pattern)
+                self.assertNotIn(t, seen, "%s is in groups %s and %s" % (t, seen.get(t), g["id"]))
+                seen[t] = g["id"]
+        for a, t in doc["aliases"].items():
+            self.assertNotIn(a, seen, "alias %s is also a tag" % a)
+            self.assertIn(t, seen, "alias %s points at %s, which is in no group" % (a, t))
+        for t in doc["retired"]:
+            self.assertNotIn(t, seen)
+
+    def test_tag_rules(self):
+        e = dict(BuildTest.ENTRY, kind="effect", style="reverb", tags=["ambient", "shimmer"])
+        self.assertEqual(self.cb.check_entry(e), [])
+        cases = {"lofi": "spelled 'lo-fi'", "gen2": "works out itself", "reverb": "repeats its style", "effect": "repeats its kind",
+                 "shimer": "use 'shimmer'", "zzqx": "add it to the group"}
+        for bad, why in cases.items():
+            p = self.cb.check_entry(dict(e, tags=["ambient", bad]))
+            self.assertTrue(any(why in x for x in p), (bad, p))
+        self.assertTrue(any("at least 2" in x for x in self.cb.check_entry(dict(e, tags=["ambient"]))))
+        self.assertTrue(any("missing tags" in x for x in self.cb.check_entry(dict(e, tags=[]))))
+        self.assertTrue(any("missing style" in x for x in self.cb.check_entry({k: v for k, v in e.items() if k != "style"})))
+        self.assertTrue(any("repeat" in x for x in self.cb.check_entry(dict(e, tags=["ambient", "ambient"]))))
+        midi = dict(BuildTest.ENTRY, role="midi", style="generative", tags=["midi", "euclidean"])
+        self.assertTrue(any("MIDI role" in x for x in self.cb.check_entry(midi)))
+
+    def test_listings_use_the_same_vocabulary(self):
+        import catalog_listings
+        ok = self.cb.tag_problems({"kind": "effect", "tags": ["vocal", "pitch-correction"]})
+        self.assertEqual(ok, [])
+        self.assertTrue(self.cb.tag_problems({"kind": "effect", "tags": ["synths"]}))
+        self.assertIs(catalog_listings.catalog_build, self.cb)
+
+    def test_tag_map_and_suggest(self):
+        import tag_map
+        vocab = tag_map.load_vocab()
+        e = {"kind": "effect", "style": "delay", "tags": ["lofi", "delay", "gen2", "tape", "echo"],
+             "name": "Tape Thing", "summary": "A tape delay with wow and flutter, a spring reverb and a looper."}
+        self.assertEqual(tag_map.map_tags(e, vocab), ["lo-fi", "tape"])
+        sug = tag_map.suggest(e, vocab, counts={"spring": 5, "looper": 9, "reverb": 50, "flutter": 3})
+        self.assertEqual(sug[:2], ["reverb", "looper"])
+        self.assertNotIn("tape", sug)
+        self.assertNotIn("delay", sug)   # its own style
+
+    def test_precheck_shows_tag_groups_and_suggestions(self):
+        import catalog_precheck
+        e = {"id": "x", "kind": "effect", "style": "delay", "tags": ["tape", "lo-fi"], "name": "X",
+             "summary": "A tape delay with a spring reverb."}
+        rows = catalog_precheck.tag_rows(e)
+        self.assertTrue(all(level == catalog_precheck.NOTE for level, _ in rows), rows)
+        self.assertIn("`lo-fi` (Character)", rows[0][1])
+        self.assertTrue(any("`reverb`" in t for _, t in rows[1:]), rows)
+
+    def test_precheck_comment_fits_github(self):
+        import catalog_precheck
+        short = "a\nb\n"
+        self.assertEqual(catalog_precheck.fit_comment(short), short)
+        big = "".join("- row %d\n" % i for i in range(20000))
+        cut = catalog_precheck.fit_comment(big)
+        self.assertLessEqual(len(cut), catalog_precheck.MAX_COMMENT)
+        self.assertIn("job summary", cut)
+        self.assertTrue(cut.startswith("- row 0\n"))
+
+    def test_precheck_describes_a_vocabulary_change(self):
+        import catalog_precheck
+        old = json.dumps({"groups": [{"id": "sound", "label": "Character", "tags": ["lo-fi"]}], "aliases": {}})
+        new = json.dumps({"groups": [{"id": "sound", "label": "Character", "tags": ["lo-fi", "dusty"]}], "aliases": {"lofi": "lo-fi"}})
+        t = catalog_precheck.vocab_change(old, new)
+        self.assertIn("adds `dusty` (Character)", t)
+        self.assertIn("`lofi` -> `lo-fi`", t)
+        self.assertIn("not valid JSON", catalog_precheck.vocab_change(old, "{"))
+
+    def test_the_page_gets_the_groups_and_aliases(self):
+        import catalog_site
+        doc = json.loads(catalog_site.tag_groups())
+        self.assertEqual(doc["aliases"]["lofi"], "lo-fi")
+        self.assertIn("Inspired by", [g["label"] for g in doc["groups"]])
+        html = catalog_site.render({"schema": 1, "generated": "g", "plugins": []})
+        self.assertNotIn("/*TAG_GROUPS*/", html)
+
+    def test_registry_is_on_the_vocabulary(self):
+        import tag_map
+        vocab = tag_map.load_vocab()
+        for f in tag_map.files():
+            e = json.load(open(f))
+            self.assertEqual(tag_map.map_tags(e, vocab), e.get("tags", []), "%s: run tools/tag_map.py --apply" % f)
+
+
 class PrecheckTest(Base):
     """tools/catalog_precheck.py: the mechanical part of a catalog PR review, offline (a fake GitHub, no network)."""
     def setUp(self):
@@ -4169,7 +4359,7 @@ class PrecheckTest(Base):
 
     def entry(self, **kw):
         e = {"id": "test-synth", "name": "Test Synth", "author": "Acme", "repo": "acme/test-synth", "kind": "instrument",
-             "license": "MIT", "summary": "A test synth.", "style": "polysynth", "tags": ["test"]}
+             "license": "MIT", "summary": "A test synth.", "style": "polysynth", "tags": ["analog", "pads"]}
         e.update(kw)
         return e
 
@@ -4227,6 +4417,91 @@ class PrecheckTest(Base):
         html = lambda url: (200, "text/html", 10, None)
         self.assertIn(self.pc.FAIL, self.levels(s(self.entry(screenshot=raw % ("a" * 40)), None, html, own)))
 
+    @staticmethod
+    def make_png(w=64, h=32, rgb=(30, 30, 30)):
+        import struct
+        import zlib
+        raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+        chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+        return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+    def test_brand_hits(self):
+        b = self.pc.brand_hits
+        self.assertEqual(b("ROLAND JUNO-106 chorus\nKorg"), ["Juno", "Korg", "Roland"])
+        self.assertEqual(b("Boss, Moog and Akai Pro"), ["Akai", "Boss", "Moog"])
+        self.assertEqual(b("Native Instruments"), ["Native Instruments"])
+        self.assertEqual(b("Cutoff Resonance Envelope bossa korgy"), [])   # whole words only
+        self.assertEqual(b(""), [])
+        self.assertEqual(b(None), [])
+
+    def test_ocr_rows(self):
+        png = self.make_png()
+        lv = lambda data, ocr: self.levels(self.pc.ocr_rows(data, ocr))
+        self.assertEqual(lv(png, lambda d: "Roland TR-808 Cutoff"), [self.pc.CHECK])
+        text = self.pc.ocr_rows(png, lambda d: "Roland TR-808")[0][1]
+        self.assertIn("`Roland`", text); self.assertIn("`TR-808`", text)
+        self.assertEqual(lv(png, lambda d: "Cutoff Res Drive"), [self.pc.PASS])
+        self.assertEqual(lv(png, lambda d: None), [self.pc.NOTE])        # no tesseract: skipped, never an error
+        self.assertEqual(lv(None, lambda d: "Roland"), [self.pc.NOTE])   # image not downloadable
+        def boom(d): raise RuntimeError("x")
+        self.assertEqual(lv(png, boom), [self.pc.NOTE])
+
+    def test_tesseract_missing_is_skipped(self):
+        old = os.environ.get("PATH")
+        os.environ["PATH"] = ""
+        try:
+            self.assertIsNone(self.pc.tesseract_ocr(self.make_png()))
+        finally:
+            os.environ["PATH"] = old
+
+    def test_thumbnail_markup_is_safe(self):
+        t = self.pc.thumbnail_md
+        ok = "https://raw.githubusercontent.com/acme/test-synth/%s/docs/a.png" % ("a" * 40)
+        self.assertIn('<img src="%s" width="320"' % ok, t(ok))
+        for bad in ("https://example.com/a.png", ok + '"onerror="x', ok + ")![x](y", ok + " x", ok + "<script>", "", None):
+            self.assertEqual(t(bad), "")
+
+    def test_entry_gets_thumbnail_and_ocr_row(self):
+        url = "https://raw.githubusercontent.com/acme/test-synth/%s/docs/a.png" % ("a" * 40)
+        png = self.make_png()
+        z = os.path.join(self.tmp if hasattr(self, "tmp") else tempfile.mkdtemp(), "x.zip")
+        with zipfile.ZipFile(z, "w") as zf:
+            zf.writestr("a/LICENSE", "MIT License\n\nPermission is hereby granted, free of charge")
+        gh = self.fake_gh(z)
+        run = lambda ocr, fetch=lambda u: png: self.pc.precheck_entry(
+            self.entry(screenshot=url), None, gh, tempfile.mkdtemp(), self.probe_ok, "HEAD", release_checks=False, fetch=fetch, ocr=ocr)
+        r = run(lambda d: "KORG Volca")
+        self.assertIn("<img", r["thumb"])
+        self.assertTrue(any(l == self.pc.CHECK and "`Korg`" in t for l, t in r["rows"]))
+        self.assertIn(r["thumb"], self.pc.render([r], "", []))
+        r = run(lambda d: "Cutoff")
+        self.assertTrue(any(l == self.pc.PASS and "OCR" in t for l, t in r["rows"]))
+        r = run(lambda d: None)
+        self.assertTrue(any(l == self.pc.NOTE and "OCR skipped" in t for l, t in r["rows"]))
+        r = self.pc.precheck_entry(self.entry(screenshot=url), None, gh, tempfile.mkdtemp(), self.probe_ok, "HEAD", release_checks=False)
+        self.assertFalse(any("OCR" in t for _, t in r["rows"]))   # no fetch/ocr injected: no OCR row
+        bad = lambda u: (404, "", 0, None)
+        r = self.pc.precheck_entry(self.entry(screenshot=url), None, gh, tempfile.mkdtemp(), bad, "HEAD", release_checks=False,
+                                   fetch=lambda u: png, ocr=lambda d: "Roland")
+        self.assertEqual(r["thumb"], "")   # a screenshot that does not load gets no thumbnail and no OCR
+
+    @unittest.skipUnless(shutil.which("tesseract"), "tesseract not installed")
+    def test_real_tesseract_reads_a_brand(self):
+        try:
+            from PIL import Image, ImageDraw, ImageFont
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        import io
+        im = Image.new("RGB", (600, 160), "white")
+        try:
+            font = ImageFont.load_default(size=72)
+        except TypeError:
+            self.skipTest("Pillow too old for a sized font")
+        ImageDraw.Draw(im).text((20, 30), "ROLAND", fill="black", font=font)
+        buf = io.BytesIO(); im.save(buf, "PNG")
+        self.assertIn("Roland", self.pc.brand_hits(self.pc.tesseract_ocr(buf.getvalue())))
+
     def test_removing_a_trust_field_fails_loudly(self):
         (lvl, text), = self.pc.removed_trust_rows({"id": "x", "flags_reviewed": ["network"]}, {"id": "x"})
         self.assertEqual(lvl, self.pc.FAIL); self.assertIn("removes `flags_reviewed`", text)
@@ -4242,6 +4517,15 @@ class PrecheckTest(Base):
         self.assertIn("(loads code at runtime) in x.so", text)
         (lvl, _), = self.pc.flag_rows({"flags_reviewed": ["network", "loads code at runtime"]}, "Z.zip", f)
         self.assertEqual(lvl, self.pc.PASS)
+
+    def test_flag_row_categories_match_catalog_check_and_json_parses(self):
+        import catalog_check
+        f = {"x.so": {c: ["x"] for c in catalog_check.RISKY_CALLS}}
+        (_, text), = self.pc.flag_rows({}, "Z.zip", f)
+        line = text.split("`")[-2]
+        self.assertEqual(sorted(json.loads("{%s}" % line)["flags_reviewed"]), sorted(catalog_check.RISKY_CALLS))
+        self.assertEqual(sorted(catalog_check.RISKY_CALLS),
+                         ["changes the system", "loads code at runtime", "network", "runs programs"])
 
     def test_licence_families_and_rows(self):
         f = self.pc.license_families
@@ -4287,6 +4571,35 @@ class PrecheckTest(Base):
         self.assertIn(sha, text)
         self.assertIn("matches the PR text", text)
         self.assertIn("record (MPC Live II 1.2.0)", text)
+
+    def test_judgement_rows(self):
+        txt = lambda e: "\n".join(t for _, t in self.pc.judgement_rows(e))
+        self.assertEqual(self.pc.judgement_rows(self.entry(author="Acme")), [])
+        self.assertEqual(self.pc.judgement_rows(self.entry(author="Stampman3000", repo="stampman3000-jpg/x")), [])
+        self.assertIn("repo owner is `acme`", txt(self.entry(author="Stephane Schmitz")))
+        self.assertIn("not `source_available`", txt(self.entry(license="PolyForm-Noncommercial-1.0.0")))
+        self.assertIn("Restricted use", txt(self.entry(license="PolyForm-Noncommercial-1.0.0", source_available=True)))
+        self.assertIn("EPROM", txt(self.entry(summary="Needs your own EPROM images (none included).")))
+        self.assertIn("user-roms", txt(self.entry(tags=["synth", "user-roms"])))
+
+    def test_readme_sample_note_and_fallback_never_raise_offline(self):
+        orig = self.pc.urllib.request.urlopen
+        self.pc.urllib.request.urlopen = lambda *a, **k: (_ for _ in ()).throw(OSError("offline"))
+        try:
+            self.assertIn("not readable", self.pc.readme_sample_note("acme/x"))
+        finally:
+            self.pc.urllib.request.urlopen = orig
+        self.assertTrue(self.pc.ORIGINAL_SAMPLES.search("The built-in samples are synthesised by a script"))
+        self.assertFalse(self.pc.ORIGINAL_SAMPLES.search("Plays your WAV files"))
+
+    def test_catalog_reply_renders_known_keys_and_rejects_unknown(self):
+        import catalog_reply
+        text = catalog_reply.render(["rebuild", "samples"])
+        self.assertIn("1. **Rebuild the release.**", text)
+        self.assertIn("2. **Bundled audio.**", text)
+        self.assertTrue(text.rstrip().endswith("_Generated by [Claude Code](https://claude.ai/code)_"))
+        self.assertEqual(catalog_reply.main(["no-such-key"]), 2)
+        self.assertEqual(catalog_reply.main(["--list"]), 0)
 
     def test_precheck_entry_catches_a_testing_claim_without_a_record_and_a_bad_zip(self):
         z = self.build()

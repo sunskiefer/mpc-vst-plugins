@@ -1,0 +1,13 @@
+{
+  "id": "riftz",
+  "name": "Riftz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Riftz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Time-hole effect: a 2 second capture read back by eight grains. Size, Halo spray, Destroy (forward, slowed, reversed, frozen stutter), Nutrients regeneration, a two-axis tube saturator and a Freeze button. A circuit-bent page adds bends and re-patches the signal path.",
+  "style": "granular",
+  "tags": ["freeze", "reverse", "feedback", "pedal-style"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Riftz/v0.3.0/docs/screenshots/riftz.png"
+}

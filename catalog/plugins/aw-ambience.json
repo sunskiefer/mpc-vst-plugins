@@ -6,11 +6,7 @@
   "collection": "airwindows-collection",
   "kind": "effect",
   "style": "delay",
-  "tags": [
-    "airwindows",
-    "delay",
-    "collection"
-  ],
+  "tags": ["airwindows", "chorus", "ambient"],
   "license": "MIT",
   "summary": "The Airwindows Ambience collection: all 26 ambience, delay, chorus and echo effects in one plugin, each with its own panel, Q-Link badges and built-in manual.",
   "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-airwindows/6196324ee776860ce4d3cc46dbd90e331f3ba53d/docs/img/ambience.png",

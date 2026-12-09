@@ -95,7 +95,7 @@ Open a pull request to [mpc-vst-plugins](https://github.com/open-mpc/mpc-vst-plu
 { "id": "your-plugin", "name": "Your Plugin", "author": "Your name",
   "repo": "you/your-plugin-repo", "kind": "instrument", "license": "MIT",
   "summary": "One line that says what it sounds like or does.",
-  "style": "sampler", "tags": ["rompler"] }
+  "style": "sampler-rompler", "tags": ["rompler", "vintage", "pads"] }
 ```
 
 | Field | Notes |
@@ -104,7 +104,8 @@ Open a pull request to [mpc-vst-plugins](https://github.com/open-mpc/mpc-vst-plu
 | `kind` | `instrument` or `effect` |
 | `license` | An SPDX id such as `MIT` or `GPL-3.0-only` |
 | `source_available` | `true` if the license is not on the open-source list but the source is public. Shows the *Restricted use* badge. |
-| `style`, `tags` | Optional lowercase words for the Style filter and search: `synth`, `sampler`, `drum-machine`, `reverb`, `delay`, `utility` |
+| `style` | One of the fixed styles for your kind in [`catalog/styles.json`](https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/styles.json), such as `polysynth`, `sampler-rompler`, `drum-machine`, `reverb` or `delay`. Required. |
+| `tags` | 2 to 8 tags from [`catalog/tags.json`](https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/tags.json): what it is (`granular`, `tape-echo`), what it sounds like (`pads`, `drums`), its character (`lo-fi`, `ambient`), what inspired it (`tr-808`), what it is built on (`airwindows`). Don't repeat the kind or style. CI refuses a tag not in the file and names the spelling to use; if none fits, add yours to the right group in the same PR. Required. |
 | `screenshot` | Optional. An `https://` link to an image, shown at the top of your card; see [Screenshots](#screenshots). |
 | `homepage` | Optional link |
 | `asset_pattern` | Optional. Which release file to use. The default is `*-mpc-armv7.zip`. |
@@ -142,8 +143,8 @@ Do this, in order, and stop to ask me before you push or open a pull request:
 4. Fork open-mpc/mpc-vst-plugins and create a branch. Add ONE file,
    catalog/plugins/<id>.json, with: id, name, author (the name I want shown
    publicly: ask me), repo, kind (instrument or effect), license, a one-line
-   summary, style (one value from catalog/styles.json for my kind) and a few
-   lowercase tags. No versions or checksums: the catalog reads those from my
+   summary, style (one value from catalog/styles.json for my kind) and 2 to 8
+   tags from catalog/tags.json that describe it (not its kind or style). No versions or checksums: the catalog reads those from my
    releases.
 5. The summary describes what the plugin sounds like or does, in plain ASCII,
    with no credit lines. It says up front if the plugin restarts MPC, needs

@@ -1,5 +1,5 @@
 { "id": "zynth2", "name": "ZYNTH2", "author": "L'Cronx", "repo": "sunskiefer/ZYNTH2",
-  "kind": "instrument", "style": "groovebox", "tags": ["synth", "groovebox", "chiptune", "fm", "sequencer", "tracker", "experimental", "lxr"],
+  "kind": "instrument", "style": "groovebox", "tags": ["chiptune", "fm", "sequencer", "tracker", "experimental", "lxr"],
   "license": "LicenseRef-LXR02-Open", "source_available": true, "asset_pattern": "*-mpc-armv7.zip",
   "tip": "https://ko-fi.com/lcronx",
   "screenshot": "https://raw.githubusercontent.com/sunskiefer/ZYNTH2/v0.2.0/docs/img/panel.png",

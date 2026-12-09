@@ -10,11 +10,5 @@
   "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fd80ab964cff5bfa08482fc9f6a44bc50dfcbad6/cristobaldion-mpl-1.png",
   "summary": "A clean look-ahead brickwall limiter that gets loud without the sound of a limiter working: always 2x oversampled, smooth gain changes, dual-stage release, bass hold and a true-peak stage. An early-digital display with bar meters and a LOUDNESS MATCH mode lets you hear what the limiting does at the same loudness.",
   "style": "mixing",
-  "tags": [
-    "limiter",
-    "mastering",
-    "loudness",
-    "true-peak",
-    "master-bus"
-  ]
+  "tags": ["limiter", "mastering", "loudness", "true-peak"]
 }

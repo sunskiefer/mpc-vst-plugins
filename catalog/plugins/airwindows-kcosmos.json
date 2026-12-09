@@ -6,12 +6,7 @@
   "collection": "mpc-airwindows",
   "kind": "effect",
   "style": "reverb",
-  "tags": [
-    "airwindows",
-    "reverb",
-    "ambient",
-    "cosmic"
-  ],
+  "tags": ["airwindows", "ambient", "cosmic"],
   "license": "MIT",
   "summary": "Vast cosmic reverb with predelay and early reflections.",
   "screenshot": "https://raw.githubusercontent.com/mmiroshnikov/mpc-airwindows/main/docs/screenshots/kCosmos.jpg",

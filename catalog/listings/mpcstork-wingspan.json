@@ -2,7 +2,7 @@
   "id": "mpcstork-wingspan",
   "name": "WINGSPAN",
   "author": "MPC STORK",
-  "kind": "effect",
+  "kind": "effect", "tags": ["reverb", "delay", "ambient"],
   "source": "closed",
   "price": "$10",
   "shop_url": "https://mpcstork.com/plugins/wingspan.html",

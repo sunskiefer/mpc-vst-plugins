@@ -5,15 +5,7 @@
  "repo": "sunskiefer/XXL-Strips",
  "kind": "effect",
  "style": "mixing",
- "tags": [
-  "console",
-  "channel-strip",
-  "eq",
-  "compressor",
-  "gate",
-  "emulation",
-  "mixing"
- ],
+ "tags": ["console", "channel-strip", "eq", "compressor", "gate", "emulation"],
  "license": "GPL-3.0-or-later",
  "asset_pattern": "XXL-STRIP-[0-9]*-mpc-armv7.zip",
  "screenshot": "https://raw.githubusercontent.com/sunskiefer/XXL-Strips/xxl-v0.1/XXL-STRIP/docs/img/page_0.png",
