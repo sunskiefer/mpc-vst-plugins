@@ -1,0 +1,22 @@
+{
+  "id": "tallyz",
+  "name": "Tallyz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Tallyz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Count to 5-style live sampler and looper: it keeps the recent past and plays it back at other speeds, backwards, in random slices or with three heads, quantized to musical intervals, with feedback, a jump trigger, MPC tempo sync and a circuit-bent BENT page.",
+  "style": "glitch-performance",
+  "tags": [
+    "sampler",
+    "looper",
+    "delay",
+    "reverse",
+    "pitch-shifter",
+    "slicer",
+    "tempo-sync",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Tallyz/v0.1.2/docs/screenshots/tallyz.png"
+}
