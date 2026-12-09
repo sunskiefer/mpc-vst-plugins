@@ -2491,7 +2491,7 @@ class PagesTest(unittest.TestCase):
     def test_repo_pages_render_with_nav(self):
         pages = catalog_site.load_pages(os.path.join(HERE, "..", "catalog", "pages"))
         self.assertGreaterEqual(len(pages), 3)
-        self.assertEqual([p["slug"] for p in pages], ["install", "faq", "build", "workflow", "privacy"])
+        self.assertEqual([p["slug"] for p in pages], ["install", "faq", "build", "workflow", "support", "privacy"])
         for p in pages:
             html = catalog_site.render_page(p, pages)
             if not p.get("hidden"): self.assertIn('aria-current="page"', html)   # a hidden page (Privacy) has no menu entry, only a footer link
@@ -2501,6 +2501,32 @@ class PagesTest(unittest.TestCase):
         for p in pages:
             self.assertIn('href="%s.html"' % p["slug"], idx)
         self.assertNotIn("/*NAV*/", idx)
+
+class SupportGoalTest(unittest.TestCase):
+    def test_lede_false_drops_the_summary_line_only(self):
+        page = {"slug": "x", "title": "T", "nav": "T", "summary": "Card text", "body": "Hello", "hidden": False, "lede": False}
+        html = catalog_site.render_page(page, [page])
+        self.assertNotIn('class="lede"', html)
+        self.assertIn("Card text", html)   # the summary still feeds the meta description
+        page["lede"] = True
+        self.assertIn('class="lede"', catalog_site.render_page(page, [page]))
+
+    def test_goal_percent_chip_and_card(self):
+        import tempfile
+        d = tempfile.mkdtemp()
+        f = os.path.join(d, "support.json")
+        json.dump({"month": "May 2027", "currency": "AU$", "goal": 40, "raised": 10, "url": "https://ko-fi.com/x"}, open(f, "w"))
+        g = catalog_site.support_goal(f)
+        self.assertEqual((g["pct"], g["left"]), (25, 30))
+        card = catalog_site.goal_card_html(g)
+        self.assertIn("AU$10</b> of AU$40", card)
+        self.assertIn("AU$30 still needed", card)
+        self.assertIn('href="https://ko-fi.com/x"', card)
+        json.dump({"month": "m", "currency": "AU$", "goal": 40, "raised": 90, "url": "https://ko-fi.com/x"}, open(f, "w"))
+        g = catalog_site.support_goal(f)
+        self.assertEqual((g["pct"], g["left"]), (225, 0))
+        self.assertIn('style="width:100%"', catalog_site.goal_card_html(g))   # over the goal: the bar stops at full
+        self.assertIsNone(catalog_site.support_goal(os.path.join(d, "none.json")))
 
 class FakeTags:
     """GitHub stand-in for build-yourself entries: tags, files per tag, releases, dates."""

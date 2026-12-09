@@ -43,7 +43,8 @@ def load_pages(pages_dir):
         name = os.path.splitext(os.path.basename(f))[0]
         pages.append({"slug": name, "title": meta.get("title", name), "nav": meta.get("nav", meta.get("title", name)),
                       "order": int(meta.get("order", 50)), "summary": meta.get("summary", ""), "body": src,
-                      "hidden": str(meta.get("hidden", "")).lower() == "true"})   # hidden: no menu entry and no card; linked from the footer
+                      "hidden": str(meta.get("hidden", "")).lower() == "true",
+                      "lede": str(meta.get("lede", "")).lower() != "false"})   # lede: false drops the summary line under the title (the summary still feeds the menu card and meta description)   # hidden: no menu entry and no card; linked from the footer
     return sorted(pages, key=lambda p: (p["order"], p["slug"]))
 
 
@@ -159,9 +160,41 @@ def alt_os_cards(doc):
     return "".join(cards)
 
 
+def support_goal(path=os.path.join(os.path.dirname(HERE), "catalog", "pages", "support.json")):
+    """The monthly funding goal from catalog/pages/support.json (hand-edited), with the percentage and what is still needed; None without the file."""
+    if not os.path.isfile(path):
+        return None
+    d = json.load(open(path, encoding="utf-8"))
+    goal, raised = float(d["goal"]), max(0.0, float(d["raised"]))
+    if goal <= 0 or not str(d.get("url", "")).startswith("https://"):
+        raise SystemExit("catalog/pages/support.json needs a goal above 0 and an https url")
+    d["pct"] = int(round(100 * raised / goal))
+    d["left"] = max(0.0, goal - raised)
+    return d
+
+
+def _money(d, v):
+    return "%s%s" % (d["currency"], ("%d" % v) if float(v).is_integer() else ("%.2f" % v))
+
+
+def goal_card_html(d):
+    """The Support page's card: what the site costs, a progress bar for this month, and the Ko-fi button."""
+    e = html_escape
+    return ('<div class="supportcard"><div class="sc-text"><h2>The site</h2><p>I run Open MPC in my free time, reviewing catalog additions, developing and keeping the catalog and installer working, and keeping things up to date with Akai updates. '
+            'Tips cover hosting and the tooling used to review and maintain it, about <b>%s a month</b>. Thank you!</p></div>'
+            '<div class="sc-goal"><span><b>%s</b> of %s running costs</span>'
+            '<div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="%d"><i class="sc-fill" style="width:%d%%"></i></div>'
+            '<small>%s &middot; %s still needed</small></div>'
+            '<a class="btn-l primary" href="%s" rel="noopener">Support on Ko-fi &#8599;</a></div>'
+            % (e(_money(d, d["goal"])), e(_money(d, d["raised"])), e(_money(d, d["goal"])), min(d["pct"], 100), min(d["pct"], 100),
+               e(d["month"]), e(_money(d, d["left"])), e(d["url"], quote=True)))
+
+
 def nav_html(pages, current):
     items = [("index.html", "Catalog", "index")] + [(p["slug"] + ".html", p["nav"], p["slug"]) for p in pages if not p.get("hidden")]
-    return "".join('<li><a href="%s"%s>%s</a></li>' % (h, ' aria-current="page"' if k == current else "", html_escape(t)) for h, t, k in items)
+    goal = support_goal()
+    chip = lambda k: ' <span class="goalchip" title="%s of this month\'s running costs">%d%%</span>' % (html_escape(goal["month"]), goal["pct"]) if goal and k == "support" else ""
+    return "".join('<li><a href="%s"%s>%s%s</a></li>' % (h, ' aria-current="page"' if k == current else "", html_escape(t), chip(k)) for h, t, k in items)
 
 
 def easy_pin():
@@ -174,7 +207,9 @@ def easy_pin():
 
 def render_page(page, pages):
     """A guide page as full HTML."""
-    body = '<h1>%s</h1>\n<p class="lede">%s</p>\n%s' % (html_escape(page["title"]), catalog_md.inline(page["summary"]), page["html"] if "html" in page else catalog_md.render(page["body"]))
+    body = '<h1>%s</h1>\n%s%s' % (html_escape(page["title"]), ('<p class="lede">%s</p>\n' % catalog_md.inline(page["summary"])) if page.get("lede", True) else "", page["html"] if "html" in page else catalog_md.render(page["body"]))
+    goal = support_goal()
+    body = body.replace("<p>{{support-goal}}</p>", goal_card_html(goal) if goal else "")   # the Support page's goal card (catalog/pages/support.json)
     tpl = read("page.template.html")
     for k, v in (("/*NAV*/", nav_html(pages, page["slug"])), ("/*TITLE*/", html_escape(page["title"])),
                  ("/*DESC*/", html_escape(page["summary"], quote=True)), ("/*SITE_CSS*/", read("site.css")), ("/*GUIDE_JS*/", read("drivewrite.js") + "\n" + read("guide.js").replace("/*EASY_PIN*/null", easy_pin())), ("/*BODY*/", body)):
