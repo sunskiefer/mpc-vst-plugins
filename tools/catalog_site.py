@@ -159,14 +159,14 @@ def alt_os_cards(doc):
     return "".join(cards)
 
 
-def support_goal(path=os.path.join(os.path.dirname(HERE), "catalog", "support.json")):
-    """The monthly funding goal from catalog/support.json (hand-edited), with the percentage and what is still needed; None without the file."""
+def support_goal(path=os.path.join(os.path.dirname(HERE), "catalog", "pages", "support.json")):
+    """The monthly funding goal from catalog/pages/support.json (hand-edited), with the percentage and what is still needed; None without the file."""
     if not os.path.isfile(path):
         return None
     d = json.load(open(path, encoding="utf-8"))
     goal, raised = float(d["goal"]), max(0.0, float(d["raised"]))
     if goal <= 0 or not str(d.get("url", "")).startswith("https://"):
-        raise SystemExit("catalog/support.json needs a goal above 0 and an https url")
+        raise SystemExit("catalog/pages/support.json needs a goal above 0 and an https url")
     d["pct"] = int(round(100 * raised / goal))
     d["left"] = max(0.0, goal - raised)
     return d
@@ -208,7 +208,7 @@ def render_page(page, pages):
     """A guide page as full HTML."""
     body = '<h1>%s</h1>\n<p class="lede">%s</p>\n%s' % (html_escape(page["title"]), catalog_md.inline(page["summary"]), page["html"] if "html" in page else catalog_md.render(page["body"]))
     goal = support_goal()
-    body = body.replace("<p>{{support-goal}}</p>", goal_card_html(goal) if goal else "")   # the Support page's goal card (catalog/support.json)
+    body = body.replace("<p>{{support-goal}}</p>", goal_card_html(goal) if goal else "")   # the Support page's goal card (catalog/pages/support.json)
     tpl = read("page.template.html")
     for k, v in (("/*NAV*/", nav_html(pages, page["slug"])), ("/*TITLE*/", html_escape(page["title"])),
                  ("/*DESC*/", html_escape(page["summary"], quote=True)), ("/*SITE_CSS*/", read("site.css")), ("/*GUIDE_JS*/", read("drivewrite.js") + "\n" + read("guide.js").replace("/*EASY_PIN*/null", easy_pin())), ("/*BODY*/", body)):
