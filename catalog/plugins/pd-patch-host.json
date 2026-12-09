@@ -18,5 +18,9 @@
   ],
   "asset_pattern": "Pd-Patch-Host-*-mpc-armv7.zip",
   "collection": "norms-mpc",
-  "summary": "Runs Organelle-format Pure Data patches (libpd) as an audio effect, with the instrument's panel and keys on the touchscreen. 100 open-source patches included. Writes to MPC Documents/Pd Patch Host. Optional browser screen opens a network port. Tested on Live II, MPC OS 3.10.1."
+  "summary": "Runs Organelle-format Pure Data patches (libpd) as an audio effect, with the instrument's panel and keys on the touchscreen. 100 open-source patches included. Writes to MPC Documents/Pd Patch Host. Optional browser screen opens a network port. Tested on Live II, MPC OS 3.10.1.",
+  "flags_reviewed": [
+    "loads code at runtime",
+    "network"
+  ]
 }
