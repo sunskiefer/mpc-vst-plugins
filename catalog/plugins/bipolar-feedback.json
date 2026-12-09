@@ -1,0 +1,21 @@
+{
+  "id": "bipolar-feedback",
+  "name": "Bipolar Feedback",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/BipolarFeedback",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Hors d'Oeuvre?-style active feedback loop: FEED (positive or negative), WET and DRY, for squeals, no-input drones and removing the fundamental. The external loop is a tray of three built-in devices (fuzz, phaser, reverb, delay, pitch, ring, filter, tape, crush), with loop delay, tone, noise floor and a BENT page.",
+  "style": "multi-fx",
+  "tags": [
+    "feedback",
+    "self-oscillation",
+    "drone",
+    "fuzz",
+    "phaser",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/BipolarFeedback/v0.1.1/docs/screenshots/bipolar-feedback.png"
+}
