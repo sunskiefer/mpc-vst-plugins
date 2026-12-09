@@ -1,5 +1,5 @@
 { "id": "warpline", "name": "Warpline", "author": "CLVRKE",
   "repo": "CLVRK3/warpline-mpc", "kind": "instrument", "license": "GPL-3.0-or-later",
-  "summary": "Wavetable synth for standalone MPC on the open-source Vital engine: plays .vital patches (add your own in <drive>/Warpline/Patches), 519 factory patches in 11 genres incl. rage, UK garage, DnB and jungle, chord mode with strum, a generative arpeggiator, your own WAV wavetables, GRAINZ granular FX and a mod matrix.",
+  "summary": "Wavetable synth for standalone MPC on the open-source Vital engine: plays .vital patches (add your own in <drive>/Warpline/Patches), 659 factory patches in 12 genres incl. UK garage, DnB, jungle and breakcore, any WAV from your SD card as a wavetable, chord mode with strum, a generative arpeggiator, GRAINZ granular FX and a mod matrix.",
   "style": "wavetable", "tags": ["vital", "arpeggiator", "granular", "chords"],
-  "screenshot": "https://raw.githubusercontent.com/CLVRK3/warpline-mpc/v1.4.0/docs/screenshots/warpline.png" }
+  "screenshot": "https://raw.githubusercontent.com/CLVRK3/warpline-mpc/v1.5.0/docs/screenshots/warpline.png" }
