@@ -1,0 +1,20 @@
+{
+  "id": "harmonicfet",
+  "name": "HarmonicFet",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/HarmonicFet",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "FET-style dual harmonic generator: an even (2nd) and an odd (3rd) harmonic circuit mixed under the dry signal, in parallel or serial, stereo or mid/side, each with drive, band focus and a shape filter. A BENT page adds eight circuit bends: gate bias, rectifier, ring, regeneration, body contact, bloom and supply rail.",
+  "style": "distortion",
+  "tags": [
+    "saturation",
+    "exciter",
+    "fet",
+    "stereo",
+    "circuit-bent",
+    "analog-modeling"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/HarmonicFet/v1.2.0/docs/screenshots/harmonicfet.png"
+}
