@@ -2473,7 +2473,7 @@ class PagesTest(unittest.TestCase):
     def test_repo_pages_render_with_nav(self):
         pages = catalog_site.load_pages(os.path.join(HERE, "..", "catalog", "pages"))
         self.assertGreaterEqual(len(pages), 3)
-        self.assertEqual([p["slug"] for p in pages], ["install", "faq", "build", "workflow", "privacy"])
+        self.assertEqual([p["slug"] for p in pages], ["install", "faq", "build", "workflow", "support", "privacy"])
         for p in pages:
             html = catalog_site.render_page(p, pages)
             if not p.get("hidden"): self.assertIn('aria-current="page"', html)   # a hidden page (Privacy) has no menu entry, only a footer link

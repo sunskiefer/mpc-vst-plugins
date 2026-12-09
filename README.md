@@ -13,6 +13,8 @@ installs and updates them, along with the plugins built on this repo's own wrapp
 
 > 💬 **Community:** join [**Open MPC** on Discord](https://discord.gg/sRRysZSgu3) for support, release announcements, plugin requests and MPC hacking.
 
+> ☕ **Support:** the catalog and Plugin Manager are free and run in spare time. [Tips on Ko-fi](https://ko-fi.com/sd88me) cover hosting and tooling (about AU$40 a month); [what it pays for and what's planned](https://open-mpc.github.io/support.html).
+
 [**Plugin catalog**](https://open-mpc.github.io/) · [**Installer app**](https://github.com/open-mpc/mpc-vst-plugins/releases/tag/desktop-v2.0.1) · [**Plugin Manager VST**](https://github.com/open-mpc/plugin-manager) · [Build guide](https://open-mpc.github.io/build.html) · [Release workflow](https://open-mpc.github.io/workflow.html)
 
 [![The Open MPC - Plugin Catalog home page](docs/img/catalog-home.png)](https://open-mpc.github.io/)
