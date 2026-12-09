@@ -1,0 +1,22 @@
+{
+  "id": "shadowz",
+  "name": "Shadowz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Shadowz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Time Shadows-style subharmonic multi-delay: TIME, SPAN and FILTER on a three-way mode switch (a fuzzed delay with a sub octave, climbing and falling repeats, a four-tap comb delay), six preset slots, expression, MPC tempo sync, stereo width and a circuit-bent BENT page.",
+  "style": "delay",
+  "tags": [
+    "pitch-shifter",
+    "multi-tap",
+    "filter",
+    "envelope-follower",
+    "octave",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Shadowz/v0.1.1/docs/screenshots/shadowz.png"
+}
