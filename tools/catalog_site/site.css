@@ -481,3 +481,15 @@ details.more > dl.meta { margin-top: 4px; }
 .loadmore { text-align: center; margin: 18px 0; }
 .similar { margin: 16px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
 .similar h3 { font: 600 11px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+
+/* Support page: monthly goal card and the menu chip (catalog/support.json) */
+.goalchip { display: inline-block; margin-left: 6px; padding: 2px 6px; border-radius: 9px; background: var(--amber); color: #1b1c1f; font-size: 11px; letter-spacing: 0; }
+.nav a[aria-current="page"] .goalchip { background: var(--accent-fg); color: var(--accent); }
+.supportcard { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 20px 28px; align-items: center; margin: 18px 0 26px; padding: 20px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.doc .supportcard h2 { margin: 0 0 8px; padding: 0; border: 0; }
+.supportcard ul { margin: 0; padding-left: 18px; }
+.supportcard .sc-goal { display: grid; gap: 7px; font-size: 14px; }
+.supportcard .sc-goal small { color: var(--muted); }
+.supportcard .sc-bar { height: 8px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+.supportcard .sc-fill { display: block; height: 100%; background: var(--amber); }
+@media (max-width: 760px) { .supportcard { grid-template-columns: 1fr; } }

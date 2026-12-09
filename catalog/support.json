@@ -1,0 +1,8 @@
+{
+  "_comment": "The funding goal shown on the Support page and as a chip in the site menu (tools/catalog_site.py). Update `raised` and `month` by hand each month from the Ko-fi page. Delete the file to hide the goal.",
+  "month": "December 2026",
+  "currency": "AU$",
+  "goal": 40,
+  "raised": 0,
+  "url": "https://ko-fi.com/sd88me"
+}
