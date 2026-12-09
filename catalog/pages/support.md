@@ -2,45 +2,27 @@
 title: Support Open MPC
 nav: Support
 order: 80
-summary: The catalog is free and independent. Here is what tips pay for, how to help without money, and what is planned.
+summary: A free, independent catalog of plugins for Akai MPC standalone devices. What it offers, how plugins are checked, and how to help keep it running.
 ---
 
-{{support-goal}}
+Open MPC is a free catalog of plugins for Akai MPC standalone devices, with an installer that puts them on your MPC in a few taps. As of December 2026 it lists **467 plugins from 95 authors**, downloaded about 1.19 million times. It is an independent community project, not affiliated with or endorsed by Akai Professional or inMusic.
 
-Open MPC is an independent community project, not affiliated with or endorsed by Akai Professional or inMusic.
+Every plugin is checked before it is listed:
+
+- It installs and removes cleanly, and the download is the file that was reviewed.
+- It is legal to share, with the original authors credited and nothing copied from anyone else.
+- Its description is honest about what it needs.
+- Its card shows **Verified** if the author tested it on a real MPC, or **Listed** if it passed the checks but has no recorded device test yet.
+
+"Checked" means safe, properly packaged and honestly described. It does not mean tried on every MPC.
+
+{{support-goal}}
 
 ## Support the plugin authors too
 
 - Most plugins are made by other people, and many take tips.
 - Look for the tip link on a plugin's card.
 - Tips to Open MPC pay for the catalog, not for any individual plugin.
-
-## What "checked" means
-
-::: details How plugins are checked
-- It installs and removes cleanly.
-- The download is the same file that was reviewed (a digital fingerprint proves it).
-- It is legal to share, with a real open-source licence included.
-- Nothing is copied from anyone else: no manufacturer firmware, copyrighted sounds or stock skins.
-- The original authors get credit.
-- The description is honest about what it needs.
-- Anything that goes deeper into your MPC is reviewed by a maintainer and tried on a real device first.
-:::
-
-::: details What the badges mean
-- **Verified**: the author tested it on a real MPC and recorded the model and software version.
-- **Listed**: it passed the checks, but has no recorded device test for its latest version yet.
-- **Experimental**: still in early testing, hidden unless you choose to show it.
-- "Checked" means safe, properly packaged, legally shared and honestly described. It does not mean tried on every MPC.
-:::
-
-::: details Where it is today (December 2026)
-- 467 plugins: 231 instruments, 220 effects and 16 addins.
-- 95 authors.
-- About 1.19 million downloads.
-- 216 plugins verified on real hardware.
-- Figures are refreshed at each half-yearly review.
-:::
 
 ## Help without money
 
