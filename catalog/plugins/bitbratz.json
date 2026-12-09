@@ -1,0 +1,22 @@
+{
+  "id": "bitbratz",
+  "name": "Bitbratz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Bitbratz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Ottobit Jr.-style bit and sample-rate crusher with a ladder low-pass, a pick-triggered stutter and a six-step sequencer that steps pitch, sample rate or filter, with tap and MPC tempo sync and a circuit-bent BENT page.",
+  "style": "lofi-tape",
+  "tags": [
+    "bitcrusher",
+    "lo-fi",
+    "stutter",
+    "step-sequencer",
+    "ladder-filter",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Bitbratz/v0.1.1/docs/screenshots/bitbratz.png"
+}
