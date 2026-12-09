@@ -1,0 +1,20 @@
+{
+  "id": "squealz",
+  "name": "Squealz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Squealz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Fuzz Factory-style gated germanium fuzz that squeals and oscillates on its own: Vol, Gate, Comp, Drive and Stab fight each other. Lower Stab and it whistles or motorboats with no input; Gate chokes it. Plus a Subs voicing, Tone, Mix and a circuit-bent BENT page.",
+  "style": "distortion",
+  "tags": [
+    "fuzz",
+    "gate",
+    "self-oscillation",
+    "feedback",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Squealz/v0.1.0/docs/screenshots/squealz.png"
+}
