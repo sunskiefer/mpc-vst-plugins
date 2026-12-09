@@ -1,0 +1,20 @@
+{
+  "id": "sch1t",
+  "name": "SCH1T",
+  "author": "swtdr34mz",
+  "repo": "swtdr34mz-afk/GALA_SH-1T",
+  "kind": "instrument",
+  "license": "MPL-2.0",
+  "summary": "The MPC version of the SCH1T VST3: a three-tone virtual-analogue poly in the spirit of the 2010s performance synths. Three tones a patch with their own oscillator (super saw included), filter, amp and LFO; sync and ring, trance gate, arpeggio, circuit mod and a full effects chain. 64 factory patches, touch pages made for your fingers.",
+  "style": "polysynth",
+  "tags": [
+    "virtual-analog",
+    "polyphonic",
+    "supersaw",
+    "trance",
+    "arpeggiator",
+    "gaia"
+  ],
+  "asset_pattern": "SCH1T-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/swtdr34mz-afk/GALA_SH-1T/v1.7.0/mpc/catalog/screenshot.png"
+}
