@@ -13,5 +13,6 @@
   ],
   "asset_pattern": "Loopback-*-mpc-armv7.zip",
   "collection": "norms-mpc",
-  "summary": "Internal resampling: an audio track records Main 1/2, Out 3/4 or Out 5/6 through Input 1,2. Hooks the MPC app's own ALSA read/write calls inside its process (no root, no files changed); one hook per MPC app. Tested on Live II, MPC OS 3.10.1."
+  "summary": "Internal resampling: an audio track records Main 1/2, Out 3/4 or Out 5/6 through Input 1,2. Hooks the MPC app's own ALSA read/write calls inside its process (no root, no files changed); one hook per MPC app. Tested on Live II, MPC OS 3.10.1.",
+  "screenshot": "https://raw.githubusercontent.com/iridescence-audio/norms-mpc/c00f817ef7fdd206c87022c1e02c4870133ef396/docs/screenshots/loopback.png"
 }

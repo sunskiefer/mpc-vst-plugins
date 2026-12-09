@@ -22,5 +22,6 @@
   "flags_reviewed": [
     "loads code at runtime",
     "network"
-  ]
+  ],
+  "screenshot": "https://raw.githubusercontent.com/iridescence-audio/norms-mpc/c00f817ef7fdd206c87022c1e02c4870133ef396/docs/screenshots/pd-patch-host.png"
 }
