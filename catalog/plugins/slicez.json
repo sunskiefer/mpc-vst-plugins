@@ -1,0 +1,22 @@
+{
+  "id": "slicez",
+  "name": "Slicez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Slicez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "SL-2 Slicer-style pattern slicer: 88 one-bar patterns of our own (gates, stereo pairs, tremolo, pitched and glitch steps) locked to the MPC's tempo and bar, with balance, attack, duty, seven output modes, swing, half / double speed, tap tempo and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "slicer",
+    "gate",
+    "rhythmic",
+    "tremolo",
+    "chopping",
+    "stutter",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Slicez/v0.1.0/docs/screenshots/slicez.png"
+}
