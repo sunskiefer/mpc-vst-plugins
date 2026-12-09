@@ -1,0 +1,20 @@
+{
+  "id": "dead-starz",
+  "name": "Dead Starz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/DeadStarz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Dark Star-style stereo pad reverb with a pitch shifter inside each side of the tank, plus lag, multiply, crush, filter, spread, preset slots, expression and a circuit-bent BENT page. Controls sit on the pedal's MIDI values.",
+  "style": "reverb",
+  "tags": [
+    "pitch-shifter",
+    "ambient",
+    "shimmer",
+    "bitcrusher",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/DeadStarz/v0.1.1/docs/screenshots/dead-starz.png"
+}
