@@ -12,6 +12,6 @@
   "price": "Free",
   "homepage": "https://github.com/timomacquis/piToniC-MPC",
   "shop_url": "https://github.com/timomacquis/piToniC-MPC/releases/latest",
-  "summary": "8-voice drum machine for Akai Force and MPC with synthesis, wavetables, WAV sample playback, live mixer meters, Tidal Verb, Dub Station and 150 Patternarium kits. Free for noncommercial use under PolyForm Noncommercial 1.0.0.",
+  "summary": "8-voice drum machine inspired by microTonic, with synthesis, wavetables, WAV sample playback, live mixer meters, reverb and delay. Including 150 Patternarium drum kits. PolyForm Noncommercial licence.",
   "screenshot": "https://raw.githubusercontent.com/timomacquis/piToniC-MPC/f5fdec2edc04f746c9c7a8ce4a8f20cdf2cbd36f/docs/images/1.4.0/tone-synth.png"
 }
