@@ -1,0 +1,20 @@
+{
+  "id": "wobblez",
+  "name": "Wobblez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Wobblez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Gravitas-style harmonic tremolo: standard, harmonic or both, with drive, tone, rate, depth and sway, two half-wave shape toggles, tap tempo with divisions, ramping, 16 dip switches and two preset slots. Adds auto-pan, a tempo-synced 16-step gate, MPC tempo sync and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "tremolo",
+    "stereo",
+    "gate",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Wobblez/v0.1.0/docs/screenshots/wobblez.png"
+}
