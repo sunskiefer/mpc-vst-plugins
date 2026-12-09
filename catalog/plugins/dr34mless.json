@@ -1,0 +1,20 @@
+{
+  "id": "dr34mless",
+  "name": "DR34MLESS",
+  "author": "swtdr34mz",
+  "repo": "swtdr34mz-afk/DR34MLESS",
+  "kind": "instrument",
+  "license": "MPL-2.0",
+  "summary": "The MPC version of the DR34MLESS VST3: an 8-voice dual-layer poly in the spirit of the late-seventies flagships. Two complete layers a voice (PWM square, saw, sine, noise, high-pass and low-pass with the IL/AL envelope, ADSR, touch), sub oscillator, ring mod, chorus, tremolo, a long dark hall, VCM and a low split. Slider pages for fingers.",
+  "style": "polysynth",
+  "tags": [
+    "analog-modeling",
+    "polyphonic",
+    "cs-80",
+    "ring-mod",
+    "chorus",
+    "reverb"
+  ],
+  "asset_pattern": "DR34MLESS-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/swtdr34mz-afk/DR34MLESS/v2.1.0/mpc/catalog/screenshot.png"
+}
