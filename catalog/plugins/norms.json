@@ -1,0 +1,22 @@
+{
+  "id": "norms",
+  "name": "norms",
+  "author": "iridescence",
+  "repo": "iridescence-audio/norms-mpc",
+  "kind": "effect",
+  "license": "GPL-3.0-or-later",
+  "style": "glitch-performance",
+  "tags": [
+    "looper",
+    "granular",
+    "generative",
+    "sequencer",
+    "port",
+    "touch",
+    "screen",
+    "midi"
+  ],
+  "asset_pattern": "norms-*-mpc-armv7.zip",
+  "collection": "norms-mpc",
+  "summary": "Runs norns scripts (Lua, softcut, PolyPerc and MollyThePoly engines) as an audio effect, with a touch grid on the screen. 37 open-source scripts included. Writes to MPC Documents/norms. Optional browser screen opens a network port. Tested on Live II, MPC OS 3.10.1."
+}
