@@ -1,0 +1,22 @@
+{
+  "id": "moonwalkz",
+  "name": "Moonwalkz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Moonwalkz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Polymoon-style six-tap series delay with dual dynamic flangers, sixteen modulation sections (FM and pitch intervals) and a dual barberpole phaser, with tap and MPC tempo sync and a circuit-bent BENT page. Controls sit on the pedal's MIDI values.",
+  "style": "delay",
+  "tags": [
+    "multi-tap",
+    "flanger",
+    "phaser",
+    "pitch-shifter",
+    "fm",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Moonwalkz/v0.2.0/docs/screenshots/moonwalkz.png"
+}
