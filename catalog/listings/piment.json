@@ -1,0 +1,14 @@
+{
+  "id": "piment",
+  "name": "πMenT",
+  "author": "Timo",
+  "kind": "instrument",
+  "style": "synth",
+  "tags": ["additive"],
+  "source": "closed",
+  "price": "Free",
+  "homepage": "https://github.com/timomacquis/piMenT-MPC",
+  "shop_url": "https://github.com/timomacquis/piMenT-MPC/releases/latest",
+  "summary": "Two-oscillator synthesizer for Akai Force and MPC with editable 24-harmonic waveforms, dual filters with overdrive, and mono, duo, four-voice and stereo unison modes. Includes two envelopes, an LFO, glide and a latching arpeggiator. Free for noncommercial use.",
+  "screenshot": "https://raw.githubusercontent.com/timomacquis/piMenT-MPC/b185732a993d108820c3f1e644ce909788290d75/docs/images/osc.png"
+}
