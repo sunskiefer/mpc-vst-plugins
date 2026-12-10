@@ -1,0 +1,20 @@
+{
+  "id": "hs-para-eq",
+  "name": "HS Para EQ",
+  "author": "Henry Skillz",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://github.com/Holla-Back-Entertainment/hs-mpc-free/releases/tag/hs-para-eq-vst-v1.0.0",
+  "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/2029c99e2d8bee6d44e68d923ab7dc3a49e7c519/docs/sample-pages/hs-para-eq.png",
+  "summary": "Parametric EQ with up to 24 bands, filter shapes and stereo modes. Free, closed source, binary releases for the MPC Sample (aarch64); plugins need firmware 1.4 and SampQOL 0.5.2 or newer.",
+  "style": "filter-eq",
+  "tags": [
+    "parametric-eq",
+    "eq",
+    "filter"
+  ],
+  "devices": [
+    "mpc-sample"
+  ]
+}

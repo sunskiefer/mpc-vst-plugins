@@ -1,0 +1,21 @@
+{
+  "id": "hs-crush",
+  "name": "HS Crush",
+  "author": "Henry Skillz",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://github.com/Holla-Back-Entertainment/hs-mpc-free/releases/tag/hs-crush-vst-v1.0.0",
+  "screenshot": "https://raw.githubusercontent.com/Holla-Back-Entertainment/hs-mpc-free/2029c99e2d8bee6d44e68d923ab7dc3a49e7c519/docs/sample-pages/hs-crush.png",
+  "summary": "Character compressor with eight curves, an Opto mode, detector filters, harmonic distortion and the HS key bus. Free, closed source, binary releases for the MPC Sample (aarch64); plugins need firmware 1.4 and SampQOL 0.5.2 or newer.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "opto",
+    "saturation",
+    "sidechain"
+  ],
+  "devices": [
+    "mpc-sample"
+  ]
+}
