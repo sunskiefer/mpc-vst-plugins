@@ -1,0 +1,6 @@
+{ "id": "cr1", "name": "CR1", "author": "L'Cronx", "repo": "sunskiefer/CR1",
+  "kind": "instrument", "style": "sampler-rompler", "tags": ["time-stretch", "chopping", "slicer", "pitch-shifter", "formant", "tempo-sync", "multi-engine", "touch"],
+  "license": "GPL-3.0-only", "asset_pattern": "CR1-[0-9]*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/lcronx",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/CR1/0.1.4/layout/preview_03_PLAY.png",
+  "summary": "One-track time-stretch sampler with five stretch algorithms to choose from: Rubber Band R3, Signalsmith Stretch, Bungee, SoundTouch and SBSMS. CHOP by transient, beat or equal parts with one part per key, COMMIT render, tempo sync, filter, 4 LFO/sequencers, 4 ADSRs. Tested on a Force (MPC OS 3.9.1); Gen2 and SDK builds untested." }
