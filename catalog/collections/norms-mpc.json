@@ -3,5 +3,5 @@
   "title": "norms for MPC",
   "author": "iridescence",
   "repo": "iridescence-audio/norms-mpc",
-  "summary": "norns scripts and Organelle-format Pd patches running on the MPC, plus internal resampling: three plugins from one port."
+  "summary": "norns scripts (37 included, 85 more downloadable in norms via GET MORE) and Organelle-format Pd patches running on the MPC, plus internal resampling: three plugins from one port."
 }
