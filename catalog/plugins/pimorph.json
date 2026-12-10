@@ -5,8 +5,8 @@
   "repo": "timomacquis/piMorpH-MPC",
   "kind": "instrument",
   "license": "GPL-3.0-or-later",
-  "summary": "Polyphonic XY wavetable synthesizer with paths, orbit, dual envelopes, HP/LP filters, two LFOs and an eight-slot modulation matrix. Includes 100 presets plus INIT and Custom Wavetable import: mono/stereo PCM16, PCM32 or float32 WAV, 512/1024/2048 samples per waveform.",
+  "summary": "Eight-voice polyphonic XY wavetable synthesizer. Pick a sound. Play a note. Let its timbre travel. Each voice moves through wavetable space along a path and an elliptical orbit. Shape it with independent amplitude and filter envelopes, a high-pass → low-pass filter pair, two LFOs and eight modulation routes. 100 presets and custom wavetable import.",
   "style": "wavetable",
   "tags": ["polyphonic", "modulation"],
-  "screenshot": "https://raw.githubusercontent.com/timomacquis/piMorpH-MPC/v0.2.0/Cover.png"
+  "screenshot": "https://raw.githubusercontent.com/timomacquis/piMorpH-MPC/8400e7380bebc1cdd004260fcb786a6084a11633/docs/images/space-force.png"
 }
