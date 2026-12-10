@@ -1,0 +1,20 @@
+{
+  "id": "midimouse",
+  "name": "MIDIMouse",
+  "author": "3dthc",
+  "repo": "3dthc/MPC-MIDI-Converter",
+  "kind": "addin",
+  "style": "control",
+  "tags": [
+    "controller",
+    "jog-wheel",
+    "navigation",
+    "midi",
+    "usb",
+    "ld-preload"
+  ],
+  "license": "MIT",
+  "summary": "Drive MPC editing from a USB mouse: the scroll wheel steps the selected value and scrolls lists, middle-button + scroll edits note length, and right-click erases. It uses the wheel and buttons MPC ignores and feeds them into the panel MIDI stream, so the pointer and left-click stay native. An optional conf file remaps the actions.",
+  "asset_pattern": "MIDIMouse-*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/3dthc"
+}
