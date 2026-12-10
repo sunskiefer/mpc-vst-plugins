@@ -1,0 +1,7 @@
+{ "id": "webshrub", "name": "WEBSHRUB", "author": "L'Cronx", "repo": "sunskiefer/WEBSHRUB",
+  "kind": "instrument", "style": "fm", "tags": ["web", "browser", "touch", "q-links", "nrpn", "experimental"],
+  "license": "PolyForm-Noncommercial-1.0.0", "source_available": true,
+  "asset_pattern": "WEBSHRUB-[0-9]*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/lcronx",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/WEBSHRUB/v0.1.8/docs/media/plugin_shrub.png",
+  "summary": "A custom web browser built and tuned for one page only: Xfer Records' freely available SHRUB web synth (shrub.audio/editor), shown as a touch screen on the plugin page, its sound on the track, played by the track's MIDI, with Q-Links on its knobs. Zoom 100/150/200, data-wheel scroll. Experimental, best on Gen2." }
