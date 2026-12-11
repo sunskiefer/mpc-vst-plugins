@@ -1,0 +1,6 @@
+{ "id": "ctrl-eq", "name": "CTRL EQ", "author": "tonyalonsotech", "repo": "tonyalonsotech/CTRL-EQ",
+  "kind": "effect", "style": "utility", "tags": ["eq", "parametric-eq", "dynamic-eq", "spectrum", "sidechain"],
+  "license": "AGPL-3.0-only",
+  "summary": "Take control of your sound with a powerful 7-band visual parametric equalizer for MPC. Featuring customizable filter slopes, sidechaining, and intuitive visual controls for precision sound shaping.",
+  "asset_pattern": "CTRL-EQ-[0-9]*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/tonyalonsotech/CTRL-EQ/v2.0.0/docs/preview.png" }
