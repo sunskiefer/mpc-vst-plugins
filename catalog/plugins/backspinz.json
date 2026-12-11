@@ -1,0 +1,20 @@
+{
+  "id": "backspinz",
+  "name": "Backspinz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Backspinz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Multidirectional stereo delay: a forward echo, a reverse echo and a reverse octave echo (up, down or a four-step sequence) with time, mix, feedback, offset, balance and filter, modulation, tap tempo, freeze, two preset slots, MPC tempo sync and a circuit-bent BENT page.",
+  "style": "delay",
+  "tags": [
+    "reverse",
+    "octave",
+    "stereo",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Backspinz/v0.1.2/docs/screenshots/backspinz.png"
+}
