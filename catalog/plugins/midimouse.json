@@ -14,7 +14,7 @@
     "ld-preload"
   ],
   "license": "MIT",
-  "summary": "Drive MPC editing from a USB mouse: the scroll wheel steps the selected value and scrolls lists, middle-button + scroll edits note length, and right-click erases. It uses the wheel and buttons MPC ignores and feeds them into the panel MIDI stream, so the pointer and left-click stay native. An optional conf file remaps the actions.",
+  "summary": "Drive MPC from a USB mouse. The wheel steps the selected value and scrolls lists; the middle button latches Shift; right-click cycles the Grid tools (pencil, eraser, select, zoom); the side buttons on 5-button mice play and stop. Pointer and left-click stay native. Every button is remappable in a conf file that applies live.",
   "asset_pattern": "MIDIMouse-*-mpc-armv7.zip",
   "tip": "https://ko-fi.com/3dthc"
 }
