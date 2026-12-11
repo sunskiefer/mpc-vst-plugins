@@ -8,9 +8,10 @@
   "license": "MIT",
   "summary": "Lock-free MIDI trigger bridge broadcasting drum and track hits across 8 internal buses to drive Thorium Shaper.",
   "style": "utility",
-  "tags": ["midi", "sidechain", "trigger"],
+  "tags": ["midi", "sidechain", "kick", "trigger","drums"],
   "screenshot":"https://raw.githubusercontent.com/MELTDOWN-PLUGINS/Thorium/65d25933bea96c46221954cd33c11f6a810a17bd/2%20ThoriumTrigger%20routing%20overview.jpg",
-  "asset_pattern": "thoriumtrigger-1.1.0-mpc-armv7.zip"
+  "asset_pattern": "thoriumtrigger-*-mpc-armv7.zip"
 }
+
 
 
