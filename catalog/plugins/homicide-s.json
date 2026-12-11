@@ -1,0 +1,6 @@
+{ "id": "homicide-s", "name": "HOMICIDE S", "author": "L'Cronx", "repo": "sunskiefer/HOMICIDE",
+  "kind": "effect", "style": "utility", "tags": ["audio-routing", "kick", "ducker"],
+  "license": "GPL-3.0-or-later", "asset_pattern": "HOMICIDE-S-[0-9]*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/lcronx",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/HOMICIDE/main/docs/img/catalog.png",
+  "summary": "HOMICIDE companion: sends the track it is on into a HOMICIDE kick." }

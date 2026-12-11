@@ -1,0 +1,6 @@
+{ "id": "homicide", "name": "HOMICIDE", "author": "L'Cronx", "repo": "sunskiefer/HOMICIDE",
+  "kind": "instrument", "style": "drum-machine", "tags": ["kick", "modulation", "sampler", "eurorack", "marbles", "mutable-instruments", "techno"],
+  "license": "GPL-3.0-or-later AND CC-BY-NC-4.0", "source_available": true, "asset_pattern": "HOMICIDE-[0-9]*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/lcronx",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/HOMICIDE/main/docs/img/catalog.png",
+  "summary": "Clone of the OHM BOHM KICK MODULE." }
