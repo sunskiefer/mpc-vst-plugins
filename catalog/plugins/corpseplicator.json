@@ -1,0 +1,18 @@
+{
+  "id": "corpseplicator",
+  "name": "Corpseplicator",
+  "author": "Corpsesoniq",
+  "repo": "ericscorpse/corpsesoniq-corpseplicator",
+  "kind": "effect",
+  "style": "modulation",
+  "license": "MIT",
+  "summary": "A bucket-brigade flanger and doubler in one box, after the MXR rack unit. The delay falls out of the stage count and the clock, so the filters and the noise floor move with the sweep: 512 stages for jet flanging, 4096 for a second voice that is slightly late. Regen saturates inside the loop; INVERT gives the hollow through-zero sound.",
+  "tags": [
+    "flanger",
+    "doubler",
+    "bbd",
+    "circuit-modeling",
+    "analog"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/ericscorpse/corpsesoniq-corpseplicator/bf121b0ab1c3b2f798ab10ab65d1e08828bdfbb2/docs/screenshot.png"
+}
