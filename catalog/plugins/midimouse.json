@@ -1,0 +1,20 @@
+{
+  "id": "midimouse",
+  "name": "MIDIMouse",
+  "author": "3dthc",
+  "repo": "3dthc/MPC-MIDI-Converter",
+  "kind": "addin",
+  "style": "control",
+  "tags": [
+    "controller",
+    "jog-wheel",
+    "navigation",
+    "midi",
+    "usb",
+    "ld-preload"
+  ],
+  "license": "MIT",
+  "summary": "Drive MPC from a USB mouse. The wheel steps the selected value and scrolls lists; the middle button latches Shift; right-click cycles the Grid tools (pencil, eraser, select, zoom); the side buttons on 5-button mice play and stop. Pointer and left-click stay native. Every button is remappable in a conf file that applies live.",
+  "asset_pattern": "MIDIMouse-*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/3dthc"
+}
