@@ -1,6 +1,6 @@
 {
   "id": "peek",
-  "name": "PEEK",
+  "name": "PIPAPO",
   "author": "swtdr34mz",
   "repo": "swtdr34mz-afk/PEEK",
   "kind": "instrument",
@@ -14,6 +14,6 @@
     "fm",
     "arpeggiator"
   ],
-  "asset_pattern": "PEEK-*-mpc-armv7.zip",
+  "asset_pattern": "PIPAPO-*-mpc-armv7.zip",
   "screenshot": "https://raw.githubusercontent.com/swtdr34mz-afk/PEEK/v1.0.3/mpc/catalog/screenshot.png"
 }
