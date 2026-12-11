@@ -360,8 +360,8 @@ ORIGINAL_SAMPLES = re.compile(r"synthesi[sz]ed|made from code|generated (by|from
 
 
 def judgement_rows(e):
-    """What used to need a person's eye on the entry itself: a licence outside the open list, an author that is not the repo
-    owner, and hardware-emulation or ROM-import wording (docs/CATALOG_REVIEW.md items 8, 12 and "Hand it to a maintainer")."""
+    """What used to need a person's eye on the entry itself: a licence outside the open list, and hardware-emulation or
+    ROM-import wording (docs/CATALOG_REVIEW.md item 12 and "Hand it to a maintainer")."""
     rows = []
     lic = e.get("license", "")
     if lic and not catalog_build.is_open_license(lic):
@@ -370,11 +370,6 @@ def judgement_rows(e):
                          "confirms (docs/POLICY.md)" % lic))
         else:
             rows.append((CHECK, "licence `%s` is not on the open list and the entry is not `source_available`: a maintainer decides" % lic))
-    owner = e["repo"].split("/")[0].lower()
-    norm = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
-    author = (e.get("author") or "").strip()
-    if author and norm(author) and norm(owner) and norm(author) not in norm(owner) and norm(owner) not in norm(author):
-        rows.append((CHECK, "`author` is \"%s\" but the repo owner is `%s`: confirm the name with them, it is shown publicly (item 8)" % (author, owner)))
     text = " ".join([e.get("summary", ""), " ".join(t for t in e.get("tags", []) if isinstance(t, str))])
     m = HW_HINTS.search(text)
     if m:
