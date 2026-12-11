@@ -1,0 +1,22 @@
+{
+  "id": "hybridz",
+  "name": "Hybridz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Hybridz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A polyphonic tracking synth effect: it hears guitar, bass, voice or loops and replays each note with two oscillators, filters, envelopes, LFOs, a 28-way mod matrix and four effects, with 42 programs and a circuit-bent BENT page.",
+  "style": "multi-fx",
+  "tags": [
+    "polyphonic",
+    "wavetable",
+    "sampler",
+    "filter",
+    "mod-matrix",
+    "guitar",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Hybridz/v0.1.1/docs/screenshots/hybridz.png"
+}

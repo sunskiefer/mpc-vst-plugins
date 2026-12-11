@@ -1,0 +1,21 @@
+{
+  "id": "choruz",
+  "name": "Choruz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Choruz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A chorus, ensemble and flanger that follows how you play: dynamics and pitch trackers patch into level, rate, depth and feedback, with a patch-bay page, hidden options, 20 programs and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "chorus",
+    "ensemble",
+    "flanger",
+    "envelope-follower",
+    "vibrato",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Choruz/v0.2.1/docs/screenshots/choruz.png"
+}

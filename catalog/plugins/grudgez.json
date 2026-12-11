@@ -1,0 +1,20 @@
+{
+  "id": "grudgez",
+  "name": "Grudgez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Grudgez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Ring modulator: a four-quadrant multiplier between your signal and a sine or square oscillator (HI and LO ranges), a low-pass on the modulated signal, MIX and VOLUME, plus MPC tempo sync, stereo width, expression, a Self carrier, a filter-only mode and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "ring-mod",
+    "tremolo",
+    "bells",
+    "lo-fi",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Grudgez/v0.1.1/docs/screenshots/grudgez.png"
+}

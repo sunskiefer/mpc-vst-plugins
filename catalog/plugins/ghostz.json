@@ -1,0 +1,21 @@
+{
+  "id": "ghostz",
+  "name": "Ghostz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Ghostz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Through-zero flanger: two delay lines that cross the zero point, with MIX, ZERO, REGEN, RATE, WIDTH and SHIFT, half-wave shape toggles, polarity, tap tempo, ramping, 16 dip switches, two preset slots, stereo spread, damping, MPC tempo sync and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "flanger",
+    "self-oscillation",
+    "chorus",
+    "stereo",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Ghostz/v0.2.1/docs/screenshots/ghostz.png"
+}

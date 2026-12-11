@@ -39,7 +39,7 @@ approving it (`pull_request_target`; it only reads the PR as data and never runs
 it never approves, and a release can change after it ran, so item 9's re-check before merging stays yours.
 
 The pre-check also raises the points that used to need a person's eye on the entry: a licence off the open list (with or without
-`source_available`), an `author` that is not the repo owner (item 8), ROM/EPROM/firmware-import wording (a maintainer call), and whether the
+`source_available`), ROM/EPROM/firmware-import wording (a maintainer call), and whether the
 README says bundled audio is original (item 13). When the releases API is not readable it falls back to the newest git tags and the public
 release page. A report with no findings, touching only plugin entries, labels the PR `precheck-clean`: a filter for the queue, not an approval.
 A report longer than a comment holds (a bulk edit of many entries) is cut, with a note; the whole report is in the precheck run's job
@@ -97,8 +97,9 @@ PR) or `/merge-check all` (every `precheck-clean` PR) re-checks the current head
    when the licence is non-OSI or unclear (that goes to a maintainer: "Licence doubt"), or when the upstream author asks to
    be left out (a delisting request). The port's author still lists the upstream author in `author`, and the zip keeps
    their licence and notices (item 14).
-   `author` is the name the person wants shown on the card. It's a name, not a description of the port (#448). If it's a
-   real name or differs from the repo owner, confirm it with them, because it will be public (#74, #707, #893).
+   `author` is the name the person wants shown on the card. It's a name, not a description of the port (#448). It does not
+   have to match the repo owner (a developer or brand name differing from the GitHub account is normal), and the pre-check no
+   longer flags it. Ask only if it looks like another person's or company's name, or the PR author isn't tied to the repo.
 9. **A release exists:** the repo's latest release has an asset matching `asset_pattern` (for example
    `*-mpc-aarch64.zip`), built with `release.py` (it carries `mpc-plugin.json`). The scheduled catalog build validates it
    after merge; a release that fails shows as an issue on this repo, so a missing release just means the card stays empty.

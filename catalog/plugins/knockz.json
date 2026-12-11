@@ -1,0 +1,22 @@
+{
+  "id": "knockz",
+  "name": "Knockz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Knockz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Level-independent transient shaper: ATTACK and SUSTAIN knobs shape every hit without a threshold, so ghost notes and accents are treated alike. Adds parallel mix, envelope speed, a detector focus filter, a soft-clip limiter and a circuit-bent BENT page.",
+  "style": "dynamics",
+  "tags": [
+    "transient-shaper",
+    "drums",
+    "punch",
+    "percussion",
+    "envelope",
+    "parallel",
+    "hip-hop",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Knockz/v0.1.1/docs/screenshots/knockz.png"
+}

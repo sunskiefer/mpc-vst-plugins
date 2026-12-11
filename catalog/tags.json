@@ -6,7 +6,7 @@
    "additive", "algorithmic", "allpass", "amp-sim", "analog-modeling", "analyzer", "arpeggiator", "bbd", "beat-repeat",
    "bitcrusher", "bus-compressor", "cab-ir", "cassette", "cathedral", "chamber", "channel-strip", "chopping",
    "chord-builder", "chord-detection", "chords", "chorus", "circuit-modeling", "compressor", "console", "convolution",
-   "dattorro", "de-esser", "delay", "distortion", "drawbar", "ducker", "dynamic-eq", "early-reflections", "ensemble",
+   "dattorro", "de-esser", "delay", "distortion", "doubler", "drawbar", "ducker", "dynamic-eq", "early-reflections", "ensemble",
    "envelope-follower", "eq", "euclidean", "exciter", "fdn", "feedback", "fet", "filter", "filter-bank", "flanger", "fm",
    "formant", "freeze", "frequency-shifter", "fuzz", "gate", "generative", "granular", "groovebox", "hall", "harmonizer",
    "isolator", "ladder-filter", "lfo", "limiter", "looper", "loudness", "low-pass-gate", "macro-oscillator", "mastering",

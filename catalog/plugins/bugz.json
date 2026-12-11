@@ -1,0 +1,22 @@
+{
+  "id": "bugz",
+  "name": "Bugz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Bugz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Six-mode glitch and mangling effect: STRETCH (replaying buffer), AIR (grainy lo-fi reverb), RING, CUBE fuzz, FREQ shifter and WAVE (chorus, flange, FM), with a sample crusher, pitch shifter, four-step sequencer, MPC tempo sync and a circuit-bent BENT page.",
+  "style": "glitch-performance",
+  "tags": [
+    "glitch",
+    "bitcrusher",
+    "pitch-shifter",
+    "ring-mod",
+    "frequency-shifter",
+    "reverb",
+    "sequencer",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Bugz/v0.1.4/docs/screenshots/bugz.png"
+}

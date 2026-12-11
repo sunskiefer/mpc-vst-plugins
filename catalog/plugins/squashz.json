@@ -1,0 +1,20 @@
+{
+  "id": "squashz",
+  "name": "Squashz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Squashz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A squash compressor in the style of the classic OTA stompbox: Sensitivity and Output with the pick click coming through, plus an opto mode, parallel blend, bright shelf, sidechain high-pass, auto makeup and a circuit-bent BENT page.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "opto",
+    "ota",
+    "parallel",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Squashz/v0.1.1/docs/screenshots/squashz.png"
+}

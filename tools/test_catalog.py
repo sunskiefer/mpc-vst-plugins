@@ -4602,7 +4602,8 @@ class PrecheckTest(Base):
         txt = lambda e: "\n".join(t for _, t in self.pc.judgement_rows(e))
         self.assertEqual(self.pc.judgement_rows(self.entry(author="Acme")), [])
         self.assertEqual(self.pc.judgement_rows(self.entry(author="Stampman3000", repo="stampman3000-jpg/x")), [])
-        self.assertIn("repo owner is `acme`", txt(self.entry(author="Stephane Schmitz")))
+        # an author name that differs from the repo owner is normal and no longer flagged
+        self.assertEqual(self.pc.judgement_rows(self.entry(author="Stephane Schmitz")), [])
         self.assertIn("not `source_available`", txt(self.entry(license="PolyForm-Noncommercial-1.0.0")))
         self.assertIn("Restricted use", txt(self.entry(license="PolyForm-Noncommercial-1.0.0", source_available=True)))
         self.assertIn("EPROM", txt(self.entry(summary="Needs your own EPROM images (none included).")))

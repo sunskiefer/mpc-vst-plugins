@@ -1,0 +1,22 @@
+{
+  "id": "scrubz",
+  "name": "Scrubz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Scrubz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A creative compressor: gentle compression through hard limiting into tube-like sag, with a dynamic EQ, volume swells, a spring-loaded envelope, dusty overdrive, noise gate, hidden options, dip switches, 30 programs and a circuit-bent BENT page.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "limiter",
+    "sidechain",
+    "gate",
+    "dynamic-eq",
+    "overdrive",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Scrubz/v0.1.2/docs/screenshots/scrubz.png"
+}

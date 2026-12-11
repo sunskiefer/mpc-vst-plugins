@@ -1,0 +1,19 @@
+{
+  "id": "overtimez",
+  "name": "Overtimez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Overtimez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Hybrid 80s-style rack echo: Mod, Short, Long and Loop delay modes, four voicings, four feedback states, cluster taps, tilt EQ, diffusion, scale-quantised motion, MPC tempo sync, three preset slots and a circuit-bent BENT page.",
+  "style": "delay",
+  "tags": [
+    "tempo-sync",
+    "analog",
+    "freeze",
+    "looper",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Overtimez/v0.1.2/docs/screenshots/overtimez.png"
+}
