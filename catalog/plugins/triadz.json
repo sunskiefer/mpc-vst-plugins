@@ -1,0 +1,21 @@
+{
+  "id": "triadz",
+  "name": "Triadz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Triadz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Three-voice rhythmic pitch shifter: each voice is chromatic, in a key or pentatonic, and runs into its own time division of a tapped tempo, in four delay modes, with feedback, swell, MPC tempo sync, 20 programs and a circuit-bent BENT page.",
+  "style": "pitch-vocal",
+  "tags": [
+    "pitch-shifter",
+    "harmonizer",
+    "delay",
+    "scales",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Triadz/v0.1.2/docs/screenshots/triadz.png"
+}
