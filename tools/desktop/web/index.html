@@ -1068,7 +1068,7 @@ function goL1() {
 function goSSHStick() { showTools("stick", "dadv"); }
 function wzPlan() {
   var arch = WZ.gen === "aarch64" ? "aarch64" : "armv7", force = WZ.gen === "force", P;
-  var HERE = "on this computer", MPC = "on the MPC";
+  var HERE = "on this computer", MPC = force ? "on the Force" : "on the MPC";
   if (WZ.os === "2x") P = { t: "MPC OS 2.x: install over Wi-Fi", s: "The Plugin Manager and its stick need MPC OS 3.x. On 2.x this app installs plugins over SSH (you need root SSH access to the MPC). Pick plugins marked MPC OS 2.x and 3.x.",
     steps: [["Connect with the MPC's IP address", HERE], ["Pick plugins marked MPC OS 2.x and 3.x", HERE, "The app warns you before installing a plugin made only for 3.x."], ["Install", HERE, "Your settings are backed up first, then MPC restarts once with the new plugins."]],
     go: "Connect", fn: goSSH,
@@ -1078,9 +1078,12 @@ function wzPlan() {
             ["Put the Plugin Manager in a VST2 Plugins folder on the MPC. Pick a way below", HERE, "MPC lists it in its plugin browser. On a stick or card that is as soon as you plug it in."],
             ["Press Menu, add a new Plugin track, tap its plugin slot and browse to External VST Plugins > OpenMPC > Plugin Manager", MPC, "Its screen lists the catalog. Install from there, or open the web address on its status line on your phone or computer (same Wi-Fi)."]], go: "", fn: null,
     ways: [["Over Wi-Fi", "Developer mode on", [["Turn on Developer mode on the MPC and note its IP address", MPC, "This computer can now reach the MPC over Wi-Fi."], ["Connect from this computer and install the Plugin Manager", HERE, "MPC restarts with it. You can turn Developer mode off again afterwards."]], "Install over Wi-Fi", goSSH],
-           ["With a USB cable", "Controller Mode", /Live III|XL/.test(WZ.model) ? [   /* only these mount their internal drives (Akai's support articles) */
+           ["With a USB cable", force ? "Computer Mode" : "Controller Mode", /Live III|XL/.test(WZ.model) ? [   /* only these mount their internal drives (Akai's support articles) */
              ["Connect the MPC to this computer with a USB cable", MPC], ["Menu, the computer icon: Controller Mode", MPC, "Two drives appear on this computer: MPC User (the MPC's internal drive) and MPC Content. On Windows they appear only once Akai's MPC USB driver is installed (from akaipro.com)."],
              ["Write the Plugin Manager onto the MPC User drive, eject it, then tap Standalone on the MPC and confirm", HERE, "If the Plugin Manager isn't in the plugin browser yet, restart the MPC: the internal drive is read at start-up."]]
+           : force ? [   /* the Force calls it Computer Mode, and like a Gen1 MPC gives the computer only its card and drives (Force manual, NOTES 2026-11-03) */
+             ["Put an SD card or USB drive in the Force and connect the Force to this computer", MPC, "The Force's internal drive doesn't show on a computer, only a card or drive in it."], ["Menu: Computer Mode", MPC, "The card or drive appears on this computer like a USB stick."],
+             ["Write the Plugin Manager onto it, eject it, then leave Computer Mode on the Force", HERE, "The Force finds the Plugin Manager on it. Leave the card or drive in."]]
            : [["Put an SD card or USB drive in the MPC and connect the MPC to this computer", MPC, "This MPC's internal drive doesn't show on a computer, only a card or drive in it."], ["Menu, the computer icon: Controller Mode", MPC, "The card or drive appears on this computer like a USB stick."],
              ["Write the Plugin Manager onto it, eject it, then tap Standalone on the MPC and confirm", HERE, "MPC finds the Plugin Manager on it. Leave the card or drive in."]], "Write the Plugin Manager", function () { goV2(arch, false); }],
            ["With a USB stick or SD card", "", [["Write the Plugin Manager onto a stick or card", HERE], ["Plug it into the MPC", MPC, "No restart needed: the Plugin Manager shows up in the plugin browser within a few seconds. Leave it in: the plugin runs from there. Don't unplug it while a track uses the Plugin Manager: the plugin stops and its screen goes black until you plug it back in."]], "Write the Plugin Manager", function () { goV2(arch, false); }]],

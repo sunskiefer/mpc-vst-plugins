@@ -58,7 +58,7 @@ change both together.
 | 3.9.1 or earlier | SSH | Install over Wi-Fi (Connect) | |
 
 An answer saved by an older version (the removed 3.9.1 Wi-Fi question) asks the SSH question again.
-The Force on 3.10.1 or later is not supported yet and says so. The button shows only that part of the page; **All tools** (top right)
+The Force gets the same plans as the MPCs, 3.10.1 included (corrected 2026-12-11: an older line here said the Force on 3.10.1 was not supported; NOTES.md 2026-12-11). The button shows only that part of the page; **All tools** (top right)
 shows every section and the USB stick / Install over Wi-Fi (SSH) tabs. The answers are kept in the browser (localStorage), so the app
 opens on the plan next time; **Start over** clears them. After connecting, one line names the model, MPC OS, VST2 Support, plugins still
 to move and the Plugin Manager version (read in the same SSH round trip as the rest); on 3.10.1 device patches are not offered and the
