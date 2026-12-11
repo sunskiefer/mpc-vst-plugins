@@ -1,0 +1,20 @@
+{
+  "id": "linez",
+  "name": "Linez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Linez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "1970s line-simulator-style telephone line effect and feedback synth: line filters, phase jitter, frequency shift, 2nd and 3rd harmonic distortion, noise, a pulse sequencer, Trip LFO, hits, loop delay, codec and hum. A BENT page adds phone-line and exchange bends.",
+  "style": "lofi-tape",
+  "tags": [
+    "telephone",
+    "lo-fi",
+    "feedback",
+    "frequency-shifter",
+    "codec",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Linez/v1.1.1/docs/screenshots/linez.png"
+}
