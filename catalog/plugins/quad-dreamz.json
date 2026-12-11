@@ -1,0 +1,22 @@
+{
+  "id": "quad-dreamz",
+  "name": "Quad Dreamz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/QuadDreamz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "QuadraVerb-style rack multi-effect: EQ, chorus, flange, detune, phaser or rotor, delays and reverb at once in seven configurations, with 90 factory programs, ring mod and resonators, a menu-dive touch screen and a circuit-bent BENT page.",
+  "style": "multi-fx",
+  "tags": [
+    "reverb",
+    "delay",
+    "chorus",
+    "rotary",
+    "rack",
+    "vintage",
+    "digital",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/QuadDreamz/v0.2.0/docs/screenshots/quad-dreamz.png"
+}
