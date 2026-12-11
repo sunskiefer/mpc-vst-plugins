@@ -491,5 +491,6 @@ details.more > dl.meta { margin-top: 4px; }
 .supportcard .sc-goal { display: grid; gap: 7px; font-size: 14px; }
 .supportcard .sc-goal small { color: var(--muted); }
 .supportcard .sc-bar { height: 8px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+.supportcard .sc-year { margin-top: 6px; }
 .supportcard .sc-fill { display: block; height: 100%; background: var(--amber); }
 @media (max-width: 760px) { .supportcard { grid-template-columns: 1fr; } }

@@ -9,6 +9,7 @@ Guide pages: every catalog/pages/*.md becomes <name>.html (front matter: title, 
 tools/catalog_md.py) and joins the menu. Standard library only. Templates and CSS: tools/catalog_site/. See docs/CATALOG.md.
 """
 import argparse
+import datetime
 import glob
 import hashlib
 import json
@@ -160,16 +161,35 @@ def alt_os_cards(doc):
     return "".join(cards)
 
 
-def support_goal(path=os.path.join(os.path.dirname(HERE), "catalog", "pages", "support.json")):
-    """The monthly funding goal from catalog/pages/support.json (hand-edited), with the percentage and what is still needed; None without the file."""
+def support_goal(path=os.path.join(os.path.dirname(HERE), "catalog", "pages", "support.json"), today=None):
+    """The funding goal from catalog/pages/support.json (hand-edited): `months` maps "YYYY-MM" to what was raised that month. The current
+    month, its percentage and what is still needed, and (with `yearly_goal`) the year's running total come from today's date, so the
+    page rolls over by itself. None without the file. Warns on stderr when the current month has no entry yet."""
     if not os.path.isfile(path):
         return None
     d = json.load(open(path, encoding="utf-8"))
-    goal, raised = float(d["goal"]), max(0.0, float(d["raised"]))
+    goal = float(d["goal"])
     if goal <= 0 or not str(d.get("url", "")).startswith("https://"):
         raise SystemExit("catalog/pages/support.json needs a goal above 0 and an https url")
-    d["pct"] = int(round(100 * raised / goal))
-    d["left"] = max(0.0, goal - raised)
+    months = {k: max(0.0, float(v)) for k, v in d.get("months", {}).items()}
+    for k in months:
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", k):
+            raise SystemExit("catalog/pages/support.json: months keys must look like 2026-12, not %r" % k)
+    today = today or datetime.date.today()
+    key = "%04d-%02d" % (today.year, today.month)
+    if key not in months:
+        print("warning: catalog/pages/support.json has no entry for %s; showing 0 raised. Add \"%s\": <amount> under months." % (key, key), file=sys.stderr)
+    d["month"] = today.strftime("%B %Y")
+    d["raised"] = months.get(key, 0.0)
+    d["pct"] = int(round(100 * d["raised"] / goal))
+    d["left"] = max(0.0, goal - d["raised"])
+    if d.get("yearly_goal"):   # optional yearly goal, shown once the monthly one is met
+        yg = float(d["yearly_goal"])
+        y = {"year": str(today.year), "goal": yg, "raised": sum(v for k, v in months.items() if k.startswith("%04d-" % today.year) and k <= key)}
+        y["pct"] = int(round(100 * y["raised"] / yg))
+        y["left"] = max(0.0, yg - y["raised"])
+        y["show"] = d["pct"] >= 100
+        d["yearly"] = y
     return d
 
 
@@ -180,20 +200,37 @@ def _money(d, v):
 def goal_card_html(d):
     """The Support page's card: what the site costs, a progress bar for this month, and the Ko-fi button."""
     e = html_escape
+    y = d.get("yearly")
+    year = ""
+    left = "%s still needed" % _money(d, d["left"])
+    if d["pct"] >= 100:
+        left = "&#10003; Monthly goal reached"
+    if y and y.get("show"):
+        yp = min(y["pct"], 100)
+        year = ('<span class="sc-year"><b>%s</b> of %s for %s</span>'
+                '<div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="%d"><i class="sc-fill" style="width:%d%%"></i></div>'
+                '<small>%s still needed this year</small>'
+                % (e(_money(d, y["raised"])), e(_money(d, y["goal"])), e(str(y["year"])), yp, yp, e(_money(d, y["left"]))))
     return ('<div class="supportcard"><div class="sc-text"><h2>The site</h2><p>I run Open MPC in my free time, reviewing catalog additions, developing and keeping the catalog and installer working, and keeping things up to date with Akai updates. '
             'Tips cover hosting and the tooling used to review and maintain it, about <b>%s a month</b>. Thank you!</p></div>'
             '<div class="sc-goal"><span><b>%s</b> of %s running costs</span>'
             '<div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="%d"><i class="sc-fill" style="width:%d%%"></i></div>'
-            '<small>%s &middot; %s still needed</small></div>'
+            '<small>%s &middot; %s</small>%s</div>'
             '<a class="btn-l primary" href="%s" rel="noopener">Support on Ko-fi &#8599;</a></div>'
             % (e(_money(d, d["goal"])), e(_money(d, d["raised"])), e(_money(d, d["goal"])), min(d["pct"], 100), min(d["pct"], 100),
-               e(d["month"]), e(_money(d, d["left"])), e(d["url"], quote=True)))
+               e(d["month"]), left if d["pct"] >= 100 else e(left), year, e(d["url"], quote=True)))
 
 
 def nav_html(pages, current):
     items = [("index.html", "Catalog", "index")] + [(p["slug"] + ".html", p["nav"], p["slug"]) for p in pages if not p.get("hidden")]
     goal = support_goal()
-    chip = lambda k: ' <span class="goalchip" title="%s of this month\'s running costs">%d%%</span>' % (html_escape(goal["month"]), goal["pct"]) if goal and k == "support" else ""
+    def chip(k):
+        if not goal or k != "support":
+            return ""
+        y = goal.get("yearly")
+        if y and y.get("show"):   # monthly goal met: the pill follows the yearly goal
+            return ' <span class="goalchip" title="%s running costs so far (monthly goal reached)">%d%%</span>' % (html_escape(str(y["year"])), y["pct"])
+        return ' <span class="goalchip" title="%s of this month\'s running costs">%d%%</span>' % (html_escape(goal["month"]), goal["pct"])
     return "".join('<li><a href="%s"%s>%s%s</a></li>' % (h, ' aria-current="page"' if k == current else "", html_escape(t), chip(k)) for h, t, k in items)
 
 

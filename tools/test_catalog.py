@@ -2511,22 +2511,52 @@ class SupportGoalTest(unittest.TestCase):
         page["lede"] = True
         self.assertIn('class="lede"', catalog_site.render_page(page, [page]))
 
-    def test_goal_percent_chip_and_card(self):
+    def _goal(self, data, today):
         import tempfile
-        d = tempfile.mkdtemp()
-        f = os.path.join(d, "support.json")
-        json.dump({"month": "May 2027", "currency": "AU$", "goal": 40, "raised": 10, "url": "https://ko-fi.com/x"}, open(f, "w"))
-        g = catalog_site.support_goal(f)
-        self.assertEqual((g["pct"], g["left"]), (25, 30))
+        f = os.path.join(tempfile.mkdtemp(), "support.json")
+        json.dump(dict({"currency": "AU$", "goal": 40, "url": "https://ko-fi.com/x"}, **data), open(f, "w"))
+        return catalog_site.support_goal(f, today=datetime.date(*today))
+
+    def test_goal_percent_chip_and_card(self):
+        g = self._goal({"months": {"2027-05": 10}}, (2027, 5, 20))
+        self.assertEqual((g["month"], g["pct"], g["left"]), ("May 2027", 25, 30))
         card = catalog_site.goal_card_html(g)
         self.assertIn("AU$10</b> of AU$40", card)
         self.assertIn("AU$30 still needed", card)
         self.assertIn('href="https://ko-fi.com/x"', card)
-        json.dump({"month": "m", "currency": "AU$", "goal": 40, "raised": 90, "url": "https://ko-fi.com/x"}, open(f, "w"))
-        g = catalog_site.support_goal(f)
+        g = self._goal({"months": {"2027-05": 90}}, (2027, 5, 20))
         self.assertEqual((g["pct"], g["left"]), (225, 0))
         self.assertIn('style="width:100%"', catalog_site.goal_card_html(g))   # over the goal: the bar stops at full
-        self.assertIsNone(catalog_site.support_goal(os.path.join(d, "none.json")))
+        import tempfile
+        self.assertIsNone(catalog_site.support_goal(os.path.join(tempfile.mkdtemp(), "none.json")))
+
+    def test_rolls_over_with_the_date_and_warns_without_an_entry(self):
+        import contextlib, io
+        data = {"yearly_goal": 480, "months": {"2026-11": 40, "2026-12": 40, "2027-01": 10}}
+        g = self._goal(data, (2026, 12, 31))
+        self.assertEqual((g["month"], g["raised"], g["yearly"]["raised"], g["yearly"]["year"]), ("December 2026", 40, 80, "2026"))
+        g = self._goal(data, (2027, 1, 1))   # new year: monthly and yearly both restart
+        self.assertEqual((g["month"], g["raised"], g["yearly"]["raised"], g["yearly"]["show"]), ("January 2027", 10, 10, False))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            g = self._goal(data, (2027, 2, 1))
+        self.assertEqual(g["raised"], 0)
+        self.assertIn("no entry for 2027-02", err.getvalue())
+        with self.assertRaises(SystemExit):
+            self._goal({"months": {"2027-5": 1}}, (2027, 5, 1))
+
+    def test_yearly_bar_only_once_monthly_goal_is_met(self):
+        data = {"yearly_goal": 480, "months": {"2027-01": 40, "2027-02": 10}}
+        self.assertNotIn("sc-year", catalog_site.goal_card_html(self._goal(data, (2027, 2, 10))))
+        g = self._goal(data, (2027, 1, 31))
+        self.assertEqual((g["yearly"]["pct"], g["yearly"]["left"]), (8, 440))
+        card = catalog_site.goal_card_html(g)
+        self.assertIn("AU$40</b> of AU$480 for 2027", card)
+        self.assertIn("AU$440 still needed this year", card)
+        self.assertIn("Monthly goal reached</small>", card)
+        import unittest.mock as m
+        with m.patch.object(catalog_site, "support_goal", return_value=g):
+            self.assertIn('goalchip" title="2027 running costs so far (monthly goal reached)">8%', catalog_site.nav_html([{"slug": "support", "nav": "Support"}], "index"))
 
 class FakeTags:
     """GitHub stand-in for build-yourself entries: tags, files per tag, releases, dates."""
