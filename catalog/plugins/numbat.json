@@ -1,0 +1,20 @@
+{
+  "id": "numbat",
+  "name": "Numbat",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Numbat",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Analog-style phaser with 2, 4 or 6 stages: feed, mix, rate, depth and form, two wave-shape toggles, tap tempo with divisions, ramping, expression, two preset slots, dip switches, MPC tempo sync and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "phaser",
+    "vibrato",
+    "stereo",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Numbat/v0.2.1/docs/screenshots/numbat.png"
+}
