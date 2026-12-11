@@ -7,6 +7,7 @@
   "price": "Free",
   "shop_url": "https://mpc.ruminantaudioworks.com/vintage-vocoder/",
   "homepage": "https://mpc.ruminantaudioworks.com/",
+  "screenshot": "https://mpc.ruminantaudioworks.com/assets/vintage-vocoder-mpc.png",
   "summary": "A stereo vocoder insert with an eight-oscillator carrier bank, a multimode filter and left/right split routing. Add the Sender on a Plugin track to play the carrier from pads, keys or a sequence; every FX set to MIDI follows it. Free for personal and commercial use. Gen 1 and Gen 2, MPC OS 3.10.1+.",
   "style": "pitch-vocal",
   "tags": ["vocoder", "midi"]
