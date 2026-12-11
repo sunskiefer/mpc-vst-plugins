@@ -1,0 +1,21 @@
+{
+  "id": "tralalaz",
+  "name": "Tralalaz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Tralalaz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "An arpeggiator made of pitch shifts: an 8-step sequencer walks what you play through a scale in time with the MPC, in eight modes from clean shifting to sine, held notes and glitch, with sequence effects and a circuit-bent BENT page.",
+  "style": "pitch-vocal",
+  "tags": [
+    "arpeggiator",
+    "pitch-shifter",
+    "step-sequencer",
+    "tempo-sync",
+    "glitch",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Tralalaz/v0.1.2/docs/screenshots/tralalaz.png"
+}
