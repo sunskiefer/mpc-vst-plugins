@@ -1,0 +1,21 @@
+{
+  "id": "bbrigadier",
+  "name": "BBrigadier",
+  "author": "esazhin",
+  "repo": "esazhin/BBrigadier",
+  "kind": "instrument",
+  "license": "GPL-3.0-or-later",
+  "summary": "Dual-lane 16-voice exciter and BBD resonator synth: from massive analog warmth to geyser-spattering insanity and everything in between. Granular exciters, Cauldron pitch/granular insert, BBD chorus, multi-mode delay, Cloud/Plate/Hall reverb, XY morph, 24 presets. Akai MPC Plugin SDK; MPC OS 3.10.1+; Gen1/Gen2, tested on MPC Live III.",
+  "style": "physical-modeling",
+  "tags": [
+    "bbd",
+    "resonator",
+    "exciter",
+    "analog",
+    "chorus",
+    "delay",
+    "granular",
+    "reverb"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/esazhin/BBrigadier/4a170b942c44f9c9c1774aa965936334dab126bb/docs/screenshots/resonator.png"
+}
