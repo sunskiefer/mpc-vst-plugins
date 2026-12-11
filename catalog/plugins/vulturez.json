@@ -1,0 +1,21 @@
+{
+  "id": "vulturez",
+  "name": "Vulturez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Vulturez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "All-in-one EQ, preamp and filter pedal: bass shelf with three ranges, up to +20 dB of gain with rail break-up, switchable drive, sweepable parametric mids, a three-character low-pass, ramping on any knob, 16 dip switches, MPC tempo sync and a circuit-bent BENT page.",
+  "style": "filter-eq",
+  "tags": [
+    "eq",
+    "parametric-eq",
+    "filter",
+    "overdrive",
+    "boost",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Vulturez/v0.1.1/docs/screenshots/vulturez.png"
+}
