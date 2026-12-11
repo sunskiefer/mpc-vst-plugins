@@ -2133,6 +2133,8 @@ Fixes (offline-tested; not yet on a device): the manager's keys get the same 250
 - **Gotcha (device, our error):** a hand edit that removed only the first line of a four-line `<PLUGIN>` element from
   `KNOWNPLUGINS` made MPC crash at start (SEGV, restarts until systemd gave up). Edit the plugin list as whole elements, keep CRLF.
 - **Force:** no 3.10.1 image yet (board `ada2` is not in the Gen1 image's board list); the Force stays on the MPC.settings route.
+  *(Superseded 2026-12-11: the Force has had MPC OS 3.10.1 since November, with the same External Plugin Support switch; see
+  2026-11-11 and "2026-12-11: the Force runs MPC OS 3.10.1" below.)*
 
 ## 2026-11-02: MPC OS 3.10.1 draws the skin of an old Synths copy over the VST2 Plugins one (Live III, 3.10.1.6, device)
 
@@ -2319,6 +2321,7 @@ the Maschine engine does not compile (`dlfcn.h`). Details: docs/DESKTOP_VST3.md,
 The Gen1 3.10.1 image (`sme0`) bind-mounts `/sdcard` on `/media/az01-internal-sd` (the user's internal drive) and `/data` on
 `/media/az01-internal` (settings). So `VST2 Plugins` on a Gen1 internal drive is `/sdcard/VST2 Plugins/`; Gen2 is `/nvme/VST2 Plugins/`.
 Not yet seen on a Gen1 device running 3.10.1. The image's board list has no Force (`ada2`).
+*(Note 2026-12-11: the Force has its own 3.10.1 image, `Force-3.10.1-update.img`; see "2026-12-11: the Force runs MPC OS 3.10.1".)*
 
 ### 2026-11-03: Open: does Controller Mode show the internal drive on 3.10.1?
 - The Live III and Force manuals say Controller Mode (Computer Mode on the Force) gives the computer the SD card, USB and added SATA drives, not the internal drive; the Install page and the installer follow that. The owner will test on a Live III; if the internal drive shows and `VST2 Plugins` written there loads, make the card optional in both places.
@@ -3344,3 +3347,16 @@ so it was not taken further.
   no `VST2 Plugins` folder anywhere it warns instead of installing into a `Synths` folder silently.
 - Three releases installed that way had no `plugin.json` (DroneXXL 0.1.0, MPC Multihead Echo 1.0.3, Clif Tape 0.2.0); written with
   `vst2_migrate.sh --json`.
+
+## 2026-12-11: the Force runs MPC OS 3.10.1 (stale-claim correction; offline, from earlier entries and the code)
+- The 2026-10-31 line "Force: no 3.10.1 image yet" was true for the 3.10.1.6 beta only. The Force has its own 3.10.1 images
+  (3.10.1.8 pre-release and the final `Force-3.10.1-update.img`, `docs/MPC_MODES.md`), and its 3.10.1.12 `MPC` has the External
+  Plugin Support switch (2026-11-11, `Enhancements.VST2Support`). Forces running 3.10.1.12 are in the 2026-11-25 and 2026-11-27 entries (device).
+- **Not yet recorded:** a Force on 3.10.1 listing and loading a plugin from `<drive>/VST2 Plugins/`. Expected to work as on the MPCs
+  (same switch, same key); record it here once tried.
+- The desktop installer already treats a Force like an MPC (code read, not run on a Force): the Wi-Fi (SSH) install chooses
+  `VST2 Plugins` from the `Enhancements.VST2Support` key in `MPC.settings`, not from the model (`tools/desktop/job.go`), and the setup
+  guide gives a Force on 3.10.1 the same plan as an MPC (`tools/desktop/web/index.html`, `wzPlan`). Its README said the Force on
+  3.10.1 was not supported; that line was stale and is corrected.
+- So on 3.10.1 the Force can use the folder install too. The `MPC.settings` route (and the root installer) remains for MPC OS 2.x
+  to 3.10.0, MockbaMod, the MPC Sample, and any device with External Plugin Support off.
