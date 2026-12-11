@@ -1,0 +1,13 @@
+{
+  "id": "corruptz",
+  "name": "Corruptz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Corruptz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Monophonic PLL harmonizer: square-wave fuzz, a phase-locked oscillator one of eight harmonics above your note (glide or laser vibrato) and a subharmonic one to three octaves below, on a three-voice mixer. Dry mix, gate sensitivity, vibrato depth and tone, plus a circuit-bent BENT page.",
+  "style": "pitch-vocal",
+  "tags": ["harmonizer", "fuzz", "monophonic", "octave", "vibrato", "sci-fi", "circuit-bent", "pedal-style"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Corruptz/v0.1.1/docs/screenshots/corruptz.png"
+}
