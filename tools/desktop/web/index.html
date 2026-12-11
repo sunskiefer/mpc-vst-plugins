@@ -631,12 +631,15 @@ function drawCat() {
   text($("catcount"), S.cat.length ? "Showing " + rows.length + " of " + inTab + " " + kindWord(f.kind) + (n ? " · " + n + " ticked from the catalog" : "") : "");
   $("resetf").hidden = !filtered;
 }
+/* where an install into root r really goes: on MPC OS 3.10.1+ with External Plugin Support on, the drive's VST2 Plugins folder
+   (job.go maps the root's drive the same way), else the Synths folder itself */
+function installDir(p) { return S.vst2 === "on" ? p.replace(/\/[^\/]*$/, "") + "/VST2 Plugins" : p; }
 function rootNote(r) {
-  var n = [];
+  var n = [], vst2 = S.vst2 === "on";
   if (r.noExec) n.push("Mounted noexec: this drive does not let MPC run programs from it, so plugins installed here would be listed but only show Load Plugin. Two ways forward: install on the internal drive (pick it above), or keep this drive and apply the auto exec patch in step 7 (Advanced), which makes the Synths folder of every noexec drive executable. If auto exec is already installed, it takes up to five seconds after the folder appears: connect again to rescan.");
   if (r.noSymlinks) n.push("Formatted " + r.fs + ", which cannot store symbolic links: a plugin that needs them (Crate Digger) cannot be installed here.");
-  if (!r.inContent) n.push("MPC does not list this folder as a content location, so a plugin's screen may not show until you add it in MPC's settings.");
-  if (!r.primary) n.push("If this drive is not in when MPC starts, its plugins drop out of MPC's plugin list until you register them again (step 5).");
+  if (!vst2 && !r.inContent) n.push("MPC does not list this folder as a content location, so a plugin's screen may not show until you add it in MPC's settings.");
+  if (!vst2 && !r.primary) n.push("If this drive is not in when MPC starts, its plugins drop out of MPC's plugin list until you register them again (step 5).");
   return n;
 }
 function drawWhere() {
@@ -645,7 +648,7 @@ function drawWhere() {
   S.roots.forEach(function (r, i) {
     var lab = el("label", "whereopt"), rb = document.createElement("input"); rb.type = "radio"; rb.name = "where"; rb.value = r.path; rb.checked = r.path === S.root;
     rb.addEventListener("change", function () { S.root = r.path; drawWherewarn(); });
-    var sp = el("span"); sp.appendChild(el("b", null, r.label + (r.noExec ? " (cannot run plugins: noexec)" : ""))); sp.appendChild(el("small", null, r.path + " · " + (r.fs ? r.fs + " · " : "") + gb(r.freeKB) + " free"));
+    var sp = el("span"); sp.appendChild(el("b", null, r.label + (r.noExec ? " (cannot run plugins: noexec)" : ""))); sp.appendChild(el("small", null, installDir(r.path) + " · " + (r.fs ? r.fs + " · " : "") + gb(r.freeKB) + " free"));
     lab.appendChild(rb); lab.appendChild(sp); box.appendChild(lab);
   });
   drawWherewarn(); drawDrives();

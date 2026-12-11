@@ -83,6 +83,9 @@ install made before), though saved projects still load them. Connected over SSH 
 copy; **Move** stops MPC, copies every plugin folder (user files included, plus shared skin folders such as `AW Skin`) into
 `VST2 Plugins` on the same drive with a `plugin.json`, and starts MPC. Nothing is deleted and `MPC.settings` is not edited.
 `vst2_migrate.sh` in this folder is an embedded copy of `tools/vst2_migrate.sh` (a test keeps them identical). API: `POST /api/vst2migrate {apply}`.
+On a device with External Plugin Support on, Install over Wi-Fi puts plugins in the chosen drive's `VST2 Plugins` folder (`job.go`), and
+the **Install to** list shows that folder for each drive, not its `Synths` folder; the content-location and register-again notes are left
+out there because they are about `MPC.settings` (2026-12-11, offline: headless-browser check of the list).
 
 ## What it does, in order
 
