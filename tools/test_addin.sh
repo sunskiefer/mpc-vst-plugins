@@ -189,7 +189,7 @@ sed -i '/^# lib:/d' "$DROP"
 run b install.sh
 grep -qx "# lib: 2" "$DROP" && grep -qx "Environment=LD_PRELOAD=$A:$B" "$DROP" && ok "a drop-in without a format line is read as format 2" || bad "old drop-in: $(cat "$DROP")"
 
-# 12. a MockbaMod card: boot.sh exports LD_PRELOAD from a file the AddOns/run_*.sh scripts fill in, so the installer
+# 12. a firmware mod's card: its boot.sh exports LD_PRELOAD from a file the AddOns/run_*.sh scripts fill in, so the installer
 # writes a hook (and arms the file now); the hook is idempotent; uninstall removes both
 fresh; unit 'Restart=always'; ro a-w
 export MOCKBA_PRELOAD_FILE="$T/shm-ld" MOCKBA_MMPATH="$T/shm-mm" MOCKBA_ROOTS="$T/none"
@@ -311,7 +311,7 @@ run a uninstall.sh; run b uninstall.sh
 [ ! -e "$UP" ] && [ ! -e "$BU" ] && ok "stacked /etc: the last uninstall removes the drop-in from the writable layer, and the unit" || bad "stacked uninstall: $(ls "$(dirname "$UP")" 2>&1)"
 fresh; unit 'Restart=always'; ro a-w; chmod u+w "$T/root/usr/lib/systemd/system"; run a install.sh   # a first addin on such a device
 [ -f "$UP" ] && grep -qx "Environment=LD_PRELOAD=$A" "$UP" && [ ! -e "$DROP" ] && ok "stacked /etc: a first install also writes the writable layer" || bad "stacked first: $(cat "$T/out")"
-# 18b. Force 3.10.1 (device 2026-11-25): the same stacked /etc, and another addin's drop-in (MockbaMod's hwremap.conf) already sets
+# 18b. Force 3.10.1 (device 2026-11-25): the same stacked /etc, and another addin's drop-in (hwremap.conf) already sets
 # LD_PRELOAD. It sorts after 90-mpc-addins.conf, so systemd reads it last and it replaces our list: the shared drop-in would never
 # load. The addin goes into that file in the writable layer instead (the read-only view of it cannot be edited), and comes out again.
 export ADDIN_MOUNTS="$T/mounts-3101"
