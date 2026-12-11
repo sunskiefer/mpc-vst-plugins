@@ -183,9 +183,17 @@ def support_goal(path=os.path.join(os.path.dirname(HERE), "catalog", "pages", "s
     d["raised"] = months.get(key, 0.0)
     d["pct"] = int(round(100 * d["raised"] / goal))
     d["left"] = max(0.0, goal - d["raised"])
-    if d.get("yearly_goal"):   # optional yearly goal, shown once the monthly one is met
+    if d.get("yearly_goal") and months:   # optional yearly goal, shown once the monthly one is met
         yg = float(d["yearly_goal"])
-        y = {"year": str(today.year), "goal": yg, "raised": sum(v for k, v in months.items() if k.startswith("%04d-" % today.year) and k <= key)}
+        start = d.get("yearly_start") or min(months)   # the 12-month span begins at the first month logged (or yearly_start), so a mid-year launch is not a part-year
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", start):
+            raise SystemExit("catalog/pages/support.json: yearly_start must look like 2026-12, not %r" % start)
+        idx = lambda k: int(k[:4]) * 12 + int(k[5:]) - 1
+        n = max(0, (idx(key) - idx(start)) // 12)   # which 12-month span today falls in
+        lo = idx(start) + 12 * n
+        mon = lambda i: datetime.date(i // 12, i % 12 + 1, 1).strftime("%b %Y")
+        y = {"span": "%s \u2013 %s" % (mon(lo), mon(lo + 11)), "end": mon(lo + 11), "goal": yg,
+             "raised": sum(v for k, v in months.items() if lo <= idx(k) <= idx(key))}
         y["pct"] = int(round(100 * y["raised"] / yg))
         y["left"] = max(0.0, yg - y["raised"])
         y["show"] = d["pct"] >= 100
@@ -207,10 +215,10 @@ def goal_card_html(d):
         left = "&#10003; Monthly goal reached"
     if y and y.get("show"):
         yp = min(y["pct"], 100)
-        year = ('<span class="sc-year"><b>%s</b> of %s for %s</span>'
+        year = ('<span class="sc-year"><b>%s</b> of %s yearly goal</span>'
                 '<div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="%d"><i class="sc-fill" style="width:%d%%"></i></div>'
-                '<small>%s still needed this year</small>'
-                % (e(_money(d, y["raised"])), e(_money(d, y["goal"])), e(str(y["year"])), yp, yp, e(_money(d, y["left"]))))
+                '<small>%s &middot; %s still needed</small>'
+                % (e(_money(d, y["raised"])), e(_money(d, y["goal"])), yp, yp, e(y["span"]), e(_money(d, y["left"]))))
     return ('<div class="supportcard"><div class="sc-text"><h2>The site</h2><p>I run Open MPC in my free time, reviewing catalog additions, developing and keeping the catalog and installer working, and keeping things up to date with Akai updates. '
             'Tips cover hosting and the tooling used to review and maintain it, about <b>%s a month</b>. Thank you!</p></div>'
             '<div class="sc-goal"><span><b>%s</b> of %s running costs</span>'
@@ -228,9 +236,10 @@ def nav_html(pages, current):
         if not goal or k != "support":
             return ""
         y = goal.get("yearly")
-        if y and y.get("show"):   # monthly goal met: the pill follows the yearly goal
-            return ' <span class="goalchip" title="%s running costs so far (monthly goal reached)">%d%%</span>' % (html_escape(str(y["year"])), y["pct"])
-        return ' <span class="goalchip" title="%s of this month\'s running costs">%d%%</span>' % (html_escape(goal["month"]), goal["pct"])
+        if y and y.get("show"):   # monthly goal met: the pill says so and follows the yearly goal
+            return (' <span class="goalchip" title="Monthly goal reached. Yearly goal (%s): %d%% of running costs">&#10003; Month &middot; Year %d%%</span>'
+                    % (html_escape(y["span"]), y["pct"], y["pct"]))
+        return ' <span class="goalchip" title="%s: %d%% of this month\'s running costs">Month %d%%</span>' % (html_escape(goal["month"]), goal["pct"], goal["pct"])
     return "".join('<li><a href="%s"%s>%s%s</a></li>' % (h, ' aria-current="page"' if k == current else "", html_escape(t), chip(k)) for h, t, k in items)
 
 

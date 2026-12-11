@@ -1,5 +1,5 @@
 {
-  "_comment": "The funding goal shown on the Support page and as a chip in the site menu (tools/catalog_site.py). Once a month, add what Ko-fi shows for the month that just ended or is running under `months` (key YYYY-MM). The page works out the current month, the year's running total and the rollover from the build date; the build warns when the current month has no entry. `yearly_goal` adds a yearly bar (and moves the menu chip to the yearly percentage) once the monthly goal is met; remove it to hide that. Delete the file to hide the goal.",
+  "_comment": "The funding goal shown on the Support page and as a chip in the site menu (tools/catalog_site.py). Once a month, add what Ko-fi shows for the month that just ended or is running under `months` (key YYYY-MM). The page works out the current month, the yearly running total and the rollover from the build date; the build warns when the current month has no entry. `yearly_goal` adds a bar for a 12-month span starting at the first month logged (or `yearly_start`, YYYY-MM; it restarts every 12 months) and, once the monthly goal is met, shows it on the card and in the menu pill; remove it to hide that. Delete the file to hide the goal.",
   "currency": "AU$",
   "goal": 40,
   "yearly_goal": 480,
