@@ -1,0 +1,22 @@
+{
+  "id": "lost-habits",
+  "name": "Lost Habits",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/LostHabits",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Echo with a memory that forgets: about three minutes of audio stays in memory while three read heads skip, reverse, stick and warp through it, a spectral loss engine wears each repeat down, then a hall reverb. XY pad, MPC tempo sync, Hold, a Twisted side of wet-only filter, codec and crush, and a circuit-bent BENT page.",
+  "style": "delay",
+  "tags": [
+    "lo-fi",
+    "reverb",
+    "glitch",
+    "bitcrusher",
+    "tempo-sync",
+    "filter",
+    "circuit-bent",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/LostHabits/v0.2.2/docs/screenshots/lost-habits.png"
+}
