@@ -1,0 +1,20 @@
+{
+  "id": "goldz",
+  "name": "Goldz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Goldz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A transparent gold-pedal style overdrive: GAIN fades a clean path out as germanium clipping comes in, with active treble, big output boost, a mid-hump voice, three diode types, 18 programs and a circuit-bent BENT page.",
+  "style": "distortion",
+  "tags": [
+    "overdrive",
+    "boost",
+    "analog-modeling",
+    "guitar",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Goldz/v0.1.1/docs/screenshots/goldz.png"
+}
