@@ -24,6 +24,10 @@ author without a collection is a registry error. catalog.json gets a collections
 GITHUB_TOKEN (optional) raises the API rate limit. GitHub reads retry a server error (5xx, 429) or a timeout a few times. A plugin
 whose tested.json still can't be read keeps the test results of --previous (the published catalog.json, a path or URL), and its
 problem is marked "transient", so catalog_issues.py opens no issue for it. --check-registry only validates the registry files, and that no stray *.json sits beside them in catalog/ (for PRs).
+Closed-source entries (catalog/closed/<id>.json, docs/CLOSED_SOURCE.md) are free plugins whose source is private. They take only
+an Akai SDK zip, which is converted with our own installer, and go to <out>/catalog-closed.json, never to catalog.json: clients
+that read only catalog.json have no badge or warning to show.
+
 Standard library only. See docs/CATALOG.md and docs/CATALOG_SPEC.md.
 """
 import argparse
@@ -125,7 +129,20 @@ def tag_problems(e, min_tags=0):
     return p
 
 
-def check_entry(e, fname=None):
+CLOSED_MIN_OS = "3.10.1"
+# Fields a closed entry may not carry: its release is one SDK zip (no asset_pattern), nothing else in the catalog is wired to it
+# (depends, conflicts, collection), and the lighter review has no source or risky-call review to record.
+CLOSED_NOT = ("asset_pattern", "source_available", "flags_reviewed", "depends", "conflicts", "collection", "devices") + BUILD_YOURSELF_FIELDS
+CLOSED_LICENSE = re.compile(r"LicenseRef-[A-Za-z0-9.-]+")
+
+
+def check_closed_entry(e, fname=None):
+    """Problems with one closed-source entry (catalog/closed/<id>.json): the rules of check_entry, with no SPDX or source rule and
+    these instead (docs/CLOSED_SOURCE.md)."""
+    return check_entry(e, fname, closed=True)
+
+
+def check_entry(e, fname=None, closed=False):
     """Problems with one registry entry (a list of strings)."""
     p = []
     for k in ("id", "name", "author", "repo", "kind", "license", "summary"):
@@ -147,7 +164,23 @@ def check_entry(e, fname=None):
         p.append("repo must be owner/name")
     if e["kind"] not in ENTRY_KINDS:
         p.append("kind must be one of %s" % ", ".join(ENTRY_KINDS))
-    if not is_open_license(e["license"]) and e.get("source_available") is not True:
+    if closed:
+        if e.get("source") != "closed":
+            p.append("an entry in catalog/closed/ needs \"source\": \"closed\"")
+        if not CLOSED_LICENSE.fullmatch(e["license"]):
+            p.append("a closed-source entry's license is LicenseRef-Freeware (or the developer's own LicenseRef-...), not %r" % e["license"])
+        if e["kind"] not in KINDS:
+            p.append("a closed-source entry is an instrument or effect only")
+        if e.get("min_os") != CLOSED_MIN_OS:
+            p.append("a closed-source entry needs \"min_os\": \"%s\"" % CLOSED_MIN_OS)
+        if e.get("distribution", "release") != "release":
+            p.append("a closed-source entry is a release, not %s" % e["distribution"])
+        p += ["%s does not apply to a closed-source entry" % k for k in CLOSED_NOT if k in e]
+        if p:
+            return p
+    elif "source" in e:
+        p.append("\"source\" is only for catalog/closed/: a closed-source plugin's entry goes there, not in catalog/plugins/")
+    elif not is_open_license(e["license"]) and e.get("source_available") is not True:
         p.append("license %r is not on the open-source list: set \"source_available\": true if the source is public "
                  "but the license limits use (shown as a badge), see docs/CATALOG.md" % e["license"])
     if "source_available" in e and not isinstance(e["source_available"], bool):
@@ -427,7 +460,25 @@ def check_build_yourself(e):
     return p
 
 
-def load_registry(path):
+def load_closed(path, entries):
+    """-> (closed-source entries, problems [(file, message)]) from catalog/closed/*.json. An id or a repo already used by an entry of
+    catalog/plugins (entries) is refused: the two feeds share the ids, the converted zips and the installed folders."""
+    taken_ids = {e["id"] for e in entries} | {c["id"] for e in entries for c in e.get("components", [])}
+    taken_repos = {e["repo"].lower() for e in entries}
+    closed, problems = load_registry(path, check_closed_entry)
+    out = []
+    for e in closed:
+        f = os.path.join(path, e["id"] + ".json")
+        if e["id"] in taken_ids:
+            problems.append((f, "id is already used in catalog/plugins/"))
+        elif e["repo"].lower() in taken_repos:
+            problems.append((f, "repo already listed in catalog/plugins/: a closed-source plugin needs its own release repo"))
+        else:
+            out.append(e)
+    return out, problems
+
+
+def load_registry(path, check=None):
     entries, problems, ids, repos, comp_ids = [], [], {}, {}, {}
     for f in sorted(glob.glob(os.path.join(path, "*.json"))):
         try:
@@ -435,7 +486,7 @@ def load_registry(path):
         except ValueError as ex:
             problems.append((f, "invalid JSON: %s" % ex))
             continue
-        errs = check_entry(e, f)
+        errs = (check or check_entry)(e, f)
         if not errs:
             if e["id"] in ids:
                 errs.append("duplicate id, also in " + ids[e["id"]])
@@ -776,6 +827,20 @@ def sdk_hosted(src):
     return {}
 
 
+def closed_release_problem(rel):
+    """Why a closed-source entry's release is refused from its asset list alone, or "". Only an SDK zip is taken: per-build zips and
+    install scripts are the developer's own, and nothing of theirs may run as root."""
+    names = [a["name"] for a in rel.get("assets", [])]
+    own = [n for n in names if fnmatch.fnmatch(n, "*-mpc-armv7.zip") or fnmatch.fnmatch(n, "*-mpc-aarch64.zip")
+           or os.path.basename(n).lower() in ("install.sh", "uninstall.sh")]
+    if own:
+        return "a closed-source release must not carry its own installer or per-build zips: %s" % ", ".join(sorted(own))
+    sdk = [n for n in names if n.endswith("-mpc-sdk.zip")]
+    if len(sdk) != 1:
+        return "a closed-source release needs exactly one Akai SDK zip (*-mpc-sdk.zip), found %d" % len(sdk)
+    return ""
+
+
 def sdk_converted_assets(e, rel, src, cache, hosted):
     """Per-build assets for a release whose only package is an SDK zip: the hosted copies, or new conversions (marked _local)."""
     sdk = [a for a in rel.get("assets", []) if a["name"].endswith("-mpc-sdk.zip")]
@@ -784,7 +849,12 @@ def sdk_converted_assets(e, rel, src, cache, hosted):
     zs = os.path.join(cache, "%s-%s.zip" % (e["id"], sdk[0]["id"]))
     if not os.path.exists(zs):
         src.download(sdk[0], zs)
+    closed = e.get("source") == "closed"
     with zipfile.ZipFile(zs) as z:
+        if closed:
+            scripts = [n for n in z.namelist() if n.rstrip("/").rsplit("/", 1)[-1].lower() in ("install.sh", "uninstall.sh")]
+            if scripts:
+                raise ValueError("a closed-source SDK zip must not hold its own installer: %s" % ", ".join(sorted(scripts)))
         pjn = [n for n in z.namelist() if n.count("/") == 1 and n.endswith("/plugin.json")]
         if len(pjn) != 1:
             raise ValueError("the SDK zip should hold one '<maker> - VST - <name>/plugin.json'")
@@ -799,7 +869,8 @@ def sdk_converted_assets(e, rel, src, cache, hosted):
     if missing:
         conv = os.path.join(cache, "sdk-converted")
         tmp = os.path.join(conv, "tmp-%s" % sdk[0]["id"])
-        made = sdk_release.convert(zs, version, tmp, plugin_id=e["id"], repo=e["repo"], license=e.get("license"))
+        made = sdk_release.convert(zs, version, tmp, plugin_id=e["id"], repo=e["repo"], license=e.get("license"),
+                                   rest=("--closed-source",) if closed else ())
     for a in arches:
         if names[a] in hosted:
             out.append(dict(hosted[names[a]], _sdk_source=sdk[0]))
@@ -901,6 +972,7 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
     hosted = None   # the converted SDK zips already hosted, read once when the first SDK-only release turns up
     for e in entries:
         versions = []
+        closed = e.get("source") == "closed"
         build_yourself = e.get("distribution", "release") == "build-yourself"
         releases = []
         all_time = 0   # every published release asset ever, whether or not it is listed (invalid, yanked or past --keep)
@@ -941,6 +1013,10 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             if rel.get("draft"):
                 continue
             tag = rel.get("tag_name")
+            want = e.get("asset_pattern", "*-mpc-armv7.zip")   # the version's main zip
+            if closed and closed_release_problem(rel):
+                failed.append(({"id": e["id"], "tag": tag, "error": closed_release_problem(rel)}, rel.get("published_at") or ""))
+                continue
             if ("asset_pattern" not in e and not any(fnmatch.fnmatch(a["name"], p) for a in rel.get("assets", [])
                                                      for p in ("*-mpc-armv7.zip", "*-mpc-aarch64.zip"))
                     and any(a["name"].endswith("-mpc-sdk.zip") for a in rel.get("assets", []))):
@@ -956,11 +1032,14 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                                    rel.get("published_at") or ""))
                     continue
                 if not any(a["name"].endswith("-mpc-armv7.zip") for a in conv):
-                    failed.append(({"id": e["id"], "tag": tag, "error": "SDK-only release with no 32-bit build: a Gen2-only plugin needs "
-                                    "asset_pattern \"*-mpc-aarch64.zip\" and per-build zips (vst-release.yml sdk_project)"}, rel.get("published_at") or ""))
-                    continue
+                    if closed:   # 64-bit only: a closed entry needs no 32-bit build, so the Gen2 zip is the version's one zip
+                        want = "*-mpc-aarch64.zip"
+                    else:
+                        failed.append(({"id": e["id"], "tag": tag, "error": "SDK-only release with no 32-bit build: a Gen2-only plugin needs "
+                                        "asset_pattern \"*-mpc-aarch64.zip\" and per-build zips (vst-release.yml sdk_project)"}, rel.get("published_at") or ""))
+                        continue
                 rel = dict(rel, assets=rel.get("assets", []) + conv)
-            assets = [a for a in rel.get("assets", []) if fnmatch.fnmatch(a["name"], e.get("asset_pattern", "*-mpc-armv7.zip"))]
+            assets = [a for a in rel.get("assets", []) if fnmatch.fnmatch(a["name"], want)]
             all_time += sum(a.get("download_count", 0) for a in assets)
             if not assets and "asset_pattern" in e and (shared_repo or rel is not newest or tag_prefix(tag) not in own_prefixes):
                 continue   # another plugin's release in a shared repo, an old release from before the pattern existed, or another
@@ -981,8 +1060,7 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             except Exception as ex:
                 failed.append(({"id": e["id"], "tag": tag, "error": "download/validate failed: %s" % ex}, pub))
                 continue
-            pattern = e.get("asset_pattern", "*-mpc-armv7.zip")
-            gen2_only = "aarch64" in pattern and "armv7" not in pattern   # a plugin with only a Gen2 build (docs/GEN2.md)
+            gen2_only = "aarch64" in want and "armv7" not in want   # a plugin with only a Gen2 build (docs/GEN2.md)
             if not errors and gen2_only and rec["manifest"].get("arch") != "aarch64":
                 errors = ["the entry's asset_pattern is for the Gen2 build, but %s is arch %s" % (asset["name"], rec["manifest"].get("arch"))]
             if not errors and (rec["manifest"]["kind"] == "addin") != (e["kind"] == "addin"):
@@ -1000,9 +1078,9 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             if gen2_only:   # the one zip IS the Gen2 build: url/sha256/size stay it (schema-1 readers), gen2_only tells the clients not to offer it on Gen1
                 rec["gen2"] = True
                 rec["gen2_only"] = True
-            pat64 = e.get("asset_pattern", "*-mpc-armv7.zip").replace("armv7", "aarch64")
+            pat64 = want.replace("armv7", "aarch64")
             # a pattern with no "armv7" in it has no aarch64 sibling (it would match the armv7 zip again)
-            a64 = [x for x in rel.get("assets", []) if fnmatch.fnmatch(x["name"], pat64)] if pat64 != e.get("asset_pattern", "*-mpc-armv7.zip") and not gen2_only else []
+            a64 = [x for x in rel.get("assets", []) if fnmatch.fnmatch(x["name"], pat64)] if pat64 != want and not gen2_only else []
             if len(a64) == 1:
                 z64 = os.path.join(cache, "%s-%s.zip" % (e["id"], a64[0]["id"]))
                 try:
@@ -1038,6 +1116,9 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                 "warnings": warnings,
                 "downloads": asset.get("download_count", 0),
             })
+            if closed:
+                # a flat list of categories for the card ("network", "runs programs", ...): shown to the user, not reviewed
+                rec["flags"] = sorted({c for r in rec.get("flags", {}).values() for c in r}, key=list(catalog_check.RISKY_CALLS).index)
             rec["_published"] = pub
             rec["_tag"] = tag
             # dependencies and conflicts: the zip's manifest when it says, else the registry entry (a maintainer's fallback for releases
@@ -1080,6 +1161,8 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
         versions.sort(key=lambda v: deps.key(v["version"]), reverse=True)
         versions = versions[:keep]
         item = {k: e[k] for k in ("id", "name", "author", "repo", "kind", "license", "summary") }
+        if closed:
+            item["source"] = "closed"
         for k in ("screenshot", "homepage", "style", "role", "devices", "youtube", "tip", "min_os"):
             if e.get(k):
                 item[k] = e[k]
@@ -1258,6 +1341,46 @@ def apply_dependencies(plugins, problems):
     return any_change
 
 
+def drop_clashes(closed_catalog, open_catalog, entries, problems, added=None):
+    """Hide a closed-source version whose plugin folder or uid is one an open plugin (or an earlier closed one) already uses: the
+    installer would put it over that plugin, and no source review stands behind it."""
+    folders, uids = {}, {}
+
+    def keys(v):
+        m = v.get("manifest") or {}
+        return str(m.get("skin") or "").lower(), str(m.get("uid") or "").lower()
+
+    for p in open_catalog["plugins"]:
+        for v in p["versions"]:
+            folder, uid = keys(v)
+            if folder:
+                folders.setdefault(folder, p["id"])
+            if uid:
+                uids.setdefault(uid, p["id"])
+    by_id = {e["id"]: e for e in entries}
+    for p in closed_catalog["plugins"]:
+        keep = []
+        for v in p["versions"]:
+            folder, uid = keys(v)
+            other = folders.get(folder) or uids.get(uid)
+            if other and other != p["id"]:
+                what = "plugin folder %r" % v["manifest"]["skin"] if folders.get(folder) == other else "uid %s" % uid
+                problems.append({"id": p["id"], "tag": "v" + v["version"], "superseded": False,
+                                 "error": "hidden: its %s is the one %s uses" % (what, other)})
+                continue
+            keep.append(v)
+            folders.setdefault(folder, p["id"])
+            uids.setdefault(uid, p["id"])
+        if len(keep) != len(p["versions"]):
+            p["versions"] = keep
+            derive(p, by_id[p["id"]], added)
+
+
+def closed_previous(where):
+    """The published catalog-closed.json next to the published catalog.json (--previous), or None."""
+    return re.sub(r"catalog\.json$", "catalog-closed.json", where) if where and where.endswith("catalog.json") else None
+
+
 def vst2_folder(zpath):
     """MPC OS 3.10.1 readiness of one release zip: the portable folder's name if it has a plugin.json naming a .so that is in the
     folder (Akai's plugin folder format, docs/CATALOG.md "MPC OS 3.10.1"), else None."""
@@ -1372,6 +1495,7 @@ def main():
     ap.add_argument("--yanked", default="catalog/yanked.json")
     ap.add_argument("--added", default="catalog/added.json")
     ap.add_argument("--confirmed", default="catalog/confirmed.json", help="{\"<id>@<version>\": \"why\"}: breakage a catalog maintainer reproduced")
+    ap.add_argument("--closed", default=None, help="closed-source entries (default: closed/ next to --registry); written to catalog-closed.json, never to catalog.json")
     ap.add_argument("--collections", default=None, help="collection files (default: collections/ next to --registry)")
     ap.add_argument("--listings", default=None, help="Other sources listings (default: listings/ next to --registry); written to listings.json, never to catalog.json")
     ap.add_argument("--keep", type=int, default=10)
@@ -1382,21 +1506,26 @@ def main():
                     help="validate only these entries' releases and fail when a newest release is of the old layout (PR check for new listings)")
     a = ap.parse_args()
     entries, reg_problems = load_registry(a.registry)
+    closed_dir = a.closed or os.path.join(os.path.dirname(os.path.normpath(a.registry)), "closed")
+    closed, closed_problems = load_closed(closed_dir, entries)
+    reg_problems += closed_problems
+    all_ids = {e["id"] for e in entries + closed}
     added, added_problems = load_added(a.added)
     coll_dir = a.collections or os.path.join(os.path.dirname(os.path.normpath(a.registry)), "collections")
     collections, coll_problems = load_collections(coll_dir, entries, a.registry)
     reg_problems += coll_problems
     listings, listing_problems = catalog_listings.load_listings(a.listings or os.path.join(os.path.dirname(os.path.normpath(a.registry)), "listings"),
-                                                                {e["id"] for e in entries})
+                                                                all_ids)
     reg_problems += listing_problems
     if a.check_registry:
         reg_problems += stray_files(os.path.dirname(os.path.normpath(a.registry))) + added_problems
-        reg_problems += [(a.added, "%r is not a registry entry" % k) for k in sorted(added) if k not in {e["id"] for e in entries}]
+        reg_problems += [(a.added, "%r is not a registry entry" % k) for k in sorted(added) if k not in all_ids]
         reg_problems += device_dependency_problems(entries)
     for f, m in reg_problems:
         print("error: %s: %s" % (f, m), file=sys.stderr)
     if a.check_registry:
-        print("%d entries, %d collections, %d listings, %d problems" % (len(entries), len(collections), len(listings), len(reg_problems)))
+        print("%d entries, %d closed-source, %d collections, %d listings, %d problems" % (
+            len(entries), len(closed), len(collections), len(listings), len(reg_problems)))
         sys.exit(1 if reg_problems else 0)
     yanked = set(json.load(open(a.yanked))) if os.path.exists(a.yanked) else set()
     if a.require_portable:
@@ -1410,19 +1539,34 @@ def main():
             if not more:
                 break
             ids |= more
+        picked = [e for e in closed if e["id"] in a.require_portable]
+        if picked:   # a new or changed closed-source entry: its release must convert and pass the same checks
+            ccat, cproblems = build(picked, GitHub(os.environ.get("GITHUB_TOKEN")), a.cache, yanked, a.keep, added=added)
+            drop_clashes(ccat, catalog, picked, cproblems, added)
+            cproblems += [{"id": p["id"], "tag": None, "error": "no release could be listed"} for p in ccat["plugins"] if not p["versions"]]
+            problems += cproblems
         bad = [p for p in problems if not p.get("superseded") and p["id"] in a.require_portable]
         for p in bad:
             print("error: %(id)s %(tag)s: %(error)s" % p, file=sys.stderr)
         print("%d entries checked for the portable layout (%d more built for their dependencies), %d problems"
-              % (len(a.require_portable), len(sel) - len(a.require_portable), len(bad)))
+              % (len(a.require_portable), len(sel) - len(a.require_portable) + len(picked), len(bad)))
         sys.exit(1 if bad or reg_problems else 0)
     confirmed = json.load(open(a.confirmed)) if os.path.exists(a.confirmed) else {}
     previous = load_previous(a.previous)
     added = added_with_previous(added, previous, entries)
     catalog, problems = build(entries, GitHub(os.environ.get("GITHUB_TOKEN")), a.cache, yanked, a.keep, added=added, collections=collections,
                               confirmed=confirmed, previous=previous)
+    breakage = list(catalog_breakage)
+    # closed-source entries: a second build into their own feed, which only clients with the badge and the warning read
+    cprevious = load_previous(closed_previous(a.previous)) if closed else {}
+    closed_catalog, cproblems = build(closed, GitHub(os.environ.get("GITHUB_TOKEN")), a.cache, yanked, a.keep,
+                                      added=added_with_previous(added, cprevious, closed), confirmed=confirmed, previous=cprevious)
+    drop_clashes(closed_catalog, catalog, closed, cproblems, added)
+    problems += cproblems
+    breakage += catalog_breakage
     os.makedirs(a.out, exist_ok=True)
     json.dump(catalog, open(os.path.join(a.out, "catalog.json"), "w"), indent=1)
+    json.dump(closed_catalog, open(os.path.join(a.out, "catalog-closed.json"), "w"), indent=1)
     json.dump(problems, open(os.path.join(a.out, "problems.json"), "w"), indent=1)
     catalog_listings.write_listings(listings, a.out)   # its own file: catalog.json never carries a listing
     # converted SDK zips to upload to <SDK_CONVERTED_REPO> release <SDK_CONVERTED_TAG> before the catalog is published (catalog.yml)
@@ -1431,8 +1575,8 @@ def main():
     json.dump(flagged, open(os.path.join(a.out, "flags.json"), "w"), indent=1)
     overlaps = hook_overlaps_of(catalog["plugins"])
     json.dump(overlaps, open(os.path.join(a.out, "overlaps.json"), "w"), indent=1)
-    json.dump(catalog_breakage, open(os.path.join(a.out, "breakage.json"), "w"), indent=1)
-    for b in catalog_breakage:
+    json.dump(breakage, open(os.path.join(a.out, "breakage.json"), "w"), indent=1)
+    for b in breakage:
         print("dry run, would drop to Listed: %s %s (%s%s; issues %s)" % (b["id"], b["version"], b["route"],
               ", %d people on %s MPC OS %s" % (b["people"], b["device"], b["os"]) if b["route"] == "reports" else "",
               ", ".join("#%d" % n for n in b["issues"]) or b.get("note", "")))
@@ -1452,6 +1596,7 @@ def main():
     print("quality bar, plugins still missing: " + (", ".join("%s %d" % kv for kv in sorted(miss.items())) or "none"))
     print("%d plugins, %d collections, %d versions, %d problems" % (len(catalog["plugins"]), len(catalog.get("collections", [])),
           sum(len(p["versions"]) for p in catalog["plugins"]), len(problems)))
+    print("%d closed-source plugins (catalog-closed.json)" % len(closed_catalog["plugins"]))
     sys.exit(1 if reg_problems else 0)
 
 

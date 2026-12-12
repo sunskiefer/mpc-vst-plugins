@@ -294,6 +294,29 @@ what the catalog installs). While Plugins is searched or filtered, a line says h
 The section has the same controls as Plugins (2026-12-02, offline: headless-browser test): search, kind, price, Sort by (as listed, name, developer, price with free first, kind, source) with a reverse button, Style, Tag, Developer and Source filters, and Clear filters. Listings carry no downloads or dates, so those sorts do not exist here; the choices are not in the URL hash.
 Not built yet: a nightly check of `shop_url` links, a "not working on MPC OS x.y" marker for the 30-day rule (until then a maintainer edits the summary or delists), and maintainers' device tests shown on the card.
 
+### Free closed-source plugins: `catalog/closed/` (2026-12-12, offline: unit tests and headless-browser checks; no entries yet)
+Free plugins whose source is private can be listed so that Plugin Manager installs them (policy: `POLICY.md`, "Free closed-source
+plugins in Plugin Manager"; design: `CLOSED_SOURCE.md`). Unlike an Other sources listing, the catalog converts and installs them.
+
+**To submit one:**
+1. Put one Akai SDK zip (`*-mpc-sdk.zip`: one `<Maker> - VST - <Name>/` folder with `plugin.json` and the skin) on a release of a
+   public GitHub repo. The repo may hold no source. The release carries no per-build zips (`*-mpc-armv7.zip`, `*-mpc-aarch64.zip`)
+   and no `install.sh`, in it or inside the SDK zip: OpenMPC converts the zip with its own installer (`tools/sdk_release.py`).
+   `plugin.json` needs a four-character or hex `uid`, and `file32` (32-bit: the Gen1 MPCs and the Force), `file64` (64-bit:
+   Gen2) or both. Neither is required on its own; the plugin is offered only to the devices it has a build for.
+2. Open a PR adding `catalog/closed/<id>.json`: the fields of a `catalog/plugins/` entry plus `"source": "closed"`,
+   `"license": "LicenseRef-Freeware"` (or your own `LicenseRef-...`) and `"min_os": "3.10.1"`. `kind` is `instrument` or `effect`.
+   Not allowed: `asset_pattern`, `source_available`, `flags_reviewed`, `depends`, `conflicts`, `collection`, `devices`, build-yourself.
+3. Open the PR from the account that owns the release repo or can write to it (or confirm the entry in that repo), and have issues
+   enabled there or a contact on your `homepage`. Support expectations: `POLICY.md`, the same section.
+4. Submitting the entry gives OpenMPC permission to host the converted zips on this repo's `sdk-converted` release.
+   A free Other sources listing of the same plugin is removed in the same PR.
+
+The build writes these to `catalog-closed.json`, never to `catalog.json`. A plugin folder or `uid` that an open plugin already uses
+hides the version (it would be installed over that plugin). Checksums, `tested.json`, `yanked.json` and the failing-release issue work
+as for any entry. The binary's risky calls are recorded as each version's `flags` and shown on the card; no review issue is opened.
+A new version needs a new release tag: a converted zip is made once per SDK zip and never replaced.
+
 ### Fixed styles (2026-11-23, offline: unit tests, the registry check and the site browser tests)
 The site's style chips only help if styles split the catalog: before this, 89 of 153 instruments said `synth` and effects used 28
 free-form styles, half of them on one or two entries. `catalog/styles.json` holds one fixed list per kind (instrument 13, MIDI 4, effect

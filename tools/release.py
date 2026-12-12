@@ -77,6 +77,8 @@ ap.add_argument("--retire", action="append", default=[], metavar="FOLDER",
 ap.add_argument("--id", help="catalog id: lowercase letters, digits, hyphens (default: from the plugin name)")
 ap.add_argument("--repo", help="source repo, owner/name (for the catalog manifest)")
 ap.add_argument("--license", help="SPDX license id of the plugin (for the catalog manifest)")
+ap.add_argument("--closed-source", action="store_true",
+                help="mark the package \"source\": \"closed\" in mpc-plugin.json (catalog/closed/ entries; the Plugin Manager badges it)")
 ap.add_argument("--requires", default="", help="extra requirements, one line (e.g. 'MPC OS 3.10.1 or later')")
 ap.add_argument("--depends", action="append", default=None, metavar="DEP",
                 help="another catalog plugin this one needs, with optional version rules: tr-mpc=same, percolator>=2.0.0,<3.0.0 (repeat for more)")
@@ -343,6 +345,7 @@ manifest = {
     **({"depends": a.depends} if a.depends is not None else {}),   # absent unless given: the registry entry may hold them (docs/CATALOG_SPEC.md)
     **({"conflicts": a.conflicts} if a.conflicts is not None else {}),
     "source_repo": a.repo,
+    **({"source": "closed"} if a.closed_source else {}),
     "license": a.license,
     "cpu": {"p99_pct": bench["p99_pct"], "max_pct": bench["max_pct"], "verdict": bench["verdict"]} if bench else None,
 }

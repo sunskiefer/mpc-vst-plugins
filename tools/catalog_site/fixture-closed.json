@@ -1,0 +1,140 @@
+{
+ "schema": 1,
+ "generated": "2026-12-12T00:00:00Z",
+ "attribution": {
+  "source": "OpenMPC",
+  "url": "https://open-mpc.github.io",
+  "license": "CC-BY-SA-4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "text": "Plugin list data from OpenMPC (https://open-mpc.github.io), licensed CC BY-SA 4.0. Reuse terms: catalog/README.md"
+ },
+ "bar": {
+  "stable-release": "publish a stable (non-beta) release",
+  "screenshot": "add a screenshot of the plugin screen to the registry entry",
+  "skin": "ship a native MPC skin",
+  "cpu-fail": "bring the CPU use down (the bench verdict is FAIL)",
+  "cpu-bench": "run the CPU bench (docs/BENCH.md) so the release records a figure",
+  "tested": "add a tested.json entry for the newest release on a Gen1 device (device and MPC OS version)",
+  "tested-gen2": "add a tested.json entry for the newest release's Gen2 build (a device naming Gen2, e.g. \"MPC Live III (Gen2)\")",
+  "tested-sample": "add a tested.json entry for the newest release on an MPC Sample (device \"MPC Sample\")",
+  "issues-unanswered": "answer the issues that have waited more than 60 days with no reply",
+  "archived": "the source repo is archived: unarchive it, or hand the plugin to a new maintainer"
+ },
+ "plugins": [
+  {
+   "id": "shut-synth",
+   "name": "Shut Synth",
+   "author": "B",
+   "repo": "bee/shut-synth",
+   "kind": "instrument",
+   "license": "LicenseRef-Freeware",
+   "summary": "A made-up free plugin whose source is private, for the page's browser test.",
+   "source": "closed",
+   "style": "polysynth",
+   "min_os": "3.10.1",
+   "tags": [
+    "analog",
+    "pads"
+   ],
+   "source_available": false,
+   "distribution": "release",
+   "versions": [
+    {
+     "version": "1.0.0",
+     "size": 18285,
+     "defer": true,
+     "sha256": "f0c5142998f863819312e05350b221ad74b3e672077afe63daf69e9a0c22b23c",
+     "param_compat": 1,
+     "max_glibc": "2.30",
+     "cpu": null,
+     "requires": "",
+     "manifest": {
+      "schema": 1,
+      "id": "shut-synth",
+      "name": "Shut Synth",
+      "version": "1.0.0",
+      "kind": "instrument",
+      "uid": "53685379",
+      "manufacturer": "Bee",
+      "layout": "portable",
+      "so": "VST/p-arm32.so",
+      "skin": "Bee - VST - Shut Synth",
+      "folder": "portable/Bee - VST - Shut Synth",
+      "extras": [],
+      "user_data": [],
+      "retire": [],
+      "user_files": [],
+      "arch": "armv7",
+      "max_glibc": "2.30",
+      "os_compat": [
+       "3.x"
+      ],
+      "param_compat": 1,
+      "about": "",
+      "requires": "",
+      "source_repo": "bee/shut-synth",
+      "source": "closed",
+      "license": "LicenseRef-Freeware",
+      "cpu": null,
+      "vst2": true
+     },
+     "flags": [
+      "network",
+      "runs programs"
+     ],
+     "os_compat": [
+      "3.x"
+     ],
+     "os_compat_why": [
+      "TUI.json has no pageData"
+     ],
+     "assets": {
+      "armv7": {
+       "sha256": "f0c5142998f863819312e05350b221ad74b3e672077afe63daf69e9a0c22b23c",
+       "size": 18285,
+       "url": "https://github.com/open-mpc/mpc-vst-plugins/releases/download/sdk-converted/shut-synth-1.0.0-20-mpc-armv7.zip"
+      },
+      "aarch64": {
+       "sha256": "2480cad1807dd639fb427b9d434814f6c040802a089150c0f2397837da677c9d",
+       "size": 18540,
+       "url": "https://github.com/open-mpc/mpc-vst-plugins/releases/download/sdk-converted/shut-synth-1.0.0-20-mpc-aarch64.zip"
+      },
+      "sdk": {
+       "url": "https://x/x-mpc-sdk.zip",
+       "size": 1704,
+       "sha256": "0c490e6b3dff9e8b6c32f910413ab0b31918bf529cde7c1752efa4ff8abc844a"
+      }
+     },
+     "gen2": true,
+     "url": "https://github.com/open-mpc/mpc-vst-plugins/releases/download/sdk-converted/shut-synth-1.0.0-20-mpc-armv7.zip",
+     "date": "2026-12-01",
+     "channel": "stable",
+     "notes": "notes",
+     "yanked": false,
+     "warnings": [],
+     "downloads": 0,
+     "depends": [],
+     "conflicts": [],
+     "tested": [],
+     "vst2": {
+      "folder": "Bee - VST - Shut Synth"
+     }
+    }
+   ],
+   "tier": "listed",
+   "verified_on": [],
+   "bar_missing": [
+    "screenshot",
+    "cpu-bench",
+    "tested",
+    "tested-gen2"
+   ],
+   "featured": false,
+   "latest": "1.0.0",
+   "latest_beta": null,
+   "updated": "2026-12-01",
+   "added": "2026-12-01",
+   "downloads": 12
+  }
+ ]
+}

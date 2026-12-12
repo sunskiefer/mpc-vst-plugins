@@ -139,7 +139,8 @@ reviews them and adds `flags_reviewed`, and the card shows them. `python3 tools/
 ## Other sources (closed-source or paid plugins)
 A plugin whose source is closed, or that you sell, can be listed as a link on the site's **Other sources** section. The card links to
 your own site; the catalog hosts no file, shows no checksum and installs nothing, and Plugin Manager and the installers never offer it.
-Free closed-source plugins go here too. Open a PR adding `catalog/listings/<id>.json` (fields: docs/CATALOG_SPEC.md, "Other
+Free closed-source plugins go here too (or, to be installed by Plugin Manager, in `catalog/closed/`: docs/CATALOG.md,
+"Free closed-source plugins"). Open a PR adding `catalog/listings/<id>.json` (fields: docs/CATALOG_SPEC.md, "Other
 sources"); `python3 tools/catalog_listings.py` checks it. Add an optional `screenshot` (an `https://` link to an image, shown
 on the card as a thumbnail that links to your shop page; same 2:1 framing advice as above). A maintainer reviews every listing against `docs/POLICY.md`, "Other sources":
 no ROMs, firmware or unlicensed samples, no other company's branding, no closed binary built from GPL code; for a paid listing a support

@@ -28,7 +28,7 @@ def _show(ref, path):
 
 
 def changed(base, head=None):
-    args = ["git", "diff", "--name-only", "--diff-filter=AM", base] + ([head] if head else []) + ["--", "catalog/plugins"]
+    args = ["git", "diff", "--name-only", "--diff-filter=AM", base] + ([head] if head else []) + ["--", "catalog/plugins", "catalog/closed"]
     out = []
     for path in subprocess.run(args, capture_output=True, text=True, check=True).stdout.split():
         if not path.endswith(".json"):

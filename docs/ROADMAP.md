@@ -3,6 +3,14 @@
 Repo-level features still to do, in rough priority order. Verified behaviour goes in `NOTES.md`; move an item
 there (with the date) once it's done and seen on a device. Port-specific work lives in each port's repo.
 
+## Free closed-source plugins in Plugin Manager (`CLOSED_SOURCE.md`)
+Catalog and website built 2026-12-12 (offline: unit tests and headless-browser checks).
+- [x] `catalog/closed/` entries, their checks and `catalog-closed.json`; website badge, flags, source filter and warning.
+- [x] Community likes, reports and follows for closed plugins (service code; offline tests).
+- [ ] Deploy the signals service from `open-mpc.github.io` `worker/`, before the first entry is listed.
+- [ ] Plugin Manager: feed, badge, filter, install warning (`open-mpc/plugin-manager`).
+- [ ] Device check on 3.10.1 (an MPC and a Force).
+
 ## Skin controls
 Building on parameter-driven visibility (`IndexedEnabling`, NOTES "Conditional visibility").
 
@@ -78,7 +86,7 @@ The catalog, its site and the installer app are live (see Done). Still open, in 
       row and bar items from each repo's issues (2026-11-09, offline); [~] 5b losing Verified on confirmed breakage only (author label, maintainer list, or 3 people on one device and OS with 30 days of silence; dry run built 2026-11-09, offline; next: read Works for me, then go live);
       [ ] 5c Experimental after confirmed breakage, notice and 30 days; yanking stays manual; delisting only for a gone repo that is broken.
 - [ ] **Announce to the community** and collect what people ask for before building more.
-- [ ] **Free closed-source plugins in Plugin Manager** (proposed 2026-12-12, waiting on `POLICY.md`): listed with a "Closed
+- [ ] **Free closed-source plugins in Plugin Manager** (policy adopted 2026-12-13; built, to release and check on devices): listed with a "Closed
       source" badge and an All / Open / Closed filter, with a warning on every install, from a separate `catalog-closed.json`. Design and order of work:
       `docs/CLOSED_SOURCE.md`.
 - [ ] **Collections in the installers.** The site groups collections (live 2026-11-02, docs/CATALOG.md "Collections"); the desktop

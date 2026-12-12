@@ -720,6 +720,8 @@ def main():
             checks += 1 if needs else 0
             results.append(precheck_entry(e, old, gh, work, http_probe, a.head, body_hashes, release_checks=allowed,
                                              fetch=http_fetch, ocr=tesseract_ocr))
+        elif path.startswith("catalog/closed/"):
+            nonplugin.append("`%s`: a closed-source entry. A maintainer checks its branding and that it qualifies (docs/CATALOG_REVIEW.md)" % path)
         elif path.startswith("catalog/collections/"):
             nonplugin.append("collection `%s` (a new or changed collection is a maintainer decision)" % os.path.basename(path))
         elif path.startswith("catalog/listings/") or path == "catalog/alt_os.json":
