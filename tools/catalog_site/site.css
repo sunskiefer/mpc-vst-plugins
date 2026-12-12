@@ -428,6 +428,8 @@ details.more > dl.meta { margin-top: 4px; }
 .kinds [role=tab]:hover, .kinds.srcs button:hover { border-color: var(--fg); }
 .kinds [role=tab][aria-selected=true], .kinds.srcs button[aria-pressed=true] { color: var(--lcd-fg); background: var(--lcd-bg); border-color: var(--lcd-bg); }
 .kinds.srcs button[data-src] { padding-inline: 10px; }
+.kinds.srcs button[data-src="open"][aria-pressed=true] { color: #fff; background: #1e7a52; border-color: #1e7a52; }
+.kinds.srcs button[data-src="closed"][aria-pressed=true] { color: #fff; background: #7245c4; border-color: #7245c4; }
 .kinds .n { font: 500 12px var(--text); letter-spacing: 0; margin-left: 4px; opacity: .7; }
 .kinds[hidden] { display: none; }
 
