@@ -306,7 +306,9 @@ plugins in Plugin Manager"; design: `CLOSED_SOURCE.md`). Unlike an Other sources
 2. Open a PR adding `catalog/closed/<id>.json`: the fields of a `catalog/plugins/` entry plus `"source": "closed"`,
    `"license": "LicenseRef-Freeware"` (or your own `LicenseRef-...`) and `"min_os": "3.10.1"`. `kind` is `instrument` or `effect`.
    Not allowed: `asset_pattern`, `source_available`, `flags_reviewed`, `depends`, `conflicts`, `collection`, `devices`, build-yourself.
-3. Submitting the entry gives OpenMPC permission to host the converted zips on this repo's `sdk-converted` release.
+3. Open the PR from the account that owns the release repo or can write to it (or confirm the entry in that repo), and have issues
+   enabled there or a contact on your `homepage`. Support expectations: `POLICY.md`, the same section.
+4. Submitting the entry gives OpenMPC permission to host the converted zips on this repo's `sdk-converted` release.
    A free Other sources listing of the same plugin is removed in the same PR.
 
 The build writes these to `catalog-closed.json`, never to `catalog.json`. A plugin folder or `uid` that an open plugin already uses

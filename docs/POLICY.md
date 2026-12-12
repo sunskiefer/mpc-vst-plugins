@@ -25,7 +25,7 @@ under "Other sources" below. Free closed-source plugins are links too, unless th
   licence is the example); an earlier draft of this file said `source_available` was not accepted, which did not match.
   Build-yourself entries still need a true open licence. A restricted licence gives the author a basis to object to resale;
   it does not prevent it. Decided 2026-09-29.
-- **No closed binaries and no copyrighted ROMs or firmware.** A plugin that needs the user's own ROMs says so (`user_files`) and
+- **No closed binaries** (the one proposed exception: "Free closed-source plugins in Plugin Manager" below) **and no copyrighted ROMs or firmware.** A plugin that needs the user's own ROMs says so (`user_files`) and
   ships none; a port that needs the user's own firmware to build lists as *build-yourself*: source and a build command, no download.
 - **Abandonware (a narrow exception, decided by a maintainer for each listing; proposed 2026-12-09, **DECIDE**: adopt or drop).** A
   plugin that embeds third-party code with no licence at all, from a product whose publisher no longer exists or no longer sells or
@@ -64,6 +64,12 @@ Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSE
   - released as an Akai SDK zip (`*-mpc-sdk.zip`, one `<Maker> - VST - <Name>/` folder with a `plugin.json`) on a public GitHub
     repo's releases. The repo may hold no source. OpenMPC converts the zip with its own installer (`tools/sdk_release.py`), so
     the developer ships no install script and nothing of theirs runs as root outside MPC;
+  - built for 32-bit (`file32`: Gen1 MPCs and the Force), 64-bit (`file64`: Gen2) or both. Neither is required on its own, and a
+    plugin is offered only on the devices it has a build for (the catalog build does not do 64-bit-only yet:
+    `CLOSED_SOURCE.md`, "Planned");
+  - submitted by its developer: the PR comes from the owner of the release repo or someone who can write to it, or the owner
+    confirms it in that repo. Submitting gives OpenMPC permission to host the files, so nobody else can give it;
+  - with a way to report problems: issues enabled on the release repo, or a contact on the entry's `homepage`;
   - an instrument or effect only: no addins, no OS patches, no alternative OSes;
   - offered only on MPC OS 3.10.1+ with External Plugin Support on, where an install is a folder copy into `VST2 Plugins`.
 - **What a reviewer checks:** one reviewed PR adding `catalog/closed/<id>.json` (not `catalog/plugins/`), as for any entry. The
@@ -75,6 +81,8 @@ Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSE
   - each version's checksum is recorded and shown, and Plugin Manager refuses a download that does not match;
   - risky calls the binary imports (network, running programs, changing the system) are shown on the card, not reviewed;
   - any maintainer can yank a version or delist the entry, at once for a security problem.
+- **Support:** a plugin broken by an MPC OS update is fixed within 30 days of being reported, or the entry says it does not work
+  on that MPC OS (it is not removed). The developer says when a plugin is discontinued, and can have it delisted at any time.
 - **No third-party firmware, ROMs or samples without the rights**, as in the catalog proper. The converted zip is hosted on
   OpenMPC's own `sdk-converted` release, so OpenMPC would be distributing them. Submitting the entry counts as the developer's
   permission for that hosting; the entry says so.

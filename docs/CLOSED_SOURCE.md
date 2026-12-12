@@ -1,4 +1,4 @@
-# Free closed-source plugins in Plugin Manager (design 2026-12-12; catalog and website built)
+# Free closed-source plugins in Plugin Manager (design 2026-12-12; built, not released)
 
 A design for the section in `POLICY.md` ("Free closed-source plugins in Plugin Manager"). Asked for in issue #1476 (now discussion #1548).
 
@@ -7,7 +7,8 @@ or run on a device):**
 - Built here: `catalog/closed/`, its checks, `catalog-closed.json` (`CATALOG.md`, `CATALOG_SPEC.md`) and the website (badge, flags,
   All / Open / Closed filter, warning, and the community likes and reports, which need the signals service deployed from
   `open-mpc.github.io`'s `worker/`).
-- Not built: the Plugin Manager part (`open-mpc/plugin-manager`), so nothing can install these from the MPC yet.
+- Built, not merged or released (2026-12-13, offline): the Plugin Manager part (open-mpc/plugin-manager#84). Nothing can install
+  these from an MPC until a Plugin Manager release has it.
 - There are no entries.
 
 ## What it does
@@ -71,6 +72,25 @@ client already in use sees exactly what it sees today.
   lists closed plugins, MPC OS 3.10.1 and External Plugin Support. As built: the grid card has no download button ("How to
   install" opens the plugin's pop-up), the pop-up shows the warning above the 3.10.1 SDK zip, closed plugins are not in the
   install-list command (`mpc-store.sh` reads `catalog.tsv`), and the filter shows once a closed plugin is listed.
+
+## Who may submit, and support
+The rules are in `POLICY.md`; the reviewer's checks in `CATALOG_REVIEW.md`. Both are checked by hand: nothing in the build tests them.
+
+## Planned: 32-bit and 64-bit equally optional (2026-12-13, not built)
+An entry needs at least one of `file32` and `file64`, and neither in particular. Today the build refuses an SDK zip with no
+32-bit build: the converter expects the armv7 zip as a version's main download, and the way round it for open plugins
+(`asset_pattern` `*-mpc-aarch64.zip` with per-build zips) is not allowed for closed entries. To change:
+- `tools/catalog_build.py`: for a closed entry, take a 64-bit-only converted zip as the version's download and mark it
+  `gen2_only`, as Gen2-only open versions are; `tools/test_catalog.py` for it.
+- Website: check such a card shows Gen2 only.
+- Plugin Manager: a test that a Gen1 device and a Force are not offered it (it already reads `gen2_only` versions).
+- `CATALOG.md`'s submit steps.
+
+## Existing listings (2026-12-13)
+Moving a free listing to `catalog/closed/` is the developer's choice, made by their own PR; nobody converts a listing for them.
+A listing left as it is stays as it is. Developers are invited once a Plugin Manager that installs closed plugins is released
+and checked on devices. A move removes the listing's link to the developer's own site, and installs from the catalog need
+MPC OS 3.10.1 or later, so the invitation says both.
 
 ## Not in scope at first
 Paid plugins and licence keys; the desktop app and the USB stick (they read `catalog.json` only); addins, patches and

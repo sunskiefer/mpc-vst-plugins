@@ -178,7 +178,9 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 - **Alternative OS entries** (`catalog/alt_os.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
 - **Closed-source entries** (`catalog/closed/`, `CATALOG.md` "Free closed-source plugins"): always. The source and the licence text
-  are not reviewed, and there is no `flags_reviewed` step. Check two things, then hand over:
+  are not reviewed, and there is no `flags_reviewed` step. Check these, then hand over:
+  - **Submitter:** the PR author owns the release repo or can write to it, or the owner has confirmed the entry there.
+  - **Contact:** issues are enabled on the release repo, or the entry's `homepage` gives one.
   - **Branding:** no other company's names, logos or wordmarks in the plugin name, maker, skin or screenshot (the same rule as for any entry).
     The pre-check does not read a closed entry: download the SDK zip and look at its skin.
   - **It qualifies:** free to download and use; an instrument or effect (no addin, patch or OS); a public repo whose release carries
