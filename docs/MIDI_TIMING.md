@@ -91,7 +91,7 @@ For each span sent:
   unmuting comes back on the beat. Users asked for this for live use.
 
 ## Plugins that run a separate engine process (Euclidier)
-A report from a Force (MPC OS 3.9.1, stock and MockbaMod): Euclidier "stops after a few bars at a specific point in time,
+A report from a Force (MPC OS 3.9.1, stock and modded): Euclidier "stops after a few bars at a specific point in time,
 independent of sequence length, and only a plugin reload brings it back". That pattern (silent, not drifting; reload
 fixes it) points at the child engine dying or hanging, not at timing. Root cause not found (not reproduced); Euclidier
 1.0.5 made it recover:

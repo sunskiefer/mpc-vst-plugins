@@ -2532,31 +2532,37 @@ class SupportGoalTest(unittest.TestCase):
 
     def test_rolls_over_with_the_date_and_warns_without_an_entry(self):
         import contextlib, io
-        data = {"yearly_goal": 480, "months": {"2026-11": 40, "2026-12": 40, "2027-01": 10}}
+        data = {"yearly_goal": 480, "months": {"2026-12": 50, "2027-01": 40, "2027-02": 10}}
         g = self._goal(data, (2026, 12, 31))
-        self.assertEqual((g["month"], g["raised"], g["yearly"]["raised"], g["yearly"]["year"]), ("December 2026", 40, 80, "2026"))
-        g = self._goal(data, (2027, 1, 1))   # new year: monthly and yearly both restart
-        self.assertEqual((g["month"], g["raised"], g["yearly"]["raised"], g["yearly"]["show"]), ("January 2027", 10, 10, False))
+        self.assertEqual((g["month"], g["raised"], g["yearly"]["raised"], g["yearly"]["span"]), ("December 2026", 50, 50, "Dec 2026 \u2013 Nov 2027"))
+        g = self._goal(data, (2027, 2, 1))   # the 12-month span runs on from the first month logged: January adds to it
+        self.assertEqual((g["month"], g["raised"], g["yearly"]["raised"], g["yearly"]["show"]), ("February 2027", 10, 100, False))
+        g = self._goal(data, (2027, 12, 1))   # the span after: restarts at 0
+        self.assertEqual((g["yearly"]["raised"], g["yearly"]["span"]), (0, "Dec 2027 \u2013 Nov 2028"))
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
-            g = self._goal(data, (2027, 2, 1))
+            g = self._goal(data, (2027, 3, 1))
         self.assertEqual(g["raised"], 0)
-        self.assertIn("no entry for 2027-02", err.getvalue())
+        self.assertIn("no entry for 2027-03", err.getvalue())
         with self.assertRaises(SystemExit):
             self._goal({"months": {"2027-5": 1}}, (2027, 5, 1))
 
     def test_yearly_bar_only_once_monthly_goal_is_met(self):
-        data = {"yearly_goal": 480, "months": {"2027-01": 40, "2027-02": 10}}
-        self.assertNotIn("sc-year", catalog_site.goal_card_html(self._goal(data, (2027, 2, 10))))
-        g = self._goal(data, (2027, 1, 31))
-        self.assertEqual((g["yearly"]["pct"], g["yearly"]["left"]), (8, 440))
+        data = {"yearly_goal": 480, "months": {"2026-12": 50, "2027-01": 10}}
+        self.assertNotIn("sc-year", catalog_site.goal_card_html(self._goal(data, (2027, 1, 10))))
+        g = self._goal(data, (2026, 12, 31))
+        self.assertEqual((g["yearly"]["pct"], g["yearly"]["left"]), (10, 430))
         card = catalog_site.goal_card_html(g)
-        self.assertIn("AU$40</b> of AU$480 for 2027", card)
-        self.assertIn("AU$440 still needed this year", card)
+        self.assertIn("AU$50</b> of AU$480 yearly goal", card)
+        self.assertIn("Dec 2026 \u2013 Nov 2027 &middot; AU$430 still needed", card)
         self.assertIn("Monthly goal reached</small>", card)
+        self.assertNotIn("for 2026", card)
         import unittest.mock as m
-        with m.patch.object(catalog_site, "support_goal", return_value=g):
-            self.assertIn('goalchip" title="2027 running costs so far (monthly goal reached)">8%', catalog_site.nav_html([{"slug": "support", "nav": "Support"}], "index"))
+        def nav(goal):
+            with m.patch.object(catalog_site, "support_goal", return_value=goal):
+                return catalog_site.nav_html([{"slug": "support", "nav": "Support"}], "index")
+        self.assertIn("&#10003; Month &middot; Year 10%", nav(g))
+        self.assertIn("Month 20%", nav(self._goal({"yearly_goal": 480, "months": {"2027-01": 8}}, (2027, 1, 10))))
 
 class FakeTags:
     """GitHub stand-in for build-yourself entries: tags, files per tag, releases, dates."""

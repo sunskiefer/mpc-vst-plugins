@@ -118,7 +118,7 @@ The catalog, its site and the installer app are live (see Done). Still open, in 
       a Force test of Apply and Undo from the app (built 2026-10-10, offline only: `POST /api/patch/run`, typed `APPLY`/`UNDO`, default settings, no per-patch options yet).
 
 ## Verification
-- [ ] **Stock, unmodded MPC and other models:** the ALSA MIDI-out port (`poc/midiport.c`) without MockbaMod,
+- [ ] **Stock, unmodded MPC and other models:** the ALSA MIDI-out port (`poc/midiport.c`) on stock firmware,
       and `tools/probe_device.sh` after firmware updates. Needs the hardware.
 
 - [ ] **The 3.9.1 Plugin Manager stick on more models.** Device-tested on Forces and a Live III (MPC OS 3.9.1); offline-tested for
