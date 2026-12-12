@@ -72,7 +72,7 @@ CREATE INDEX reports_plugin ON working_reports(plugin_id, hidden);
 | `/api/auth/*` | | provider sign-in (Discord, Google) |
 
 - Throttle per IP and per member (Modwerk uses 60 per window); reject unknown plugin ids by checking against the catalog list
-  the build publishes (`counts` rejects ids not in `catalog.json`).
+  the build publishes (`counts` rejects ids not in `catalog.json` or `catalog-closed.json`, 2026-12-12, offline tests).
 - CORS: allow only the catalog site origin. CSRF-safe session cookie (SameSite) or bearer token.
 - Cap reports per user per day so a script cannot fill the table.
 

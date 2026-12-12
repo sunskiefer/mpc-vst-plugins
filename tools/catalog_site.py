@@ -435,6 +435,26 @@ def redirect_page(target):
             '<body><p>This page moved to <a href="%s">%s</a>.</p></body></html>\n' % (t, t, t, t))
 
 
+def load_closed(path, catalog):
+    """The closed-source plugins (catalog-closed.json next to catalog.json, docs/CLOSED_SOURCE.md), or None without the file. They are
+    shown on the pages only: catalog.json, catalog.tsv and feed.xml, which installers and other tools read, never carry them."""
+    if not os.path.isfile(path):
+        return None
+    doc = json.load(open(path, encoding="utf-8"))
+    ids = {p["id"] for p in catalog["plugins"]}
+    bad = [p.get("id") for p in doc.get("plugins", []) if p.get("source") != "closed" or p.get("id") in ids]
+    if doc.get("schema") != 1 or bad:
+        raise SystemExit("catalog-closed.json is not valid: %s" % (bad or "schema %r" % doc.get("schema")))
+    return doc
+
+
+def with_closed(catalog, closed):
+    """The catalog the pages are built from: both feeds, by name as each is."""
+    if not closed or not closed["plugins"]:
+        return catalog
+    return dict(catalog, plugins=sorted(catalog["plugins"] + closed["plugins"], key=lambda p: p["name"].lower()))
+
+
 def share_page(p, col=None):
     """p/<id>.html: the plugin's link for sharing. Link previews (Telegram, Slack, X, Facebook) read only the HTML at a URL, never
     the #p=<id> hash and never JS, so this page carries the card's title, summary and screenshot as Open Graph tags; a browser is
@@ -442,10 +462,11 @@ def share_page(p, col=None):
     e = lambda x: html_escape(str(x), quote=True)
     target = "../index.html#p=" + p["id"]
     title = "%s by %s" % (p["name"], p["author"])
+    summary = ("Closed source. " if p.get("source") == "closed" else "") + p.get("summary", "")
     shot = p.get("screenshot", "") if str(p.get("screenshot", "")).startswith("https://") else ""
-    meta = [("og:type", "website"), ("og:site_name", "Open MPC - Plugin Catalog"), ("og:title", title), ("og:description", p.get("summary", ""))]
+    meta = [("og:type", "website"), ("og:site_name", "Open MPC - Plugin Catalog"), ("og:title", title), ("og:description", summary)]
     meta += [("og:image", shot), ("og:image:alt", p["name"] + " screenshot")] if shot else []
-    tw = [("twitter:card", "summary_large_image" if shot else "summary"), ("twitter:title", title), ("twitter:description", p.get("summary", ""))]
+    tw = [("twitter:card", "summary_large_image" if shot else "summary"), ("twitter:title", title), ("twitter:description", summary)]
     tw += [("twitter:image", shot)] if shot else []
     # a collection member says which collection it belongs to (the page a crawler or a browser without JS sees)
     crumb = ('<nav class="crumb" aria-label="Breadcrumb"><p>Part of <a href="c/%s.html">%s</a></p></nav>' % (e(col["id"]), e(col["title"]))
@@ -453,7 +474,7 @@ def share_page(p, col=None):
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>%s - Open MPC Plugin Catalog</title>'
             '<meta name="description" content="%s">%s%s<link rel="alternate" type="application/atom+xml" title="%s: releases" href="../feed/%s.xml"><script>location.replace(%s)</script></head>'
             '<body>%s<p><a href="%s">%s in the Open MPC Plugin Catalog</a></p></body></html>\n'
-            % (e(title), e(p.get("summary", "")), "".join('<meta property="%s" content="%s">' % (k, e(v)) for k, v in meta),
+            % (e(title), e(summary), "".join('<meta property="%s" content="%s">' % (k, e(v)) for k, v in meta),
                "".join('<meta name="%s" content="%s">' % (k, e(v)) for k, v in tw), e(p["name"]), e(p["id"]), json.dumps(target), crumb, e(target), e(p["name"])))
 
 
@@ -507,6 +528,9 @@ def main():
     catalog = json.load(open(a.catalog, encoding="utf-8"))
     if catalog.get("schema") != 1:
         raise SystemExit("unsupported catalog schema %r" % catalog.get("schema"))
+    cpath = os.path.join(os.path.dirname(os.path.abspath(a.catalog)), "catalog-closed.json")
+    closed = load_closed(cpath, catalog)
+    shown = with_closed(catalog, closed)
     os.makedirs(a.out, exist_ok=True)
     pages = load_pages(a.pages)
     img = os.path.join(a.pages, "img")
@@ -548,7 +572,7 @@ def main():
     helpers = [("mpc-store.sh", os.path.join(HERE, "mpc-store.sh")), ("sync.sh", os.path.join(HERE, "release", "sync.sh")),
                ("plugin_list.awk", os.path.join(HERE, "release", "plugin_list.awk"))]
     hashes = {name: hashlib.sha256(open(path, "rb").read()).hexdigest() for name, path in helpers}
-    open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(render(catalog, pages, hashes, patches_html, app_cards(apps_doc) if apps_doc else "",
+    open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(render(shown, pages, hashes, patches_html, app_cards(apps_doc) if apps_doc else "",
                                                                                     len(patches_doc["patches"]) if patches_doc else 0, len(apps_doc["apps"]) if apps_doc else 0,
                                                                                     alt_os_cards(fw_doc) if fw_doc else "", len(fw_doc["systems"]) if fw_doc else 0,
                                                                                     listings_doc))
@@ -556,6 +580,8 @@ def main():
         open(os.path.join(a.out, pg["slug"] + ".html"), "w", encoding="utf-8").write(render_page(pg, pages))
     open(os.path.join(a.out, "feed.xml"), "w", encoding="utf-8").write(atom(catalog, a.base_url))
     shutil.copy(a.catalog, os.path.join(a.out, "catalog.json"))
+    if closed is not None:
+        shutil.copy(cpath, os.path.join(a.out, "catalog-closed.json"))
     if apps_doc is not None:
         shutil.copy(a.apps, os.path.join(a.out, "apps.json"))
     if fw_doc is not None:
@@ -572,7 +598,7 @@ def main():
     os.makedirs(os.path.join(a.out, "p", "c"), exist_ok=True)
     cols = {c["id"]: c for c in catalog.get("collections", []) if SHARE_ID.match(c.get("id", ""))}
     os.makedirs(os.path.join(a.out, "feed"), exist_ok=True)
-    for p in catalog["plugins"]:
+    for p in shown["plugins"]:
         if SHARE_ID.match(p.get("id", "")):
             open(os.path.join(a.out, "p", p["id"] + ".html"), "w", encoding="utf-8").write(share_page(p, cols.get(p.get("collection"))))
             open(os.path.join(a.out, "feed", p["id"] + ".xml"), "w", encoding="utf-8").write(plugin_atom(p, a.base_url))
@@ -582,7 +608,7 @@ def main():
         open(os.path.join(a.out, "p", "c", c["id"] + ".html"), "w", encoding="utf-8").write(collection_page(c, members))
         open(os.path.join(a.out, "feed", "c", c["id"] + ".xml"), "w", encoding="utf-8").write(collection_atom(c, members, a.base_url))
     open(os.path.join(a.out, ".nojekyll"), "w").close()
-    print("%s (%d plugins, %d collections, %d guide pages)" % (os.path.join(a.out, "index.html"), len(catalog["plugins"]), len(cols),
+    print("%s (%d plugins, %d collections, %d guide pages)" % (os.path.join(a.out, "index.html"), len(shown["plugins"]), len(cols),
                                                                len([p for p in pages if not p.get("hidden")])))
 
 

@@ -1,7 +1,13 @@
-# Free closed-source plugins in Plugin Manager (design, proposed 2026-12-12)
+# Free closed-source plugins in Plugin Manager (design 2026-12-12; policy adopted 2026-12-13; built, not released)
 
-A design for the section in `POLICY.md` ("Free closed-source plugins in Plugin Manager"). Nothing here is built yet, and nothing
-should be until that section is adopted. Asked for in issue #1476 (now discussion #1548).
+A design for the section in `POLICY.md` ("Free closed-source plugins in Plugin Manager"). Asked for in issue #1476 (now discussion #1548).
+
+**Status (2026-12-13, offline only: unit tests, `tools/compat/run.sh` on fixture catalogs, headless-browser tests; not run on a
+device):**
+- Built here: `catalog/closed/`, its checks, `catalog-closed.json` (`CATALOG.md`, `CATALOG_SPEC.md`) and the website (badge, flags,
+  All / Open / Closed filter, warning, and the community likes and reports, served by `open-mpc.github.io`'s `worker/`).
+- Built in open-mpc/plugin-manager (#84), not in a Plugin Manager release yet: nothing can install these from an MPC until one is.
+- There are no entries.
 
 ## What it does
 Free plugins whose source is private are listed in Plugin Manager beside the others, each marked "Closed source", and are
@@ -26,7 +32,8 @@ client already in use sees exactly what it sees today.
   and the release must be an SDK zip (a release with an `install.sh` of its own is refused).
 - The build writes them to **`catalog-closed.json`** (same shape as `catalog.json`, `"source": "closed"` on every entry) and never
   to `catalog.json`. A test checks that no closed entry reaches `catalog.json`, and `tools/compat/run.sh` keeps passing unchanged.
-- The risky calls found in the binary are written to the entry (`"flags": [...]`) for the card to show, not for review.
+- The risky calls found in the binary are written to each version in `catalog-closed.json` (`"flags": [...]`) for the card to show,
+  not for review.
 - Checksums, versions, yanking (`catalog/yanked.json`) and the automatic validation issue work as for any entry.
 - The current link-only listings of free closed plugins (`catalog/listings/`) stay where they are. A developer who wants
   installs opens a `catalog/closed/` PR and the listing is removed in the same PR.
@@ -60,13 +67,30 @@ client already in use sees exactly what it sees today.
 - A source filter (All, Open, Closed), default All, next to the existing kind filter.
 - The same warning sits above a closed plugin's install steps.
 - The card shows the "Closed source" badge and its flags; the install instructions say they need a Plugin Manager that
-  lists closed plugins, MPC OS 3.10.1 and External Plugin Support.
+  lists closed plugins, MPC OS 3.10.1 and External Plugin Support. As built: the grid card has no download button ("How to
+  install" opens the plugin's pop-up), the pop-up shows the warning above the 3.10.1 SDK zip, closed plugins are not in the
+  install-list command (`mpc-store.sh` reads `catalog.tsv`), and the filter shows once a closed plugin is listed.
+
+## Who may submit, and support
+The rules are in `POLICY.md`; the reviewer's checks in `CATALOG_REVIEW.md`. Both are checked by hand: nothing in the build tests them.
+
+## CPU builds (2026-12-13, offline)
+An entry needs at least one of `file32` and `file64`, and neither in particular. A 64-bit-only release becomes a `gen2_only`
+version whose one zip is the aarch64 one, as for a Gen2-only open plugin; Plugin Manager does not list it on a 32-bit MPC, and the
+website marks it Gen2 only. A 32-bit-only release is offered to the Gen1 MPCs and the Force only. Open plugins are unchanged: an
+SDK-only release with no 32-bit build is still refused there (`CATALOG.md`).
+
+## Existing listings (2026-12-13)
+Moving a free listing to `catalog/closed/` is the developer's choice, made by their own PR; nobody converts a listing for them.
+A listing left as it is stays as it is. Developers are invited once a Plugin Manager that installs closed plugins is released
+and checked on devices. A move removes the listing's link to the developer's own site, and installs from the catalog need
+MPC OS 3.10.1 or later, so the invitation says both.
 
 ## Not in scope at first
 Paid plugins and licence keys; the desktop app and the USB stick (they read `catalog.json` only); addins, patches and
 alternative OSes; MPC OS before 3.10.1.
 
-## Work, in order (once the policy is adopted)
+## Work, in order (1 to 4 built; 5 is open)
 1. Catalog: `catalog/closed/`, the closed `check_entry`, `catalog-closed.json`, tests (including "never in `catalog.json`").
 2. Website: badge, source filter, warning.
 3. Plugin Manager: feed, badge on every tab, source filter, install warning, `hidden_here()`; tests in `tests/drive.c` (badge,
