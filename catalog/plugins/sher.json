@@ -1,0 +1,6 @@
+{ "id": "sher", "name": "SHER", "author": "L'Cronx", "repo": "sunskiefer/SHER",
+  "kind": "effect", "style": "filter-eq", "tags": ["filter", "saturation", "self-oscillation", "envelope-follower", "lfo", "fm", "sidechain", "analog-modeling"],
+  "license": "PolyForm-Noncommercial-1.0.0", "source_available": true, "asset_pattern": "SHER-[0-9]*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/lcronx",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/SHER/v0.1.4/docs/screenshots/page_1_panel.png",
+  "summary": "SHER is a dual analog-style filterbank effect modelled on the Sherman Filterbank 2, tuned by measurement against vørm fb01." }
