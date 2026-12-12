@@ -2,13 +2,11 @@
 
 A design for the section in `POLICY.md` ("Free closed-source plugins in Plugin Manager"). Asked for in issue #1476 (now discussion #1548).
 
-**Status (2026-12-12, offline only: unit tests, `tools/compat/run.sh` on fixture catalogs, headless-browser tests; nothing published
-or run on a device):**
+**Status (2026-12-13, offline only: unit tests, `tools/compat/run.sh` on fixture catalogs, headless-browser tests; not run on a
+device):**
 - Built here: `catalog/closed/`, its checks, `catalog-closed.json` (`CATALOG.md`, `CATALOG_SPEC.md`) and the website (badge, flags,
-  All / Open / Closed filter, warning, and the community likes and reports, which need the signals service deployed from
-  `open-mpc.github.io`'s `worker/`).
-- Built, not merged or released (2026-12-13, offline): the Plugin Manager part (open-mpc/plugin-manager#84). Nothing can install
-  these from an MPC until a Plugin Manager release has it.
+  All / Open / Closed filter, warning, and the community likes and reports, served by `open-mpc.github.io`'s `worker/`).
+- Built in open-mpc/plugin-manager (#84), not in a Plugin Manager release yet: nothing can install these from an MPC until one is.
 - There are no entries.
 
 ## What it does
