@@ -67,9 +67,10 @@
     <button type="button" role="tab" id="tab-effect" aria-controls="panel-plugins" aria-selected="false" data-tab="effect" tabindex="-1">Effects <span class="n" id="n-effect"></span></button>
   </div>
   <div class="kinds srcs" role="group" aria-label="Source" id="srcs" hidden>
+    <span class="plat-l" aria-hidden="true">Source</span>
     <button type="button" data-src="" aria-pressed="true">All</button>
-    <button type="button" data-src="open" aria-pressed="false">Open <span class="n" id="n-src-open"></span></button>
-    <button type="button" data-src="closed" aria-pressed="false">Closed <span class="n" id="n-src-closed"></span></button>
+    <button type="button" data-src="open" aria-pressed="false">Open</button>
+    <button type="button" data-src="closed" aria-pressed="false">Closed</button>
   </div>
   </div>
   <div class="chips" id="stylechips" role="group" aria-label="Style" hidden></div>
@@ -797,9 +798,6 @@ function render() {
   PLUGIN_KINDS.forEach(function (k) { $("n-" + k).textContent = P.filter(function (p) { return inTabKind(p, k) && platOk(p); }).length; });   /* tab counts follow the device switch */
   var inTab = P.filter(function (p) { return (PLUGIN_TABS.indexOf(state.tab) < 0 || inTabKind(p, state.tab)) && platOk(p); }).length;
   $("count").textContent = nOut + " of " + inTab + " " + (state.tab === "midi" ? "MIDI plugins" : state.tab === "all" ? "plugins" : (KINDS[state.tab] || "plugins").toLowerCase());
-  var mineSrc = P.filter(function (p) { return (PLUGIN_TABS.indexOf(state.tab) < 0 || inTabKind(p, state.tab)) && platOk(p); });
-  $("n-src-closed").textContent = mineSrc.filter(isClosed).length;
-  $("n-src-open").textContent = mineSrc.length - mineSrc.filter(isClosed).length;
   document.querySelectorAll("[data-src]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-src") === state.src)); });
   styleChips(); fillTags(); elsewhere(); renderOther();
   var osOther = $("panel-other") && secOf(state.tab) === "other";
