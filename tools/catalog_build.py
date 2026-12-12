@@ -1013,6 +1013,7 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             if rel.get("draft"):
                 continue
             tag = rel.get("tag_name")
+            want = e.get("asset_pattern", "*-mpc-armv7.zip")   # the version's main zip
             if closed and closed_release_problem(rel):
                 failed.append(({"id": e["id"], "tag": tag, "error": closed_release_problem(rel)}, rel.get("published_at") or ""))
                 continue
@@ -1031,11 +1032,14 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                                    rel.get("published_at") or ""))
                     continue
                 if not any(a["name"].endswith("-mpc-armv7.zip") for a in conv):
-                    failed.append(({"id": e["id"], "tag": tag, "error": "SDK-only release with no 32-bit build: a Gen2-only plugin needs "
-                                    "asset_pattern \"*-mpc-aarch64.zip\" and per-build zips (vst-release.yml sdk_project)"}, rel.get("published_at") or ""))
-                    continue
+                    if closed:   # 64-bit only: a closed entry needs no 32-bit build, so the Gen2 zip is the version's one zip
+                        want = "*-mpc-aarch64.zip"
+                    else:
+                        failed.append(({"id": e["id"], "tag": tag, "error": "SDK-only release with no 32-bit build: a Gen2-only plugin needs "
+                                        "asset_pattern \"*-mpc-aarch64.zip\" and per-build zips (vst-release.yml sdk_project)"}, rel.get("published_at") or ""))
+                        continue
                 rel = dict(rel, assets=rel.get("assets", []) + conv)
-            assets = [a for a in rel.get("assets", []) if fnmatch.fnmatch(a["name"], e.get("asset_pattern", "*-mpc-armv7.zip"))]
+            assets = [a for a in rel.get("assets", []) if fnmatch.fnmatch(a["name"], want)]
             all_time += sum(a.get("download_count", 0) for a in assets)
             if not assets and "asset_pattern" in e and (shared_repo or rel is not newest or tag_prefix(tag) not in own_prefixes):
                 continue   # another plugin's release in a shared repo, an old release from before the pattern existed, or another
@@ -1056,8 +1060,7 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             except Exception as ex:
                 failed.append(({"id": e["id"], "tag": tag, "error": "download/validate failed: %s" % ex}, pub))
                 continue
-            pattern = e.get("asset_pattern", "*-mpc-armv7.zip")
-            gen2_only = "aarch64" in pattern and "armv7" not in pattern   # a plugin with only a Gen2 build (docs/GEN2.md)
+            gen2_only = "aarch64" in want and "armv7" not in want   # a plugin with only a Gen2 build (docs/GEN2.md)
             if not errors and gen2_only and rec["manifest"].get("arch") != "aarch64":
                 errors = ["the entry's asset_pattern is for the Gen2 build, but %s is arch %s" % (asset["name"], rec["manifest"].get("arch"))]
             if not errors and (rec["manifest"]["kind"] == "addin") != (e["kind"] == "addin"):
@@ -1075,9 +1078,9 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             if gen2_only:   # the one zip IS the Gen2 build: url/sha256/size stay it (schema-1 readers), gen2_only tells the clients not to offer it on Gen1
                 rec["gen2"] = True
                 rec["gen2_only"] = True
-            pat64 = e.get("asset_pattern", "*-mpc-armv7.zip").replace("armv7", "aarch64")
+            pat64 = want.replace("armv7", "aarch64")
             # a pattern with no "armv7" in it has no aarch64 sibling (it would match the armv7 zip again)
-            a64 = [x for x in rel.get("assets", []) if fnmatch.fnmatch(x["name"], pat64)] if pat64 != e.get("asset_pattern", "*-mpc-armv7.zip") and not gen2_only else []
+            a64 = [x for x in rel.get("assets", []) if fnmatch.fnmatch(x["name"], pat64)] if pat64 != want and not gen2_only else []
             if len(a64) == 1:
                 z64 = os.path.join(cache, "%s-%s.zip" % (e["id"], a64[0]["id"]))
                 try:

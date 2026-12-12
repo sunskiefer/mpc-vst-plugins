@@ -524,8 +524,9 @@ function groupsOf(c) { return KIND_ORDER.map(function (k) { return { k: k, ps: c
 function dlButtons(p, v, only310) {
   if (!v) return "";
   var devs = deviceNames(p), opts = [];
-  if (v.vst2 && v.assets && v.assets.sdk) opts.push({ url: v.assets.sdk.url, main: "MPC OS 3.10.1 or later", sub: v.gen2_only ? "Gen2 MPCs only (Live III, One G2, Key G2, XL)" : "All MPCs",
-    short: (v.gen2_only ? "Gen2" : "All MPCs") + " · 3.10.1 or later",
+  var gen1Only = isClosed(p) && !v.gen2 && !v.gen2_only;   /* a closed entry may ship the 32-bit build alone */
+  if (v.vst2 && v.assets && v.assets.sdk) opts.push({ url: v.assets.sdk.url, main: "MPC OS 3.10.1 or later", sub: v.gen2_only ? "Gen2 MPCs only (Live III, One G2, Key G2, XL)" : gen1Only ? "Gen1 MPCs and the Force only" : "All MPCs",
+    short: (v.gen2_only ? "Gen2" : gen1Only ? "Gen1" : "All MPCs") + " · 3.10.1 or later",
     tip: "Unzip and copy the folder into VST2 Plugins on a drive, then restart MPC. Not needed with the Plugin Manager." });
   if (only310) {}
   else if (!v.gen2_only && !devs.length) opts.push({ url: v.url, main: "Gen1, MPC OS 3.10 or earlier", sub: "Live, Live II, One, X, Key 61/37, Force", short: "Gen1 · 3.10 or earlier", tip: "MPC Live/One/X/Key and Force (32-bit ARM)" });

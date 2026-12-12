@@ -1709,18 +1709,21 @@ class ClosedSourceTest(Base):
               "tags": ["analog", "pads"]}
     rel = BuildTest.rel
 
-    def sdk_zip_of(self, name="Shut Synth", uid="ShSy", version="1.0.0", imports=(), extra=()):
+    def sdk_zip_of(self, name="Shut Synth", uid="ShSy", version="1.0.0", imports=(), extra=(), builds=("file32", "file64")):
         folder = "Bee - VST - " + name
         d = os.path.join(self.tmp, "sdk-%s-%s" % (uid, version), folder)
         os.makedirs(os.path.join(d, "VST")); os.makedirs(os.path.join(d, "Plugin Skins"))
-        fake_so(os.path.join(d, "VST", "p-arm32.so"), imports=imports)
-        fake_so(os.path.join(d, "VST", "p-arm64.so"), machine=183, elf_class=2)
+        if "file32" in builds:
+            fake_so(os.path.join(d, "VST", "p-arm32.so"), imports=imports)
+        if "file64" in builds:
+            fake_so(os.path.join(d, "VST", "p-arm64.so"), machine=183, elf_class=2)
         open(os.path.join(d, "Plugin Skins", "TUI.json"), "w").write("{}")
         open(os.path.join(d, "version.xml"), "w").write("<v/>")
         for n in extra:
             open(os.path.join(d, n), "w").write("#!/bin/sh\n")
         json.dump({"name": name, "manufacturer": "Bee", "version": version, "format": "vst2", "kind": "instrument", "uid": uid,
-                   "numInputs": 0, "numOutputs": 2, "file32": "VST/p-arm32.so", "file64": "VST/p-arm64.so"},
+                   "numInputs": 0, "numOutputs": 2,
+                   **{k: v for k, v in (("file32", "VST/p-arm32.so"), ("file64", "VST/p-arm64.so")) if k in builds}},
                   open(os.path.join(d, "plugin.json"), "w"))
         z = os.path.join(self.tmp, "%s-%s-mpc-sdk.zip" % (uid, version))
         with zipfile.ZipFile(z, "w") as zo:
@@ -1803,6 +1806,21 @@ class ClosedSourceTest(Base):
         self.assertEqual(self.out("flags.json"), [])   # shown on the card, not reviewed: no review issue
         self.assertNotIn("source", opened["plugins"][0]["versions"][0]["manifest"])
         self.assertEqual(self.main(cat, "--check-registry"), 0)
+
+    def test_either_cpu_build_is_enough(self):
+        cat, problems = self.one(self.sdk_zip_of(builds=("file64",)), cache="c64")
+        v, = cat["plugins"][0]["versions"] or [None]
+        self.assertIsNotNone(v, problems)
+        self.assertEqual((sorted(v["assets"]), v["gen2"], v["gen2_only"], v["manifest"]["arch"]), (["aarch64", "sdk"], True, True, "aarch64"))
+        self.assertTrue(v["url"].endswith("-mpc-aarch64.zip"), v["url"])
+        self.assertEqual(v["vst2"]["folder"], "Bee - VST - Shut Synth")
+        cat, problems = self.one(self.sdk_zip_of(version="1.0.1", builds=("file32",)), cache="c32")
+        v, = cat["plugins"][0]["versions"] or [None]
+        self.assertIsNotNone(v, problems)
+        self.assertEqual((sorted(v["assets"]), v.get("gen2_only", False)), (["armv7", "sdk"], False))
+        cat, problems = self.one(self.sdk_zip_of(version="1.0.2", builds=()), cache="c0")
+        self.assertEqual(cat["plugins"][0]["versions"], [])
+        self.assertIn("names no file32 or file64", problems[0]["error"])
 
     def test_the_feed_is_written_when_there_is_no_closed_entry(self):
         cat = self.write([self.OPEN], [])

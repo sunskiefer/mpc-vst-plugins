@@ -302,7 +302,8 @@ plugins in Plugin Manager"; design: `CLOSED_SOURCE.md`). Unlike an Other sources
 1. Put one Akai SDK zip (`*-mpc-sdk.zip`: one `<Maker> - VST - <Name>/` folder with `plugin.json` and the skin) on a release of a
    public GitHub repo. The repo may hold no source. The release carries no per-build zips (`*-mpc-armv7.zip`, `*-mpc-aarch64.zip`)
    and no `install.sh`, in it or inside the SDK zip: OpenMPC converts the zip with its own installer (`tools/sdk_release.py`).
-   `plugin.json` needs `file32` (a 32-bit build, for the Gen1 MPCs and the Force) and a four-character or hex `uid`; `file64` adds Gen2.
+   `plugin.json` needs a four-character or hex `uid`, and `file32` (32-bit: the Gen1 MPCs and the Force), `file64` (64-bit:
+   Gen2) or both. Neither is required on its own; the plugin is offered only to the devices it has a build for.
 2. Open a PR adding `catalog/closed/<id>.json`: the fields of a `catalog/plugins/` entry plus `"source": "closed"`,
    `"license": "LicenseRef-Freeware"` (or your own `LicenseRef-...`) and `"min_os": "3.10.1"`. `kind` is `instrument` or `effect`.
    Not allowed: `asset_pattern`, `source_available`, `flags_reviewed`, `depends`, `conflicts`, `collection`, `devices`, build-yourself.
