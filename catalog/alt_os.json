@@ -12,13 +12,13 @@
       "author": "Gigmeister",
       "license": "GPL-3.0-or-later",
       "repo": "simonflore/live-os",
-      "version": "0.2.1",
-      "release": "https://github.com/simonflore/live-os/releases/tag/v0.2.1",
-      "screenshot": "https://mpc-liveos.gigmeister.app/og.jpg",
-      "docs": "https://github.com/simonflore/live-os/blob/v0.2.1/docs/INSTALL.md",
+      "version": "0.2.2",
+      "release": "https://github.com/simonflore/live-os/releases/tag/v0.2.2",
+      "screenshot": "https://raw.githubusercontent.com/simonflore/live-os/v0.2.2/docs/screenshot.png",
+      "docs": "https://github.com/simonflore/live-os/blob/v0.2.2/docs/INSTALL.md",
       "download": {
-        "url": "https://github.com/simonflore/live-os/releases/download/v0.2.1/live-os-0.2.1-aarch64.tar.gz",
-        "sha256": "cbe9cd2702ed591969f44facc43c31d115bf216a474f511223008a2e8fe47576"
+        "url": "https://github.com/simonflore/live-os/releases/download/v0.2.2/live-os-0.2.2-aarch64.tar.gz",
+        "sha256": "8bb89ee4ed8379e255406734b5e31d61645c1dfcd8f37552dff74b690a75c4f6"
       },
       "stock_firmware": [
         {
@@ -27,6 +27,19 @@
         }
       ],
       "tested": [
+        {
+          "by": "simonflore",
+          "date": "2026-12-12",
+          "version": "0.2.2",
+          "firmware": "3.10.1",
+          "device": "MPC Key G2",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        },
         {
           "by": "simonflore",
           "date": "2026-12-12",
@@ -44,14 +57,16 @@
       "footprint": {
         "rootfs_writes": false,
         "without_media": "stock",
-        "uninstall": "Run the Live OS Installer and press Remove, or over SSH: sh /storage/mpc-live-os/live/uninstall.sh --all. Both delete the /storage/mpc-live-os folder and the Basic Keys plugin folder it added."
+        "uninstall": "Press REMOVE (twice) in the Live OS Launcher plugin, or REMOVE in the Live OS Installer, or over SSH: sh /storage/mpc-live-os/live/uninstall.sh --all. They delete the /storage/mpc-live-os folder and the Basic Keys plugin folder it added; the Launcher's REMOVE also takes away its start file in /data/mpc-addins/liveos, and Addin Restore if the Launcher installed it and no other add-in uses it."
       },
-      "boot_skip": "It never starts at boot: you start it yourself from the Live OS Installer or over SSH. Restarting the MPC always gives the stock app, and holding SHIFT + MENU for 2 seconds brings the stock app back without a restart.",
+      "boot_skip": "By default it never starts at boot: you start it from the Live OS Launcher plugin, the Live OS Installer or over SSH, and restarting the MPC gives the stock app. With the Launcher's AUTOSTART on it starts at power-on; hold SHIFT for a second while it starts (its first 15 seconds) and the stock app comes back, or turn AUTOSTART off in the Launcher. SHIFT + MENU held for 2 seconds returns to the stock app at any time.",
       "user_data": {
         "changes_stock_data": false,
         "writes_outside": [
           "/storage/VST2 Plugins (its own Basic Keys plugin, and plugins you install from its plugin store)",
-          "/run/mpc-live (memory only, gone after a restart)"
+          "/run/mpc-live (memory only, gone after a restart)",
+          "/data/mpc-addins/liveos (only with the Launcher's AUTOSTART on: a small start file, removed by REMOVE)",
+          "/storage/MPC Documents/Devices/Addin Restore (only with AUTOSTART on and only if missing: Open MPC's Addin Restore, unchanged)"
         ]
       },
       "content": {
