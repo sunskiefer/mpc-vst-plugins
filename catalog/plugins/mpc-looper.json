@@ -14,7 +14,7 @@
     "performance",
     "warp"
   ],
-  "screenshot": "https://raw.githubusercontent.com/sttm/mpc-looper/v0.6.1/docs/ui-preview.png",
+  "screenshot": "https://raw.githubusercontent.com/sttm/mpc-looper/v0.7.12/docs/ui-preview.png",
   "asset_pattern": "*-mpc-armv7.zip",
   "min_os": "3.10.1"
 }
