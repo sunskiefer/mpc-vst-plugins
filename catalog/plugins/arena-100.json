@@ -1,0 +1,14 @@
+{
+  "id": "arena-100",
+  "name": "Arena 100",
+  "author": "DoctorDisco92",
+  "repo": "DoctorDisco92/arena-100",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Guitar multi-effect with compression, four voicings, stereo chorus and echo",
+  "style": "multi-fx",
+  "tags": [
+    "guitar",
+    "chorus"
+  ]
+}
