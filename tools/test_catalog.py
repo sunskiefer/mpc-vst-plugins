@@ -2331,6 +2331,30 @@ class PrBotTest(unittest.TestCase):
         self.assertIsNone(self.b.stale_action(self.pr(reviews=[]), self.now))   # nothing asked
         self.assertEqual(self.b.stale_action(self.pr(reviews=[], labels=["waiting-on-author"]), self.now)[0], "close")
 
+    def test_waiting_on_author_label_follows_whose_turn_it_is(self):
+        la = self.b.label_action
+        W = ["waiting-on-author"]
+        cr = {"user": "rev", "state": "CHANGES_REQUESTED", "at": "2026-12-10T00:00:00Z"}
+        ok = {"user": "rev", "state": "APPROVED", "at": "2026-12-12T00:00:00Z"}
+        pr = lambda **kw: dict({"labels": [], "catalog": True, "author": "alice", "label_at": None, "reviews": [cr],
+                                "author_activity": ["2026-12-09T00:00:00Z"]}, **kw)
+        self.assertEqual(la(pr()), "add")                                                    # changes requested, no reply yet
+        self.assertIsNone(la(pr(author_activity=["2026-12-11T00:00:00Z"])))                  # the author already answered: not added
+        self.assertEqual(la(pr(labels=W, author_activity=["2026-12-11T00:00:00Z"])), "remove")   # answered after the ask
+        self.assertIsNone(la(pr(labels=W)))                                                  # still waiting: unchanged
+        self.assertEqual(la(pr(labels=W, reviews=[cr, ok])), "remove")                       # a later approval
+        self.assertIsNone(la(pr(labels=W, reviews=[ok], label_at="2026-12-13T00:00:00Z")))  # /reply after the approval: asked again
+        self.assertEqual(la(pr(labels=W, reviews=[], label_at="2026-12-10T00:00:00Z",
+                               author_activity=["2026-12-11T00:00:00Z"])), "remove")         # a /reply label, then the author answered
+        self.assertIsNone(la(pr(labels=W, reviews=[], label_at="2026-12-10T00:00:00Z")))
+        self.assertIsNone(la(pr(labels=W, reviews=[], label_at=None)))                       # a label with no known time: left alone
+        self.assertIsNone(la(pr(reviews=[dict(cr, user="alice")])))                          # the author's own review is not an ask
+        self.assertIsNone(la(pr(reviews=[])))
+        for hold in ("needs-maintainer", "do-not-merge"):
+            self.assertIsNone(la(pr(labels=[hold])))
+            self.assertIsNone(la(pr(labels=W + [hold], author_activity=["2026-12-11T00:00:00Z"])))
+        self.assertIsNone(la(pr(catalog=False)))
+
     def mr(self, **kw):
         old = {"id": "x", "name": "X", "repo": "alice/x", "kind": "effect", "license": "MIT", "summary": "A."}
         d = {"author": "alice", "draft": False, "labels": [], "mergeable": True, "head": "h1",

@@ -4,6 +4,13 @@
   tools/catalog_pr_bot.py stale     [--repo owner/name] [--dry-run]
   tools/catalog_pr_bot.py automerge [--repo owner/name] [--dry-run]
   tools/catalog_pr_bot.py limit     [--repo owner/name] [--dry-run]
+  tools/catalog_pr_bot.py labels    [--repo owner/name] [--dry-run]
+
+labels: keeps `waiting-on-author` true to whose turn it is, so the queue can be filtered on it. A catalog PR whose latest decisive review
+is "changes requested" gets the label, unless the author has pushed or commented since. The label comes off once the author has
+pushed or commented after it was asked for (by that review, or by `/reply`), or once a later review approves. It never touches a PR opened by a maintainer (it
+often waits on a third party) or one labelled `needs-maintainer` or `do-not-merge`, and never adds the label to a PR the author has already answered. It runs from the
+schedule rather than from a review event because a fork PR's review event gets a read-only token.
 
 stale: a catalog PR whose reviewer asked for changes (the latest review on it is "changes requested", or it carries the
 `waiting-on-author` label) and whose author has neither pushed nor commented since gets a reminder after WARN_DAYS and is closed
@@ -46,6 +53,7 @@ OPEN_PR_LIMIT = 5
 LIMIT_MARK = "<!-- catalog-pr-limit -->"
 KNOWN = {"MEMBER", "OWNER", "COLLABORATOR", "CONTRIBUTOR"}
 HOLD = {"needs-maintainer", "do-not-merge"}
+LABEL = "waiting-on-author"
 
 
 def days(a, b):
@@ -80,6 +88,34 @@ def stale_action(pr, now):
     if idle >= WARN_DAYS and not pr.get("warned_at"):
         return ("warn", WARN_MARK + "\nA friendly reminder: the review above is waiting on you. If there is no reply within %d days this PR "
                 "will be closed, and you can reopen it any time after that. If you are stuck, just ask here." % (CLOSE_DAYS - WARN_DAYS) + FOOTER)
+    return None
+
+
+def label_action(pr):
+    """pr: {labels, catalog, author, reviews [{user, state, at}], author_activity [iso times], label_at (when `waiting-on-author` was last
+    added, iso or None)}. -> "add", "remove" or None. Whose turn it is: the author's after a "changes requested" review (or a `/reply`)
+    until the author pushes or comments, the reviewer's after that."""
+    if not pr["catalog"] or HOLD & set(pr["labels"]):
+        return None
+    has = LABEL in pr["labels"]
+    last_author = max((ts(t) for t in pr["author_activity"]), default=None)
+    decisive = sorted((r for r in pr["reviews"] if r["user"] != pr["author"] and r["state"] in ("APPROVED", "CHANGES_REQUESTED")),
+                      key=lambda r: r["at"])
+    latest = decisive[-1] if decisive else None
+    asks = []
+    if latest and latest["state"] == "CHANGES_REQUESTED":
+        asks.append(ts(latest["at"]))
+    if has and pr.get("label_at"):
+        asks.append(ts(pr["label_at"]))
+    asked = max(asks, default=None)
+    if has:
+        if asked and last_author and last_author > asked:
+            return "remove"          # the author answered: the reviewer's turn
+        if latest and latest["state"] == "APPROVED" and (not pr.get("label_at") or ts(latest["at"]) > ts(pr["label_at"])):
+            return "remove"          # approved since the label was asked for
+        return None
+    if asked and not (last_author and last_author > asked):
+        return "add"
     return None
 
 
@@ -230,6 +266,38 @@ def run_stale(repo, dry):
             gh("api", "-X", "PATCH", "repos/%s/pulls/%d" % (repo, n), "-f", "state=closed")
 
 
+def run_labels(repo, dry):
+    for p in paged("repos/%s/pulls?state=open" % repo):
+        n, author = p["number"], p["user"]["login"]
+        files = paged("repos/%s/pulls/%d/files" % (repo, n))
+        if not any(f["filename"].startswith("catalog/") for f in files):
+            continue
+        if p.get("author_association") in ("OWNER", "MEMBER"):
+            continue   # a maintainer's PR often waits on someone else (#1544 waited on the plugin's author): set by hand
+        comments = paged("repos/%s/issues/%d/comments" % (repo, n))
+        labels = [l["name"] for l in p["labels"]]
+        label_at = None
+        if LABEL in labels:
+            label_at = max((e["created_at"] for e in paged("repos/%s/issues/%d/events" % (repo, n))
+                            if e.get("event") == "labeled" and (e.get("label") or {}).get("name") == LABEL), default=None)
+        pr = {"author": author, "labels": labels, "catalog": True, "label_at": label_at,
+              "reviews": [{"user": r["user"]["login"], "state": r["state"], "at": r["submitted_at"]}
+                          for r in paged("repos/%s/pulls/%d/reviews" % (repo, n)) if r.get("submitted_at")],
+              "author_activity": [c["commit"]["committer"]["date"] for c in paged("repos/%s/pulls/%d/commits" % (repo, n))
+                                  if (c.get("author") or {}).get("login") == author]
+                                 + [c["created_at"] for c in comments if c["user"]["login"] == author]}
+        act = label_action(pr)
+        if not act:
+            continue
+        print("%s %s #%d%s" % (act, LABEL, n, " [dry run]" if dry else ""))
+        if dry:
+            continue
+        if act == "add":
+            gh("api", "-X", "POST", "repos/%s/issues/%d/labels" % (repo, n), "-f", "labels[]=" + LABEL)
+        else:
+            gh("api", "-X", "DELETE", "repos/%s/issues/%d/labels/%s" % (repo, n, LABEL))
+
+
 def pull(repo, n, tries=4):
     """The PR, re-read while GitHub is still computing "mergeable" (null on the first read after a push or a change to main)."""
     for k in range(tries):
@@ -298,7 +366,7 @@ def run_automerge(repo, dry):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["stale", "automerge", "limit"])
+    ap.add_argument("command", choices=["stale", "automerge", "limit", "labels"])
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"))
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
@@ -306,7 +374,7 @@ def main():
         print("--repo owner/name is needed (or GITHUB_REPOSITORY)", file=sys.stderr)
         return 2
     try:
-        {"stale": run_stale, "automerge": run_automerge, "limit": run_limit}[a.command](a.repo, a.dry_run)
+        {"stale": run_stale, "automerge": run_automerge, "limit": run_limit, "labels": run_labels}[a.command](a.repo, a.dry_run)
     except FileNotFoundError:
         print("Error: the gh CLI is not installed or not on PATH", file=sys.stderr)
         return 1

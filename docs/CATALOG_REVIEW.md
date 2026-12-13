@@ -47,7 +47,10 @@ A report longer than a comment holds (a bulk edit of many entries) is cut, with 
 summary (2026-12-07, after #1436's 466-entry report failed to post).
 Maintainer commands (write access, typed by a person; GitHub's filter rewrites them in a comment a bot or Claude writes): `/merge-check` (one
 PR) or `/merge-check all` (every `precheck-clean` PR) re-checks the current head; `/reply <key> [<key> ...]` posts canned text from
-`tools/catalog_reply.py` (`--list` shows the keys) and adds `waiting-on-author`.
+`tools/catalog_reply.py` (`--list` shows the keys) and adds `waiting-on-author`. A "changes requested" review adds the label too, and
+it comes off again once the author pushes or comments, or a later review approves: `catalog-pr-bot.yml` runs `catalog_pr_bot.py labels`
+hourly (not from a review event, whose token is read-only on a fork's PR; 2026-12-13). The queue filter `label:waiting-on-author` is therefore
+safe to use; `needs-maintainer` and `do-not-merge` PRs are never relabelled.
 
 ### A. Mechanics (tier 1 and 2)
 1. **CI is green.** The `build` check runs `tools/test_catalog.py` and the registry check. A red check is the author's to
