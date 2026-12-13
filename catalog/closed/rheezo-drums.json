@@ -6,6 +6,7 @@
   "min_os": "3.10.1",
   "name": "Rheezo Drums",
   "repo": "donrizalito210/rheezo-mpc-plugins",
+  "asset_pattern":"rheezo-drums-*-mpc-sdk.zip",
   "source": "closed",
   "style": "dynamics",
   "summary": "Simple console-style channel strip for one drum at a time: analogue drive, 4-band EQ and a fast punchy compressor on a single page. MPC OS 3.10.1 or later.",
