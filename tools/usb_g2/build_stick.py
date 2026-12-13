@@ -107,7 +107,8 @@ def build(out, salt, zips, version):
 
 
 def write_zip(folder, dest):
-    """A deterministic zip of the folder's contents (sorted, fixed time stamps), the packages stored, not recompressed."""
+    """A deterministic zip of the folder's contents (sorted, fixed time stamps). The packages are deflated too: their own
+    per-file headers still compress, which keeps the stick under GitHub's 100 MiB file limit."""
     folder = Path(folder)
     with zipfile.ZipFile(dest, "w") as z:
         for p in sorted(folder.rglob("*")):
@@ -117,7 +118,7 @@ def write_zip(folder, dest):
             if p.is_dir():
                 z.writestr(info, b"")
                 continue
-            info.compress_type = zipfile.ZIP_STORED if p.suffix == ".zip" else zipfile.ZIP_DEFLATED
+            info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, p.read_bytes())
     return Path(dest)
 
