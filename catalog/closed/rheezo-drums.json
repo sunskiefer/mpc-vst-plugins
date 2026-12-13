@@ -5,7 +5,7 @@
   "license": "LicenseRef-Freeware",
   "min_os": "3.10.1",
   "name": "Rheezo Drums",
-  "repo": "donrizalito210/rheezo-mpc-plugins",
+  "repo": "donrizalito210/rheezo-mpc-plugin",
 
   "source": "closed",
   "style": "dynamics",
