@@ -17,5 +17,6 @@
     "q-links"
   ],
   "asset_pattern": "*-mpc-armv7.zip",
+  "flags_reviewed": ["loads code at runtime", "network", "runs programs"],
   "screenshot": "https://raw.githubusercontent.com/Safian/SynthyBoy/e368bf589a38ac99ea846ecda2f90f7ee9baeab4/docs/screens/play.jpg"
 }
