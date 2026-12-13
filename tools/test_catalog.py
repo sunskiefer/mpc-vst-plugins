@@ -4845,6 +4845,39 @@ class PrecheckTest(Base):
         self.assertIn("matches the PR text", text)
         self.assertIn("record (MPC Live II 1.2.0)", text)
 
+    def test_a_newest_release_without_the_mpc_zips_fails_like_the_build(self):
+        """#1577: the newest release had only desktop zips; the pre-check passed on an older one while `build` failed."""
+        z = self.build()
+        asset = {"name": os.path.basename(z), "size": os.path.getsize(z), "browser_download_url": "https://example.invalid/x"}
+        old = {"tag_name": "v1.2.0", "draft": False, "published_at": "2026-12-01T00:00:00Z", "assets": [asset]}
+        def new(tag="v1.3.0", names=("Test-1.3.0-Windows.zip",)):
+            return {"tag_name": tag, "draft": False, "published_at": "2026-12-10T00:00:00Z",
+                    "url": "https://api.github.com/repos/acme/renamed/releases/1", "assets": [{"name": n} for n in names]}
+        e = self.entry(asset_pattern="*-mpc-armv7.zip")
+        un = self.pc.unmatched_newest
+        self.assertEqual(un(e, [new(), old], old)["tag_name"], "v1.3.0")
+        self.assertIsNone(un(e, [new(), old], old, shared=True))                 # another entry's release in a shared repo
+        self.assertIsNone(un(e, [new("desktop-v0.5.2"), old], old))             # another product: its tags have another prefix
+        self.assertIsNone(un(e, [dict(new(), draft=True), old], old))
+        self.assertIsNone(un(e, [old], old))
+        self.assertIsNone(un(self.entry(), [new(names=("x-mpc-sdk.zip",)), old], old))   # no pattern: the catalog converts an SDK zip
+        self.assertEqual(un(self.entry(), [new(), old], old)["tag_name"], "v1.3.0")
+        self.assertEqual(self.pc.renamed_repo(e, new()), "acme/renamed")
+        self.assertIsNone(self.pc.renamed_repo(e, old))
+
+        class GH:
+            def list_releases(_, repo):
+                return [new(), old]
+
+            def download(_, a, dest):
+                shutil.copy(z, dest)
+        rows = self.pc.release_rows(e, GH(), self.tmp, None)
+        self.assertEqual(rows[0][0], self.pc.FAIL, rows)
+        self.assertIn("newest release `v1.3.0` has no asset matching `*-mpc-armv7.zip`", rows[0][1])
+        self.assertIn("Test-1.3.0-Windows.zip", rows[0][1])
+        self.assertIn('the repo now answers as acme/renamed: update "repo"', rows[0][1])
+        self.assertIn("release `v1.2.0`", rows[1][1])                            # the older zips are still checked
+
     def test_judgement_rows(self):
         txt = lambda e: "\n".join(t for _, t in self.pc.judgement_rows(e))
         self.assertEqual(self.pc.judgement_rows(self.entry(author="Acme")), [])
