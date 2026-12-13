@@ -1,4 +1,20 @@
-{ "id": "mutable-vibe", "name": "Mutable Vibe MPC", "author": "nachtaktiv303", "repo": "nachtaktiv303/mpc-vst-mutable-vibe",
-  "kind": "instrument", "style": "macro-hybrid", "tags": ["mutable-instruments", "rings", "plaits", "resonator", "macro-oscillator", "eurorack"], "license": "MIT",
-  "summary": "Mutable Instruments Rings + Plaits in one synth: 6 resonator models and 14 melodic macro-oscillator engines, with filter, FX, 4 envelopes, 4 LFOs, a mod matrix and tempo sync, plus a touchscreen skin and Q-Links.",
-  "screenshot": "https://raw.githubusercontent.com/nachtaktiv303/mpc-vst-mutable-vibe/main/preview_0.png" }
+{
+  "id": "mutable-vibe",
+  "name": "Mutable Vibe",
+  "author": "nachtaktiv303",
+  "repo": "nachtaktiv303/mpc-vst-mutable-vibe",
+  "kind": "instrument",
+  "style": "macro-hybrid",
+  "tags": [
+    "mutable-instruments",
+    "rings",
+    "plaits",
+    "resonator",
+    "macro-oscillator",
+    "eurorack"
+  ],
+  "license": "MIT",
+  "summary": "Mutable Instruments Rings + Plaits in one synth: 6 resonator models and 14 melodic macro-oscillator engines, with filter, FX, 4 envelopes, 4 LFOs, a mod matrix and tempo sync.",
+  "screenshot": "https://raw.githubusercontent.com/nachtaktiv303/mpc-vst-mutable-vibe/mutable-vibe-vst-v1.2.0/screenshots/mutable-vibe_p1.png",
+  "asset_pattern": "Mutable-Vibe-*-mpc-armv7.zip"
+}
