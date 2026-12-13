@@ -1,0 +1,13 @@
+{
+  "author": "Rheezo",
+  "id": "rheezo-master",
+  "kind": "effect",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "name": "Rheezo Master",
+  "repo": "donrizalito210/rheezo-mpc-plugins",
+  "source": "closed",
+  "style": "mixing",
+  "summary": "Transparent mastering for the master bus: corrective EQ, gentle parallel compression, stereo width with mono bass, brickwall limiter and loudness meter.",
+  "tags": ["mastering", "compressor", "limiter", "loudness", "stereo-width", "hip-hop"]
+}
