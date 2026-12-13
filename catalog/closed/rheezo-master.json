@@ -6,7 +6,7 @@
   "min_os": "3.10.1",
   "name": "Rheezo Master",
   "repo": "donrizalito210/rheezo-mpc-plugins",
-  "asset_pattern":"rheezo-master-*-mpc-sdk.zip",
+
   "source": "closed",
   "style": "mixing",
   "summary": "Transparent mastering for the master bus: corrective EQ, gentle parallel compression, stereo width with mono bass, brickwall limiter and loudness meter. MPC OS 3.10.1 or later.",
