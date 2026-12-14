@@ -1,0 +1,17 @@
+{
+  "id": "live-os-launcher",
+  "name": "Live OS Launcher",
+  "author": "Gigmeister",
+  "repo": "simonflore/live-os",
+  "kind": "instrument",
+  "style": "utility",
+  "tags": [
+    "installer",
+    "manager",
+    "live"
+  ],
+  "license": "GPL-3.0-or-later",
+  "summary": "Installs, starts, updates and removes Live OS (on the Alt OS tab) from the MPC's own screen, over Wi-Fi: no computer, Developer mode or SSH. AUTOSTART starts Live OS at power-on. MPC Key 37 G2 on MPC OS 3.10.1. Makes no sound.",
+  "asset_pattern": "Live-OS-Launcher-*-mpc-aarch64.zip",
+  "flags_reviewed": ["changes the system", "loads code at runtime", "network", "runs programs"]
+}

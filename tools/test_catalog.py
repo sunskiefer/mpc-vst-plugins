@@ -2331,6 +2331,30 @@ class PrBotTest(unittest.TestCase):
         self.assertIsNone(self.b.stale_action(self.pr(reviews=[]), self.now))   # nothing asked
         self.assertEqual(self.b.stale_action(self.pr(reviews=[], labels=["waiting-on-author"]), self.now)[0], "close")
 
+    def test_waiting_on_author_label_follows_whose_turn_it_is(self):
+        la = self.b.label_action
+        W = ["waiting-on-author"]
+        cr = {"user": "rev", "state": "CHANGES_REQUESTED", "at": "2026-12-10T00:00:00Z"}
+        ok = {"user": "rev", "state": "APPROVED", "at": "2026-12-12T00:00:00Z"}
+        pr = lambda **kw: dict({"labels": [], "catalog": True, "author": "alice", "label_at": None, "reviews": [cr],
+                                "author_activity": ["2026-12-09T00:00:00Z"]}, **kw)
+        self.assertEqual(la(pr()), "add")                                                    # changes requested, no reply yet
+        self.assertIsNone(la(pr(author_activity=["2026-12-11T00:00:00Z"])))                  # the author already answered: not added
+        self.assertEqual(la(pr(labels=W, author_activity=["2026-12-11T00:00:00Z"])), "remove")   # answered after the ask
+        self.assertIsNone(la(pr(labels=W)))                                                  # still waiting: unchanged
+        self.assertEqual(la(pr(labels=W, reviews=[cr, ok])), "remove")                       # a later approval
+        self.assertIsNone(la(pr(labels=W, reviews=[ok], label_at="2026-12-13T00:00:00Z")))  # /reply after the approval: asked again
+        self.assertEqual(la(pr(labels=W, reviews=[], label_at="2026-12-10T00:00:00Z",
+                               author_activity=["2026-12-11T00:00:00Z"])), "remove")         # a /reply label, then the author answered
+        self.assertIsNone(la(pr(labels=W, reviews=[], label_at="2026-12-10T00:00:00Z")))
+        self.assertIsNone(la(pr(labels=W, reviews=[], label_at=None)))                       # a label with no known time: left alone
+        self.assertIsNone(la(pr(reviews=[dict(cr, user="alice")])))                          # the author's own review is not an ask
+        self.assertIsNone(la(pr(reviews=[])))
+        for hold in ("needs-maintainer", "do-not-merge"):
+            self.assertIsNone(la(pr(labels=[hold])))
+            self.assertIsNone(la(pr(labels=W + [hold], author_activity=["2026-12-11T00:00:00Z"])))
+        self.assertIsNone(la(pr(catalog=False)))
+
     def mr(self, **kw):
         old = {"id": "x", "name": "X", "repo": "alice/x", "kind": "effect", "license": "MIT", "summary": "A."}
         d = {"author": "alice", "draft": False, "labels": [], "mergeable": True, "head": "h1",
@@ -4844,6 +4868,39 @@ class PrecheckTest(Base):
         self.assertIn(sha, text)
         self.assertIn("matches the PR text", text)
         self.assertIn("record (MPC Live II 1.2.0)", text)
+
+    def test_a_newest_release_without_the_mpc_zips_fails_like_the_build(self):
+        """#1577: the newest release had only desktop zips; the pre-check passed on an older one while `build` failed."""
+        z = self.build()
+        asset = {"name": os.path.basename(z), "size": os.path.getsize(z), "browser_download_url": "https://example.invalid/x"}
+        old = {"tag_name": "v1.2.0", "draft": False, "published_at": "2026-12-01T00:00:00Z", "assets": [asset]}
+        def new(tag="v1.3.0", names=("Test-1.3.0-Windows.zip",)):
+            return {"tag_name": tag, "draft": False, "published_at": "2026-12-10T00:00:00Z",
+                    "url": "https://api.github.com/repos/acme/renamed/releases/1", "assets": [{"name": n} for n in names]}
+        e = self.entry(asset_pattern="*-mpc-armv7.zip")
+        un = self.pc.unmatched_newest
+        self.assertEqual(un(e, [new(), old], old)["tag_name"], "v1.3.0")
+        self.assertIsNone(un(e, [new(), old], old, shared=True))                 # another entry's release in a shared repo
+        self.assertIsNone(un(e, [new("desktop-v0.5.2"), old], old))             # another product: its tags have another prefix
+        self.assertIsNone(un(e, [dict(new(), draft=True), old], old))
+        self.assertIsNone(un(e, [old], old))
+        self.assertIsNone(un(self.entry(), [new(names=("x-mpc-sdk.zip",)), old], old))   # no pattern: the catalog converts an SDK zip
+        self.assertEqual(un(self.entry(), [new(), old], old)["tag_name"], "v1.3.0")
+        self.assertEqual(self.pc.renamed_repo(e, new()), "acme/renamed")
+        self.assertIsNone(self.pc.renamed_repo(e, old))
+
+        class GH:
+            def list_releases(_, repo):
+                return [new(), old]
+
+            def download(_, a, dest):
+                shutil.copy(z, dest)
+        rows = self.pc.release_rows(e, GH(), self.tmp, None)
+        self.assertEqual(rows[0][0], self.pc.FAIL, rows)
+        self.assertIn("newest release `v1.3.0` has no asset matching `*-mpc-armv7.zip`", rows[0][1])
+        self.assertIn("Test-1.3.0-Windows.zip", rows[0][1])
+        self.assertIn('the repo now answers as acme/renamed: update "repo"', rows[0][1])
+        self.assertIn("release `v1.2.0`", rows[1][1])                            # the older zips are still checked
 
     def test_judgement_rows(self):
         txt = lambda e: "\n".join(t for _, t in self.pc.judgement_rows(e))

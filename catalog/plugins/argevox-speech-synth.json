@@ -1,0 +1,19 @@
+{
+  "id": "argevox-speech-synth",
+  "name": "Argevox Speech Synth",
+  "author": "Argerax",
+  "repo": "ymn27nhnwd-hue/argevox-speech-synth",
+  "kind": "instrument",
+  "license": "LicenseRef-SAM-Unlicensed",
+  "source_available": true,
+  "style": "experimental",
+  "tags": [
+    "formant",
+    "chiptune",
+    "lo-fi",
+    "polyphonic"
+  ],
+  "min_os": "3.10.1",
+  "summary": "Unlicensed abandonware S.A.M. speech engine adapted into sixteen speech pads, with text/phoneme entry, per-pad voice controls, six presets and project recall. Requires MPC OS 3.10.1+.",
+  "screenshot": "https://raw.githubusercontent.com/ymn27nhnwd-hue/argevox-speech-synth/v1.0.0/interface-device.png"
+}

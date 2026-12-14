@@ -10,6 +10,7 @@ used to do by hand for each added or changed entry in catalog/plugins/:
   - the screenshot: a raw.githubusercontent.com URL pinned to a tag or commit, in the plugin's own repo, that loads as an image;
   - the newest release's zips: SHA-256, `catalog_check.py --catalog` (errors and warnings, run with these tools), files that
     look like ROMs or samples, the licence text in the zip against `license`;
+    a newest release with no asset matching the pattern is a FAIL (the build judges it), and the repo's new name after a rename a CHECK;
   - a thumbnail of the screenshot (the pinned raw URL as an <img>, GitHub's image proxy fetches it) and an OCR pass over it
     (tesseract when installed, else skipped with a note): manufacturer names in the image text are a CHECK row. Logos drawn as
     pictures are not read by OCR, so the "open it" point for a person stays;
@@ -448,13 +449,48 @@ def newest_release(gh, e):
     return None, []
 
 
-def release_rows(e, gh, work, body_hashes):
+def unmatched_newest(e, releases, rel, shared=False):
+    """The newest published release when `catalog_build.py --require-portable` fails on it for having no asset that matches the
+    entry's pattern, else None. `rel` is the release newest_release() picked: an older one, when the newest has no such asset.
+    The same rule as catalog_build.build(): a repo with several entries, and a tag with another prefix than the releases that do
+    carry the asset ("desktop-v0.5.2" next to "v1.0.0"), are another product's release and not a failure (#1577: FAKE5 passed
+    here on v1.8.0 while the build failed on v1.10.5, which had only desktop zips)."""
+    pat = e.get("asset_pattern", catalog_build.ZIP_PATTERN)
+    live = [r for r in releases if not r.get("draft")]
+    newest = max(live, key=lambda r: r.get("published_at") or "", default=None)
+    if newest is None or rel is None or newest is rel or newest.get("tag_name") == rel.get("tag_name"):
+        return None
+    names = [a.get("name", "") for a in newest.get("assets", [])]
+    if any(fnmatch.fnmatch(n, pat) for n in names):
+        return None
+    if "asset_pattern" not in e:
+        return None if any(n.endswith("-mpc-sdk.zip") for n in names) else newest   # an SDK zip is converted by the catalog
+    own = {catalog_build.tag_prefix(r.get("tag_name")) for r in live
+           if any(fnmatch.fnmatch(a.get("name", ""), pat) for a in r.get("assets", []))}
+    return None if shared or catalog_build.tag_prefix(newest.get("tag_name")) not in own else newest
+
+
+def renamed_repo(e, rel):
+    """The name the API answered under when it is not the entry's "repo" (a renamed repo is redirected), else None."""
+    m = re.search(r"/repos/([^/]+/[^/]+)/releases/", (rel or {}).get("url") or "")
+    return m.group(1) if m and m.group(1).lower() != e["repo"].lower() else None
+
+
+def release_rows(e, gh, work, body_hashes, shared=False):
     rows = []
     if e.get("distribution", "release") != "release":
         return [(NOTE, "distribution `%s`: no release zip to download (build steps are checked by a person)" % e["distribution"])]
     via_page = False
     try:
         rel, assets = newest_release(gh, e)
+        skipped = unmatched_newest(e, gh.list_releases(e["repo"]), rel, shared)
+        if skipped:
+            rows.append((FAIL, "the newest release `%s` has no asset matching `%s`%s: the catalog build judges the newest release, so "
+                               "`build` fails until it carries the MPC zips. `%s` below is the newest release that has them"
+                         % (skipped.get("tag_name"), e.get("asset_pattern", catalog_build.ZIP_PATTERN),
+                            catalog_build.asset_hint(e, skipped), rel.get("tag_name"))))
+        elif renamed_repo(e, rel):
+            rows.append((CHECK, 'the repo now answers as `%s`: update "repo" (a release built there names it as `source_repo`)' % renamed_repo(e, rel)))
     except Exception as ex:
         try:
             rel, assets = fallback_release(e)
@@ -622,7 +658,11 @@ def precheck_entry(e, old, gh, work, probe, head, body_hashes=None, release_chec
     if old is not None and tier == 1:
         rows.append((NOTE, "tier 1 update: the release is not re-checked"))
     elif release_checks:
-        rows += release_rows(e, gh, work, body_hashes)
+        try:
+            shared = repo_entry_count(head, e["repo"]) > 1
+        except Exception:
+            shared = False
+        rows += release_rows(e, gh, work, body_hashes, shared)
     else:
         rows.append((CHECK, "release not downloaded here (limit of %d entries per run): check it by hand" % MAX_RELEASE_CHECKS))
     try:
