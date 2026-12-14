@@ -9,6 +9,6 @@
   "style": "filter-eq",
   "tags": ["filter", "analog-modeling", "lfo", "saturation", "sidechain"],
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/DualBank/dualbank-2-v0.3.1/docs/screenshots/dualbank-2.png",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/DualBank/dualbank-2-v0.3.4/docs/screenshots/dualbank-2.png",
   "asset_pattern": "DualBank-2-*-mpc-armv7.zip"
 }
