@@ -1,0 +1,12 @@
+{
+  "id": "wavrec",
+  "name": "WavRec",
+  "author": "Stefaan Adriansens",
+  "repo": "stefaanos/WavRec",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo WAV insert recorder for MPC OS 3.10.1+ that saves 16/32-bit audio directly to a Recordings folder at the root of your drive.",
+  "style": "utility",
+  "tags": ["recording", "resample", "audio", "inserts", "live", "lightweight"], 
+  "screenshot": "https://raw.githubusercontent.com/stefaanos/WavRec/v1.0.0/docs/layout-preview.png"
+}

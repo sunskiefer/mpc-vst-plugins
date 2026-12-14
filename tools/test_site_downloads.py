@@ -49,6 +49,19 @@ class T(unittest.TestCase):
         finally:
             sd.urllib.request.urlopen = real
 
+    def test_too_large_to_host_is_left_to_the_release_link(self):
+        data = b"\0" * 2048
+        limit, sd.HOSTED_MAX = sd.HOSTED_MAX, 1024
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                lst = os.path.join(d, "l.json")
+                json.dump({"files": [{"id": "big", "file": "a.zip", "version": "1", "url": "https://github.com/o/r/a.zip",
+                                      "sha256": hashlib.sha256(data).hexdigest()}]}, open(lst, "w"))
+                self.assertEqual(sd.build(lst, d, get=lambda url: data), {})
+                self.assertFalse(os.path.exists(os.path.join(d, "dl", "a.zip")))
+        finally:
+            sd.HOSTED_MAX = limit
+
     def test_repo_list_and_stick_pin(self):
         es = {e["id"]: e for e in sd.entries(os.path.join(sd.ROOT, "catalog", "downloads.json"))}
         pin = json.load(open(os.path.join(sd.ROOT, "tools", "desktop", "g2stick-pin.json")))

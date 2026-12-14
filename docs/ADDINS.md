@@ -60,11 +60,11 @@ the known case: whatever opens `/dev/dri/card*` first, while the card has no mas
 master, and MPC then fails with "Failed to initialise display". An addin (or a helper tool) that opens the card must
 call `DRM_IOCTL_DROP_MASTER` right after opening it (NOTES.md, 2026-10-03).
 
-### MockbaMod and other launchers that set LD_PRELOAD themselves
+### Launchers that set LD_PRELOAD themselves
 
-MockbaMod's `boot.sh` starts MPC with `export LD_PRELOAD="$(cat /dev/shm/.LD_PRELOAD)"`, a list the `AddOns/run_*.sh`
+Some firmware mods start MPC from their own `boot.sh` with `export LD_PRELOAD="$(cat /dev/shm/.LD_PRELOAD)"`, a list the `AddOns/run_*.sh`
 scripts fill in. The systemd line or drop-in above never reaches MPC there, so an addin installed only that way is
-silently not loaded. When a card with `MockbaMod/env.sh` and an `AddOns` folder is found (via `/dev/shm/.mmPath`, else
+silently not loaded. When such a mod's card (its `env.sh` marker and an `AddOns` folder) is found (via `/dev/shm/.mmPath`, else
 `/media/*`), `install.sh` also writes `AddOns/run_<id>.sh` and adds the `.so` to that file straight away, so the restart
 that follows loads it; `uninstall.sh` removes both. The hook adds the `.so` only if it is missing, under the same
 `/dev/shm/.LD_PRELOAD.lock` the mod's own scripts use, does it before anything else (boot.sh starts every hook in the
@@ -321,7 +321,7 @@ the three installer files next to the build output) and run its `install.sh`.
   form, the shared drop-in, the winning drop-in, `inmusic-mpc`, a read-only unit and a firmware update changing its
   list, the folder's own uninstaller, refusals of odd folders (`/`, `/etc`, `..`, a folder not named after the addin)
   and bad manifests, a library that is not a 32-bit ARM shared object, a drop-in from a newer format, an
-  uninstall that keeps a file the user added, MockbaMod hooks, Hakai's launcher (its quoted and inline lists, the stock
+  uninstall that keeps a file the user added, mod launcher hooks, Hakai's launcher (its quoted and inline lists, the stock
   launcher left alone, a read-only root, a shape it can't parse), and the reload unit for an `/etc` overlay (written once,
   removed with the last addin, never over someone else's file, nothing without an overlay). `BUSYBOX=/path/to/busybox` runs it
   in the device's shell (the default when `busybox` is on the PATH).

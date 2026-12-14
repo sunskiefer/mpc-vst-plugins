@@ -9,6 +9,7 @@ Guide pages: every catalog/pages/*.md becomes <name>.html (front matter: title, 
 tools/catalog_md.py) and joins the menu. Standard library only. Templates and CSS: tools/catalog_site/. See docs/CATALOG.md.
 """
 import argparse
+import datetime
 import glob
 import hashlib
 import json
@@ -160,16 +161,43 @@ def alt_os_cards(doc):
     return "".join(cards)
 
 
-def support_goal(path=os.path.join(os.path.dirname(HERE), "catalog", "pages", "support.json")):
-    """The monthly funding goal from catalog/pages/support.json (hand-edited), with the percentage and what is still needed; None without the file."""
+def support_goal(path=os.path.join(os.path.dirname(HERE), "catalog", "pages", "support.json"), today=None):
+    """The funding goal from catalog/pages/support.json (hand-edited): `months` maps "YYYY-MM" to what was raised that month. The current
+    month, its percentage and what is still needed, and (with `yearly_goal`) the year's running total come from today's date, so the
+    page rolls over by itself. None without the file. Warns on stderr when the current month has no entry yet."""
     if not os.path.isfile(path):
         return None
     d = json.load(open(path, encoding="utf-8"))
-    goal, raised = float(d["goal"]), max(0.0, float(d["raised"]))
+    goal = float(d["goal"])
     if goal <= 0 or not str(d.get("url", "")).startswith("https://"):
         raise SystemExit("catalog/pages/support.json needs a goal above 0 and an https url")
-    d["pct"] = int(round(100 * raised / goal))
-    d["left"] = max(0.0, goal - raised)
+    months = {k: max(0.0, float(v)) for k, v in d.get("months", {}).items()}
+    for k in months:
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", k):
+            raise SystemExit("catalog/pages/support.json: months keys must look like 2026-12, not %r" % k)
+    today = today or datetime.date.today()
+    key = "%04d-%02d" % (today.year, today.month)
+    if key not in months:
+        print("warning: catalog/pages/support.json has no entry for %s; showing 0 raised. Add \"%s\": <amount> under months." % (key, key), file=sys.stderr)
+    d["month"] = today.strftime("%B %Y")
+    d["raised"] = months.get(key, 0.0)
+    d["pct"] = int(round(100 * d["raised"] / goal))
+    d["left"] = max(0.0, goal - d["raised"])
+    if d.get("yearly_goal") and months:   # optional yearly goal, shown once the monthly one is met
+        yg = float(d["yearly_goal"])
+        start = d.get("yearly_start") or min(months)   # the 12-month span begins at the first month logged (or yearly_start), so a mid-year launch is not a part-year
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", start):
+            raise SystemExit("catalog/pages/support.json: yearly_start must look like 2026-12, not %r" % start)
+        idx = lambda k: int(k[:4]) * 12 + int(k[5:]) - 1
+        n = max(0, (idx(key) - idx(start)) // 12)   # which 12-month span today falls in
+        lo = idx(start) + 12 * n
+        mon = lambda i: datetime.date(i // 12, i % 12 + 1, 1).strftime("%b %Y")
+        y = {"span": "%s \u2013 %s" % (mon(lo), mon(lo + 11)), "end": mon(lo + 11), "goal": yg,
+             "raised": sum(v for k, v in months.items() if lo <= idx(k) <= idx(key))}
+        y["pct"] = int(round(100 * y["raised"] / yg))
+        y["left"] = max(0.0, yg - y["raised"])
+        y["show"] = d["pct"] >= 100
+        d["yearly"] = y
     return d
 
 
@@ -180,20 +208,38 @@ def _money(d, v):
 def goal_card_html(d):
     """The Support page's card: what the site costs, a progress bar for this month, and the Ko-fi button."""
     e = html_escape
+    y = d.get("yearly")
+    year = ""
+    left = "%s still needed" % _money(d, d["left"])
+    if d["pct"] >= 100:
+        left = "&#10003; Monthly goal reached"
+    if y and y.get("show"):
+        yp = min(y["pct"], 100)
+        year = ('<span class="sc-year"><b>%s</b> of %s yearly goal</span>'
+                '<div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="%d"><i class="sc-fill" style="width:%d%%"></i></div>'
+                '<small>%s &middot; %s still needed</small>'
+                % (e(_money(d, y["raised"])), e(_money(d, y["goal"])), yp, yp, e(y["span"]), e(_money(d, y["left"]))))
     return ('<div class="supportcard"><div class="sc-text"><h2>The site</h2><p>I run Open MPC in my free time, reviewing catalog additions, developing and keeping the catalog and installer working, and keeping things up to date with Akai updates. '
             'Tips cover hosting and the tooling used to review and maintain it, about <b>%s a month</b>. Thank you!</p></div>'
             '<div class="sc-goal"><span><b>%s</b> of %s running costs</span>'
             '<div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="%d"><i class="sc-fill" style="width:%d%%"></i></div>'
-            '<small>%s &middot; %s still needed</small></div>'
+            '<small>%s &middot; %s</small>%s</div>'
             '<a class="btn-l primary" href="%s" rel="noopener">Support on Ko-fi &#8599;</a></div>'
             % (e(_money(d, d["goal"])), e(_money(d, d["raised"])), e(_money(d, d["goal"])), min(d["pct"], 100), min(d["pct"], 100),
-               e(d["month"]), e(_money(d, d["left"])), e(d["url"], quote=True)))
+               e(d["month"]), left if d["pct"] >= 100 else e(left), year, e(d["url"], quote=True)))
 
 
 def nav_html(pages, current):
     items = [("index.html", "Catalog", "index")] + [(p["slug"] + ".html", p["nav"], p["slug"]) for p in pages if not p.get("hidden")]
     goal = support_goal()
-    chip = lambda k: ' <span class="goalchip" title="%s of this month\'s running costs">%d%%</span>' % (html_escape(goal["month"]), goal["pct"]) if goal and k == "support" else ""
+    def chip(k):
+        if not goal or k != "support":
+            return ""
+        y = goal.get("yearly")
+        if y and y.get("show"):   # monthly goal met: the pill says so and follows the yearly goal
+            return (' <span class="goalchip" title="Monthly goal reached. Yearly goal (%s): %d%% of running costs">&#10003; Month &middot; Year %d%%</span>'
+                    % (html_escape(y["span"]), y["pct"], y["pct"]))
+        return ' <span class="goalchip" title="%s: %d%% of this month\'s running costs">Month %d%%</span>' % (html_escape(goal["month"]), goal["pct"], goal["pct"])
     return "".join('<li><a href="%s"%s>%s%s</a></li>' % (h, ' aria-current="page"' if k == current else "", html_escape(t), chip(k)) for h, t, k in items)
 
 
@@ -389,6 +435,26 @@ def redirect_page(target):
             '<body><p>This page moved to <a href="%s">%s</a>.</p></body></html>\n' % (t, t, t, t))
 
 
+def load_closed(path, catalog):
+    """The closed-source plugins (catalog-closed.json next to catalog.json, docs/CLOSED_SOURCE.md), or None without the file. They are
+    shown on the pages only: catalog.json, catalog.tsv and feed.xml, which installers and other tools read, never carry them."""
+    if not os.path.isfile(path):
+        return None
+    doc = json.load(open(path, encoding="utf-8"))
+    ids = {p["id"] for p in catalog["plugins"]}
+    bad = [p.get("id") for p in doc.get("plugins", []) if p.get("source") != "closed" or p.get("id") in ids]
+    if doc.get("schema") != 1 or bad:
+        raise SystemExit("catalog-closed.json is not valid: %s" % (bad or "schema %r" % doc.get("schema")))
+    return doc
+
+
+def with_closed(catalog, closed):
+    """The catalog the pages are built from: both feeds, by name as each is."""
+    if not closed or not closed["plugins"]:
+        return catalog
+    return dict(catalog, plugins=sorted(catalog["plugins"] + closed["plugins"], key=lambda p: p["name"].lower()))
+
+
 def share_page(p, col=None):
     """p/<id>.html: the plugin's link for sharing. Link previews (Telegram, Slack, X, Facebook) read only the HTML at a URL, never
     the #p=<id> hash and never JS, so this page carries the card's title, summary and screenshot as Open Graph tags; a browser is
@@ -396,10 +462,11 @@ def share_page(p, col=None):
     e = lambda x: html_escape(str(x), quote=True)
     target = "../index.html#p=" + p["id"]
     title = "%s by %s" % (p["name"], p["author"])
+    summary = ("Closed source. " if p.get("source") == "closed" else "") + p.get("summary", "")
     shot = p.get("screenshot", "") if str(p.get("screenshot", "")).startswith("https://") else ""
-    meta = [("og:type", "website"), ("og:site_name", "Open MPC - Plugin Catalog"), ("og:title", title), ("og:description", p.get("summary", ""))]
+    meta = [("og:type", "website"), ("og:site_name", "Open MPC - Plugin Catalog"), ("og:title", title), ("og:description", summary)]
     meta += [("og:image", shot), ("og:image:alt", p["name"] + " screenshot")] if shot else []
-    tw = [("twitter:card", "summary_large_image" if shot else "summary"), ("twitter:title", title), ("twitter:description", p.get("summary", ""))]
+    tw = [("twitter:card", "summary_large_image" if shot else "summary"), ("twitter:title", title), ("twitter:description", summary)]
     tw += [("twitter:image", shot)] if shot else []
     # a collection member says which collection it belongs to (the page a crawler or a browser without JS sees)
     crumb = ('<nav class="crumb" aria-label="Breadcrumb"><p>Part of <a href="c/%s.html">%s</a></p></nav>' % (e(col["id"]), e(col["title"]))
@@ -407,7 +474,7 @@ def share_page(p, col=None):
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>%s - Open MPC Plugin Catalog</title>'
             '<meta name="description" content="%s">%s%s<link rel="alternate" type="application/atom+xml" title="%s: releases" href="../feed/%s.xml"><script>location.replace(%s)</script></head>'
             '<body>%s<p><a href="%s">%s in the Open MPC Plugin Catalog</a></p></body></html>\n'
-            % (e(title), e(p.get("summary", "")), "".join('<meta property="%s" content="%s">' % (k, e(v)) for k, v in meta),
+            % (e(title), e(summary), "".join('<meta property="%s" content="%s">' % (k, e(v)) for k, v in meta),
                "".join('<meta name="%s" content="%s">' % (k, e(v)) for k, v in tw), e(p["name"]), e(p["id"]), json.dumps(target), crumb, e(target), e(p["name"])))
 
 
@@ -461,6 +528,9 @@ def main():
     catalog = json.load(open(a.catalog, encoding="utf-8"))
     if catalog.get("schema") != 1:
         raise SystemExit("unsupported catalog schema %r" % catalog.get("schema"))
+    cpath = os.path.join(os.path.dirname(os.path.abspath(a.catalog)), "catalog-closed.json")
+    closed = load_closed(cpath, catalog)
+    shown = with_closed(catalog, closed)
     os.makedirs(a.out, exist_ok=True)
     pages = load_pages(a.pages)
     img = os.path.join(a.pages, "img")
@@ -502,7 +572,7 @@ def main():
     helpers = [("mpc-store.sh", os.path.join(HERE, "mpc-store.sh")), ("sync.sh", os.path.join(HERE, "release", "sync.sh")),
                ("plugin_list.awk", os.path.join(HERE, "release", "plugin_list.awk"))]
     hashes = {name: hashlib.sha256(open(path, "rb").read()).hexdigest() for name, path in helpers}
-    open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(render(catalog, pages, hashes, patches_html, app_cards(apps_doc) if apps_doc else "",
+    open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(render(shown, pages, hashes, patches_html, app_cards(apps_doc) if apps_doc else "",
                                                                                     len(patches_doc["patches"]) if patches_doc else 0, len(apps_doc["apps"]) if apps_doc else 0,
                                                                                     alt_os_cards(fw_doc) if fw_doc else "", len(fw_doc["systems"]) if fw_doc else 0,
                                                                                     listings_doc))
@@ -510,6 +580,8 @@ def main():
         open(os.path.join(a.out, pg["slug"] + ".html"), "w", encoding="utf-8").write(render_page(pg, pages))
     open(os.path.join(a.out, "feed.xml"), "w", encoding="utf-8").write(atom(catalog, a.base_url))
     shutil.copy(a.catalog, os.path.join(a.out, "catalog.json"))
+    if closed is not None:
+        shutil.copy(cpath, os.path.join(a.out, "catalog-closed.json"))
     if apps_doc is not None:
         shutil.copy(a.apps, os.path.join(a.out, "apps.json"))
     if fw_doc is not None:
@@ -526,7 +598,7 @@ def main():
     os.makedirs(os.path.join(a.out, "p", "c"), exist_ok=True)
     cols = {c["id"]: c for c in catalog.get("collections", []) if SHARE_ID.match(c.get("id", ""))}
     os.makedirs(os.path.join(a.out, "feed"), exist_ok=True)
-    for p in catalog["plugins"]:
+    for p in shown["plugins"]:
         if SHARE_ID.match(p.get("id", "")):
             open(os.path.join(a.out, "p", p["id"] + ".html"), "w", encoding="utf-8").write(share_page(p, cols.get(p.get("collection"))))
             open(os.path.join(a.out, "feed", p["id"] + ".xml"), "w", encoding="utf-8").write(plugin_atom(p, a.base_url))
@@ -536,7 +608,7 @@ def main():
         open(os.path.join(a.out, "p", "c", c["id"] + ".html"), "w", encoding="utf-8").write(collection_page(c, members))
         open(os.path.join(a.out, "feed", "c", c["id"] + ".xml"), "w", encoding="utf-8").write(collection_atom(c, members, a.base_url))
     open(os.path.join(a.out, ".nojekyll"), "w").close()
-    print("%s (%d plugins, %d collections, %d guide pages)" % (os.path.join(a.out, "index.html"), len(catalog["plugins"]), len(cols),
+    print("%s (%d plugins, %d collections, %d guide pages)" % (os.path.join(a.out, "index.html"), len(shown["plugins"]), len(cols),
                                                                len([p for p in pages if not p.get("hidden")])))
 
 

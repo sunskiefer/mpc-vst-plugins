@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import catalog_site  # noqa: E402
 
-DATA_FILES = ("catalog.json", "catalog.tsv", "patches.json", "apps.json", "feed.xml", "mpc-store.sh", "sync.sh", "plugin_list.awk")
+DATA_FILES = ("catalog.json", "catalog-closed.json", "catalog.tsv", "patches.json", "apps.json", "feed.xml", "mpc-store.sh", "sync.sh", "plugin_list.awk")
 
 
 def mirror(site, out, new_base):

@@ -89,7 +89,7 @@ def plugin_body(pid, tags, owner=None):
     a new failing tag updates the open issue (and a closed one is not reopened for tags it already covered)."""
     lines = "\n".join("- **%s**: %s" % (t, "; ".join(errs)) for t, errs in tags.items())
     return ("The nightly catalog build excluded %s of this plugin:\n\n%s\n\n"
-            "Fix the release or the registry entry (`catalog/plugins/%s.json`): the line above says what was found. This one issue "
+            "Fix the release or the registry entry (`catalog/plugins/%s.json`, or `catalog/closed/` for a closed-source plugin): the line above says what was found. This one issue "
             "follows the plugin: a newer failing release updates it, and it closes automatically once the newest release passes.%s"
             "\n\n<!-- catalog-tags: %s -->"
             % ("this release" if len(tags) == 1 else "these releases", lines, pid,
@@ -235,7 +235,7 @@ def main():
         return 1
     repo = ["--repo", a.repo] if a.repo else []
     owners = {}
-    for f in glob.glob(os.path.join(a.registry, "*.json")):
+    for f in glob.glob(os.path.join(a.registry, "*.json")) + glob.glob(os.path.join(os.path.dirname(os.path.normpath(a.registry)), "closed", "*.json")):
         try:
             with open(f) as fh:
                 e = json.load(fh)

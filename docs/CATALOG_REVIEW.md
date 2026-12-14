@@ -31,7 +31,8 @@ commit, the plugin's own repo, loads as an image, with a 320 px thumbnail of it 
 reads the image and a manufacturer name in its text (Roland, Korg, Akai, Moog, Novation, Boss, Yamaha and more, listed in
 `BRANDS`) is a `CHECK` row; without tesseract on the runner the row says OCR was skipped), the newest release's zips (SHA-256 against the PR text,
 `catalog_check.py --catalog` with the tools at current `main`, files that look like ROMs or samples, the licence text in the
-zip against `license`), a "Tested on" claim against `tested.json`, and the registry check on the PR's files. Read it first: a
+zip against `license`; since 2026-12-13 a newest release with no asset matching the pattern is a `FAIL` row, as `build` fails on it, and the
+zips checked are then those of the newest release that has them (#1577); a repo that answers under another name is a `CHECK` row), a "Tested on" claim against `tested.json`, and the registry check on the PR's files. Read it first: a
 `FAIL` or `CHECK` line is a point for the comment, a clean report still leaves the section at its end to you (names and
 branding, licence doubt, GPL source, trust fields, opening the screenshot: the thumbnail saves the click for a first look, but OCR
 reads text only, so a logo drawn as a picture and a name OCR misreads still need your eyes). It runs for a fork's PR without a maintainer
@@ -46,7 +47,10 @@ A report longer than a comment holds (a bulk edit of many entries) is cut, with 
 summary (2026-12-07, after #1436's 466-entry report failed to post).
 Maintainer commands (write access, typed by a person; GitHub's filter rewrites them in a comment a bot or Claude writes): `/merge-check` (one
 PR) or `/merge-check all` (every `precheck-clean` PR) re-checks the current head; `/reply <key> [<key> ...]` posts canned text from
-`tools/catalog_reply.py` (`--list` shows the keys) and adds `waiting-on-author`.
+`tools/catalog_reply.py` (`--list` shows the keys) and adds `waiting-on-author`. A "changes requested" review adds the label too, and
+it comes off again once the author pushes or comments, or a later review approves: `catalog-pr-bot.yml` runs `catalog_pr_bot.py labels`
+hourly (not from a review event, whose token is read-only on a fork's PR; 2026-12-13). The queue filter `label:waiting-on-author` is therefore
+safe to use; `needs-maintainer` and `do-not-merge` PRs are never relabelled.
 
 ### A. Mechanics (tier 1 and 2)
 1. **CI is green.** The `build` check runs `tools/test_catalog.py` and the registry check. A red check is the author's to
@@ -177,6 +181,15 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   `"flags_reviewed": ["network", "runs programs"]`. `tools/test_catalog.py` checks the pre-check's line against `catalog_check.py`.
 - **Alternative OS entries** (`catalog/alt_os.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
+- **Closed-source entries** (`catalog/closed/`, `CATALOG.md` "Free closed-source plugins"): always. The source and the licence text
+  are not reviewed, and there is no `flags_reviewed` step. Check these, then hand over:
+  - **Submitter:** the PR author owns the release repo or can write to it, or the owner has confirmed the entry there.
+  - **Contact:** issues are enabled on the release repo, or the entry's `homepage` gives one.
+  - **Branding:** no other company's names, logos or wordmarks in the plugin name, maker, skin or screenshot (the same rule as for any entry).
+    The pre-check does not read a closed entry: download the SDK zip and look at its skin.
+  - **It qualifies:** free to download and use; an instrument or effect (no addin, patch or OS); a public repo whose release carries
+    one `*-mpc-sdk.zip` and no installer of its own; no third-party firmware, ROMs or samples without the rights (OpenMPC hosts the
+    converted zip); CI green (it converts the release and runs `catalog_check.py`).
 - **Other sources listings** (`catalog/listings/`): always. Check that `tools/catalog_listings.py` passes, the shop page works and
   matches the listing (name, price, closed or source-available), the plugin is not built from GPL code without its source, there is no
   ROM, firmware or other company's branding, and for a paid listing the support contact and refund policy exist; then hand over

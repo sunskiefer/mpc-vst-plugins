@@ -1,0 +1,6 @@
+{ "id": "distruction", "name": "DISTRUCTION", "author": "L'Cronx", "repo": "sunskiefer/DISTRUCTION",
+  "kind": "effect", "style": "distortion", "tags": ["saturation", "wavefolder", "bitcrusher", "fuzz", "tube", "lfo", "step-sequencer", "modulation"],
+  "license": "PolyForm-Noncommercial-1.0.0", "source_available": true,
+  "tip": "https://ko-fi.com/lcronx",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/DISTRUCTION/v0.2.3/docs/img/catalog.png",
+  "summary": "DISTRUCTION is its own recreation of the distortion engine of the Ohm Force Ohmicide Eurorack module: 37 distortion types" }

@@ -1,0 +1,4 @@
+{ "id": "foursome", "name": "Foursome", "author": "Stephane Schmitz", "repo": "eldontyrellcorp/mpc-plugin-foursome",
+  "kind": "instrument", "style": "polysynth", "tags": ["analog", "polyphonic", "bass", "sequencer", "fm"], "license": "GPL-3.0-only",
+  "summary": "Four independent analogue-style channels (oscillator, 24 dB transistor-ladder filter, VCA, ADSR, LFO) to play alone, stacked, round-robin or as a four-voice polysynth, with FM and sync between channels, one of 38 effects per voice, a 64-step sequencer, a random-patch button and 100 programs. Akai MPC Plugin SDK; Gen1 and Gen2.",
+  "screenshot": "https://raw.githubusercontent.com/eldontyrellcorp/mpc-plugin-foursome/v1.0.0/docs/images/02_VCF_VCA.png" }

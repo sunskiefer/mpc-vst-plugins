@@ -1,0 +1,14 @@
+{
+  "id": "stepfx",
+  "name": "StepFX",
+  "author": "3dthc",
+  "repo": "3dthc/StepFX",
+  "kind": "effect",
+  "style": "glitch-performance",
+  "tags": ["step-sequencer", "stutter", "beat-repeat", "reverse", "bitcrusher", "filter", "gate", "delay"],
+  "license": "MIT",
+  "summary": "Step-sequenced multi-effect: 8 effect lanes (X-Loop, Loop, Reverse, Stutter, Crush, Filter, Gate, Delay) on a 32-step grid that follows the project tempo, with a per-step filter mod row, retrig per lane, swing, random patterns, copy/paste and 32 presets. Gen1 and Gen2.",
+  "asset_pattern": "StepFX-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/3dthc/StepFX/395512c414bb283eafa16a753c2495c1f00890e0/docs/images/stepfx.png",
+  "tip": "https://ko-fi.com/3dthc"
+}

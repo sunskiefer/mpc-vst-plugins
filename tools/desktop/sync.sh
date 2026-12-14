@@ -8,8 +8,8 @@
 #   - removes an entry that points into a Synths or VST2 Plugins folder but whose .so is gone,
 # (a folder whose .so is missing is ignored) and leaves every other entry alone (plugins registered another way, other tools' entries). Nothing to do = no MPC restart.
 # Backs up MPC.settings, checks the result, stops MPC before the edit and starts it after (-n: the caller does that, as for
-# install.sh -n). --dry-run only prints what it would do. Same folder rule as MockbaMod's vstscanner.sh (/media/*/Synths/*/
-# plugin-meta.xml), which instead rebuilds the whole list. Needs plugin_list.awk next to it.
+# install.sh -n). --dry-run only prints what it would do. Usual folder rule (/media/*/Synths/*/
+# plugin-meta.xml), without rebuilding the whole list. Needs plugin_list.awk next to it.
 set -e
 cd "$(dirname "$0")"
 YES=0; DEFER=0; DRY=0; ROOTS=""

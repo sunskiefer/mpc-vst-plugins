@@ -1,0 +1,19 @@
+{
+  "id": "lw-badaboom",
+  "name": "LW Badaboom - Kick/Bass Control",
+  "author": "LIVEWIRED",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://livewired808.gumroad.com/l/lw-badaboom?utm_source=open-mpc",
+  "homepage": "https://eugenegetman.com",
+  "demo_url": "https://www.youtube.com/watch?v=0YcG-vkgYLM&t=480",
+  "screenshot": "https://public-files.gumroad.com/zoh3vxzf6yhy9ulfs2lgbov1gas0",
+  "summary": "Kick and bass separation ducker for AKAI MPC. Keeps the low end clean with send and receive instances. Free, pay what you want ($0 and up), on Gumroad.",
+  "tags": [
+    "ducker",
+    "sidechain",
+    "kick",
+    "bass"
+  ]
+}

@@ -1,4 +1,4 @@
-# Catalog policy (DRAFT, updated 2026-11-03)
+# Catalog policy (DRAFT, updated 2026-12-12)
 
 The rules for the `open-mpc` organization (see `ORG_MIGRATION.md`). It writes down rules the catalog already applies
 (`CATALOG.md`, `catalog/README.md`) and adds the governance an organization implies. Items marked **DECIDE** are open, each with a
@@ -15,8 +15,9 @@ suggestion; nothing here is in force until the owners adopt it (a PR that remove
   MPC and installers run as root on the device, so the checks below exist to limit damage, not to guarantee safety.
 
 ## What can be listed
-These rules are for the catalog proper: what Plugin Manager and the installers offer. Closed-source and paid plugins can only be
-listed as links, under "Other sources" below.
+These rules are for the catalog proper: what Plugin Manager and the installers offer. Paid plugins can only be listed as links,
+under "Other sources" below. Free closed-source plugins are links too, unless they qualify for the section below
+("Free closed-source plugins in Plugin Manager").
 
 - **Public source, under an SPDX open licence.** A licence that limits use (for example non-commercial) is accepted only as
   `"source_available": true`: the source must be public, and the card shows a "Restricted use" badge so nobody mistakes it
@@ -24,7 +25,7 @@ listed as links, under "Other sources" below.
   licence is the example); an earlier draft of this file said `source_available` was not accepted, which did not match.
   Build-yourself entries still need a true open licence. A restricted licence gives the author a basis to object to resale;
   it does not prevent it. Decided 2026-09-29.
-- **No closed binaries and no copyrighted ROMs or firmware.** A plugin that needs the user's own ROMs says so (`user_files`) and
+- **No closed binaries** (the one exception: "Free closed-source plugins in Plugin Manager" below) **and no copyrighted ROMs or firmware.** A plugin that needs the user's own ROMs says so (`user_files`) and
   ships none; a port that needs the user's own firmware to build lists as *build-yourself*: source and a build command, no download.
 - **Abandonware (a narrow exception, decided by a maintainer for each listing; proposed 2026-12-09, **DECIDE**: adopt or drop).** A
   plugin that embeds third-party code with no licence at all, from a product whose publisher no longer exists or no longer sells or
@@ -43,11 +44,59 @@ listed as links, under "Other sources" below.
 - **Lighter checks where the install is only a folder copy (MPC OS 3.10.1+).** On 3.10.1 a plugin installs as a
   `VST2 Plugins/<Manufacturer> - VST - <Name>/` folder with no `install.sh` and no `MPC.settings` edit (NOTES.md, 2026-10-31,
   device). For entries installed only that way the root-installer checks (canonical `install.sh`) need not apply. Public source,
-  licence, branding, a shown checksum and yanking apply to every entry; the Force, MPC OS 2.x and MockbaMod still use the
-  installer. **DECIDE:** whether to relax those checks (suggested: yes, for open-source entries).
+  licence, branding, a shown checksum and yanking apply to every entry; MPC OS 2.x to 3.10.0 and devices with External Plugin
+  Support off still use the installer. **DECIDE:** whether to relax those checks (suggested: yes, for open-source entries; the
+  closed-source section below is the same idea for free closed plugins).
 - **A release must be catalog-conformant** (`mpc-plugin.json` from `tools/release.py`, `catalog_check.py` OK). Releases made with
   the shared release workflow are; a plugin made with Akai's SDK is listed through the same checks.
 - Authors keep their own repos. Listing does not require moving a repo into the organization.
+
+## Free closed-source plugins in Plugin Manager (adopted 2026-12-13)
+Free plugins whose source is private, listed in Plugin Manager with a clear "Closed source" mark, and installed only after the
+user accepts a warning each time.
+Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSED_SOURCE.md`.
+
+- **Why the checks can be lighter.** The catalog's checks exist because plugins run inside MPC and installers run as root. Here
+  the user is told plainly, before each install, that nobody outside the developer can read the code, and chooses to take that
+  risk. The checks below are the ones that still protect the people who install, the project, or other developers.
+- **What qualifies:**
+  - free to download and use (paid plugins stay links under "Other sources");
+  - released as an Akai SDK zip (`*-mpc-sdk.zip`, one `<Maker> - VST - <Name>/` folder with a `plugin.json`) on a public GitHub
+    repo's releases. The repo may hold no source. OpenMPC converts the zip with its own installer (`tools/sdk_release.py`), so
+    the developer ships no install script and nothing of theirs runs as root outside MPC;
+  - built for 32-bit (`file32`: Gen1 MPCs and the Force), 64-bit (`file64`: Gen2) or both. Neither is required on its own, and a
+    plugin is offered only on the devices it has a build for;
+  - submitted by its developer: the PR comes from the owner of the release repo or someone who can write to it, or the owner
+    confirms it in that repo. Submitting gives OpenMPC permission to host the files, so nobody else can give it;
+  - with a way to report problems: issues enabled on the release repo, or a contact on the entry's `homepage`;
+  - an instrument or effect only: no addins, no OS patches, no alternative OSes;
+  - offered only on MPC OS 3.10.1+ with External Plugin Support on, where an install is a folder copy into `VST2 Plugins`.
+- **What a reviewer checks:** one reviewed PR adding `catalog/closed/<id>.json` (not `catalog/plugins/`), as for any entry. The
+  reviewer checks **branding** only (no other company's names, logos or wordmarks; the same rule as the catalog proper) and that
+  the entry qualifies. Not checked here: the licence text, the source, whether the code is original, and the reviewed-flags
+  step (`flags_reviewed`).
+- **What stays automatic and always applies:**
+  - the zip must pass `catalog_check.py` (right CPU type, a loadable binary, a valid `plugin.json`);
+  - each version's checksum is recorded and shown, and Plugin Manager refuses a download that does not match;
+  - risky calls the binary imports (network, running programs, changing the system) are shown on the card, not reviewed;
+  - any maintainer can yank a version or delist the entry, at once for a security problem.
+- **Support:** a plugin broken by an MPC OS update is fixed within 30 days of being reported, or the entry says it does not work
+  on that MPC OS (it is not removed). The developer says when a plugin is discontinued, and can have it delisted at any time.
+- **No third-party firmware, ROMs or samples without the rights**, as in the catalog proper. The converted zip is hosted on
+  OpenMPC's own `sdk-converted` release, so OpenMPC would be distributing them. Submitting the entry counts as the developer's
+  permission for that hosting; the entry says so.
+- **What users see:**
+  - closed plugins are listed with the others in Plugin Manager's browse list; every closed card carries a "Closed source"
+    badge, on every tab, so it is never mistaken for an open-source one;
+  - a source filter, **All / Open / Closed**, sits next to the kind filter, for narrowing the list only; it starts on All;
+  - installing a closed plugin shows a warning that must be answered (wording in `docs/CLOSED_SOURCE.md`), every time; there
+    is no setting to turn it off;
+  - the website lists them in the catalog with the same badge and filter, and the same warning before its install steps.
+- **Never in `catalog.json`.** These entries go in a separate feed (`catalog-closed.json`) that only a Plugin Manager that shows the
+  badge and the warning reads. Every Plugin Manager, installer, desktop app and stick already in use reads `catalog.json` and has no warning to
+  show, so it must never see them (the compatibility rule under "Review and merging").
+- **Not at first:** the desktop app and the USB stick do not offer them (they read `catalog.json` only). **DECIDE:** whether
+  they do later, with the same filter and warning.
 
 ## Other sources: closed-source and paid plugins (listings)
 A separate section of the site for plugins that their developers host and sell themselves. **Advertisement only:** a listing is

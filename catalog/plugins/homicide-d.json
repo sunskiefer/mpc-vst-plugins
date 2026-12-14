@@ -1,0 +1,6 @@
+{ "id": "homicide-d", "name": "HOMICIDE D", "author": "L'Cronx", "repo": "sunskiefer/HOMICIDE",
+  "kind": "effect", "style": "dynamics", "tags": ["ducker", "kick", "pumping"],
+  "license": "GPL-3.0-or-later", "asset_pattern": "HOMICIDE-D-[0-9]*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/lcronx",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/HOMICIDE/main/docs/img/catalog.png",
+  "summary": "HOMICIDE companion: ducks the track it is on with a HOMICIDE kick." }

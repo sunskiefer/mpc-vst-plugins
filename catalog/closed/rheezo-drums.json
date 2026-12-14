@@ -1,0 +1,13 @@
+{
+  "author": "Rheezo",
+  "id": "rheezo-drums",
+  "kind": "effect",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "name": "Rheezo Drums",
+  "repo": "donrizalito210/rheezo-mpc-plugin",
+  "source": "closed",
+  "style": "dynamics",
+  "summary": "Simple console-style channel strip for one drum at a time: analogue drive, 4-band EQ and a fast punchy compressor on a single page.",
+  "tags": ["channel-strip", "compressor", "eq", "saturation", "drums", "punch", "hip-hop"]
+}

@@ -2,38 +2,50 @@
   "schema": 1,
   "systems": [
     {
-      "id": "demo-alt-os",
+      "id": "live-os",
       "device": "mpc",
       "models": [
-        "MPC One",
-        "MPC Live II"
+        "MPC Key G2"
       ],
-      "title": "Demo Alt OS",
-      "summary": "A made-up entry that shows where an alternative OS goes: a standalone app that takes the stock MPC app's place at boot, from its card or drive, with a way back to stock. Not a real system and nothing here can be downloaded. Delete it when the first real entry is added.",
-      "author": "Example Audio",
-      "license": "MIT",
-      "repo": "example/demo-alt-os",
-      "version": "0.0.1",
-      "release": "https://example.com/demo-alt-os/releases/0.0.1",
-      "screenshot": "https://raw.githubusercontent.com/open-mpc/mpc-vst-plugins/f8c6bb196df365d1c79c83f24d21493bfc0b719d/catalog/demo-img/placeholder-1280x640.png",
-      "docs": "https://example.com/demo-alt-os/docs",
+      "title": "Live OS",
+      "summary": "A live-performance system for the MPC. While it runs it takes the stock app's place and turns the MPC into a stage instrument: songs and their parts switch without a gap, plugins from the Open MPC catalog are its instruments, with layers, splits, effects and song notes on screen. Restart the MPC and the stock app is back.",
+      "author": "Gigmeister",
+      "license": "GPL-3.0-or-later",
+      "repo": "simonflore/live-os",
+      "version": "0.2.2",
+      "release": "https://github.com/simonflore/live-os/releases/tag/v0.2.2",
+      "screenshot": "https://raw.githubusercontent.com/simonflore/live-os/v0.2.2/docs/screenshot.png",
+      "docs": "https://github.com/simonflore/live-os/blob/v0.2.2/docs/INSTALL.md",
       "download": {
-        "url": "https://example.com/demo-alt-os/demo-alt-os-0.0.1.zip",
-        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        "url": "https://github.com/simonflore/live-os/releases/download/v0.2.2/live-os-0.2.2-aarch64.tar.gz",
+        "sha256": "8bb89ee4ed8379e255406734b5e31d61645c1dfcd8f37552dff74b690a75c4f6"
       },
       "stock_firmware": [
         {
           "version": "3.10.1",
-          "binary_hash": "00000000000000000000000000000000"
+          "binary_hash": "b24b7955d904a5779059287e4793ea0f"
         }
       ],
       "tested": [
         {
-          "by": "example-tester",
-          "date": "2026-11-01",
-          "version": "0.0.1",
+          "by": "simonflore",
+          "date": "2026-12-12",
+          "version": "0.2.2",
           "firmware": "3.10.1",
-          "device": "MPC One",
+          "device": "MPC Key G2",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        },
+        {
+          "by": "simonflore",
+          "date": "2026-12-12",
+          "version": "0.2.1",
+          "firmware": "3.10.1",
+          "device": "MPC Key G2",
           "covered": [
             "first-boot",
             "normal-use",
@@ -45,23 +57,42 @@
       "footprint": {
         "rootfs_writes": false,
         "without_media": "stock",
-        "uninstall": "Delete the demo-alt-os folder from the card."
+        "uninstall": "Press REMOVE (twice) in the Live OS Launcher plugin, or REMOVE in the Live OS Installer, or over SSH: sh /storage/mpc-live-os/live/uninstall.sh --all. They delete the /storage/mpc-live-os folder and the Basic Keys plugin folder it added; the Launcher's REMOVE also takes away its start file in /data/mpc-addins/liveos, and Addin Restore if the Launcher installed it and no other add-in uses it."
       },
-      "boot_skip": "Hold the pad shown in the install guide while the device starts to boot the stock app.",
+      "boot_skip": "By default it never starts at boot: you start it from the Live OS Launcher plugin, the Live OS Installer or over SSH, and restarting the MPC gives the stock app. With the Launcher's AUTOSTART on it starts at power-on; hold SHIFT for a second while it starts (its first 15 seconds) and the stock app comes back, or turn AUTOSTART off in the Launcher. SHIFT + MENU held for 2 seconds returns to the stock app at any time.",
       "user_data": {
         "changes_stock_data": false,
-        "writes_outside": []
+        "writes_outside": [
+          "/storage/VST2 Plugins (its own Basic Keys plugin, and plugins you install from its plugin store)",
+          "/run/mpc-live (memory only, gone after a restart)",
+          "/data/mpc-addins/liveos (only with the Launcher's AUTOSTART on: a small start file, removed by REMOVE)",
+          "/storage/MPC Documents/Devices/Addin Restore (only with AUTOSTART on and only if missing: Open MPC's Addin Restore, unchanged)"
+        ]
       },
       "content": {
         "source_complete": true,
         "third_party_cleared": true,
         "no_manufacturer_branding": true
       },
+      "flags_reviewed": {
+        "by": "sd88me",
+        "date": "2026-12-12",
+        "flags": [
+          "root",
+          "network"
+        ]
+      },
       "flags": {
-        "root": false,
+        "root": true,
         "kernel_modules": false,
         "usb_gadget": false,
-        "network": []
+        "network": [
+          {
+            "port": 8790,
+            "auth": false,
+            "purpose": "Plugin store and sample drop page for a phone or laptop on the same network (changes need the page's own header; no foreign Origin)"
+          }
+        ]
       }
     }
   ]

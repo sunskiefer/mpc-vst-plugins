@@ -151,6 +151,18 @@ be fixed); only the newest tag missing it is reported. Builder checks and report
 no valid tag, script missing at the newest tag, and (loudly, `LICENCE RISK`) a GitHub release with a `*-mpc-armv7.zip` asset. A tag without a root
 `LICENSE`/`COPYING` file gets a version warning. There is no zip, so no `catalog_check.py`, sha256 or size.
 
+## Closed-source entry: `closed/<id>.json` and `catalog-closed.json` (2026-12-12, offline: unit tests)
+The entry is a registry entry with `"source": "closed"`, a `LicenseRef-...` licence, `"min_os": "3.10.1"` and `kind` `instrument`
+or `effect` (rules and how to submit: `CATALOG.md`, "Free closed-source plugins"). `catalog-closed.json` sits beside `catalog.json`
+and has the same shape (`schema`, `generated`, `attribution`, `bar`, `plugins`; no `collections`). Differences:
+- every plugin has `"source": "closed"`, and so does the `mpc-plugin.json` inside each converted zip (`release.py --closed-source`),
+  which is how a client recognises one that is installed;
+- every version has `flags`: a list, possibly empty, of `"network"`, `"runs programs"`, `"loads code at runtime"` and
+  `"changes the system"` (in `catalog.json`, `flags` is only present when something was found, and is a per-file object).
+
+Clients that show no "Closed source" mark and no install warning must not read it. `catalog.json`, `catalog.tsv` and `feed.xml`
+never carry these plugins.
+
 ## `catalog.json` (generated)
 `{"schema": 1, "generated": <ISO time>, "attribution": {"source", "url", "license", "license_url", "text"}, "plugins": [ <registry fields> + "versions": [ <record>, ... ], "latest",
 "latest_beta", "downloads", "updated", "tier", "verified_on", "bar_missing", "featured", "maintenance"? ]}`, versions

@@ -113,7 +113,7 @@ needs a watchdog (exit/hang -> respawn with cached params + SPP), child stdio to
 (`mpc-vst-euclidier` 1.0.5). Details: `docs/MIDI_TIMING.md`.
 On the shared wrapper (not a hand-written one) `"defines": {"HAS_SONG_POS": 1}` hands the engine `ppqPos`, tempo and play state each block
 through `song_pos()` (`wrapper/engine.h`, test engine `poc/songpos`; offline only so far).
-Name ports plainly (e.g. client "<Plugin>", port "MIDI Out"): no "(Mockba)" suffix; the user wants MockbaMod
+Name ports plainly (e.g. client "<Plugin>", port "MIDI Out"): no firmware-mod suffix; the user wants firmware-mod
 references kept out of mpc-vst.
 
 ## Custom layouts from Force Shadow pages (preferred for final skins)

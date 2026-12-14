@@ -58,7 +58,7 @@ change both together.
 | 3.9.1 or earlier | SSH | Install over Wi-Fi (Connect) | |
 
 An answer saved by an older version (the removed 3.9.1 Wi-Fi question) asks the SSH question again.
-The Force on 3.10.1 or later is not supported yet and says so. The button shows only that part of the page; **All tools** (top right)
+The Force gets the same plans as the MPCs, 3.10.1 included (corrected 2026-12-11: an older line here said the Force on 3.10.1 was not supported; NOTES.md 2026-12-11). The button shows only that part of the page; **All tools** (top right)
 shows every section and the USB stick / Install over Wi-Fi (SSH) tabs. The answers are kept in the browser (localStorage), so the app
 opens on the plan next time; **Start over** clears them. After connecting, one line names the model, MPC OS, VST2 Support, plugins still
 to move and the Plugin Manager version (read in the same SSH round trip as the rest); on 3.10.1 device patches are not offered and the
@@ -83,6 +83,9 @@ install made before), though saved projects still load them. Connected over SSH 
 copy; **Move** stops MPC, copies every plugin folder (user files included, plus shared skin folders such as `AW Skin`) into
 `VST2 Plugins` on the same drive with a `plugin.json`, and starts MPC. Nothing is deleted and `MPC.settings` is not edited.
 `vst2_migrate.sh` in this folder is an embedded copy of `tools/vst2_migrate.sh` (a test keeps them identical). API: `POST /api/vst2migrate {apply}`.
+On a device with External Plugin Support on, Install over Wi-Fi puts plugins in the chosen drive's `VST2 Plugins` folder (`job.go`), and
+the **Install to** list shows that folder for each drive, not its `Synths` folder; the content-location and register-again notes are left
+out there because they are about `MPC.settings` (2026-12-11, offline: headless-browser check of the list).
 
 ## What it does, in order
 

@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 16-pad drum layout (this page) | Lets MPC treat selected plugins as drum instruments with 16 lit pads. Force (MPC OS 3.9.1.2) and Gen1 MPCs (MPC OS 3.10.0): patches `/usr/bin/MPC`. Gen2 (Live III): runs a patched copy of MPC (OS 3.9.1, 3.10.0 or 3.10.1), see "Gen2" below. | `mpc-drum-pad-patch.sh` | below |
 | Drive exec | Makes one folder on a `noexec` drive (a Force's SSD) executable so plugins load from it. No MPC restart. Untested on a device by this project. | `drive_exec/drive-exec-patch.sh` | [`drive_exec/README.md`](drive_exec/README.md) |
-| Button remap (hwremap) | An `LD_PRELOAD` shim that turns a button into other buttons, a pad or a touchscreen tap. Restarts MPC. Tried on one Force; not with MidiLoop / MockbaMod. | `hwremap/hwremap-patch.sh` | [`hwremap/README.md`](hwremap/README.md) |
+| Button remap (hwremap) | An `LD_PRELOAD` shim that turns a button into other buttons, a pad or a touchscreen tap. Restarts MPC. Tried on one Force; not with MidiLoop or a firmware mod's input path. | `hwremap/hwremap-patch.sh` | [`hwremap/README.md`](hwremap/README.md) |
 
 ## Ways to install
 All three scripts share one interface (`status`, `install`, `uninstall`, and `--confirmed` to skip the typed question), so both routes run the same code.

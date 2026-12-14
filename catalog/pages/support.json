@@ -1,8 +1,10 @@
 {
-  "_comment": "The funding goal shown on the Support page and as a chip in the site menu (tools/catalog_site.py). Update `raised` and `month` by hand each month from the Ko-fi page. Delete the file to hide the goal.",
-  "month": "December 2026",
+  "_comment": "The funding goal shown on the Support page and as a chip in the site menu (tools/catalog_site.py). Once a month, add what Ko-fi shows for the month that just ended or is running under `months` (key YYYY-MM). The page works out the current month, the yearly running total and the rollover from the build date; the build warns when the current month has no entry. `yearly_goal` adds a bar for a 12-month span starting at the first month logged (or `yearly_start`, YYYY-MM; it restarts every 12 months) and, once the monthly goal is met, shows it on the card and in the menu pill; remove it to hide that. Delete the file to hide the goal.",
   "currency": "AU$",
   "goal": 40,
-  "raised": 40,
+  "yearly_goal": 480,
+  "months": {
+    "2026-12": 50
+  },
   "url": "https://ko-fi.com/sd88me"
 }

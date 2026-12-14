@@ -109,6 +109,9 @@ body.modal-open { overflow: hidden; }
   border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px; }
 .tag.ok { color: var(--fg); border-color: var(--fg); }
 .tag.warn { color: var(--amber-ink); border-color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, var(--panel)); }
+.tag.closed { color: #fff; border-color: #7245c4; background: #7245c4; }   /* closed source: its own colour, on every card */
+.card .closedwarn { margin: 0; flex: none; font-size: 13px; line-height: 1.45; padding: 10px 12px; border-left: 3px solid #7245c4; background: color-mix(in srgb, #7245c4 14%, var(--panel)); border-radius: 0 var(--radius) var(--radius) 0; }
+.newcard .tag.closed { align-self: flex-start; }
 .meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font: 400 12px/1.5 var(--text); color: var(--muted);
   border-top: 1px solid var(--line); padding-top: 12px; margin: 0; }
 .meta dt { font: 600 11px/1.9 var(--display); text-transform: uppercase; letter-spacing: .1em; }
@@ -404,7 +407,7 @@ details.more > dl.meta { margin-top: 4px; }
 /* Device switch at the top of the filters: MPC / Force or MPC Sample, as two big buttons with counts like the tabs. */
 /* Device switch: the same look as the kind tabs beside it, with a small label (2026-11-23) */
 .plat { margin: 0 0 0 auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.plat .plat-l { font: 600 11px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.plat .plat-l, .srcs .plat-l { font: 600 11px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
 .plat button { font: 700 13px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--fg); background: var(--panel);
   border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 13px; cursor: pointer; white-space: nowrap; }
 .plat button:hover { border-color: var(--fg); }
@@ -418,11 +421,17 @@ details.more > dl.meta { margin-top: 4px; }
 .secbar .tabintro { flex: 1 1 360px; margin: 0; }   /* a section without kinds: its intro shares the row with the device switch */
 #panel-patches > blockquote { display: none; }   /* the tab's own intro says the same; patches.html keeps it */
 .kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
-.kinds [role=tab] { font: 700 13px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--fg); background: var(--panel);
+.kinds.srcs { align-items: center; }
+.kinds.srcs button { cursor: pointer; }
+.kinds [role=tab], .kinds.srcs button { font: 700 13px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--fg); background: var(--panel);
   border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 13px; cursor: pointer; }
-.kinds [role=tab]:hover { border-color: var(--fg); }
-.kinds [role=tab][aria-selected=true] { color: var(--lcd-fg); background: var(--lcd-bg); border-color: var(--lcd-bg); }
+.kinds [role=tab]:hover, .kinds.srcs button:hover { border-color: var(--fg); }
+.kinds [role=tab][aria-selected=true], .kinds.srcs button[aria-pressed=true] { color: var(--lcd-fg); background: var(--lcd-bg); border-color: var(--lcd-bg); }
+.kinds.srcs button[data-src] { padding-inline: 10px; }
+.kinds.srcs button[data-src="open"][aria-pressed=true] { color: #fff; background: #1e7a52; border-color: #1e7a52; }
+.kinds.srcs button[data-src="closed"][aria-pressed=true] { color: #fff; background: #7245c4; border-color: #7245c4; }
 .kinds .n { font: 500 12px var(--text); letter-spacing: 0; margin-left: 4px; opacity: .7; }
+.kinds[hidden] { display: none; }
 
 /* Style chips (inside a kind), the short filter row and the More filters fold (2026-11-23) */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
@@ -491,5 +500,6 @@ details.more > dl.meta { margin-top: 4px; }
 .supportcard .sc-goal { display: grid; gap: 7px; font-size: 14px; }
 .supportcard .sc-goal small { color: var(--muted); }
 .supportcard .sc-bar { height: 8px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+.supportcard .sc-year { margin-top: 6px; }
 .supportcard .sc-fill { display: block; height: 100%; background: var(--amber); }
 @media (max-width: 760px) { .supportcard { grid-template-columns: 1fr; } }
