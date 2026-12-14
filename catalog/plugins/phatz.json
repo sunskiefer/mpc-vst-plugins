@@ -1,0 +1,13 @@
+{
+  "id": "phatz",
+  "name": "Phatz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Phatz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A fattening multi-effect: band-pass, four distortions, a 33-type filter with its own envelope, flanger, tuned bass EQ and a one-knob compressor in a row, two tempo-synced LFOs, an X/Y pad and a RANDOMIZE key. 419 patches in a touch browser, a Low Keep that spares the bass, stereo width, and a circuit-bent BENT page.",
+  "style": "distortion",
+  "tags": ["filter", "multi-fx", "flanger", "compressor", "lfo", "bitcrusher", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Phatz/v0.1.1/docs/screenshots/phatz.png"
+}
