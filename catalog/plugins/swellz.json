@@ -7,7 +7,14 @@
   "license": "MIT",
   "summary": "A magnetic-drum echo: four heads at musical ratios, twelve combinations, Echo / Repeat / Swell, a warm record path and a circuit-bent BENT page.",
   "style": "delay",
-  "tags": ["multi-tap", "analog", "vintage", "tube", "tempo-sync", "saturation"],
+  "tags": [
+    "multi-tap",
+    "analog",
+    "vintage",
+    "tube",
+    "tempo-sync",
+    "saturation"
+  ],
   "min_os": "3.10.1",
-  "screenshot": ""
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Swellz/28e64396fce9e10805eddd834db700d4281d01da/docs/screenshots/swellz.png"
 }
