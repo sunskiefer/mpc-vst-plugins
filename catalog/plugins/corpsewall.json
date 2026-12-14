@@ -1,0 +1,19 @@
+{
+  "id": "corpsewall",
+  "name": "Corpsewall",
+  "author": "Corpsesoniq",
+  "repo": "ericscorpse/corpsesoniq-corpsewall",
+  "kind": "effect",
+  "style": "modulation",
+  "license": "MIT",
+  "summary": "One take, four players: a quad-tracker for the guitar you could only record once. Four voices, hard-panned, each re-rolling its timing, picking and pitch on every detected pick attack and holding still in between, so it reads as four performances rather than a chorus. SENSE sets which notes re-roll; a mono button checks the collapse.",
+  "tags": [
+    "doubler",
+    "guitar",
+    "stereo-width",
+    "timing",
+    "heavy"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/ericscorpse/corpsesoniq-corpsewall/573e2abb30f49571f6dc6d9ceff61e7ec0c6eb22/docs/screenshot.png",
+  "asset_pattern": "Corpsewall-*-mpc-armv7.zip"
+}
