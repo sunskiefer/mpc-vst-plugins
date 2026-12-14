@@ -14,6 +14,6 @@
   ],
   "license": "MIT",
   "summary": "Drive, chorus, FDN reverb and tape delay in one native MPC OS insert effect.",
-  "screenshot": "https://raw.githubusercontent.com/nachtaktiv303/mpc-vst-vibe-fx/vibe-fx-vst-v1.2.0/screenshots/vibe-fx_p2.png",
+  "screenshot": "https://raw.githubusercontent.com/nachtaktiv303/mpc-vst-vibe-fx/1ac96ba16a59a30c2cbb099fd26bea1f86f3c359/screenshots/vibe-fx_title.png",
   "asset_pattern": "Vibe-FX-*-mpc-armv7.zip"
 }
