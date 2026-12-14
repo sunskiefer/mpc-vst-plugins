@@ -1,0 +1,13 @@
+{
+  "id": "gatez",
+  "name": "Gatez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Gatez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A digital reverb pedal with the 80s gated sound as its hero: Room, two Halls, Plate, a ping-pong Delay and Gate. On the deck, four gate shapes (Gate, Nonlin, Reverse, Duck) with hold, threshold and snap, plus pre-delay, width, lo cut and a circuit-bent BENT page.",
+  "style": "reverb",
+  "tags": ["gate", "plate", "hall", "ping-pong", "vintage", "pedal-style", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Gatez/v0.1.2/docs/screenshots/gatez.png"
+}
