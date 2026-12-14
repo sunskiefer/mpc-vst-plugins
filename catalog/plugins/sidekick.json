@@ -5,4 +5,5 @@
   "license": "MIT",
   "summary": "The missing auxiliary screen for your MPC: all 16 Q-Links with live values on an iPad, phone or any browser. Turn them by touch, jump to any bank, switch Q-Link modes in one tap. Opens on your network (optional pairing with a code shown on the MPC). Gen2, tested on the MPC Live III with MPC OS 3.10.1.",
   "screenshot": "https://raw.githubusercontent.com/jhirn/mpc-sidekick/v0.1.0-beta/docs/screenshots/qlinks-row.png",
-  "asset_pattern": "MPC-Sidekick-*-mpc-aarch64.zip" }
+  "asset_pattern": "MPC-Sidekick-*-mpc-aarch64.zip",
+  "flags_reviewed": ["runs programs"] }
