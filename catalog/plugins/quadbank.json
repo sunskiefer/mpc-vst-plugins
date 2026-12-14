@@ -15,6 +15,6 @@
     "modular"
   ],
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/QuadBank/v0.1.1/docs/screenshots/quadbank.png",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/QuadBank/v0.1.4/docs/screenshots/quadbank.png",
   "asset_pattern": "QuadBank-*-mpc-armv7.zip"
 }
