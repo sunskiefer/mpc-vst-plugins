@@ -1,0 +1,13 @@
+{
+  "id": "minicosm",
+  "name": "Minicosm",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Minicosm",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Granular looper and glitch effect with a pedal-style screen. Eleven effects in four groups (micro loop, granules, glitch, multidelay) with four variations each, a hold sampler, pitch modulation, a four-mode reverb, a resonant filter and a 60-second stereo phrase looper, plus a circuit-bent BENT page. 50 parameters, 17 programs.",
+  "style": "granular",
+  "tags": ["looper", "glitch", "delay", "pedal-style"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Minicosm/v1.2.1/docs/screenshots/minicosm.png"
+}
