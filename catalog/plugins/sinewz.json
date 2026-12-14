@@ -1,0 +1,22 @@
+{
+  "id": "sinewz",
+  "name": "Sinewz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Sinewz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "One LFO into a dirty scanning band-pass or a through-zero chop. Rate runs from a slow throb up into audio-rate ring, bias sets the centre or the grit, three wave shapes, plus range, stereo and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "tremolo",
+    "filter",
+    "analog",
+    "pedal-style",
+    "circuit-bent",
+    "saturation",
+    "rhythmic",
+    "experimental"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Sinewz/v0.1.1/docs/screenshots/sinewz.png"
+}
