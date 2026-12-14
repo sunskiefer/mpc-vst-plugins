@@ -8,5 +8,5 @@
   "summary": "Stereo WAV insert recorder for MPC OS 3.10.1+ that saves 16/32-bit audio directly to a Recordings folder at the root of your drive.",
   "style": "utility",
   "tags": ["recording", "resample", "audio", "inserts", "live", "lightweight"],
-  "screenshot": "https://githubusercontent.com/stefaanos/WavRec/blob/main/docs/layout-preview.png"
+  "screenshot": "https://raw.githubusercontent.com/stefaanos/WavRec/blob/main/docs/layout-preview.png"
 }
