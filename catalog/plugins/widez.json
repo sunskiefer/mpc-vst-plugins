@@ -1,0 +1,19 @@
+{
+  "id": "widez",
+  "name": "Widez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Widez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A stereo widener in the style of a four-button 1980s pedal: two BBD-style delay lines swept in antiphase and mixed with opposite polarity, so the sound grows wide without wobble. Four modes in Pedal and Rack voicings, a mid / side utility (width, side tone, bass mono, mono check), 18 programs and a circuit-bent BENT page.",
+  "style": "utility",
+  "tags": [
+    "stereo-width",
+    "bbd",
+    "chorus",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Widez/v0.1.3/docs/screenshots/widez.png"
+}
