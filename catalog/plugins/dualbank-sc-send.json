@@ -9,6 +9,6 @@
   "style": "utility",
   "tags": ["sidechain", "routing"],
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/DualBank/dualbank-sc-send-v0.1.2/docs/screenshots/dualbank-sc-send.png",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/DualBank/dualbank-sc-send-v0.1.4/docs/screenshots/dualbank-sc-send.png",
   "asset_pattern": "DualBank-SC-Send-*-mpc-armv7.zip"
 }
