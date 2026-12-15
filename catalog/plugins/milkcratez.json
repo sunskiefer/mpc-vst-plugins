@@ -1,0 +1,13 @@
+{
+  "id": "milkcratez",
+  "name": "Milkcratez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Milkcratez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Music visuals for the MPC screen. Five styles, from classic meters and liquid feedback to auroras, contour landscapes and a rotating iris; load your own .milk folders or play in full screen (three taps return to the controls). Stereo audio passes through untouched.",
+  "style": "utility",
+  "tags": ["visualizer", "spectrum", "analyzer"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Milkcratez/v0.3.0/docs/screenshots/milkcratez.png"
+}
