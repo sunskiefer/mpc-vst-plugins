@@ -1,0 +1,21 @@
+{
+  "id": "wubz",
+  "name": "Wubz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Wubz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "An LFO-swept four-pole resonant low pass in the style of the modulated-filter pedal: triangle and saw sweeps from a Rate knob, tap tempo or the MPC's tempo, a Range knob that narrows and shifts the sweep, Blend, an on-screen expression knob for Range, Rate or a foot-wah Filter mode, drive, stereo width and a circuit-bent BENT page.",
+  "style": "filter-eq",
+  "tags": [
+    "filter",
+    "ladder-filter",
+    "lfo",
+    "modulation",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Wubz/v0.1.0/docs/screenshots/wubz.png"
+}
