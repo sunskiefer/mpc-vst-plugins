@@ -1,0 +1,21 @@
+{
+  "id": "howlz",
+  "name": "Howlz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Howlz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A controlled-feedback effect in the style of a natural-feedback pedal: it hears the note you play and grows amp-style feedback out of it at a chosen harmonic over an onset time or a note value at the tempo. Key and scale modes make drums and samples howl in tune, plus hang, drive, tone, sway, width, 25 programs and a circuit-bent BENT page.",
+  "style": "distortion",
+  "tags": [
+    "feedback",
+    "self-oscillation",
+    "drone",
+    "tempo-sync",
+    "scales",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Howlz/v0.2.0/docs/screenshots/howlz.png"
+}
