@@ -12,13 +12,13 @@
       "author": "Gigmeister",
       "license": "GPL-3.0-or-later",
       "repo": "simonflore/live-os",
-      "version": "0.2.2",
-      "release": "https://github.com/simonflore/live-os/releases/tag/v0.2.2",
-      "screenshot": "https://raw.githubusercontent.com/simonflore/live-os/v0.2.2/docs/screenshot.png",
-      "docs": "https://github.com/simonflore/live-os/blob/v0.2.2/docs/INSTALL.md",
+      "version": "0.3.1",
+      "release": "https://github.com/simonflore/live-os/releases/tag/v0.3.1",
+      "screenshot": "https://raw.githubusercontent.com/simonflore/live-os/v0.3.1/docs/screenshot.png",
+      "docs": "https://github.com/simonflore/live-os/blob/v0.3.1/docs/INSTALL.md",
       "download": {
-        "url": "https://github.com/simonflore/live-os/releases/download/v0.2.2/live-os-0.2.2-aarch64.tar.gz",
-        "sha256": "8bb89ee4ed8379e255406734b5e31d61645c1dfcd8f37552dff74b690a75c4f6"
+        "url": "https://github.com/simonflore/live-os/releases/download/v0.3.1/live-os-0.3.1-aarch64.tar.gz",
+        "sha256": "a1d3dd8bc85717baf68102b4d94af6082f1ee488cbf7bd8f00580093cf3a33f0"
       },
       "stock_firmware": [
         {
@@ -27,6 +27,19 @@
         }
       ],
       "tested": [
+        {
+          "by": "simonflore",
+          "date": "2026-12-15",
+          "version": "0.3.1",
+          "firmware": "3.10.1",
+          "device": "MPC Key G2",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        },
         {
           "by": "simonflore",
           "date": "2026-12-12",
@@ -65,6 +78,7 @@
         "writes_outside": [
           "/storage/VST2 Plugins (its own Basic Keys plugin, and plugins you install from its plugin store)",
           "/run/mpc-live (memory only, gone after a restart)",
+          "/var/volatile/tmp/filmstrips (memory only): on start it deletes the stock app's temporary plugin picture cache (temp_*.img, about 500 MB of RAM); the stock app writes it again when it starts",
           "/data/mpc-addins/liveos (only with the Launcher's AUTOSTART on: a small start file, removed by REMOVE)",
           "/storage/MPC Documents/Devices/Addin Restore (only with AUTOSTART on and only if missing: Open MPC's Addin Restore, unchanged)"
         ]
