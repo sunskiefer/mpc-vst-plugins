@@ -1,0 +1,21 @@
+{
+  "id": "colorful",
+  "name": "Colorful",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/OilSlickz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Pitch-shifting regeneration in the style of the rainbow-machine pedal type: a primary voice from a 4th down to a major 3rd up, a secondary an octave below or above, tracking lag, tone, and Magic feedback that sends both voices back into each other so trails climb or fall in pitch, with synced lag, glide, 22 programs and a circuit-bent BENT page.",
+  "style": "pitch-vocal",
+  "tags": [
+    "pitch-shifter",
+    "octave",
+    "feedback",
+    "self-oscillation",
+    "tempo-sync",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/OilSlickz/v0.2.0/docs/screenshots/colorful.png"
+}
