@@ -1,0 +1,20 @@
+{
+  "id": "swoopz",
+  "name": "Swoopz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Swoopz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A treadle pitch pedal in the style of a classic expression-pedal pitch shifter: sweep the pitch heel to toe across 23 modes (to two octaves, a dive bomb, two-interval harmonies, detune), two engines for notes and chords, glide, curve, scale quantize, kick footswitch, tempo-synced motion, 28 programs and a BENT page.",
+  "style": "pitch-vocal",
+  "tags": [
+    "pitch-shifter",
+    "harmonizer",
+    "tempo-sync",
+    "step-sequencer",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Swoopz/v0.2.0/docs/screenshots/swoopz.png"
+}
