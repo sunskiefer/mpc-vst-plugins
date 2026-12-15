@@ -1,4 +1,4 @@
-# Free closed-source plugins in Plugin Manager (design 2026-12-12; policy adopted 2026-12-13; built, not released)
+# Free closed-source plugins in Plugin Manager (design 2026-12-12; policy adopted 2026-12-13; built, released in Plugin Manager 2.4)
 
 A design for the section in `POLICY.md` ("Free closed-source plugins in Plugin Manager"). Asked for in issue #1476 (now discussion #1548).
 
@@ -6,7 +6,7 @@ A design for the section in `POLICY.md` ("Free closed-source plugins in Plugin M
 device):**
 - Built here: `catalog/closed/`, its checks, `catalog-closed.json` (`CATALOG.md`, `CATALOG_SPEC.md`) and the website (badge, flags,
   All / Open / Closed filter, warning, and the community likes and reports, served by `open-mpc.github.io`'s `worker/`).
-- Built in open-mpc/plugin-manager (#84), not in a Plugin Manager release yet: nothing can install these from an MPC until one is.
+- Built in open-mpc/plugin-manager (#84) and released in Plugin Manager 2.4 (confirmed by the maintainer 2026-12-15, not re-checked against the release).
 - There are no entries.
 
 ## What it does
