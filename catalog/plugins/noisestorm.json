@@ -1,6 +1,6 @@
 { "id": "noisestorm", "name": "Noisestorm", "author": "Dream Static Sounds",
   "repo": "dreamstaticsounds/Noisestorm", "kind": "instrument", "license": "GPL-3.0-only",
-  "summary": "3-layer noise instrument: drop any raw file in as a scrolling noisetable, with per-layer shaper/stretcher, twin filter, matrix, four LFOs and the Synthdrums FX chain.",
+  "summary": "A 3-layer noisetable synthesizer for MPC OS. Drop raw files into its noisetables folder and play them as scrolling noisetables with per-side shaping and stretching, 3 envelopes, 2 filters, an 8-slot matrix, 4 LFOs, and 8 effects (distortion, bitcrush, ring mod, pitch, comb, freq, stereo delay with R/L split, and a stereo widener) per layer.",
   "style": "wavetable", "tags": ["noise", "morphing"],
   "screenshot": "https://raw.githubusercontent.com/dreamstaticsounds/Noisestorm/v1.1.28/Screenshots/1.1.28/CAPTURE_20261128_172646.png",
   "tip": "https://www.patreon.com/dreamstatic",
