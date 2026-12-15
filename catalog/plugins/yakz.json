@@ -1,0 +1,22 @@
+{
+  "id": "yakz",
+  "name": "Yakz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Yakz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Envelope filter / auto-wah: your playing sweeps a resonant filter (gain, peak, LP/BP/HP/mix modes, response, range, boost, sweep up or down), with Vowel and Formant voices that talk, a sidechain trigger fed by DualBank SC Send, mix, level and a circuit-bent BENT page.",
+  "style": "filter-eq",
+  "tags": [
+    "envelope-follower",
+    "filter",
+    "formant",
+    "sidechain",
+    "circuit-bent",
+    "pedal-style",
+    "bass",
+    "keys"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Yakz/v0.3.0/docs/screenshots/yakz.png"
+}
