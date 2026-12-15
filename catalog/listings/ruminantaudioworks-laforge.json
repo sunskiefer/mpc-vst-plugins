@@ -1,0 +1,18 @@
+{
+  "id": "ruminantaudioworks-laforge",
+  "name": "LaForge",
+  "author": "Ruminant Audio Works",
+  "kind": "effect",
+  "source": "closed",
+  "price": "£15 launch price",
+  "shop_url": "https://mpc.ruminantaudioworks.com/laforge/",
+  "homepage": "https://mpc.ruminantaudioworks.com/",
+  "screenshot": "https://mpc.ruminantaudioworks.com/assets/laforge-mpc.png",
+  "summary": "Mastering limiter from TayPE for standalone MPC. Lift brings out quieter detail between peaks. Compare input and output LUFS, and use Quality for true-peak limiting. Gen 1 and Gen 2, MPC OS 3.10.1+. Try free for 14 days. One licence includes VST2 and VST3 for Mac and Windows.",
+  "style": "dynamics",
+  "tags": ["limiter", "loudness", "mastering", "true-peak"],
+  "support": {
+    "contact": "https://mpc.ruminantaudioworks.com/#community",
+    "response_days": 7
+  }
+}
