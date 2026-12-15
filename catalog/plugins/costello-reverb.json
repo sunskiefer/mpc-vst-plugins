@@ -5,8 +5,8 @@
   "repo": "biloo77-cell/mpc-vst-costello-reverb",
   "kind": "effect",
   "style": "reverb",
-  "tags": ["fdn", "stereo", "soundpipe"],
+  "tags": ["fdn", "stereo", "soundpipe", "ducker"],
   "license": "LGPL-2.1-or-later",
-  "summary": "Sean Costello's 8-line FDN reverb (Soundpipe revsc, as in AudioKit's CostelloReverb), bit-identical to the original, with low cut, high cut, verb size, mix and output.",
-  "screenshot": "https://raw.githubusercontent.com/biloo77-cell/mpc-vst-costello-reverb/d7ed7c4da2f092a25fe248ff71ad27defb066c5b/docs/img/costello-reverb.png"
+  "summary": "Really versatile and simple reverb, based on Sean Costello's reverbsc, the 8-line modulated FDN reverb from Csound (rewritten by Istvan Varga, ported to Soundpipe by Paul Batchelor, as in AudioKit's CostelloReverb), totally reshaped to be smoother, from tiny rooms to endless tails, with a duck function to keep it clean and efficient in a mix.",
+  "screenshot": "https://raw.githubusercontent.com/biloo77-cell/mpc-vst-costello-reverb/eb5a41e5b99f588165a8312f0cfdf3b8f8e00162/docs/img/costello-reverb.png"
 }
