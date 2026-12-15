@@ -1,0 +1,21 @@
+{
+  "id": "rockz",
+  "name": "Rockz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Rockz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Bright amp-in-a-box distortion with a loud clean boost on its own footswitch: three cascading soft-clipping stages, a treble tone stack, a speaker choice, Tight, Mix and a circuit-bent BENT page. 15 programs; Knob FX on the MPC Sample.",
+  "style": "distortion",
+  "tags": [
+    "overdrive",
+    "saturation",
+    "boost",
+    "amp-sim",
+    "pedal-style",
+    "analog",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Rockz/v0.2.0/docs/screenshots/rockz.png"
+}
