@@ -224,13 +224,13 @@ screen (the draw handler, the rack) loads and does nothing on a Live III. A regi
   how to add a report. The Gen1/Gen2 Device filter is hidden there; the choice is in the page address (`#plat=sample`) and survives Clear
   filters; the plugin tabs' counts and the "N of M" line follow the switch. "MPC Sample" is in the Works for me device list.
 - **Sections and the device switch (2026-11-23, offline: the site browser tests and screenshots, not yet published).** The page's top row is
-  now sections: Plugins, Addins, Alt OS, Device patches, Companion apps. Inside Plugins a second row picks the kind (All, Instruments, MIDI,
+  now sections: Plugins, Addins, Apps, Device patches, Desktop apps. Inside Plugins a second row picks the kind (All, Instruments, MIDI,
   Effects); All no longer includes addins, which are their own section on the same grid and filters. The device switch sits inside the
-  open section (Plugins, Addins, Alt OS; not Device patches or Companion apps), labelled "Device", with that section's counts. A section
-  with nothing in it for either device is hidden (Alt OS while `alt_os.json` is empty), so tabs do not come and go with the switch. The
-  Alt OS tab keeps its name; its intro says "MPC Sample OS" under the Sample. The choice is remembered in the browser (`localStorage`
+  open section (Plugins, Addins, Apps; not Device patches or Desktop apps), labelled "Device", with that section's counts. A section
+  with nothing in it for either device is hidden (Apps while `device_apps.json` is empty), so tabs do not come and go with the switch. The
+  Apps tab keeps its name; its intro says "MPC Sample OS" under the Sample. The choice is remembered in the browser (`localStorage`
   key `openmpc.device`); a link's own `plat=` wins. Old links keep working: `#tab=` values are unchanged (`all`, `instrument`, `midi`,
-  `effect`, `addin`, `patches`, `apps`, `altos`).
+  `effect`, `addin`, `patches`, `apps`, `devapps`).
   Later the same day (offline, same tests): the device switch sits at the right end of the section's first row (beside the kinds in
   Plugins); the filter row is Search (short), Tag, Sort by and a "More filters" button that opens Style, Developer, MPC OS, Device
   and Tier (it opens by itself when a link carries one of them, and shows how many are set). Inside a kind (and in Addins) the
@@ -273,11 +273,11 @@ screen (the draw handler, the rack) loads and does nothing on a Live III. A regi
   how every other addin finds the next function (commander, fixed 2026-10-13).
 
 ### Alternative OS entries (2026-11-22, offline: unit tests and a headless-browser check; no entries yet)
-Issue #958 (RHYTHMER OS) asked to list a replacement OS for the MPC Sample, which fits none of plugins, device patches or companion apps.
+Issue #958 (RHYTHMER OS) asked to list a replacement OS for the MPC Sample, which fits none of plugins, device patches or desktop apps.
 The maintainers agreed to a separate tab with its own manifest. The same rules suit upcoming alternative OS for the standalone MPCs,
-so it is one list, `catalog/alt_os.json` (named "alternative OS", not firmware: these run on the stock kernel and system and only take
+so it is one list, `catalog/device_apps.json` (named "alternative OS", not firmware: these run on the stock kernel and system and only take
 the MPC app's place) (`device` `mpc-sample` or `mpc`; fields: CATALOG_SPEC.md "Alternative OS"), checked by
-`tools/alt_os_check.py`, on one tab that follows the device switch (MPC Sample OS / Alt OS). The rules follow the requirements proposed in that issue, mapped onto what the catalog already checks:
+`tools/device_apps_check.py`, on one tab that follows the device switch (MPC Sample OS / Apps). The rules follow the requirements proposed in that issue, mapped onto what the catalog already checks:
 a device report (as `tested.json`), pinned stock firmware (as `mpc_md5` in `patches.json`), a pinned zip and sha256, no root filesystem
 writes and a stock Sample without the card, a way to skip it at boot, stock user data left alone, full source and cleared content
 (principle 6), bundled catalog plugins pinned by hash, and root / kernel modules / USB gadget / network services declared and reviewed by a
@@ -475,7 +475,7 @@ here first and move to its own repo (recommended, for community ownership) once 
 - [x] (2026-09-29; live, `feed.xml` and `catalog.tsv` both served, checked 2026-10-02) Atom feed `feed.xml`; "Tested on" from optional `tested.json` in the plugin repo; contributor docs in `catalog/README.md`.
 - [x] (2026-10-03) `catalog/patches.json`, the device patches the installer app lists in its read-only step 7, is validated by `tools/patch_check.py` and published by `tools/catalog_site.py` next to `catalog.json` (`docs/PATCHES.md`).
 - [x] (2026-10-09, offline: browser-checked at desktop and phone width, not yet published) The catalog page has tabs: All, Instruments, MIDI, Effects and Addins (2026-10-10; All is every plugin together; since 2026-10-14, offline, All is the first tab and the landing tab, so a link without `tab=` opens on All and an Instruments link carries `#tab=instrument`: MIDI is the optional registry field `role: "midi"`, tagged by hand on 14 sequencers/generators and listed there instead of under Instruments; the other tabs are the old single Plugins tab split by kind; they share the filter bar and grid, a bundle shows under each kind it installs, old `#tab=plugins` links open Instruments), Device patches (the `patches.html` cards) and
-      Companion apps (`catalog/apps.json`, `tools/app_check.py`; issue #232, MPC Link first). The tab is in the URL hash (`#tab=apps`). The site is named "Open MPC - Plugin Catalog" and the footer links the Discord.
+      Desktop apps (`catalog/apps.json`, `tools/app_check.py`; issue #232, MPC Link first). The tab is in the URL hash (`#tab=apps`). The site is named "Open MPC - Plugin Catalog" and the footer links the Discord.
 - [x] (2026-10-09, tested offline against MPC Link v0.4.0 and a fake GitHub; the first nightly run is unverified) Companion app downloads are read from each app's newest stable GitHub release by `tools/app_resolve.py` (`assets` rules in `catalog/apps.json`), run by `catalog.yml`; pinned `downloads` are the fallback.
 - [x] (2026-11-02, live the same day) Collections: one card per repo's set of entries, the more-than-5 rule,
       `collections[]` in `catalog.json`, the collection view with Pick all, a grouped feed (see Collections above).
