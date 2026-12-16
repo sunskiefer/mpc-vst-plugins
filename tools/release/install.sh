@@ -57,11 +57,20 @@ drive_list() {
         "${MPC_MOUNTS:-/proc/mounts}" 2>/dev/null || true
     return 0
 }
-# first_vst2 [SKIN]: the first drive's "VST2 Plugins" folder (the one holding SKIN, when given); nothing when there is none.
+# first_vst2 [SKIN]: the "VST2 Plugins" folder of the first drive that has plugins in it (the one holding SKIN, when given), else of the first drive that has the folder; nothing when there is none.
 first_vst2() {
-    drive_list | while IFS= read -r d; do
+    # a folder that already holds plugins wins over an empty one (an empty "VST2 Plugins" on the settings drive of a Gen1 won the choice and the
+    # plugin landed where MPC does not load from: mpc-vst-plugins #1640); with none holding plugins, the first that exists
+    V=$(drive_list | while IFS= read -r d; do
+        f="$d/VST2 Plugins"
+        [ -d "$f${1:+/$1}" ] || continue
+        if [ -n "${1:-}" ]; then echo "$f"; break; fi
+        for p in "$f"/*/; do if [ -d "$p" ]; then echo "$f"; break 2; fi; done
+    done)
+    [ -n "$V" ] || V=$(drive_list | while IFS= read -r d; do
         if [ -d "$d/VST2 Plugins${1:+/$1}" ]; then echo "$d/VST2 Plugins"; break; fi   # if, not &&: set -e
-    done
+    done)
+    [ -z "$V" ] || echo "$V"
     return 0
 }
 # No -t: pick the folder this firmware loads from, without assuming a drive name (Live III: /nvme, Force/others: /sdcard, /media/az01-internal, /storage).

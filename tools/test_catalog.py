@@ -3463,6 +3463,24 @@ class InstallerTest(Base):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(os.path.isfile(os.path.join(ext_vst2, self.SKIN, "test_synth.so")), r.stdout)
 
+    def test_an_empty_vst2_plugins_does_not_win_over_one_with_plugins(self):
+        """mpc-vst-plugins #1640: a Gen1 (MPC Live II) had an empty "VST2 Plugins" on /media/az01-internal, listed before /sdcard, which
+        held the device's plugins: the installer chose the empty one and MPC did not load the plugin from there."""
+        dev = os.path.join(self.tmp, "device")
+        first, second = os.path.join(dev, "az01-internal"), os.path.join(dev, "sdcard")
+        os.makedirs(os.path.join(first, "VST2 Plugins"))
+        os.makedirs(os.path.join(second, "VST2 Plugins", "acme - VST - Other"))
+        mounts = os.path.join(self.tmp, "mounts")
+        with open(mounts, "w") as f:
+            f.write("/dev/root / ext4 rw 0 0\n")
+        env = dict(MPC_TEST_DRIVES=first + " " + second, MPC_TEST_MEDIA=os.path.join(self.tmp, "media"),
+                   MPC_MOUNTS=mounts, MPC_TEST_OSV="3.10.1.12")
+        r = self.run_without_t("install.sh", env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("using " + os.path.join(second, "VST2 Plugins"), r.stdout)
+        self.assertTrue(os.path.isfile(os.path.join(second, "VST2 Plugins", self.SKIN, "test_synth.so")))
+        self.assertEqual(os.listdir(os.path.join(first, "VST2 Plugins")), [])
+
     def test_internal_vst2_plugins_comes_before_an_external_one(self):
         env, ext_vst2, int_vst2 = self.external_drive(vst2_internal=True)
         r = self.run_without_t("install.sh", env)
@@ -3993,7 +4011,11 @@ class StoreTest(Base):
         self.assertTrue(os.path.isfile(os.path.join(ssd, "VST2 Plugins", ".mpc-store")))
         self.assertFalse(os.path.exists(os.path.join(akai, "VST2 Plugins", self.SKIN)))
         self.assertEqual(os.listdir(os.path.join(internal, "Synths")), [])
-        os.makedirs(os.path.join(internal, "VST2 Plugins"))                     # an internal VST2 Plugins folder comes first
+        os.makedirs(os.path.join(internal, "VST2 Plugins"))                     # an EMPTY internal one does not win over a folder with plugins (#1640)
+        r = run("install", "test-synth")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(os.listdir(os.path.join(internal, "VST2 Plugins")), [])
+        os.makedirs(os.path.join(internal, "VST2 Plugins", "acme - VST - Other"))   # one with plugins in it comes first
         r = run("install", "test-synth")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(os.path.isfile(os.path.join(internal, "VST2 Plugins", self.SKIN, "test_synth.so")))
