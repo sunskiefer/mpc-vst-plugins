@@ -40,7 +40,7 @@ and use `vst-release.yml`, or attach per-CPU zips made with `release.py`.
 
 ## Where we differ from the SDK docs
 
-Citations in this document written as `SDK <path>:<line>` point into the vendored SDK (SDK 1.1, commit c2a720c, `vendor/mpc-plugin-builder-sdk`).
+Citations in this document written as `SDK <path>:<line>` point into the SDK as it was at 1.1 (commit c2a720c). The vendored copy (`vendor/mpc-plugin-builder-sdk`) is now SDK 1.2 (tag v1.2, commit 0e1866d): line numbers may have moved, and the file and section names are the guide.
 The SDK docs describe MPC OS 3.10.1+ only; most of our device findings were made on 3.9.1, a Force or a 3.10.0 image, so "differs"
 means the two sources disagree, not that either is wrong. Status is what we know today. Rows marked "3.10.1.12" were re-tested on an MPC Key 37
 (Gen1) on 2026-11-15 (NOTES.md "2026-11-15: SDK claims re-tested on a Key 37").
