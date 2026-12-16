@@ -3,24 +3,24 @@
   "files": [
     {
       "id": "pm-gen1",
-      "file": "OpenMPC-Plugin-Manager-2.5.0-Gen1.zip",
-      "version": "2.5.0",
-      "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v2.5.0/OpenMPC-Plugin-Manager-2.5.0-Gen1.zip",
-      "sha256": "597d52109188eb50aa6cd66f4c70b0844ebc47246b3b8698e5a2acd016ae3703"
+      "file": "OpenMPC-Plugin-Manager-2.5.1-Gen1.zip",
+      "version": "2.5.1",
+      "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v2.5.1/OpenMPC-Plugin-Manager-2.5.1-Gen1.zip",
+      "sha256": "3c42257e29345f7aaa23e072d42be7e40949bc9c3b078d0e7676dc2b1489c8cd"
     },
     {
       "id": "pm-gen2",
-      "file": "OpenMPC-Plugin-Manager-2.5.0-Gen2.zip",
-      "version": "2.5.0",
-      "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v2.5.0/OpenMPC-Plugin-Manager-2.5.0-Gen2.zip",
-      "sha256": "daac37f2233239534a0637643dee4f1beaa74243ab3e40c88cadf8b0154e5342"
+      "file": "OpenMPC-Plugin-Manager-2.5.1-Gen2.zip",
+      "version": "2.5.1",
+      "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v2.5.1/OpenMPC-Plugin-Manager-2.5.1-Gen2.zip",
+      "sha256": "af62e4c4a16004a9648f5241ce2135cbd5f3a79f0ef71059e77a6e1e2bb5b298"
     },
     {
       "id": "pm-sdk",
-      "file": "Plugin-Manager-G2-2.5.0-mpc-sdk.zip",
-      "version": "2.5.0",
-      "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v2.5.0/Plugin-Manager-G2-2.5.0-mpc-sdk.zip",
-      "sha256": "d2205cc6a1facc8a10482d628a679f5517f4fe81b04248e6a3ea3a084dbb0878"
+      "file": "Plugin-Manager-G2-2.5.1-mpc-sdk.zip",
+      "version": "2.5.1",
+      "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v2.5.1/Plugin-Manager-G2-2.5.1-mpc-sdk.zip",
+      "sha256": "6173dba8b27fdfe288046520d5629f1add497eb2532a78eaf9e4663a43802720"
     },
     {
       "id": "pm-stick",
