@@ -150,7 +150,7 @@ md5() { md5sum "$1" | cut -d' ' -f1; }
 # The MPC OS the running system reports (MPC writes it at start). A newer OS than the newest this script knows for this device (KNOWN_MINOR: 3.11 on every
 # product now) is never patched: the checksum gate refuses it anyway; this only says why, with the version the device itself gives.
 KNOWN_MINOR=11
-mpc_os_version() { tr -d '\r\n ' < "${MPC_VERSION_FILE:-/tmp/com.akaipro.mpc.version}" 2>/dev/null; }
+mpc_os_version() { _vf="${MPC_VERSION_FILE:-/tmp/com.akaipro.mpc.version}"; [ -r "$_vf" ] && tr -d '\r\n ' < "$_vf" 2>/dev/null; return 0; }
 newer_os() {
     v=$(mpc_os_version); [ -n "$v" ] || return 1
     maj=${v%%.*}; r=${v#*.}; min=${r%%.*}
