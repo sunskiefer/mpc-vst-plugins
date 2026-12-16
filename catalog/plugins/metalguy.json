@@ -1,0 +1,12 @@
+{
+  "id": "metalguy",
+  "name": "MetalGuy",
+  "author": "Doctor Disco",
+  "repo": "DoctorDisco92/metalguy",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Guitar insert in the style of a Rockman X100: four amp voices with cabs, Hi-Z input boost, gate, compressor, octaver, boost, chorus, delay, reverb and strobe tuner. Checked offline only; not yet run on an MPC.",
+  "style": "multi-fx",
+  "tags": ["amp-sim", "guitar", "chorus", "compressor", "gate", "tuner", "reverb", "delay"],
+  "screenshot": "https://raw.githubusercontent.com/DoctorDisco92/metalguy/ecab325ef905af2a2248e42bb707af5114390430/docs/screenshot.png"
+}
