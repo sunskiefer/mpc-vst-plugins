@@ -1,0 +1,12 @@
+{
+  "id": "megazfmz",
+  "name": "MegazFMz",
+  "author": "Granular Drift",
+  "repo": "createdculture/megazfmz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "12-voice dual-OPN2-style 4-operator FM synth: 8 algorithms, chip-style envelopes, Poly12/Wide6/Unison, 3 LFOs, arpeggiator, YM2612 DAC grit and a built-in effects chain.",
+  "style": "fm",
+  "tags": ["operators", "chiptune", "arpeggiator", "polyphonic", "unison"],
+  "screenshot": "https://raw.githubusercontent.com/createdculture/megazfmz/v1.1.0/docs/screenshot.png"
+}
