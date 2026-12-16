@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Build the Gen1 (armv7: MPC Live/One/X/Key) drum-layout patch for a stock MPC 3.10.0 and check it against the user's own copy.
 
-    make_patch_gen1.py <stock /usr/bin/MPC> [-o patched-copy-for-checking]
+    make_patch_gen1.py <build id: gen1-3.10.0 | gen1-3.10.1 | gen1-3.11 | force-3.10.1 | force-3.11> <stock /usr/bin/MPC> [-o patched-copy-for-checking]
 
 The same three changes as the Force patch (../make_patch.py), at the addresses found by structural matching against it:
   1. the one-caller helper "is this the DrumSynth:Multi program?" jumps to a name table matcher;
   2. the six `movne r1,#8` pad counts become `movne r1,#16`;
   3. the 8-pad colour loop is replaced by a 16-pad one (one red).
-Needs `pip install keystone-engine`. Writes mpc-gen1-3.10.0.patch (our bytes only; no Akai bytes) and never an Akai file.
+Needs `pip install keystone-engine`. Writes mpc-<build id>.patch (our bytes only; no Akai bytes) and never an Akai file.
 """
 import argparse, hashlib, os, struct, sys
 import keystone
@@ -15,12 +15,38 @@ import keystone
 HERE = os.path.dirname(os.path.abspath(__file__))
 NAMES = ["Machinedrum Module", "Machinemodule", "6W6", "8W8", "CW-78", "9W9", "8X8", "9X9", "TR-MPC", "Lucky Dip"]
 MOVNE8 = bytes.fromhex("0810a013")
-B = dict(
-    md5="b6cc8e7a398bdf6c3fd8f7176eecd3ee",
-    helper=0x28584e0, string=0x4d41ec0,
-    colour=0x2858740, resume=0x285876c,
-    sites=[0x1193600, 0x1194100, 0x11942c0, 0x11954bc, 0x1195550, 0x11958a8],
-    code=0x6c7c730, limit=0x6c7d000)      # the zero tail of the R+X segment's last mapped page
+BUILDS = {      # id -> addresses (found by port_build.py, control-validated on 3.10.0); the id names the .patch file: mpc-<id>.patch
+    "gen1-3.10.0": dict(
+        md5="b6cc8e7a398bdf6c3fd8f7176eecd3ee",
+        helper=0x28584e0, string=0x4d41ec0,
+        colour=0x2858740, resume=0x285876c,
+        sites=[0x1193600, 0x1194100, 0x11942c0, 0x11954bc, 0x1195550, 0x11958a8],
+        code=0x6c7c730, limit=0x6c7d000),      # the zero tail of the R+X segment's last mapped page
+    "gen1-3.10.1": dict(    # the official 3.10.1 release
+        md5="0aed71eeab2c1f37362ccfccf66e6631",
+        helper=0x2896ce0, string=0x4e756b4,
+        colour=0x2896f40, resume=0x2896f6c,
+        sites=[0x11a4610, 0x11a5110, 0x11a52d0, 0x11a64cc, 0x11a6560, 0x11a68b8],
+        code=0x6dcbe60, limit=0x6dcc000),
+    "force-3.10.1": dict(
+        md5="e49823fbc51adc831b1dae4bec482ffa",
+        helper=0x2896908, string=0x4e74f34,
+        colour=0x2896b68, resume=0x2896b94,
+        sites=[0x11a45d0, 0x11a50d0, 0x11a5290, 0x11a648c, 0x11a6520, 0x11a6878],
+        code=0x6dcb5d0, limit=0x6dcbb30),
+    "gen1-3.11": dict(      # MPC OS 3.11.0.12 (preview build)
+        md5="f008d145f0d2401bc934152e71614ed7",
+        helper=0x29269e8, string=0x4f2d234,
+        colour=0x2926c48, resume=0x2926c74,
+        sites=[0x11bccf8, 0x11bd7f8, 0x11bd9b8, 0x11bebb4, 0x11bec48, 0x11befa0],
+        code=0x6f0f7f0, limit=0x6f0fa20),      # here the data segment's file bytes start inside the last page: the cave stops there
+    "force-3.11": dict(     # MPC OS 3.11.0.12 (preview build)
+        md5="31c4c79b7b72f730cd341231d00baaa9",
+        helper=0x29269a8, string=0x4f2ceb4,
+        colour=0x2926c08, resume=0x2926c34,
+        sites=[0x11bccc0, 0x11bd7c0, 0x11bd980, 0x11beb7c, 0x11bec10, 0x11bef68],
+        code=0x6f0f2f0, limit=0x6f0fa40),
+}
 
 
 def md5(b):
@@ -53,12 +79,14 @@ def jump(at, dest):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("build", choices=sorted(BUILDS))
     ap.add_argument("stock")
     ap.add_argument("-o")
     a = ap.parse_args()
+    B = BUILDS[a.build]
     stock = open(a.stock, "rb").read()
     if md5(stock) != B["md5"]:
-        sys.exit("not the stock 3.10.0 Gen1 MPC")
+        sys.exit("not the stock %s MPC" % a.build)
     new = bytearray(stock)
     regions = []
 
@@ -158,9 +186,9 @@ def main():
         put(s, bytes([0x10]))
     lines = ["%x %s" % (o, d.hex()) for o, d in regions]
     pm = md5(bytes(new))
-    out = os.path.join(HERE, "mpc-gen1-3.10.0.patch")
+    out = os.path.join(HERE, "mpc-%s.patch" % a.build)
     with open(out, "w", newline="\n") as f:
-        f.write("# MPC OS 3.10.0 Gen1 (armv7) drum-layout patch: <hex offset> <new bytes>  (no Akai bytes; the device saves its own originals)\n")
+        f.write("# drum-layout patch, build %s (armv7):" % a.build + " <hex offset> <new bytes>  (no Akai bytes; the device saves its own originals)\n")
         f.write("stock_md5 %s\npatched_md5 %s\n" % (B["md5"], pm))
         f.write("\n".join(lines) + "\n")
     if a.o:
@@ -168,4 +196,5 @@ def main():
     print("patched md5", pm, "-", len(lines), "regions; cave", hex(B["code"]), "-", hex(end))
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Run the patched matcher and colour loop under Unicorn (armv7) against a patched copy made by make_patch_gen1.py -o.
 
-    test_gen1_emu.py <stock MPC> <patched MPC>
+    test_gen1_emu.py <build id: gen1-3.10.0 | gen1-3.10.1 | gen1-3.11 | force-3.10.1 | force-3.11> <stock MPC> <patched MPC>
 """
-import struct, sys
+import os, struct, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_patch_gen1 import BUILDS
 from unicorn import *
 from unicorn.arm_const import *
 
-HELPER, COLOUR, RESUME = 0x28584e0, 0x2858740, 0x285876c
-stock, new = open(sys.argv[1], "rb").read(), open(sys.argv[2], "rb").read()
+B = BUILDS[sys.argv[1]]
+HELPER, COLOUR, RESUME = B["helper"], B["colour"], B["resume"]
+stock, new = open(sys.argv[2], "rb").read(), open(sys.argv[3], "rb").read()
 SIZE = (len(new) + 0xfff) & ~0xfff
 SENT, STK, TXT = 0xdead0000, 0x7e000000, 0x7d000000
 

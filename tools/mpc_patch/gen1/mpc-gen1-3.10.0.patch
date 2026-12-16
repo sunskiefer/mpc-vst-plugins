@@ -1,4 +1,4 @@
-# MPC OS 3.10.0 Gen1 (armv7) drum-layout patch: <hex offset> <new bytes>  (no Akai bytes; the device saves its own originals)
+# drum-layout patch, build gen1-3.10.0 (armv7): <hex offset> <new bytes>  (no Akai bytes; the device saves its own originals)
 stock_md5 b6cc8e7a398bdf6c3fd8f7176eecd3ee
 patched_md5 a4a33a117c62dee2b650266654ee3fdd
 6c7c730 0040a0e3040095e50410a0e17f28a0e31cc09fe50cc08fe03cff2fe1014084e2100054e3f6ffff1a040095e504c09fe50cf08fe0549ea8fb04c0bdfb
