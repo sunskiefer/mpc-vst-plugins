@@ -168,6 +168,36 @@
           "pattern": "Live-Remote-*.dmg"
         }
       ]
+    },
+    {
+      "id": "mpc-virtual-controller",
+      "title": "MPC Virtual Controller",
+      "summary": "Windows desktop remote for an MPC on your network: embeds the MPC's live touchscreen, lets you click the hardware buttons and drag the Q-Link knobs and data dial, and mirrors pads and button LEDs while the MPC keeps running standalone. 5 panel skins and a widescreen Expander layout; standalone exe (no Python). Requires root SSH and the mpc-addin-remote add-in on the MPC.",
+      "author": "Leirrhea",
+      "screenshot": "https://raw.githubusercontent.com/leirrhea/mpc-virtual-controller/v1.0.0/screenshots/controller-wide.png",
+      "license": "MIT",
+      "repo": "leirrhea/mpc-virtual-controller",
+      "release": "https://github.com/leirrhea/mpc-virtual-controller/releases/tag/v1.0.0",
+      "version": "1.0.0",
+      "platforms": [
+        "windows"
+      ],
+      "needs": [
+        "Windows 10/11 x64 with OpenSSH ssh.exe and scp.exe in PATH",
+        "Root SSH on the MPC (passwordless key auth recommended)",
+        "The mpc-addin-remote add-in running on the MPC (127.0.0.1:6720)"
+      ],
+      "tested": {
+        "device": "MPC One+ (Gen1)",
+        "os": "MPC OS 3.11.0.12"
+      },
+      "assets": [
+        {
+          "platform": "windows",
+          "label": "Windows (x64, zip)",
+          "pattern": "MPC-Virtual-Controller-*-win64.zip"
+        }
+      ]
     }
   ]
 }
