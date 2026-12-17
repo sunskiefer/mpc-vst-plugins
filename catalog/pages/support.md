@@ -1,6 +1,7 @@
 ---
 title: Support Open MPC
 nav: Support
+hidden: true
 order: 80
 summary: A free, independent catalog of plugins for Akai MPC standalone devices, and how to help keep it running.
 lede: false

@@ -1,7 +1,7 @@
 ---
 title: Install the Plugin Manager
 nav: Install
-order: 10
+order: 12
 summary: Put the OpenMPC Plugin Manager on your MPC once, then browse the catalog and install plugins on the MPC or from your phone.
 ---
 

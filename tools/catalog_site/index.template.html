@@ -164,7 +164,7 @@
 
   <footer>Community-provided software. Installing runs a script as root on your device: check the source and the checksum first. Not affiliated with or endorsed by Akai Professional. Use at your own risk, with no warranty: a plugin or patch can crash MPC, lose unsaved work or, at worst, leave the device needing a reinstall of its OS. Back up first.<br>
     Questions, testing and release news: <a href="https://discord.gg/sRRysZSgu3">Open MPC on Discord</a>.<br>
-    Catalog generated <span id="gen"></span>. <a href="catalog.json">catalog.json</a>. <a href="privacy.html">Privacy</a>. Plugin list data from <a href="https://open-mpc.github.io">OpenMPC</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: <a href="https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/README.md#reusing-the-catalog-terms">reuse terms</a>.</footer>
+    Catalog generated <span id="gen"></span>. <a href="catalog.json">catalog.json</a>. <a href="support.html">Support</a>. <a href="workflow.html">Release workflow</a>. <a href="privacy.html">Privacy</a>. Plugin list data from <a href="https://open-mpc.github.io">OpenMPC</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: <a href="https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/README.md#reusing-the-catalog-terms">reuse terms</a>.</footer>
 </main>
 
 <script id="data" type="application/json">/*CATALOG_JSON*/</script>
@@ -1472,7 +1472,7 @@ put("pads", h);
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
   function open(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
   function signInDialog() {
-    open('<h2>Sign in</h2><ul class="sig-points"><li>Report that a plugin works, like it, follow updates.</li><li>We keep your provider, its id and your email.</li><li>Browsing needs no account. <a href="privacy.html">Privacy</a>.</li></ul>' +
+    open('<h2>Sign in</h2><ul class="sig-points"><li>Report that a plugin works, like it, follow updates.</li><li>We keep your provider, its id and your email.</li><li>Browsing needs no account. <a href="support.html">Support</a>. <a href="workflow.html">Release workflow</a>. <a href="privacy.html">Privacy</a>.</li></ul>' +
       '<div class="actions"><button type="button" class="btn-l primary" data-sig-provider="discord">Discord</button><button type="button" class="btn-l primary" data-sig-provider="google">Google</button><button type="button" class="btn-l primary" data-sig-provider="github">GitHub</button><button type="button" class="btn-l" data-sig-close>Cancel</button></div>');
   }
   /* A normal navigation to the service, not a fetch: the OAuth "state" cookie has to be set while the browser is on the service's own site

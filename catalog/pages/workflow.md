@@ -1,6 +1,7 @@
 ---
 title: Release workflow
 nav: Workflow
+hidden: true
 order: 30
 summary: The path from a working build to a tested, checksummed release, and how to get it listed in the catalog.
 ---
