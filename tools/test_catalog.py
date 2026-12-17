@@ -549,7 +549,7 @@ class CatalogTest(Base):
         import subprocess
         skin = "L'Cronx - VST - MAKINA"
         sub = {"@NAME@": "MAKINA", "@SO_NAME@": "makina.so", "@SKIN@": skin, "@EXTRAS@": "", "@VERSION@": "1.0.0",
-               "@UID@": "416e4d6b", "@LEGACY_SO@": "/sdcard/vst/makina.so", "@USER_DATA@": "", "@RETIRE@": "", "@ID@": "makina"}
+               "@UID@": "416e4d6b", "@LEGACY_SO@": "/sdcard/vst/makina.so", "@USER_DATA@": "", "@RETIRE@": "", "@ID@": "makina", "@MIN_OS@": ""}
         for script in ("install.sh", "uninstall.sh"):
             with open(os.path.join(catalog_check.HERE, "release", script)) as f:
                 text = catalog_check.render_installer(f.read(), sub)
@@ -5170,6 +5170,33 @@ class PrecheckTest(Base):
         self.assertIn("refs/pull/${PR}/head", text)
         self.assertNotIn("git checkout", text)
         self.assertNotIn("git merge", text)
+
+
+class MinOsInstallerTest(unittest.TestCase):
+    """release.py --min-os: the generated install.sh refuses older firmware before it touches anything (the Plugin Manager's own
+    package, so an old Manager on MPC OS 3.9.1 rolls an update back)."""
+
+    def run_installer(self, min_os, osv):
+        sub = {"@NAME@": "Plugin Manager", "@SO_NAME@": "x.so", "@SKIN@": "S", "@EXTRAS@": "", "@VERSION@": "2.5.1", "@UID@": "u",
+               "@LEGACY_SO@": "/sdcard/vst/x.so", "@USER_DATA@": "", "@RETIRE@": "", "@ID@": "pm", "@MIN_OS@": min_os}
+        text = catalog_check.render_installer(open(os.path.join(os.path.dirname(__file__), "release", "install.sh")).read(), sub)
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "install.sh"), "w", newline="\n").write(text)
+            env = dict(os.environ, MPC_INSTALL_TEST="1", MPC_SETTINGS=os.path.join(d, "no-such-settings"), MPC_TEST_OSV=osv)
+            r = subprocess.run(["sh", "install.sh", "-y"], cwd=d, env=env, capture_output=True, text=True)
+        return r.returncode, r.stderr
+
+    def test_older_firmware_is_refused_and_newer_is_not(self):
+        rc, err = self.run_installer("3.10.0", "3.9.1")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("needs MPC OS 3.10.0 or later; this is 3.9.1. Nothing was changed.", err)
+        for osv in ("3.10.0", "3.10.1.12", "3.11.0.12"):
+            rc, err = self.run_installer("3.10.0", osv)
+            self.assertNotIn("needs MPC OS", err, osv)       # goes on to the next check (here: no MPC.settings)
+
+    def test_no_min_os_means_no_check(self):
+        rc, err = self.run_installer("", "3.9.1")
+        self.assertNotIn("needs MPC OS", err)
 
 
 if __name__ == "__main__":

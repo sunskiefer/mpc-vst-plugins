@@ -8,7 +8,7 @@
 # into the plugin folder. Files the user added inside the folder are kept across upgrades. Safe to run again.
 set -e
 cd "$(dirname "$0")"
-NAME='@NAME@'; SO='@SO_NAME@'; SKIN='@SKIN@'; UID_HEX='@UID@'; LEGACY_SO='@LEGACY_SO@'; USER_DATA='@USER_DATA@'; EXTRAS='@EXTRAS@'; RETIRE='@RETIRE@'; PLUGIN_ID='@ID@'
+NAME='@NAME@'; SO='@SO_NAME@'; SKIN='@SKIN@'; UID_HEX='@UID@'; LEGACY_SO='@LEGACY_SO@'; USER_DATA='@USER_DATA@'; EXTRAS='@EXTRAS@'; RETIRE='@RETIRE@'; PLUGIN_ID='@ID@'; MIN_OS='@MIN_OS@'
 SYNTHS=/sdcard/Synths; YES=0; DEFER=0; TSET=0
 die() { echo "error: $*" >&2; exit 1; }
 # copy_a: cp -a without the "can't preserve ownership" lines an exFAT/FAT drive causes for every file (it has no owners;
@@ -121,6 +121,16 @@ if [ -z "$MPC_INSTALL_TEST" ]; then
         *) die "this build is for $PKG_ARCH devices; this one is $(uname -m)" ;;
     esac
     command -v systemctl >/dev/null || die "systemctl not found"
+fi
+# release.py --min-os: refuse firmware older than this, before anything is changed (a Plugin Manager that is told to update itself
+# then rolls the update back). The version is read from the running MPC (/tmp/com.akaipro.mpc.version), else from /usr/bin/MPC.
+# A version that cannot be read does not refuse. Tests set MPC_TEST_OSV.
+if [ -n "$MIN_OS" ]; then
+    _osv=${MPC_TEST_OSV:-$([ -r /tmp/com.akaipro.mpc.version ] && tr -d '\r\n ' < /tmp/com.akaipro.mpc.version)}
+    [ -n "$_osv" ] || _osv=$(grep -ao '3\.[0-9][0-9]*\.[0-9][0-9]*\(\.[0-9][0-9]*\)*' /usr/bin/MPC 2>/dev/null | sort -uV | tail -n 1)
+    if [ -n "$_osv" ] && [ "$(printf '%s\n%s\n' "$MIN_OS" "$_osv" | sort -V | head -n 1)" != "$MIN_OS" ]; then
+        die "$NAME @VERSION@ needs MPC OS $MIN_OS or later; this is $_osv. Nothing was changed."
+    fi
 fi
 [ -n "$SETTINGS" ] && [ -f "$SETTINGS" ] || die "MPC.settings not found (not an MPC OS device?)"
 [ -f "portable/$SKIN/plugin-meta.xml" ] || die "this package is damaged: portable/$SKIN is missing"

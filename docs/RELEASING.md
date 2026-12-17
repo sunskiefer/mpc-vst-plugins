@@ -35,6 +35,12 @@ An addin (a library MPC preloads) is released with `tools/release_addin.py`, or 
    `gh release create maze-voice-vst-v1.2.0 dist/Maze-Voice-1.2.0-mpc-armv7.zip [dist/Maze-Voice-1.2.0-mpc-aarch64.zip] --notes-file ...`
    Paste the zip's INSTALL.md "Requirements" and "Install" sections into the notes.
 
+**Refusing old firmware (`--min-os VER`, CI: `min_os`).** The generated `install.sh` stops with "needs MPC OS VER or later" before it
+changes anything, and the manifest carries `min_os`. The catalog's own `min_os` only hides a package that is not installed yet, so
+it cannot stop an update; this can: an install that fails makes the Plugin Manager roll the plugin folder and `MPC.settings` back.
+The OS is read from `/tmp/com.akaipro.mpc.version` (MPC running), else from `/usr/bin/MPC`; if neither gives a version it does not
+refuse. Used for the Plugin Manager's own package: 2.3.1 is the last version for MPC OS 3.9.1.
+
 **Catalog rule:** always pass `--repo` and `--license` (CI: `plugin_id`, `license`, `requires`) and run the `--catalog` check; see PORTING.md section 5.
 
 ## Releasing from CI
