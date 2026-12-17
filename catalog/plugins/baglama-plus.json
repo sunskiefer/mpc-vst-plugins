@@ -10,7 +10,10 @@
   "pluck",
   "strings",
   "scales",
-  "rompler"
+  "rompler",
+  "reverb",
+  "tremolo",
+  "soundfont"
  ],
  "license": "MIT",
  "asset_pattern": "*-mpc-armv7.zip",
