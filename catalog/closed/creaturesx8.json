@@ -18,5 +18,6 @@
   ],
   "source": "closed",
   "license": "LicenseRef-Freeware",
-  "min_os": "3.10.1"
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/CreaturesX8/c1274b1569e5b0c3e4f10eebb8362bc0758b4759/creatures.png"
 }
