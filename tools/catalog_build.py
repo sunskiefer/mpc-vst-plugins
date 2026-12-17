@@ -26,7 +26,8 @@ whose tested.json still can't be read keeps the test results of --previous (the 
 problem is marked "transient", so catalog_issues.py opens no issue for it. --check-registry only validates the registry files, and that no stray *.json sits beside them in catalog/ (for PRs).
 Closed-source entries (catalog/closed/<id>.json, docs/CLOSED_SOURCE.md) are free plugins whose source is private. They take only
 an Akai SDK zip, which is converted with our own installer, and go to <out>/catalog-closed.json, never to catalog.json: clients
-that read only catalog.json have no badge or warning to show.
+that read only catalog.json have no badge or warning to show. Several closed entries may share one release repo, each picking its
+own SDK zip with asset_pattern ("vocoder-fx-*-mpc-sdk.zip").
 
 Standard library only. See docs/CATALOG.md and docs/CATALOG_SPEC.md.
 """
@@ -72,6 +73,7 @@ TAG_RETIRED = set(TAG_DOC.get("retired", []))
 BUILD_YOURSELF_FIELDS = ("requires_user_files", "build", "components")
 TAG_VERSION = re.compile(r"v?(\d+)\.(\d+)\.(\d+)")
 ZIP_PATTERN = "*-mpc-armv7.zip"
+SDK_PATTERN = "*-mpc-sdk.zip"   # an Akai SDK-format zip (tools/sdk_zip.py)
 # "min_os": the author supports only this MPC OS and later (2026-11-13). "3.10.1": not offered on 3.9.1 and earlier, where the plugin
 # would install through the old Synths registration (the Plugin Manager hides it there; the site says "MPC OS 3.10.1 and later").
 MIN_OS = ("3.10.1",)
@@ -130,9 +132,9 @@ def tag_problems(e, min_tags=0):
 
 
 CLOSED_MIN_OS = "3.10.1"
-# Fields a closed entry may not carry: its release is one SDK zip (no asset_pattern), nothing else in the catalog is wired to it
-# (depends, conflicts, collection), and the lighter review has no source or risky-call review to record.
-CLOSED_NOT = ("asset_pattern", "source_available", "flags_reviewed", "depends", "conflicts", "collection", "devices") + BUILD_YOURSELF_FIELDS
+# Fields a closed entry may not carry: nothing else in the catalog is wired to it (depends, conflicts, collection), and the lighter
+# review has no source or risky-call review to record. Its asset_pattern, when it has one, names its SDK zip (sdk_pattern()).
+CLOSED_NOT = ("source_available", "flags_reviewed", "depends", "conflicts", "collection", "devices") + BUILD_YOURSELF_FIELDS
 CLOSED_LICENSE = re.compile(r"LicenseRef-[A-Za-z0-9.-]+")
 
 
@@ -176,6 +178,10 @@ def check_entry(e, fname=None, closed=False):
         if e.get("distribution", "release") != "release":
             p.append("a closed-source entry is a release, not %s" % e["distribution"])
         p += ["%s does not apply to a closed-source entry" % k for k in CLOSED_NOT if k in e]
+        if "asset_pattern" in e and not (isinstance(e["asset_pattern"], str) and e["asset_pattern"].endswith("-mpc-sdk.zip")
+                                         and "/" not in e["asset_pattern"]):
+            p.append("a closed-source entry's asset_pattern names its Akai SDK zip, so it ends in -mpc-sdk.zip "
+                     "(\"vocoder-fx-*-mpc-sdk.zip\"), not %r" % e["asset_pattern"])
         if p:
             return p
     elif "source" in e:
@@ -466,13 +472,21 @@ def load_closed(path, entries):
     taken_ids = {e["id"] for e in entries} | {c["id"] for e in entries for c in e.get("components", [])}
     taken_repos = {e["repo"].lower() for e in entries}
     closed, problems = load_registry(path, check_closed_entry)
+    by_repo = {}
+    for e in closed:
+        by_repo.setdefault(e["repo"].lower(), []).append(e["id"])
     out = []
     for e in closed:
         f = os.path.join(path, e["id"] + ".json")
+        others = [i for i in by_repo[e["repo"].lower()] if i != e["id"]]
         if e["id"] in taken_ids:
             problems.append((f, "id is already used in catalog/plugins/"))
         elif e["repo"].lower() in taken_repos:
-            problems.append((f, "repo already listed in catalog/plugins/: a closed-source plugin needs its own release repo"))
+            problems.append((f, "repo already listed in catalog/plugins/: a closed-source plugin needs a release repo of its own, "
+                                "or one shared only with other closed-source plugins"))
+        elif others and "asset_pattern" not in e:
+            problems.append((f, "the release repo is shared with %s: give each closed-source plugin in it an asset_pattern that "
+                                "matches only its own SDK zip (\"vocoder-fx-*-mpc-sdk.zip\")" % ", ".join(others)))
         else:
             out.append(e)
     return out, problems
@@ -827,23 +841,35 @@ def sdk_hosted(src):
     return {}
 
 
-def closed_release_problem(rel):
-    """Why a closed-source entry's release is refused from its asset list alone, or "". Only an SDK zip is taken: per-build zips and
-    install scripts are the developer's own, and nothing of theirs may run as root."""
-    names = [a["name"] for a in rel.get("assets", [])]
-    own = [n for n in names if fnmatch.fnmatch(n, "*-mpc-armv7.zip") or fnmatch.fnmatch(n, "*-mpc-aarch64.zip")
-           or os.path.basename(n).lower() in ("install.sh", "uninstall.sh")]
+def sdk_pattern(e):
+    """The pattern of the release asset that is this entry's Akai SDK zip. A closed entry's asset_pattern names it (several closed
+    plugins in one release repo, each with its own zip); for every other entry, asset_pattern names its per-build zip instead."""
+    return e.get("asset_pattern", SDK_PATTERN) if e.get("source") == "closed" else SDK_PATTERN
+
+
+def closed_own_assets(rel):
+    """The assets of a release that a closed-source release may not carry: per-build zips and install scripts are the developer's
+    own, and nothing of theirs may run as root."""
+    return sorted(a["name"] for a in rel.get("assets", []) if fnmatch.fnmatch(a["name"], "*-mpc-armv7.zip")
+                  or fnmatch.fnmatch(a["name"], "*-mpc-aarch64.zip") or os.path.basename(a["name"]).lower() in ("install.sh", "uninstall.sh"))
+
+
+def closed_release_problem(rel, pattern=SDK_PATTERN):
+    """Why a closed-source entry's release is refused from its asset list alone, or "". Only an SDK zip is taken, exactly one that
+    matches the entry's pattern (sdk_pattern())."""
+    own = closed_own_assets(rel)
     if own:
-        return "a closed-source release must not carry its own installer or per-build zips: %s" % ", ".join(sorted(own))
-    sdk = [n for n in names if n.endswith("-mpc-sdk.zip")]
+        return "a closed-source release must not carry its own installer or per-build zips: %s" % ", ".join(own)
+    sdk = [a for a in rel.get("assets", []) if fnmatch.fnmatch(a["name"], pattern)]
     if len(sdk) != 1:
-        return "a closed-source release needs exactly one Akai SDK zip (*-mpc-sdk.zip), found %d" % len(sdk)
+        return "a closed-source release needs exactly one Akai SDK zip (%s), found %d" % (pattern, len(sdk))
     return ""
 
 
 def sdk_converted_assets(e, rel, src, cache, hosted):
-    """Per-build assets for a release whose only package is an SDK zip: the hosted copies, or new conversions (marked _local)."""
-    sdk = [a for a in rel.get("assets", []) if a["name"].endswith("-mpc-sdk.zip")]
+    """Per-build assets for a release whose only package is an SDK zip (the one sdk_pattern() picks): the hosted copies, or new
+    conversions (marked _local)."""
+    sdk = [a for a in rel.get("assets", []) if fnmatch.fnmatch(a["name"], sdk_pattern(e))]
     if len(sdk) != 1:
         return []
     zs = os.path.join(cache, "%s-%s.zip" % (e["id"], sdk[0]["id"]))
@@ -976,8 +1002,8 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
         build_yourself = e.get("distribution", "release") == "build-yourself"
         releases = []
         all_time = 0   # every published release asset ever, whether or not it is listed (invalid, yanked or past --keep)
-        shared_repo = sum(1 for o in (entries if all_entries is None else all_entries)
-                          if o["repo"].lower() == e["repo"].lower()) > 1   # told apart by asset_pattern
+        siblings = [o for o in (entries if all_entries is None else all_entries) if o["repo"].lower() == e["repo"].lower() and o["id"] != e["id"]]
+        shared_repo = bool(siblings)   # told apart by asset_pattern
         failed = []    # this entry's failing releases, with their publish time (see "superseded" below)
         if not build_yourself:
             try:
@@ -1013,13 +1039,25 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             if rel.get("draft"):
                 continue
             tag = rel.get("tag_name")
-            want = e.get("asset_pattern", "*-mpc-armv7.zip")   # the version's main zip
-            if closed and closed_release_problem(rel):
-                failed.append(({"id": e["id"], "tag": tag, "error": closed_release_problem(rel)}, rel.get("published_at") or ""))
-                continue
-            if ("asset_pattern" not in e and not any(fnmatch.fnmatch(a["name"], p) for a in rel.get("assets", [])
-                                                     for p in ("*-mpc-armv7.zip", "*-mpc-aarch64.zip"))
-                    and any(a["name"].endswith("-mpc-sdk.zip") for a in rel.get("assets", []))):
+            # the version's main zip (a closed entry's asset_pattern names its SDK zip, which is converted into per-build zips below)
+            want = "*-mpc-armv7.zip" if closed else e.get("asset_pattern", "*-mpc-armv7.zip")
+            if closed:
+                mine = [a["name"] for a in rel.get("assets", []) if fnmatch.fnmatch(a["name"], sdk_pattern(e))]
+                if (not mine and "asset_pattern" in e and not closed_own_assets(rel)
+                        and (shared_repo or rel is not newest or tag_prefix(tag) not in own_prefixes)):
+                    continue   # another closed plugin's release in a shared repo, or one from before the pattern existed
+                problem = closed_release_problem(rel, sdk_pattern(e))
+                both = sorted(o["id"] for o in siblings if o.get("source") == "closed" and mine
+                              and fnmatch.fnmatch(mine[0], sdk_pattern(o)))
+                if not problem and both:
+                    problem = "%s matches the asset_pattern of %s too: each plugin in a shared repo needs a pattern that matches only its own SDK zip" % (
+                        mine[0], ", ".join(both))
+                if problem:
+                    failed.append(({"id": e["id"], "tag": tag, "error": problem}, rel.get("published_at") or ""))
+                    continue
+            if closed or ("asset_pattern" not in e and not any(fnmatch.fnmatch(a["name"], p) for a in rel.get("assets", [])
+                                                                for p in ("*-mpc-armv7.zip", "*-mpc-aarch64.zip"))
+                          and any(a["name"].endswith("-mpc-sdk.zip") for a in rel.get("assets", []))):
                 try:
                     if hosted is None:
                         hosted = sdk_hosted(src)
@@ -1046,7 +1084,7 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                            # product's release in the same repo (its tags have another prefix: "desktop-v0.5.2" next to "v1.0.0")
             if len(assets) != 1:
                 failed.append(({"id": e["id"], "tag": tag, "error": "expected one asset matching %s, found %d%s" % (
-                                    e.get("asset_pattern", "*-mpc-armv7.zip"), len(assets), asset_hint(e, rel) if not assets else "")},
+                                    want, len(assets), asset_hint(e, rel) if not assets else "")},
                                rel.get("published_at") or ""))
                 continue
             pub = rel.get("published_at") or ""
@@ -1135,7 +1173,7 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             if len(folders) == 1 and None not in folders:
                 rec["vst2"] = {"folder": folders.pop()}
             # the release's Akai SDK-format zip (tools/sdk_zip.py), when it has one: one folder for every MPC
-            sdk = [x for x in rel.get("assets", []) if x["name"].endswith("-mpc-sdk.zip")]
+            sdk = [x for x in rel.get("assets", []) if fnmatch.fnmatch(x["name"], sdk_pattern(e))]
             if len(sdk) == 1 and rec.get("vst2"):
                 zs = os.path.join(cache, "%s-%s.zip" % (e["id"], sdk[0]["id"]))
                 try:
@@ -1541,7 +1579,8 @@ def main():
             ids |= more
         picked = [e for e in closed if e["id"] in a.require_portable]
         if picked:   # a new or changed closed-source entry: its release must convert and pass the same checks
-            ccat, cproblems = build(picked, GitHub(os.environ.get("GITHUB_TOKEN")), a.cache, yanked, a.keep, added=added)
+            ccat, cproblems = build(picked, GitHub(os.environ.get("GITHUB_TOKEN")), a.cache, yanked, a.keep, added=added,
+                                    all_entries=closed)   # a repo shared with closed entries not under review is judged as shared
             drop_clashes(ccat, catalog, picked, cproblems, added)
             cproblems += [{"id": p["id"], "tag": None, "error": "no release could be listed"} for p in ccat["plugins"] if not p["versions"]]
             problems += cproblems

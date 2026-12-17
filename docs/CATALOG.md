@@ -294,7 +294,7 @@ what the catalog installs). While Plugins is searched or filtered, a line says h
 The section has the same controls as Plugins (2026-12-02, offline: headless-browser test): search, kind, price, Sort by (as listed, name, developer, price with free first, kind, source) with a reverse button, Style, Tag, Developer and Source filters, and Clear filters. Listings carry no downloads or dates, so those sorts do not exist here; the choices are not in the URL hash.
 Not built yet: a nightly check of `shop_url` links, a "not working on MPC OS x.y" marker for the 30-day rule (until then a maintainer edits the summary or delists), and maintainers' device tests shown on the card.
 
-### Free closed-source plugins: `catalog/closed/` (2026-12-12, offline: unit tests and headless-browser checks; no entries yet)
+### Free closed-source plugins: `catalog/closed/` (2026-12-12, offline: unit tests and headless-browser checks; 19 entries on 2026-12-16)
 Free plugins whose source is private can be listed so that Plugin Manager installs them (policy: `POLICY.md`, "Free closed-source
 plugins in Plugin Manager"; design: `CLOSED_SOURCE.md`). Unlike an Other sources listing, the catalog converts and installs them.
 
@@ -306,7 +306,13 @@ plugins in Plugin Manager"; design: `CLOSED_SOURCE.md`). Unlike an Other sources
    Gen2) or both. Neither is required on its own; the plugin is offered only to the devices it has a build for.
 2. Open a PR adding `catalog/closed/<id>.json`: the fields of a `catalog/plugins/` entry plus `"source": "closed"`,
    `"license": "LicenseRef-Freeware"` (or your own `LicenseRef-...`) and `"min_os": "3.10.1"`. `kind` is `instrument` or `effect`.
-   Not allowed: `asset_pattern`, `source_available`, `flags_reviewed`, `depends`, `conflicts`, `collection`, `devices`, build-yourself.
+   Not allowed: `source_available`, `flags_reviewed`, `depends`, `conflicts`, `collection`, `devices`, build-yourself.
+   **Several plugins from one release repo** (2026-12-16, offline: unit tests): give each entry an `asset_pattern` that matches only
+   its own SDK zip, such as `"vintage-vocoder-fx-*-mpc-sdk.zip"` and `"vintage-vocoder-sender-*-mpc-sdk.zip"`. The pattern must end in
+   `-mpc-sdk.zip`. The zips can sit on one release together or on releases of their own (tags like `fx-v1.0.0` and `sender-v1.0.0`);
+   a release with no zip for a plugin is skipped for it. Every closed entry on a shared repo needs a pattern, a zip that two patterns
+   match is refused for both, and a closed entry can't share a repo with a `catalog/plugins/` entry. A plugin with a repo of its
+   own needs no pattern. Each plugin is its own card (closed entries can't form a collection).
 3. Open the PR from the account that owns the release repo or can write to it (or confirm the entry in that repo), and have issues
    enabled there or a contact on your `homepage`. Support expectations: `POLICY.md`, the same section.
 4. Submitting the entry gives OpenMPC permission to host the converted zips on this repo's `sdk-converted` release.

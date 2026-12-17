@@ -1750,6 +1750,10 @@ class ClosedSourceTest(Base):
             self.assertTrue(catalog_build.check_closed_entry(dict(self.CLOSED, **change)), change)
         for missing in ("min_os", "source"):
             self.assertTrue(catalog_build.check_closed_entry({k: v for k, v in self.CLOSED.items() if k != missing}), missing)
+        # asset_pattern names the entry's SDK zip (several closed plugins in one release repo), never a per-build zip
+        self.assertEqual(catalog_build.check_closed_entry(dict(self.CLOSED, asset_pattern="shut-*-mpc-sdk.zip")), [])
+        for pat in ("*-mpc-armv7.zip", "shut-*.zip", "x/*-mpc-sdk.zip", ["*-mpc-sdk.zip"]):
+            self.assertTrue(catalog_build.check_closed_entry(dict(self.CLOSED, asset_pattern=pat)), pat)
         # an entry of catalog/plugins can't be, or become, a closed one
         self.assertTrue(catalog_build.check_entry(dict(self.OPEN, source="closed")))
         self.assertTrue(catalog_build.check_entry(self.CLOSED))
@@ -1910,6 +1914,92 @@ class ClosedSourceTest(Base):
         self.assertEqual(self.main(cat, *args, releases={"bee/shut-synth": [self.sdk_rel()]}, zips={20: self.sdk_zip_of()}), 0)
         shutil.rmtree(os.path.join(self.tmp, "cache-main"))
         self.assertEqual(self.main(cat, *args, releases={"bee/shut-synth": [self.rel("v1.0.0", 20)]}, zips={20: self.sdk_zip_of(version="1.0.1")}), 1)
+
+
+    # Two closed plugins from one release repo (Vintage Vocoder FX and Sender): each entry's asset_pattern picks its own SDK zip.
+    PAIR = [dict(CLOSED, id="shut-fx", name="Shut FX", kind="effect", style="delay", repo="bee/shut", asset_pattern="shut-fx-*-mpc-sdk.zip"),
+            dict(CLOSED, id="shut-send", name="Shut Send", kind="effect", style="delay", repo="bee/shut", asset_pattern="shut-send-*-mpc-sdk.zip")]
+
+    def pair_rel(self, tag, *assets, at="2026-09-29T00:00:00Z"):
+        return {"tag_name": tag, "prerelease": False, "draft": False, "published_at": at, "body": "notes",
+                "assets": [{"id": aid, "name": n, "browser_download_url": "https://x/" + n, "download_count": 3} for n, aid in assets]}
+
+    def pair_zips(self, version="1.0.0"):
+        return self.sdk_zip_of(name="Shut FX", uid="ShFx", version=version), self.sdk_zip_of(name="Shut Send", uid="ShSn", version=version)
+
+    def test_a_shared_repo_needs_a_pattern_on_every_closed_entry(self):
+        fx, send = self.PAIR
+        cat = self.write([], [fx, send])
+        self.assertEqual(self.main(cat, "--check-registry"), 0)
+        for pair in ([fx, {k: v for k, v in send.items() if k != "asset_pattern"}],      # the one without would take both zips
+                     [fx, dict(send, asset_pattern=fx["asset_pattern"])]):              # the same pattern twice
+            shutil.rmtree(cat)
+            cat = self.write([], pair)
+            self.assertEqual(self.main(cat, "--check-registry"), 1, pair)
+        closed, problems = catalog_build.load_closed(os.path.join(cat, "closed"), [])
+        self.assertEqual(([e["id"] for e in closed], len(problems)), (["shut-fx"], 1))
+        # a single closed entry needs no pattern, as before, and still can't share a repo with an open one
+        shutil.rmtree(cat)
+        cat = self.write([dict(self.OPEN, repo="bee/shut", asset_pattern="o-*-mpc-armv7.zip")], [fx])
+        self.assertEqual(self.main(cat, "--check-registry"), 1)
+
+    def test_two_closed_plugins_from_one_release(self):
+        zfx, zsend = self.pair_zips()
+        rel = self.pair_rel("v1.0.0", ("shut-fx-1.0.0-mpc-sdk.zip", 40), ("shut-send-1.0.0-mpc-sdk.zip", 41))
+        cat = self.write([self.OPEN], self.PAIR)
+        catalog_build.SDK_PENDING.clear()
+        self.assertEqual(self.main(cat, releases={"acme/test-synth": [self.rel("v1.0.0", 1)], "bee/shut": [rel]},
+                                   zips={1: self.build("1.0.0"), 40: zfx, 41: zsend}), 0)
+        self.assertEqual([p for p in self.out("problems.json") if p["id"].startswith("shut")], [])
+        got = {p["id"]: p["versions"][0] for p in self.out("catalog-closed.json")["plugins"]}
+        self.assertEqual(sorted(got), ["shut-fx", "shut-send"])
+        self.assertEqual(got["shut-fx"]["vst2"]["folder"], "Bee - VST - Shut FX")
+        self.assertEqual(got["shut-send"]["vst2"]["folder"], "Bee - VST - Shut Send")
+        self.assertTrue(got["shut-fx"]["assets"]["armv7"]["url"].endswith("/sdk-converted/shut-fx-1.0.0-40-mpc-armv7.zip"))
+        self.assertTrue(got["shut-send"]["assets"]["armv7"]["url"].endswith("/sdk-converted/shut-send-1.0.0-41-mpc-armv7.zip"))
+        # each version lists its own SDK zip, not the other plugin's
+        self.assertEqual((got["shut-fx"]["assets"]["sdk"]["url"], got["shut-send"]["assets"]["sdk"]["url"]),
+                         ("https://x/shut-fx-1.0.0-mpc-sdk.zip", "https://x/shut-send-1.0.0-mpc-sdk.zip"))
+        self.assertEqual(self.out("catalog.json")["plugins"][0]["id"], "test-synth")
+
+    def test_two_closed_plugins_with_releases_of_their_own(self):
+        zfx, zsend = self.pair_zips()
+        zfx2 = self.sdk_zip_of(name="Shut FX", uid="ShFx", version="1.1.0")
+        releases = {"bee/shut": [self.pair_rel("fx-v1.0.0", ("shut-fx-1.0.0-mpc-sdk.zip", 40), at="2026-09-01T00:00:00Z"),
+                                 self.pair_rel("send-v1.0.0", ("shut-send-1.0.0-mpc-sdk.zip", 41), at="2026-09-02T00:00:00Z"),
+                                 self.pair_rel("fx-v1.1.0", ("shut-fx-1.1.0-mpc-sdk.zip", 42), at="2026-09-03T00:00:00Z")]}
+        catalog_build.SDK_PENDING.clear()
+        cat, problems = catalog_build.build(self.PAIR, FakeGitHub(releases, {40: zfx, 41: zsend, 42: zfx2}), os.path.join(self.tmp, "own"), set())
+        self.assertEqual(problems, [])   # the other plugin's releases are skipped, not failed
+        got = {p["id"]: [v["version"] for v in p["versions"]] for p in cat["plugins"]}
+        self.assertEqual(got, {"shut-fx": ["1.1.0", "1.0.0"], "shut-send": ["1.0.0"]})
+
+    def test_a_shared_closed_release_is_refused_when_patterns_overlap_or_miss(self):
+        zfx, zsend = self.pair_zips()
+        fx, send = self.PAIR
+        both = dict(send, asset_pattern="shut-*-mpc-sdk.zip")   # matches the FX zip too
+        rel = self.pair_rel("v1.0.0", ("shut-fx-1.0.0-mpc-sdk.zip", 40), ("shut-send-1.0.0-mpc-sdk.zip", 41))
+        catalog_build.SDK_PENDING.clear()
+        cat, problems = catalog_build.build([fx, both], FakeGitHub({"bee/shut": [rel]}, {40: zfx, 41: zsend}), os.path.join(self.tmp, "ov"), set())
+        self.assertEqual([p["versions"] for p in cat["plugins"]], [[], []])
+        self.assertTrue(any("matches the asset_pattern of shut-send" in p["error"] for p in problems), problems)
+        self.assertTrue(any(p["id"] == "shut-send" and "found 2" in p["error"] for p in problems), problems)
+        # a pattern that matches nothing lists nothing, and the PR check says so
+        cat = self.write([], [fx])
+        self.assertEqual(self.main(cat, "--require-portable", "shut-fx", releases={"bee/shut": [self.pair_rel("v1.0.0", ("other-1.0.0-mpc-sdk.zip", 40))]},
+                                   zips={40: zfx}), 1)
+        # a per-build zip or an installer next to the SDK zips still refuses the release for every plugin in the repo
+        bad = self.pair_rel("v1.0.0", ("shut-fx-1.0.0-mpc-sdk.zip", 40), ("shut-send-1.0.0-mpc-sdk.zip", 41), ("install.sh", 43))
+        cat, problems = catalog_build.build(self.PAIR, FakeGitHub({"bee/shut": [bad]}, {40: zfx, 41: zsend}), os.path.join(self.tmp, "bad"), set())
+        self.assertEqual(sorted(p["id"] for p in problems if "own installer" in p["error"]), ["shut-fx", "shut-send"])
+
+    def test_pr_check_of_one_closed_plugin_in_a_shared_repo(self):
+        zfx, zsend = self.pair_zips()
+        releases = {"bee/shut": [self.pair_rel("send-v1.0.0", ("shut-send-1.0.0-mpc-sdk.zip", 41), at="2026-09-02T00:00:00Z"),
+                                 self.pair_rel("fx-v1.0.0", ("shut-fx-1.0.0-mpc-sdk.zip", 40), at="2026-09-01T00:00:00Z")]}
+        cat = self.write([], self.PAIR)
+        # only shut-fx is under review: the newest release is the Sender's, which is not a failure of the FX
+        self.assertEqual(self.main(cat, "--require-portable", "shut-fx", releases=releases, zips={40: zfx, 41: zsend}), 0)
 
 
 class CollectionTest(Base):

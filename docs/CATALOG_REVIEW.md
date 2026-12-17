@@ -188,7 +188,8 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   - **Branding:** no other company's names, logos or wordmarks in the plugin name, maker, skin or screenshot (the same rule as for any entry).
     The pre-check does not read a closed entry: download the SDK zip and look at its skin.
   - **It qualifies:** free to download and use; an instrument or effect (no addin, patch or OS); a public repo whose release carries
-    one `*-mpc-sdk.zip` and no installer of its own; no third-party firmware, ROMs or samples without the rights (OpenMPC hosts the
+    one `*-mpc-sdk.zip` (on a repo shared by several closed plugins, one per plugin, each matched only by its entry's `asset_pattern`)
+    and no installer of its own; no third-party firmware, ROMs or samples without the rights (OpenMPC hosts the
     converted zip); CI green (it converts the release and runs `catalog_check.py`).
 - **Other sources listings** (`catalog/listings/`): always. Check that `tools/catalog_listings.py` passes, the shop page works and
   matches the listing (name, price, closed or source-available), the plugin is not built from GPL code without its source, there is no

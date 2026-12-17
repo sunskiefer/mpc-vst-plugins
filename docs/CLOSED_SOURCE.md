@@ -7,7 +7,7 @@ device):**
 - Built here: `catalog/closed/`, its checks, `catalog-closed.json` (`CATALOG.md`, `CATALOG_SPEC.md`) and the website (badge, flags,
   All / Open / Closed filter, warning, and the community likes and reports, served by `open-mpc.github.io`'s `worker/`).
 - Built in open-mpc/plugin-manager (#84) and released in Plugin Manager 2.4 (confirmed by the maintainer 2026-12-15, not re-checked against the release).
-- There are no entries.
+- 19 entries in `catalog/closed/` (2026-12-16).
 
 ## What it does
 Free plugins whose source is private are listed in Plugin Manager beside the others, each marked "Closed source", and are
@@ -28,6 +28,8 @@ client already in use sees exactly what it sees today.
 ## Catalog (this repo)
 - Entries go in `catalog/closed/<id>.json`: the fields of a `catalog/plugins/` entry, with `"source": "closed"` and a licence of
   `LicenseRef-Freeware` (or the developer's own `LicenseRef-...`). `repo` is the public GitHub repo whose releases carry the SDK zip.
+  Several closed plugins may share one release repo (2026-12-16, offline: unit tests): each entry's `asset_pattern` then names its
+  own SDK zip (`"vintage-vocoder-fx-*-mpc-sdk.zip"`), and the build converts only that zip for it (`sdk_pattern()`).
 - `check_entry` gets a closed variant: no SPDX/`source_available` rule, `kind` is `instrument` or `effect`, `min_os` is `3.10.1`,
   and the release must be an SDK zip (a release with an `install.sh` of its own is refused).
 - The build writes them to **`catalog-closed.json`** (same shape as `catalog.json`, `"source": "closed"` on every entry) and never

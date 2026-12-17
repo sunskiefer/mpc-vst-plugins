@@ -153,7 +153,9 @@ no valid tag, script missing at the newest tag, and (loudly, `LICENCE RISK`) a G
 
 ## Closed-source entry: `closed/<id>.json` and `catalog-closed.json` (2026-12-12, offline: unit tests)
 The entry is a registry entry with `"source": "closed"`, a `LicenseRef-...` licence, `"min_os": "3.10.1"` and `kind` `instrument`
-or `effect` (rules and how to submit: `CATALOG.md`, "Free closed-source plugins"). `catalog-closed.json` sits beside `catalog.json`
+or `effect` (rules and how to submit: `CATALOG.md`, "Free closed-source plugins"). Its optional `asset_pattern` names its Akai SDK
+zip (it must end in `-mpc-sdk.zip`) and is required on every closed entry of a repo that several closed entries share (2026-12-16).
+`catalog-closed.json` sits beside `catalog.json`
 and has the same shape (`schema`, `generated`, `attribution`, `bar`, `plugins`; no `collections`). Differences:
 - every plugin has `"source": "closed"`, and so does the `mpc-plugin.json` inside each converted zip (`release.py --closed-source`),
   which is how a client recognises one that is installed;
