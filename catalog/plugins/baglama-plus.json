@@ -1,0 +1,19 @@
+{
+ "id": "baglama-plus",
+ "name": "Baglama+",
+ "author": "Leirrhea",
+ "repo": "leirrhea/mpc-vst-banglama",
+ "kind": "instrument",
+ "style": "sampler-rompler",
+ "tags": [
+  "sampler",
+  "pluck",
+  "strings",
+  "scales",
+  "rompler"
+ ],
+ "license": "MIT",
+ "asset_pattern": "*-mpc-armv7.zip",
+ "screenshot": "https://raw.githubusercontent.com/leirrhea/mpc-vst-banglama/v1.0.0/docs/img/baglama-mpc-default.png",
+ "summary": "MPC port of the Baglama+ string instrument: six SoundFont samples through a Hann-windowed-sinc engine, 14 AEU 53-TET makam scales mapped onto the keys, ADSR, continuous tremolo, stereo reverb, Body/Bright shelves and 8 Sound presets that leave the selected makam untouched. Verified on MPC One+ (Gen1); Gen2 aarch64 build untested."
+}
