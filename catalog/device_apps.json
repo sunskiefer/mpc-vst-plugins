@@ -100,6 +100,96 @@
           }
         ]
       }
+    },
+    {
+      "id": "melodee",
+      "device": "mpc-sample",
+      "title": "Melodee",
+      "summary": "A 16-track groovebox that runs in place of the stock app, from the microSD card. Each pad is a track: a drum kit, a sampled instrument, a plug-in instrument, a MIDI track or an audio track. It has clips, scenes and a song, a looper, a mixer, effects, and a host for Open MPC, VST3, LV2 and CLAP plug-ins.",
+      "author": "Kerem Kilic (Ellic Studio)",
+      "license": "AGPL-3.0-only",
+      "repo": "keremimo/melodee-sample",
+      "version": "0.18.1",
+      "release": "https://github.com/keremimo/melodee-sample/releases/tag/v0.18.1",
+      "screenshot": "https://raw.githubusercontent.com/keremimo/melodee-sample/v0.18.1/docs/images/melodee-promo.png",
+      "docs": "https://github.com/keremimo/melodee-sample/blob/v0.18.1/docs/QUICKSTART.md",
+      "download": {
+        "url": "https://github.com/keremimo/melodee-sample/releases/download/v0.18.1/Melodee-MPC-Sample-v0.18.1.zip",
+        "sha256": "87572a1f36bcb06fb1e1effb721acf2efea587d5bb53d615b75105d9f75c76b0"
+      },
+      "stock_firmware": [
+        {
+          "version": "1.3.0.12",
+          "binary_hash": "b6584cba76e416e432ad202509099d34373dc2c3d6a8fb625f5678bf0193b508"
+        },
+        {
+          "version": "1.4.0.7",
+          "binary_hash": "2271252ffded26830546d4ee1852e39a2c1f4c574a40c47fba10b5a397727ec2"
+        },
+        {
+          "version": "1.4.0.8",
+          "binary_hash": "473fb7260e597e61cc55d9d30595eb9d9aa1304ff1b88960e633ad19457dc91a"
+        }
+      ],
+      "tested": [
+        {
+          "by": "keremimo",
+          "date": "2026-12-17",
+          "version": "0.18.1",
+          "firmware": "1.4.0.8",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        }
+      ],
+      "footprint": {
+        "rootfs_writes": false,
+        "without_media": "stock",
+        "uninstall": "Delete the autorun folder and the autorun.sh file from the top of the card. Your projects and samples stay in the card's Melodee folder; delete it too to remove everything."
+      },
+      "boot_skip": "Firmware 1.4: the stock app asks before it runs the card's autorun; answer No. Firmware 1.3.0.12: it starts without asking; press Power, then B3 (MPC APP), to return to the stock app until the next boot.",
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "Melodee/ at the top of the card: projects, samples, recordings, exports, plug-ins, cache and crash reports",
+          "/run: memory only"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags": {
+        "root": true,
+        "kernel_modules": true,
+        "usb_gadget": true,
+        "network": [
+          {
+            "port": 80,
+            "auth": false,
+            "purpose": "Web page (8080 if 80 is taken) for the computer on USB-C: installs plug-ins and modules, which run as root, manages the card's files and takes signed updates. No password"
+          },
+          {
+            "port": 445,
+            "auth": false,
+            "purpose": "File sharing on the USB-C network: the card as a read-write network drive, guest login. Firmware 1.3.0.12 only; on by default, off in Settings"
+          },
+          {
+            "port": 8090,
+            "auth": false,
+            "purpose": "Screen Mirror on firmware 1.4: the screen as a video stream. Off by default"
+          },
+          {
+            "port": 5353,
+            "auth": false,
+            "purpose": "mDNS (UDP): answers for the name melodee.local"
+          }
+        ]
+      }
     }
   ]
 }
