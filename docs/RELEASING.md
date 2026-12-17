@@ -240,3 +240,8 @@ After "Run workflow" on the Plugin Manager's workflow (open-mpc/plugin-manager, 
 stick and makes its draft. Check on a device, then `--publish` publishes both (neither becomes "Latest"), and `--pins` opens the PR
 that moves catalog/downloads.json, tools/desktop/g2stick-pin.json, the Install page and the site guide to the new version (the pinned
 URLs must answer 200 first). A person merges the pins PR: installers read the stick pin live from main. Test: tools/test_pm_release.py.
+
+**MPC OS 3.9.1 is frozen at Manager 2.3.1 (2026-12-17).** From 2.5.2 the Manager's package is built with `min_os: 3.10.0`, so its `install.sh`
+refuses 3.9.1 and an older Manager rolls the update back. 2.4.0 and later misdraw the Manager's list on 3.9.1 and 2.5.0 crashed MPC on a Gen1
+3.9.1 emulator (emulator only, no 3.9.1 device). `tools/desktop/g2stick-pin.json` points at the 2.3.1 stick (installers read it live from main); keep it there: do not build a new stick,
+and move only the downloads, Install page and site guide pins by hand (`pm_release.py --pins` would move the stick pin too).
