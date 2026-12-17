@@ -2825,6 +2825,10 @@ class PagesTest(unittest.TestCase):
         idx = catalog_site.render({"schema": 1, "generated": "x", "plugins": []}, pages)
         for p in pages:
             self.assertIn('href="%s.html"' % p["slug"], idx)
+        tiles = re.findall(r'<a href="([a-z-]+)\.html"><b>', idx.split('class="pagelist"')[1].split("</div>")[0])
+        self.assertNotIn("workflow", tiles)   # tile: false keeps the menu entry only
+        self.assertNotIn("support", tiles)
+        self.assertIn("plugin-manager", tiles)
         self.assertNotIn("/*NAV*/", idx)
 
 class SupportGoalTest(unittest.TestCase):

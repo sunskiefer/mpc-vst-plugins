@@ -45,7 +45,8 @@ def load_pages(pages_dir):
         pages.append({"slug": name, "title": meta.get("title", name), "nav": meta.get("nav", meta.get("title", name)),
                       "order": int(meta.get("order", 50)), "summary": meta.get("summary", ""), "body": src,
                       "hidden": str(meta.get("hidden", "")).lower() == "true",
-                      "lede": str(meta.get("lede", "")).lower() != "false"})   # lede: false drops the summary line under the title (the summary still feeds the menu card and meta description)   # hidden: no menu entry and no card; linked from the footer
+                      "tile": str(meta.get("tile", "")).lower() != "false",   # tile: false keeps the menu entry but no card on the main page
+                      "lede": str(meta.get("lede", "")).lower() != "false"})   # lede: false drops the summary line under the title (the summary still feeds the menu card and meta description)   # hidden: no menu entry and no card; linked from the footer; tile: false: menu entry but no card
     return sorted(pages, key=lambda p: (p["order"], p["slug"]))
 
 
@@ -288,7 +289,7 @@ def render(catalog, pages=(), helper_hashes=None, patches_html="", apps_html="",
     marker = "/*CATALOG_JSON*/"
     if tpl.count(marker) != 1:
         raise SystemExit("template must contain the marker exactly once")
-    guides = "".join('<a href="%s.html"><b>%s</b><span>%s</span></a>' % (p["slug"], html_escape(p["nav"]), html_escape(p["summary"])) for p in pages if not p.get("hidden"))
+    guides = "".join('<a href="%s.html"><b>%s</b><span>%s</span></a>' % (p["slug"], html_escape(p["nav"]), html_escape(p["summary"])) for p in pages if not p.get("hidden") and p.get("tile", True))
     return tpl.replace("/*GUIDES*/", guides).replace("/*NAV*/", nav_html(list(pages), "index")).replace("/*SITE_CSS*/", read("site.css")) \
         .replace("/*PATCHES_HTML*/", patches_html).replace("/*APPS_HTML*/", apps_html) \
         .replace("/*N_PATCHES*/", str(n_patches)).replace("/*N_APPS*/", str(n_apps)) \
