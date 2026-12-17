@@ -1,0 +1,19 @@
+{
+  "id": "wavez",
+  "name": "Wavez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Wavez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Eight-voice wavetable synth in the style of an early-80s stepped-wavetable digital classic. Two wavetable oscillators per voice with the stepped DAC sound, 62 wavetables, SUB modes, three envelopes, LFO, SSM-style 4-pole filter, dual and quad keys, arpeggiator and 112 programs. Loads your own WAV wavetables.",
+  "style": "polysynth",
+  "tags": [
+    "wavetable",
+    "digital",
+    "vintage",
+    "polyphonic",
+    "arpeggiator"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Wavez/v0.4.0/docs/screenshots/wavez.png"
+}
