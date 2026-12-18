@@ -1,0 +1,22 @@
+{
+  "id": "lw73",
+  "name": "LW73 - British Channel Strip",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "mixing",
+  "tags": [
+    "channel-strip",
+    "console",
+    "eq",
+    "saturation"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Classic British-console-style preamp and EQ channel strip for AKAI MPC.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/0003e0a04f3f666072be976a18773f0e9981eee6/media/lw73.jpg",
+  "asset_pattern": "lw73-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=C6NFg2Ctd-o&t=9180"
+}

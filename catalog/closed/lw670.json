@@ -1,0 +1,22 @@
+{
+  "id": "lw670",
+  "name": "LW670 - Vari-Mu Tube Limiter",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "variable-mu",
+    "limiter",
+    "tube",
+    "compressor"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Two-channel variable-mu tube limiter for AKAI MPC for smooth, thick bus and stereo-mix compression.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/0003e0a04f3f666072be976a18773f0e9981eee6/media/lw670.jpg",
+  "asset_pattern": "lw670-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=uoeIS-SnPik&t=4800"
+}

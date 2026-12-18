@@ -1,0 +1,21 @@
+{
+  "id": "lw808od",
+  "name": "LW808OD - Green Overdrive",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "distortion",
+  "tags": [
+    "overdrive",
+    "pedal-style",
+    "guitar"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Green mid-hump overdrive pedal for AKAI MPC for guitars, bass and synths.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/0003e0a04f3f666072be976a18773f0e9981eee6/media/lw808od.jpg",
+  "asset_pattern": "lw808od-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=C6NFg2Ctd-o&t=13800"
+}

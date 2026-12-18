@@ -1,0 +1,22 @@
+{
+  "id": "lw45",
+  "name": "LW45 - Lo-Fi Machine",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "lofi-tape",
+  "tags": [
+    "lo-fi",
+    "bitcrusher",
+    "wow-flutter",
+    "vintage"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Lo-fi machine for AKAI MPC: tape wobble, bit reduction, noise and filtering for dusty, worn-out textures.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/0003e0a04f3f666072be976a18773f0e9981eee6/media/lw45.jpg",
+  "asset_pattern": "lw45-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=uoeIS-SnPik&t=5760"
+}

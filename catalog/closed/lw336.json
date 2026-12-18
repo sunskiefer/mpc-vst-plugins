@@ -1,0 +1,22 @@
+{
+  "id": "lw336",
+  "name": "LW336 - Vintage Bus Compressor",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "bus-compressor",
+    "compressor",
+    "analog-modeling",
+    "glue"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Stereo bus compressor for AKAI MPC with a switchable Grey/Black model, modelled from published circuit data.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/0003e0a04f3f666072be976a18773f0e9981eee6/media/lw336.jpg",
+  "asset_pattern": "lw336-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=n23yFiWnIDk&t=5794"
+}

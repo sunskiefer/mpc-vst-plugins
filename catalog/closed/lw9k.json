@@ -1,0 +1,22 @@
+{
+  "id": "lw9k",
+  "name": "LW9K - Channel Strip",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "mixing",
+  "tags": [
+    "channel-strip",
+    "console",
+    "eq",
+    "compressor"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Console-style channel strip for AKAI MPC with EQ, filters and dynamics.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/0003e0a04f3f666072be976a18773f0e9981eee6/media/lw9k.jpg",
+  "asset_pattern": "lw9k-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=C6NFg2Ctd-o&t=14880"
+}
