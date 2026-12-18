@@ -1,0 +1,22 @@
+{
+  "id": "tidez",
+  "name": "Tidez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Tidez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo tremolo that morphs between two saved settings (A and B). Nine trem shapes plus random rests, tap or MPC-tempo sync, an LFO or 8-step sequencer that flows A to B in five trigger modes, stereo phase, VCA / opto / harmonic types, an expression output into a filter, pan or drive, and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "tremolo",
+    "stereo",
+    "panner",
+    "tempo-sync",
+    "sequencer",
+    "morphing",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Tidez/v0.1.0/docs/screenshots/tidez.png"
+}
