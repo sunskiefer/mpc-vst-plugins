@@ -1,0 +1,4 @@
+{ "id": "guitar-tuner", "name": "Guitar Tuner", "author": "Kham Ornta",
+  "repo": "mahklo/mpc-guitar-tuner", "kind": "effect", "license": "MIT",
+  "summary": "Chromatic tuner for the input: shows the note, cents sharp or flat, and frequency as knob readouts.",
+  "style": "utility", "tags": ["tuner", "guitar", "audio-input", "audio-analysis"] }
