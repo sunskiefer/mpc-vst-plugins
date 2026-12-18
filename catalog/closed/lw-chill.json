@@ -1,0 +1,21 @@
+{
+  "id": "lw-chill",
+  "name": "LW-CHILL - Resonance Suppressor",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "spectral",
+    "dynamic-eq",
+    "mixing"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Dynamic resonance suppressor for AKAI MPC. Tames harsh resonances and tonal buildup without dulling the mix.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/10c0e9f99e0b17d4a82b6da3c00a3be9b04e2c14/media/lw-chill.jpg",
+  "asset_pattern": "lw-chill-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=n23yFiWnIDk&t=11217"
+}
