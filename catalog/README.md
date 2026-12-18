@@ -4,7 +4,7 @@ Open-source MPC/Force VST plugins, with versions and download links discovered f
 Design: `docs/CATALOG.md`. Formats: `docs/CATALOG_SPEC.md`.
 
 ## Add your plugin
-Using an AI coding agent? The [workflow page](https://open-mpc.github.io/workflow.html#or-have-your-ai-agent-do-it) has a prompt that
+Using an AI coding agent? The [workflow page](https://open-mpc.github.io/workflow.html#with-an-ai-agent-recommended) has a prompt that
 runs the steps below for you and stops for your approval before it opens the PR.
 
 1. Make a release zip with `tools/release.py` (or the `vst-release.yml` workflow) with `--repo owner/name --license <SPDX>`,

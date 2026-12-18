@@ -10,6 +10,115 @@ Develop on your PC, test on the device once, and let a workflow package the zip 
 
 This is the Open MPC part of the job. However a plugin is built (Akai's SDK or this repo's wrapper), the release workflow turns it into the zips the catalog, the Plugin Manager, the installer and the sticks use, for Gen1 and Gen2 and for MPC OS 3.9.1 as well as 3.10.1+, with checksums, a CPU rating and an SDK-format zip for copying by hand.
 
+There are two routes through the same steps:
+
+- **[With an AI agent](#with-an-ai-agent-recommended) (recommended).** A coding agent (Claude Code, Codex, Cursor, Copilot and the like) builds, tests, packages and drafts the catalog pull request, and stops at every step that touches your MPC or publishes anything. You stay in charge of what goes out.
+- **[By hand](#by-hand).** Every command, for when you prefer to run it yourself or want to know what the agent is doing. It is also the reference the agent works from.
+
+The device steps (the CPU check and the smoke test) are yours on either route. The device is somebody's live setup.
+
+## With an AI agent (recommended)
+This repo is set up for agents: its `CLAUDE.md`, `docs/PORTING.md`, `docs/RELEASING.md` and the `mpc-vst-plugin` skill describe the build, the checks and the rules, and the prompts below tell the agent to read them first. Use an agent you already trust with your code. It does the typing and the checking; it does not touch your MPC and it asks before it pushes, tags or opens anything.
+
+**What the agent does:** builds the plugin, runs the host test, previews the skin, packages the zip, runs the same checks as the catalog, writes the catalog entry and drafts the pull request.
+
+**What stays with you:** running the CPU check and the smoke test on your MPC (the agent gives you the commands and waits for the results), choosing what is published, and reading the pull request: your name, the summary and the screenshot are public.
+
+### 1. Build and package a release
+Open the agent in your plugin's folder or repo, fill in the lines at the top and paste:
+
+```
+I want to build and package a release of my MPC plugin for the Open MPC catalog.
+
+My plugin: <path or you/your-plugin-repo>
+Version: <1.0.0>
+Repo to credit in the zip (--repo): <you/your-plugin-repo>
+License (SPDX id, --license): <MIT>
+
+Read these first, from https://github.com/open-mpc/mpc-vst-plugins (main):
+CLAUDE.md, docs/PORTING.md, docs/RELEASING.md, docs/BENCH.md and
+.claude/skills/mpc-vst-plugin/SKILL.md. Work from a checkout of that repo
+(set MPC_VST to it) and use its tools; do not copy them into my project.
+
+Do this, in order:
+
+1. Build with tools/build_port.sh <vst.json>. Show me the output.
+2. Run the host test (tools/test_port.sh <vst.json>). It must print PASSED.
+3. Preview the skin offline (tools/studio.py preview) and show me every page.
+4. STOP. Do not connect to my MPC. Give me the exact commands for the CPU
+   check (tools/bench.sh, docs/BENCH.md) and the smoke test (load it on a
+   track, play it, turn every page and Q-Link, save and reload a project,
+   run uninstall.sh), and wait for me to tell you the results.
+5. Package the zip with tools/release.py, with my version, --repo and
+   --license and the bench result, then run tools/catalog_check.py <zip>
+   --catalog and show me the output and the zip's SHA-256. Report any warning;
+   do not fix one by guessing.
+6. Ask me before you push, tag or publish anything. Prefer a draft GitHub
+   release made by the vst-release.yml workflow, so the zip I tested is the
+   zip people get.
+
+Never include ROMs, firmware, samples or Akai's own skins, and never put my
+secrets or tokens in a commit, a release or a pull request.
+```
+
+Run the commands it gives you on your MPC, tell it what happened, and publish the draft release yourself.
+
+### 2. List it in the catalog
+Once there is a **published GitHub release** with the zip, the agent can check it, write the entry file and open the pull request. Open the agent in a checkout of **your plugin's repo**, fill in the two lines at the top and paste:
+
+```
+I want to list my MPC plugin in the Open MPC catalog.
+
+My plugin repo: <you/your-plugin-repo>
+Catalog id (lowercase letters, digits, hyphens; never changes): <your-plugin>
+
+Do this, in order, and stop to ask me before you push or open a pull request:
+
+1. Read these first, from https://github.com/open-mpc/mpc-vst-plugins (main):
+   catalog/README.md, docs/CATALOG_REVIEW.md, catalog/styles.json, and
+   https://open-mpc.github.io/workflow.html#list-it-in-the-catalog
+2. Check my repo meets the rules: public source, a root LICENSE file (tell me
+   the SPDX id), and a published GitHub release with a *-mpc-armv7.zip built by
+   tools/release.py or the vst-release.yml workflow with --repo and --license.
+   If anything is missing, tell me what and stop. Do not build or upload a
+   release without asking me.
+3. Download the release zip, run tools/catalog_check.py <zip> --catalog from the
+   current main of open-mpc/mpc-vst-plugins, and show me the output and the
+   zip's SHA-256. Fix nothing by guessing: report any warning.
+4. Fork open-mpc/mpc-vst-plugins and create a branch. Add ONE file,
+   catalog/plugins/<id>.json, with: id, name, author (the name I want shown
+   publicly: ask me), repo, kind (instrument or effect), license, a one-line
+   summary, style (one value from catalog/styles.json for my kind) and 2 to 8
+   tags from catalog/tags.json that describe it (not its kind or style). No versions or checksums: the catalog reads those from my
+   releases.
+5. The summary describes what the plugin sounds like or does, in plain ASCII,
+   with no credit lines. It says up front if the plugin restarts MPC, needs
+   root, writes outside its folder or works only on some MPC OS versions. It
+   claims only testing I tell you I did. Ask me if unsure.
+6. If I have a screenshot of the plugin's MPC screen committed to my repo, add
+   "screenshot" as an https://raw.githubusercontent.com link pinned to a tag or
+   commit, never a branch, and check that the file exists at that tag. Do not
+   add a screenshot from anywhere else.
+7. Run the registry check the repo's CI uses (tools/catalog_build.py
+   --check-registry, see catalog/README.md) and fix any complaint about the
+   entry.
+8. Show me the diff. Then, when I say so, push and open one pull request with
+   nothing else in it, filling in the repo's PR template with the catalog_check
+   output and the SHA-256.
+
+Never include ROMs, firmware, samples or Akai's own skins, and never put my
+secrets or tokens in the pull request.
+```
+
+Then read what it proposes: it should stop and ask before it pushes anything or opens the pull request. Check the pull request itself, since your name, the one-line summary and the screenshot are public.
+
+- A maintainer reviews the first listing against the [review checklist](https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/CATALOG_REVIEW.md). Agents tend to oversell, so read the summary and make sure it only claims what you tested.
+- Plugins that need the user's own firmware to build can't ship a zip. Tell the agent to follow [Plugins that can't ship a zip](#plugins-that-can-t-ship-a-zip) instead of step 2.
+- Later changes (a new screenshot, a better summary) are a one-file pull request too. The agent can do them with the same prompt, skipping steps 2 and 3 of it.
+
+## By hand
+Everything the agent does, as plain commands. If you use an agent, this is also what it reads, so a fix here fixes both.
+
 ## The loop
 1. **Build** with `tools/build_port.sh`. It produces the `.so`, the skin and the plugin-list entry.
 2. **Host test** with `tools/test_port.sh`. It must print `PASSED`.
@@ -69,7 +178,7 @@ Add a `tested.json` at the root of your repo's default branch to show it on the 
 ```
 
 ## List it in the catalog
-The catalog is a list of plugins you point it at. It reads versions, links and checksums from your GitHub releases, so you never edit it for a new version. You can write the entry yourself or [have your AI agent do it](#or-have-your-ai-agent-do-it).
+The catalog is a list of plugins you point it at. It reads versions, links and checksums from your GitHub releases, so you never edit it for a new version. You can write the entry yourself, as below, or [have your AI agent do it](#2-list-it-in-the-catalog).
 
 ### What can be listed
 - **Open source**, or with public source and a license that limits use, such as non-commercial. Limited-use plugins carry a *Restricted use* badge.
@@ -114,61 +223,6 @@ Open a pull request to [mpc-vst-plugins](https://github.com/open-mpc/mpc-vst-plu
 
 Do not put versions or checksums in this file. The catalog reads them from your release.
 
-### Or have your AI agent do it
-If you use a coding agent (Claude Code, Codex, Cursor, Copilot and the like), it can prepare the listing for you: check your release, write the entry file and open the pull request. You stay in charge of what gets published.
-
-1. Open the agent in a checkout of **your plugin's repo**, with a **published GitHub release** that has the zip.
-2. Paste the prompt below and fill in the two lines at the top.
-3. Read what it proposes. It should stop and ask before it pushes anything or opens the pull request.
-4. Check the pull request: your name, the one-line summary and the screenshot are public.
-
-```
-I want to list my MPC plugin in the Open MPC catalog.
-
-My plugin repo: <you/your-plugin-repo>
-Catalog id (lowercase letters, digits, hyphens; never changes): <your-plugin>
-
-Do this, in order, and stop to ask me before you push or open a pull request:
-
-1. Read these first, from https://github.com/open-mpc/mpc-vst-plugins (main):
-   catalog/README.md, docs/CATALOG_REVIEW.md, catalog/styles.json, and
-   https://open-mpc.github.io/workflow.html#list-it-in-the-catalog
-2. Check my repo meets the rules: public source, a root LICENSE file (tell me
-   the SPDX id), and a published GitHub release with a *-mpc-armv7.zip built by
-   tools/release.py or the vst-release.yml workflow with --repo and --license.
-   If anything is missing, tell me what and stop. Do not build or upload a
-   release without asking me.
-3. Download the release zip, run tools/catalog_check.py <zip> --catalog from the
-   current main of open-mpc/mpc-vst-plugins, and show me the output and the
-   zip's SHA-256. Fix nothing by guessing: report any warning.
-4. Fork open-mpc/mpc-vst-plugins and create a branch. Add ONE file,
-   catalog/plugins/<id>.json, with: id, name, author (the name I want shown
-   publicly: ask me), repo, kind (instrument or effect), license, a one-line
-   summary, style (one value from catalog/styles.json for my kind) and 2 to 8
-   tags from catalog/tags.json that describe it (not its kind or style). No versions or checksums: the catalog reads those from my
-   releases.
-5. The summary describes what the plugin sounds like or does, in plain ASCII,
-   with no credit lines. It says up front if the plugin restarts MPC, needs
-   root, writes outside its folder or works only on some MPC OS versions. It
-   claims only testing I tell you I did. Ask me if unsure.
-6. If I have a screenshot of the plugin's MPC screen committed to my repo, add
-   "screenshot" as an https://raw.githubusercontent.com link pinned to a tag or
-   commit, never a branch, and check that the file exists at that tag. Do not
-   add a screenshot from anywhere else.
-7. Run the registry check the repo's CI uses (tools/catalog_build.py
-   --check-registry, see catalog/README.md) and fix any complaint about the
-   entry.
-8. Show me the diff. Then, when I say so, push and open one pull request with
-   nothing else in it, filling in the repo's PR template with the catalog_check
-   output and the SHA-256.
-
-Never include ROMs, firmware, samples or Akai's own skins, and never put my
-secrets or tokens in the pull request.
-```
-
-- A maintainer reviews the first listing against the [review checklist](https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/CATALOG_REVIEW.md). Agents tend to oversell, so read the summary and make sure it only claims what you tested.
-- Plugins that need the user's own firmware to build can't ship a zip. Tell the agent to follow [Plugins that can't ship a zip](#plugins-that-can-t-ship-a-zip) instead of step 2.
-- Later changes (a new screenshot, a better summary) are a one-file pull request too. The agent can do them with the same prompt, skipping steps 2 and 3.
 
 ### Screenshots
 Add a `screenshot` field to your entry and the card shows that image at the top, edge to edge. Clicking it opens the full image.
