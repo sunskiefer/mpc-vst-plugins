@@ -1,0 +1,19 @@
+{
+  "id": "lwq",
+  "name": "LWQ - Dynamic EQ",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "filter-eq",
+  "tags": [
+    "dynamic-eq",
+    "parametric-eq"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "8-band dynamic parametric EQ for AKAI MPC with a live frequency graph: bell, shelves, cuts up to 96 dB/oct, notch, band pass and tilt, per-band stereo or mid/side and dynamics, zero latency.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/44826b97204794fd1a004c3eabdda684ca164d86/media/lwq.jpg",
+  "asset_pattern": "lwq-*-mpc-sdk.zip"
+}
