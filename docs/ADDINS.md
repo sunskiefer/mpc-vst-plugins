@@ -53,7 +53,11 @@ object, since anything else in `LD_PRELOAD` stops MPC from starting. The folder 
 `/data/mpc-addins/<id>`) must be an absolute path named after the addin (`.../<id>`), with no `.` or `..` segments.
 `uninstall.sh` deletes only the files the installer put there: the `.so`, the files in `ADDIN_FILES`, **the settings
 file** (so the user's edits to it are lost; copy it first to keep them) and the installer's own three files. It then
-removes the folder if it is empty, and otherwise keeps it and says so.
+removes the folder if it is empty, and otherwise keeps it and says so. When that was the last addin and nothing else is in
+`/data/mpc-addins`, that folder goes too. An addin that makes files while it runs (a cache in its folder, a folder in
+`/run`) or starts a unit of its own names a script in `ADDIN_REMOVE`. `uninstall.sh` runs it with `sh`, given the folder,
+before the files go. A backup the installer kept of a unit or launcher it edited (`.bak-mpc-addins`) is deleted once
+the last addin is out of that file and it is the same as the backup again.
 
 An addin runs inside MPC before MPC sets itself up, so it must not take anything MPC needs first. The DRM card is
 the known case: whatever opens `/dev/dri/card*` first, while the card has no master, becomes the
@@ -257,6 +261,7 @@ ADDIN_LOGIN=1                         # its network service asks for a password:
 ADDIN_WEB_PORT=6720                   # it serves a web page on 127.0.0.1:<port> (1-65535; "" none): see "Declaring a web page"
 ADDIN_WEB_PORT_SETTING=port           # optional: the key in ADDIN_CONF that changes that port (letters, digits, _ . -)
 ADDIN_WEB_PATH=/files/                # optional: its pages work under this path (all links relative or under it)
+ADDIN_REMOVE=""                       # optional: one of ADDIN_FILES, run by uninstall.sh to take away what it made while running
 ```
 
 `ADDIN_VERSION` is added by `tools/release_addin.py`. File names are plain names (no `/`, no leading `.`) and may not
