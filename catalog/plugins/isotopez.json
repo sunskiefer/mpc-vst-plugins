@@ -1,0 +1,21 @@
+{
+  "id": "isotopez",
+  "name": "Isotopez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Isotopez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Waveshaping bit crusher: a gain stage and tone tilt feed a 12-bit processor with sample-rate reduction, bit depth down to one bit, a noise gate and 512 wavetables in 32 banks that bend the waveform. Two built-in CV modulators, 25 programs and a circuit-bent BENT page.",
+  "style": "distortion",
+  "tags": [
+    "bitcrusher",
+    "wavetable",
+    "fuzz",
+    "lo-fi",
+    "12-bit",
+    "digital",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Isotopez/v0.1.0/docs/screenshots/isotopez.png"
+}
