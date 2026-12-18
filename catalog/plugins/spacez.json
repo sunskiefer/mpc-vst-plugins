@@ -1,0 +1,20 @@
+{
+  "id": "spacez",
+  "name": "Spacez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Spacez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Twelve-algorithm stereo reverb: hall, room, plate, spring, dual, reverse, modulated echo, an infinite-decay abyss, mangled, tremolo, dynamic and shimmer. Ten knobs that change meaning per algorithm, freeze, active, a 60 ms crossfade between algorithms and 18 programs.",
+  "style": "reverb",
+  "tags": [
+    "hall",
+    "plate",
+    "spring",
+    "shimmer",
+    "reverse",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Spacez/v0.2.1/docs/screenshots/spacez.png"
+}
