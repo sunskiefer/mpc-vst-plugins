@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the patched matcher and colour loop under Unicorn (aarch64) against a patched copy made by make_patch_gen2.py -o.
 
-    test_gen2_emu.py <3.9.1|3.10.0> <patched MPC>
+    test_gen2_emu.py <3.9.1|3.10.0|3.10.1|3.10.1r|3.11> <patched MPC>
 """
 import struct, sys
 from unicorn import *
@@ -29,7 +29,7 @@ w = struct.unpack_from("<I", data, B["helper"] + 12)[0]    # patched: nop; real 
 fails = 0
 cases = ["Machinedrum Module", "Machinemodule", "6W6", "8W8", "CW-78", "9W9", "8X8", "9X9", "TR-MPC", "Lucky Dip",
          "DrumSynth:Multi", "Sampler", "", "6W", "6W66", "Machinedrum", "Lucky Dipx", "lucky dip"]
-want = {c: (1 if c in cases[:8] else 0xEE) for c in cases}
+want = {c: (1 if c in cases[:10] else 0xEE) for c in cases}   # the ten names of make_patch_gen2.NAMES (the test had 8, from before TR-MPC and Lucky Dip)
 # find String::operator== (the fallback target) from the matcher's last instruction: scan the cave for the final b
 mu = fresh()
 code = B["code"]

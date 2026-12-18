@@ -34,6 +34,7 @@ jobs:
           LICENSE_ID: MIT
           ABOUT: ''
           REQUIRES: ''
+          MIN_OS: ''
           DEPENDS: ''
           CONFLICTS: ''
           USER_DATA: ''

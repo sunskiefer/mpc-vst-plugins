@@ -1,0 +1,19 @@
+{
+  "id": "fatstack",
+  "name": "Fatstack",
+  "author": "FreqHeads",
+  "repo": "cjnolet/fatstack-mpc",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Requires MPC OS 3.10.1 or later. Add weight, warmth and punch with stereo saturation and peak compression. Includes Fatness and Color shaping, oversampling, Auto Gain, dry/wet Mix, output trim and stereo peak meters.",
+  "style": "distortion",
+  "tags": [
+    "saturation",
+    "compressor",
+    "metering"
+  ],
+  "homepage": "https://github.com/cjnolet/fatstack-mpc",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/cjnolet/fatstack-mpc/fatstack-mpc-v0.2.19/mpc-skin/skin-preview.png",
+  "asset_pattern": "Fatstack-*-mpc-armv7.zip"
+}

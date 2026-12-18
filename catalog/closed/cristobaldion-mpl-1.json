@@ -1,0 +1,20 @@
+{
+  "id": "cristobaldion-mpl-1",
+  "name": "MPL-1",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "style": "mixing",
+  "tags": [
+    "limiter",
+    "mastering",
+    "loudness",
+    "true-peak"
+  ],
+  "source": "closed",
+  "homepage": "https://www.cristobaldion.com/mpl-1-a-clean-loud-precision-limiter-for-the-mpc-free/",
+  "summary": "A clean look-ahead brickwall limiter that gets loud without the sound of a limiter working: always oversampled (2x or 4x), smooth gain changes, dual-stage release, bass hold and a true-peak stage. An early-digital display with bar meters and a LOUDNESS MATCH mode lets you hear what the limiting does at the same loudness.",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fd80ab964cff5bfa08482fc9f6a44bc50dfcbad6/cristobaldion-mpl-1.png",
+  "repo": "cristobaldion/mpl-1-mpc",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1"
+}

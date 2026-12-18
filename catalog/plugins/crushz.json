@@ -1,0 +1,13 @@
+{
+  "id": "crushz",
+  "name": "Crushz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Crushz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A four-module crusher: tube and mech distortion, a resonant low-pass, a one-knob compressor with a PHAT switch, and a master with volume and mix. Patch window with a RANDOMIZE key, 29 programs, a Low Keep that spares the bass, stereo width, and a circuit-bent BENT page.",
+  "style": "distortion",
+  "tags": ["saturation", "compressor", "filter", "multi-fx", "lo-fi", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Crushz/v0.1.2/docs/screenshots/crushz.png"
+}

@@ -45,12 +45,12 @@
   <div class="tabs" role="tablist" aria-label="Catalog sections">
     <button type="button" role="tab" id="tab-plugins" aria-controls="panel-plugins" aria-selected="true" data-sec="plugins">Plugins</button>
     <button type="button" role="tab" id="tab-addin" aria-controls="panel-plugins" aria-selected="false" data-tab="addin" tabindex="-1">Addins</button>
-    <button type="button" role="tab" id="tab-altos" aria-controls="panel-altos" aria-selected="false" data-tab="altos" tabindex="-1">Alt OS</button>
+    <button type="button" role="tab" id="tab-devapps" aria-controls="panel-devapps" aria-selected="false" data-tab="devapps" tabindex="-1">Apps</button>
     <button type="button" role="tab" id="tab-patches" aria-controls="panel-patches" aria-selected="false" data-tab="patches" tabindex="-1">Device patches</button>
-    <button type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="false" data-tab="apps" tabindex="-1">Companion apps</button>
+    <button type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="false" data-tab="apps" tabindex="-1">Desktop apps</button>
     <!--OTHER_TAB-->
   </div>
-  <!-- the device switch: one shared choice, moved into the open section's panel (not Device patches or Companion apps), remembered in this browser -->
+  <!-- the device switch: one shared choice, moved into the open section's panel (not Device patches or Desktop apps), remembered in this browser -->
   <div class="plat" role="group" aria-label="Device" id="plat">
     <span class="plat-l">Device</span>
     <button type="button" data-plat="" aria-pressed="true">MPC / Force <span class="n" id="n-plat"></span></button>
@@ -151,12 +151,12 @@
       <label>Platform<select id="a-plat"><option value="">All platforms</option><option value="macos">macOS</option><option value="windows">Windows</option><option value="linux">Linux</option></select></label>
     </div>
     <div class="grid" id="apps">/*APPS_HTML*/</div>
-    <p class="empty" id="a-empty" hidden>No companion apps match.</p>
+    <p class="empty" id="a-empty" hidden>No desktop apps match.</p>
   </div>
 
-  <div role="tabpanel" id="panel-altos" aria-labelledby="tab-altos" hidden>
+  <div role="tabpanel" id="panel-devapps" aria-labelledby="tab-devapps" hidden>
     <div class="secbar"><p class="tabintro"><span id="os-title">Alternative OS</span>: standalone apps that run on the device's own system and take the place of the stock <span id="os-dev">MPC</span> app while they run. They don't replace the firmware. Not plugins, and the catalog installs none of them. Each one listed has a device report, starts only on the stock firmware it lists, writes nothing to the system, and gives you the stock device back when you boot without its card or drive. Read its flags before you install.</p></div>
-    <div class="grid" id="altos">/*ALT_OS_HTML*/</div>
+    <div class="grid" id="devapps">/*DEVICE_APPS_HTML*/</div>
     <p class="empty" id="os-empty" hidden></p>
   </div>
 
@@ -164,7 +164,7 @@
 
   <footer>Community-provided software. Installing runs a script as root on your device: check the source and the checksum first. Not affiliated with or endorsed by Akai Professional. Use at your own risk, with no warranty: a plugin or patch can crash MPC, lose unsaved work or, at worst, leave the device needing a reinstall of its OS. Back up first.<br>
     Questions, testing and release news: <a href="https://discord.gg/sRRysZSgu3">Open MPC on Discord</a>.<br>
-    Catalog generated <span id="gen"></span>. <a href="catalog.json">catalog.json</a>. <a href="privacy.html">Privacy</a>. Plugin list data from <a href="https://open-mpc.github.io">OpenMPC</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: <a href="https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/README.md#reusing-the-catalog-terms">reuse terms</a>.</footer>
+    Catalog generated <span id="gen"></span>. <a href="catalog.json">catalog.json</a>. <a href="support.html">Support</a>. <a href="workflow.html">Release workflow</a>. <a href="privacy.html">Privacy</a>. Plugin list data from <a href="https://open-mpc.github.io">OpenMPC</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: <a href="https://github.com/open-mpc/mpc-vst-plugins/blob/main/catalog/README.md#reusing-the-catalog-terms">reuse terms</a>.</footer>
 </main>
 
 <script id="data" type="application/json">/*CATALOG_JSON*/</script>
@@ -783,15 +783,15 @@ function render() {
   var hid = !state.tier ? P.filter(function (p) { return tierOf(p) === "experimental" && (PLUGIN_TABS.indexOf(state.tab) < 0 || inTabKind(p, state.tab)); }).length : 0;
   $("exp").hidden = !hid; $("exp-n").textContent = hid;
   var sec = secOf(state.tab), inSec = function (p) { return sec === "addin" ? p.kind === "addin" : p.kind !== "addin"; };
-  var osOn = function (d) { return document.querySelectorAll('#altos [data-device="' + d + '"]').length; };
+  var osOn = function (d) { return document.querySelectorAll('#devapps [data-device="' + d + '"]').length; };
   /* the switch's counts are for the open section: plugins, addins or alternative OS */
-  $("n-plat").textContent = sec === "altos" ? osOn("mpc") : P.filter(function (p) { return inSec(p) && platOk(p, ""); }).length;
-  $("n-plat-sample").textContent = sec === "altos" ? osOn("mpc-sample") : P.filter(function (p) { return inSec(p) && platOk(p, "sample"); }).length;
+  $("n-plat").textContent = sec === "devapps" ? osOn("mpc") : P.filter(function (p) { return inSec(p) && platOk(p, ""); }).length;
+  $("n-plat-sample").textContent = sec === "devapps" ? osOn("mpc-sample") : P.filter(function (p) { return inSec(p) && platOk(p, "sample"); }).length;
   document.querySelectorAll("[data-plat]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-plat") === state.plat)); });
   $("l-gen").hidden = state.plat === "sample";
-  /* the Alt OS tab follows the device switch: MPC Sample OS under MPC Sample, Alt OS (standalone MPCs and Force) otherwise */
+  /* the Apps tab follows the device switch: MPC Sample OS under MPC Sample, Apps (standalone MPCs and Force) otherwise */
   var fwDev = state.plat === "sample" ? "mpc-sample" : "mpc", fwN = 0;
-  document.querySelectorAll("#altos [data-device]").forEach(function (c) { var on = c.getAttribute("data-device") === fwDev; c.hidden = !on; fwN += on ? 1 : 0; });
+  document.querySelectorAll("#devapps [data-device]").forEach(function (c) { var on = c.getAttribute("data-device") === fwDev; c.hidden = !on; fwN += on ? 1 : 0; });
   $("os-title").textContent = state.plat === "sample" ? "MPC Sample OS" : "Alternative OS";
   $("os-dev").textContent = state.plat === "sample" ? "MPC Sample" : "MPC";
   $("os-empty").hidden = fwN > 0;
@@ -923,14 +923,14 @@ $("stylechips").addEventListener("click", function (e) {
 });
 $("more-btn").addEventListener("click", function () { var open = $("morebox").hidden; $("morebox").hidden = !open; $("more-btn").setAttribute("aria-expanded", String(open)); });
 
-/* Sections (Plugins, Addins, Alt OS, Device patches, Companion apps) on top; inside Plugins, a row of kinds (All, Instruments, MIDI,
+/* Sections (Plugins, Addins, Apps, Device patches, Desktop apps) on top; inside Plugins, a row of kinds (All, Instruments, MIDI,
    Effects). Plugins and Addins share the filter bar and grid. state.tab is one value (a kind, or a section) and is part of the URL hash. */
-var TABS = ["all", "instrument", "midi", "effect", "addin", "patches", "apps", "altos", "other"];
-var SECS = ["plugins", "addin", "altos", "patches", "apps", "other"], lastKind = "all";
-var PLAT_IN = { plugins: "panel-plugins", addin: "panel-plugins", altos: "panel-altos", other: "panel-other" };   /* sections where the device matters: the switch sits at the right of the section's first row */
+var TABS = ["all", "instrument", "midi", "effect", "addin", "patches", "apps", "devapps", "other"];
+var SECS = ["plugins", "addin", "devapps", "patches", "apps", "other"], lastKind = "all";
+var PLAT_IN = { plugins: "panel-plugins", addin: "panel-plugins", devapps: "panel-devapps", other: "panel-other" };   /* sections where the device matters: the switch sits at the right of the section's first row */
 /* A section is shown when it has something for either device, so tabs do not come and go with the switch. */
 function secShown(n) {
-  if (n === "altos") return document.querySelectorAll("#altos [data-device]").length > 0;
+  if (n === "devapps") return document.querySelectorAll("#devapps [data-device]").length > 0;
   if (n === "patches") return !!document.querySelector("#panel-patches .card, #panel-patches article, #panel-patches tr");
   if (n === "apps") return document.querySelectorAll("#apps .card").length > 0;
   if (n === "addin") return P.some(function (p) { return p.kind === "addin"; });
@@ -949,7 +949,7 @@ function showTab(t, focus) {
     b.hidden = !secShown(n);
     b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1;
     if (on && focus && sec !== "plugins") b.focus();
-    if (n === "patches" || n === "apps" || n === "altos" || n === "other") $("panel-" + n).hidden = !on;
+    if (n === "patches" || n === "apps" || n === "devapps" || n === "other") $("panel-" + n).hidden = !on;
   });
   PLUGIN_KINDS.forEach(function (n) {
     var b = $("tab-" + n), on = n === t;
@@ -1472,7 +1472,7 @@ put("pads", h);
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
   function open(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
   function signInDialog() {
-    open('<h2>Sign in</h2><ul class="sig-points"><li>Report that a plugin works, like it, follow updates.</li><li>We keep your provider, its id and your email.</li><li>Browsing needs no account. <a href="privacy.html">Privacy</a>.</li></ul>' +
+    open('<h2>Sign in</h2><ul class="sig-points"><li>Report that a plugin works, like it, follow updates.</li><li>We keep your provider, its id and your email.</li><li>Browsing needs no account. <a href="support.html">Support</a>. <a href="workflow.html">Release workflow</a>. <a href="privacy.html">Privacy</a>.</li></ul>' +
       '<div class="actions"><button type="button" class="btn-l primary" data-sig-provider="discord">Discord</button><button type="button" class="btn-l primary" data-sig-provider="google">Google</button><button type="button" class="btn-l primary" data-sig-provider="github">GitHub</button><button type="button" class="btn-l" data-sig-close>Cancel</button></div>');
   }
   /* A normal navigation to the service, not a fetch: the OAuth "state" cookie has to be set while the browser is on the service's own site

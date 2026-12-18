@@ -1,0 +1,22 @@
+{
+  "id": "claw-chain",
+  "name": "Claw Chain",
+  "author": "moo-audio",
+  "repo": "moo-audio/claw-chain",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "sidechain",
+    "ducker",
+    "spectral",
+    "multiband",
+    "dynamic-eq",
+    "mixing",
+    "pumping",
+    "spectrum"
+  ],
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "summary": "Frequency-range sidechain: any track carves room in another only at the frequencies it plays, inside the range you set, e.g. kick vs bass or vocal vs pads. Key on the source, Target on every track that makes room. 12 bands, edge FX with LFO, live spectrum and animated visuals.",
+  "screenshot": "https://raw.githubusercontent.com/moo-audio/claw-chain/a0cf8a4f1fabc2c14ff16372a1355450d4235cc7/docs/screenshots/catalog-card.png"
+}

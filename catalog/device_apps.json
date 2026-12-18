@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "systems": [
+    {
+      "id": "live-os",
+      "device": "mpc",
+      "models": [
+        "MPC Key G2"
+      ],
+      "title": "Live OS",
+      "summary": "A live-performance system for the MPC. While it runs it takes the stock app's place: songs and their parts switch without a gap, Open MPC plugins are its instruments, with layers, splits, effects and song notes on screen. Restart the MPC and the stock app is back.",
+      "author": "Gigmeister",
+      "license": "GPL-3.0-or-later",
+      "repo": "simonflore/live-os",
+      "version": "0.4.0",
+      "release": "https://github.com/simonflore/live-os/releases/tag/v0.4.0",
+      "screenshot": "https://raw.githubusercontent.com/simonflore/live-os/v0.4.0/docs/screenshot.png",
+      "docs": "https://github.com/simonflore/live-os/blob/v0.4.0/docs/INSTALL.md",
+      "download": {
+        "url": "https://github.com/simonflore/live-os/releases/download/v0.4.0/live-os-0.4.0-aarch64.tar.gz",
+        "sha256": "be95fb8b78f35686f287cdf692b71087e072475b49daa1abdd59b5cc3124545a"
+      },
+      "stock_firmware": [
+        {
+          "version": "3.11.0.12",
+          "binary_hash": "0e776500a318a3b4cb8e388dda0194dd"
+        },
+        {
+          "version": "3.10.1",
+          "binary_hash": "b24b7955d904a5779059287e4793ea0f"
+        }
+      ],
+      "tested": [
+        {
+          "by": "simonflore",
+          "date": "2026-12-16",
+          "version": "0.4.0",
+          "firmware": "3.11.0.12",
+          "device": "MPC Key G2",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        },
+        {
+          "by": "simonflore",
+          "date": "2026-12-15",
+          "version": "0.3.1",
+          "firmware": "3.10.1",
+          "device": "MPC Key G2",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        }
+      ],
+      "footprint": {
+        "rootfs_writes": false,
+        "without_media": "stock",
+        "uninstall": "REMOVE in the Live OS Launcher or the Live OS Installer. It deletes Live OS, its Basic Keys and Live FX plugins, its tile and its start file; your songs and sounds stay unless you remove everything (Installer, or sh /storage/mpc-live-os/live/uninstall.sh --all)."
+      },
+      "boot_skip": "It never starts at boot unless you turn on AUTOSTART in the Live OS Launcher. Then hold SHIFT for a second while it starts and the stock app comes back. SHIFT + MENU for 2 seconds returns to the stock app at any time.",
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "/storage/VST2 Plugins: its Basic Keys and Live FX plugins, and plugins you install from its store",
+          "/storage/Launchers/live-os: its tile for MPC OS 3.11 Launchers",
+          "/run/mpc-live: memory only",
+          "/var/volatile/tmp/filmstrips (memory only): clears the stock app's plugin picture cache, about 500 MB of RAM; the stock app rebuilds it",
+          "/data/mpc-addins/liveos: only with AUTOSTART on, a small start file",
+          "/storage/MPC Documents/Devices/Addin Restore: only with AUTOSTART on and only if missing, Open MPC's Addin Restore, unchanged"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags_reviewed": {
+        "by": "sd88me",
+        "date": "2026-12-12",
+        "flags": [
+          "root",
+          "network"
+        ]
+      },
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": [
+          {
+            "port": 8790,
+            "auth": false,
+            "purpose": "Plugin store and sample drop page for a phone or laptop on the same network (changes need the page's own header; no foreign Origin)"
+          }
+        ]
+      }
+    }
+  ]
+}

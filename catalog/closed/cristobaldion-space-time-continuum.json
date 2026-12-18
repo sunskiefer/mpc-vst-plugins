@@ -1,0 +1,21 @@
+{
+  "id": "cristobaldion-space-time-continuum",
+  "name": "Space-Time Continuum",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "style": "reverb",
+  "tags": [
+    "algorithmic",
+    "fdn",
+    "room",
+    "hall",
+    "plate"
+  ],
+  "source": "closed",
+  "homepage": "https://www.cristobaldion.com/space-time-continuum-a-high-definition-reverb-for-the-mpc-free/",
+  "summary": "A high-definition stereo algorithmic reverb, smooth and dense with no metallic ringing or grainy tail. A 16-line feedback delay network with low, mid and high decay times, early reflections calculated from a real room shape, very subtle modulation, and five algorithms, each with its own structure.",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/fd80ab964cff5bfa08482fc9f6a44bc50dfcbad6/cristobaldion-space-time-continuum.png",
+  "repo": "cristobaldion/space-time-continuum-mpc",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1"
+}

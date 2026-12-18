@@ -1,0 +1,19 @@
+{
+  "id": "corpsekraken",
+  "name": "corpse/KRAKEN",
+  "author": "Corpsesoniq",
+  "repo": "ericscorpse/corpsesoniq-corpsekraken",
+  "kind": "effect",
+  "style": "distortion",
+  "license": "MIT",
+  "summary": "Eldritch decay and distortion. A 4x-oversampled fuzz with a dying-battery CORROSION knob and a per-note DECAY, feeding (or fed by) up to eight writhing feedback delay arms that sway in pitch, sing at high RESONANCE and rot under BRINE crush. Submerge, two footswitches and a working VU porthole.",
+  "tags": [
+    "fuzz",
+    "feedback",
+    "multi-tap",
+    "bitcrusher",
+    "heavy"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/ericscorpse/corpsesoniq-corpsekraken/969f05b8f4d7f743361c97e4d1c5a017dd473a7c/docs/screenshot.png",
+  "asset_pattern": "Corpsekraken-*-mpc-armv7.zip"
+}

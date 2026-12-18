@@ -1,0 +1,14 @@
+{
+  "id": "super-wavetable-lfo-turbo",
+  "name": "Super Wavetable LFO Turbo",
+  "author": "EMH",
+  "repo": "deanslamajr/emh-mpc-plugins",
+  "kind": "instrument",
+  "role": "midi",
+  "style": "utility",
+  "tags": ["lfo", "wavetable", "modulation", "midi-cc", "nrpn", "tempo-sync"],
+  "license": "MIT",
+  "summary": "An LFO for the MPC Live III. It plays a wave from 26 wavetables and sends it to four destinations as 7-bit CC, 14-bit CC, NRPN or pitch bend through its own MIDI port. One cycle lasts from 0.1 second to about 3 years, free or in time with the tempo. It makes no sound. Gen2 only. Tested on an MPC Live III with MPC 3.10.0.",
+  "asset_pattern": "Super-Wavetable-LFO-Turbo-*-mpc-aarch64.zip",
+  "screenshot": "https://raw.githubusercontent.com/deanslamajr/emh-mpc-plugins/24566e7546efdf87923335cfaf36e4d7b65e39c9/docs/swlt-card.png"
+}

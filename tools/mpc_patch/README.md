@@ -4,7 +4,7 @@
 
 | Patch | What it does | Script | Details |
 |---|---|---|---|
-| 16-pad drum layout (this page) | Lets MPC treat selected plugins as drum instruments with 16 lit pads. Force (MPC OS 3.9.1.2) and Gen1 MPCs (MPC OS 3.10.0): patches `/usr/bin/MPC`. Gen2 (Live III): runs a patched copy of MPC (OS 3.9.1, 3.10.0 or 3.10.1), see "Gen2" below. | `mpc-drum-pad-patch.sh` | below |
+| 16-pad drum layout (this page) | Lets MPC treat selected plugins as drum instruments with 16 lit pads. Force (MPC OS 3.9.1.2, 3.10.1 and 3.11) and Gen1 MPCs (MPC OS 3.10.0, 3.10.1 and 3.11): patches `/usr/bin/MPC`. Gen2 (Live III): runs a patched copy of MPC (OS 3.9.1, 3.10.0 or 3.10.1), see "Gen2" below. | `mpc-drum-pad-patch.sh` | below |
 | Drive exec | Makes one folder on a `noexec` drive (a Force's SSD) executable so plugins load from it. No MPC restart. Untested on a device by this project. | `drive_exec/drive-exec-patch.sh` | [`drive_exec/README.md`](drive_exec/README.md) |
 | Button remap (hwremap) | An `LD_PRELOAD` shim that turns a button into other buttons, a pad or a touchscreen tap. Restarts MPC. Tried on one Force; not with MidiLoop or a firmware mod's input path. | `hwremap/hwremap-patch.sh` | [`hwremap/README.md`](hwremap/README.md) |
 
@@ -22,7 +22,8 @@ Stock MPC OS 3.9.1.2 treats only Akai's own `DrumSynth:Multi` as a drum instrume
 
 ## Gen2 (MPC Live III and kin, aarch64)
 The same script handles Gen2, chosen by `uname -m`. The root filesystem there is read-only (dm-verity), so `/usr/bin/MPC` is **not** changed. `install` copies the MPC this system runs (the root's 3.9.1, or the 3.10.0 kit that a drop-in binds over it) to `/data/mpc-drumpad/MPC`, applies the patch to the copy, checks its checksum, and writes `/run/systemd/system/acvs.service.d/94-mpc-drumpad.conf` (`BindReadOnlyPaths=` the copy over `/usr/bin/MPC`), then restarts MPC. The drop-in is named `94-` on purpose: systemd keeps the **first** bind of a path, so it has to sort before the 3.10 kit's `95-mpc310.conf`.
-- Supported: stock Gen2 MPC OS 3.9.1 (`a7ace6a9993df33afeae50571755bbf9`) 3.10.0 (`15a664f6b6ae591c8b78baae8b376f02`) and 3.10.1.8 (`4280be032878fc321b7f58a6801cb1ea`, the system's own `/usr/bin/MPC`, no kit) and the official 3.10.1 release (`b24b7955d904a5779059287e4793ea0f`); anything else is refused.
+- Supported: stock Gen2 MPC OS 3.9.1 (`a7ace6a9993df33afeae50571755bbf9`) 3.10.0 (`15a664f6b6ae591c8b78baae8b376f02`) and 3.10.1.8 (`4280be032878fc321b7f58a6801cb1ea`, the system's own `/usr/bin/MPC`, no kit) and the official 3.10.1 release (`b24b7955d904a5779059287e4793ea0f`) and MPC OS 3.11.0.12 (`0e776500a318a3b4cb8e388dda0194dd`; the same code as 3.10.1, moved: found with `find_pad_sites.py`, patch in `gen2/mpc-gen2-3.11.patch`); anything else is refused.
+- Gen1 (armv7) 3.11.0.12 (`f008d145f0d2401bc934152e71614ed7`) and Force 3.11.0.12 (`31c4c79b7b72f730cd341231d00baaa9`) are supported the same way as 3.10.0 (patch `gen1/mpc-gen1-3.11.patch`, `gen1/mpc-force-3.11.patch`; found with `gen1/port_build.py`). **Emulation and script tests only: not yet run on a Gen1 or a Force running 3.11.** - Gen1 3.10.1 (`0aed71eeab2c1f37362ccfccf66e6631`) and Force 3.10.1 (`e49823fbc51adc831b1dae4bec482ffa`) too (`gen1/mpc-gen1-3.10.1.patch`, `gen1/mpc-force-3.10.1.patch`), same checks, same status: not yet run on a device.
 - `/run` is cleared by a reboot, so MPC is stock again after one. `sh mpc-drum-pad-patch.sh reapply` puts the drop-in back (`--restart` also restarts MPC); `install` leaves a copy of the script in `/data/mpc-drumpad` for that. Since 2026-11-15 the Addin Restore patch (1.2.0, `addin_restore/`) runs that `reapply` at every MPC start and restarts MPC once, and the Plugin Manager installs it together with this patch on Gen2 (`also_installs` in `catalog/patches.json`), so the patch survives reboots with no stick or SSH (offline-tested; a device reboot test is still to do). The mpc310-on-391 stick used to call it; with the official 3.10.1 out, that stick is no longer needed. `uninstall` removes the copy and the drop-in and restarts MPC. No 112 MB backup is needed: the system's own MPC is never written.
 - Same patch as the Force (name table, six `8` to `16` pad counts, 16-pad colour loop) at aarch64 addresses; sources and tests in `gen2/` (`make_patch_gen2.py`, `test_gen2_emu.py` under Unicorn, and `test_script_gen2.sh` for the script in BusyBox).
 
@@ -31,7 +32,7 @@ Same in-place method as the Force (armv7, writable root, backup to `/sdcard/MPC-
 
 ## Read this first
 - It **modifies Akai's factory MPC program (`/usr/bin/MPC`)**. Use it at your own risk; it is not an Akai product.
-- It works **only on** the Force's MPC OS 3.9.1.2, Gen1 MPC OS 3.10.0, and Gen2 MPC OS 3.9.1, 3.10.0 and 3.10.1 (all checked by the exact checksum); it refuses anything else. A firmware update replaces the file and removes the patch; run the script again afterwards (it refuses until this project supports the new build).
+- It works **only on** the Force's MPC OS 3.9.1.2, 3.10.1 and 3.11, Gen1 MPC OS 3.10.0, 3.10.1 and 3.11, and Gen2 MPC OS 3.9.1, 3.10.0, 3.10.1 and 3.11 (all checked by the exact checksum); it refuses anything else. A firmware update replaces the file and removes the patch; run the script again afterwards (it refuses until this project supports the new build).
 - Installing **stops and restarts MPC**: save your project first.
 - You need root SSH access to the device. The script only runs on the device.
 - Nothing of Akai's is in the script: only the changed bytes and checksums.

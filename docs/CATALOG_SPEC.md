@@ -153,7 +153,9 @@ no valid tag, script missing at the newest tag, and (loudly, `LICENCE RISK`) a G
 
 ## Closed-source entry: `closed/<id>.json` and `catalog-closed.json` (2026-12-12, offline: unit tests)
 The entry is a registry entry with `"source": "closed"`, a `LicenseRef-...` licence, `"min_os": "3.10.1"` and `kind` `instrument`
-or `effect` (rules and how to submit: `CATALOG.md`, "Free closed-source plugins"). `catalog-closed.json` sits beside `catalog.json`
+or `effect` (rules and how to submit: `CATALOG.md`, "Free closed-source plugins"). Its optional `asset_pattern` names its Akai SDK
+zip (it must end in `-mpc-sdk.zip`) and is required on every closed entry of a repo that several closed entries share (2026-12-16).
+`catalog-closed.json` sits beside `catalog.json`
 and has the same shape (`schema`, `generated`, `attribution`, `bar`, `plugins`; no `collections`). Differences:
 - every plugin has `"source": "closed"`, and so does the `mpc-plugin.json` inside each converted zip (`release.py --closed-source`),
   which is how a client recognises one that is installed;
@@ -277,9 +279,9 @@ zip uses `layout: "addin"`:
   `#p=<id>` hash nor scripts, then sends a browser on to `index.html#p=<id>` by script (not a meta refresh: Facebook's crawler would follow it).
   The catalog page's popup, "Copy link" button and card links point at these pages. Not part of `catalog.json`, `catalog.tsv` or any installer.
 
-## Companion apps (`catalog/apps.json`)
+## Desktop apps (`catalog/apps.json`)
 Desktop tools that work with a standalone MPC but are not plugins. Not part of `catalog.json`, `catalog.tsv` or any installer: the site
-shows them on its Companion apps tab, and `apps.json` is published next to `catalog.json`. Checked by `tools/app_check.py` (the site build
+shows them on its Desktop apps tab, and `apps.json` is published next to `catalog.json`. Checked by `tools/app_check.py` (the site build
 refuses an invalid file). `{"schema": 1, "apps": [...]}`, each app:
 
 | field | |
@@ -295,18 +297,18 @@ refuses an invalid file). `{"schema": 1, "apps": [...]}`, each app:
 
 `tools/app_resolve.py` runs in the Catalog build workflow (nightly, on pushes to `main` touching the catalog, and by hand) and writes `catalog/dist/apps.json`, which `catalog_site.py` prefers over `catalog/apps.json`. The sha256 is the asset's GitHub `digest`, else its line in a `SHA256SUMS` asset of the same release; an asset with neither is left out and reported. A failed read keeps the pinned `downloads`, so a bad night does not blank a card. A new release therefore appears on the next build, with no PR to this repo.
 
-## Alternative OS (`catalog/alt_os.json`) (2026-11-22, offline: unit tests and a headless-browser check of the tab)
+## Alternative OS (`catalog/device_apps.json`) (2026-11-22, offline: unit tests and a headless-browser check of the tab)
 Standalone apps that replace the stock MPC app at boot, for the MPC Sample (issue #958) or for the standalone MPCs and Force. Not plugins,
-not part of `catalog.json`, `catalog.tsv` or any installer. The site shows them on one tab that follows the device switch: **Alt OS**
-(entries with `device` `mpc`) under MPC / Force, **MPC Sample OS** (`device` `mpc-sample`) under MPC Sample. `alt_os.json` is published
-next to `catalog.json`. Checked by `tools/alt_os_check.py` (CI, and the site build refuses an invalid file). Pinned by hand: there is no
+not part of `catalog.json`, `catalog.tsv` or any installer. The site shows them on one tab that follows the device switch: **Apps**
+(entries with `device` `mpc`) under MPC / Force, **MPC Sample OS** (`device` `mpc-sample`) under MPC Sample. `device_apps.json` is published
+next to `catalog.json`. Checked by `tools/device_apps_check.py` (CI, and the site build refuses an invalid file). Pinned by hand: there is no
 resolver, so a new release is a PR. `{"schema": 1, "systems": [...]}`, each system:
 
 | field | |
 |---|---|
 | `device` | required: `mpc-sample` or `mpc` (the standalone MPCs and Force) |
 | `models` | required for `mpc`, not allowed for `mpc-sample`: the models it runs on, from MPC Live, MPC Live II, MPC Live III, MPC One, MPC One+, MPC One G2, MPC X, MPC X SE, MPC Key 37, MPC Key 61, MPC Key G2, MPC XL, Force |
-| `id`, `title`, `summary`, `author`, `license`, `repo`, `version` | required, as for companion apps |
+| `id`, `title`, `summary`, `author`, `license`, `repo`, `version` | required, as for desktop apps |
 | `release` | required https URL of the release page; `docs` (install/recovery guide) and `screenshot` optional https URLs |
 | `download` | required `{url, sha256}`: the exact release zip |
 | `stock_firmware` | required, non-empty `[{version, binary_hash}]`: the stock versions it starts on and the md5 or sha256 of the stock binary it checks before starting (like `mpc_md5` in `patches.json`) |

@@ -224,13 +224,13 @@ screen (the draw handler, the rack) loads and does nothing on a Live III. A regi
   how to add a report. The Gen1/Gen2 Device filter is hidden there; the choice is in the page address (`#plat=sample`) and survives Clear
   filters; the plugin tabs' counts and the "N of M" line follow the switch. "MPC Sample" is in the Works for me device list.
 - **Sections and the device switch (2026-11-23, offline: the site browser tests and screenshots, not yet published).** The page's top row is
-  now sections: Plugins, Addins, Alt OS, Device patches, Companion apps. Inside Plugins a second row picks the kind (All, Instruments, MIDI,
+  now sections: Plugins, Addins, Apps, Device patches, Desktop apps. Inside Plugins a second row picks the kind (All, Instruments, MIDI,
   Effects); All no longer includes addins, which are their own section on the same grid and filters. The device switch sits inside the
-  open section (Plugins, Addins, Alt OS; not Device patches or Companion apps), labelled "Device", with that section's counts. A section
-  with nothing in it for either device is hidden (Alt OS while `alt_os.json` is empty), so tabs do not come and go with the switch. The
-  Alt OS tab keeps its name; its intro says "MPC Sample OS" under the Sample. The choice is remembered in the browser (`localStorage`
+  open section (Plugins, Addins, Apps; not Device patches or Desktop apps), labelled "Device", with that section's counts. A section
+  with nothing in it for either device is hidden (Apps while `device_apps.json` is empty), so tabs do not come and go with the switch. The
+  Apps tab keeps its name; its intro says "MPC Sample OS" under the Sample. The choice is remembered in the browser (`localStorage`
   key `openmpc.device`); a link's own `plat=` wins. Old links keep working: `#tab=` values are unchanged (`all`, `instrument`, `midi`,
-  `effect`, `addin`, `patches`, `apps`, `altos`).
+  `effect`, `addin`, `patches`, `apps`, `devapps`).
   Later the same day (offline, same tests): the device switch sits at the right end of the section's first row (beside the kinds in
   Plugins); the filter row is Search (short), Tag, Sort by and a "More filters" button that opens Style, Developer, MPC OS, Device
   and Tier (it opens by itself when a link carries one of them, and shows how many are set). Inside a kind (and in Addins) the
@@ -273,11 +273,11 @@ screen (the draw handler, the rack) loads and does nothing on a Live III. A regi
   how every other addin finds the next function (commander, fixed 2026-10-13).
 
 ### Alternative OS entries (2026-11-22, offline: unit tests and a headless-browser check; no entries yet)
-Issue #958 (RHYTHMER OS) asked to list a replacement OS for the MPC Sample, which fits none of plugins, device patches or companion apps.
+Issue #958 (RHYTHMER OS) asked to list a replacement OS for the MPC Sample, which fits none of plugins, device patches or desktop apps.
 The maintainers agreed to a separate tab with its own manifest. The same rules suit upcoming alternative OS for the standalone MPCs,
-so it is one list, `catalog/alt_os.json` (named "alternative OS", not firmware: these run on the stock kernel and system and only take
+so it is one list, `catalog/device_apps.json` (named "alternative OS", not firmware: these run on the stock kernel and system and only take
 the MPC app's place) (`device` `mpc-sample` or `mpc`; fields: CATALOG_SPEC.md "Alternative OS"), checked by
-`tools/alt_os_check.py`, on one tab that follows the device switch (MPC Sample OS / Alt OS). The rules follow the requirements proposed in that issue, mapped onto what the catalog already checks:
+`tools/device_apps_check.py`, on one tab that follows the device switch (MPC Sample OS / Apps). The rules follow the requirements proposed in that issue, mapped onto what the catalog already checks:
 a device report (as `tested.json`), pinned stock firmware (as `mpc_md5` in `patches.json`), a pinned zip and sha256, no root filesystem
 writes and a stock Sample without the card, a way to skip it at boot, stock user data left alone, full source and cleared content
 (principle 6), bundled catalog plugins pinned by hash, and root / kernel modules / USB gadget / network services declared and reviewed by a
@@ -294,7 +294,7 @@ what the catalog installs). While Plugins is searched or filtered, a line says h
 The section has the same controls as Plugins (2026-12-02, offline: headless-browser test): search, kind, price, Sort by (as listed, name, developer, price with free first, kind, source) with a reverse button, Style, Tag, Developer and Source filters, and Clear filters. Listings carry no downloads or dates, so those sorts do not exist here; the choices are not in the URL hash.
 Not built yet: a nightly check of `shop_url` links, a "not working on MPC OS x.y" marker for the 30-day rule (until then a maintainer edits the summary or delists), and maintainers' device tests shown on the card.
 
-### Free closed-source plugins: `catalog/closed/` (2026-12-12, offline: unit tests and headless-browser checks; no entries yet)
+### Free closed-source plugins: `catalog/closed/` (2026-12-12, offline: unit tests and headless-browser checks; 19 entries on 2026-12-16)
 Free plugins whose source is private can be listed so that Plugin Manager installs them (policy: `POLICY.md`, "Free closed-source
 plugins in Plugin Manager"; design: `CLOSED_SOURCE.md`). Unlike an Other sources listing, the catalog converts and installs them.
 
@@ -306,7 +306,13 @@ plugins in Plugin Manager"; design: `CLOSED_SOURCE.md`). Unlike an Other sources
    Gen2) or both. Neither is required on its own; the plugin is offered only to the devices it has a build for.
 2. Open a PR adding `catalog/closed/<id>.json`: the fields of a `catalog/plugins/` entry plus `"source": "closed"`,
    `"license": "LicenseRef-Freeware"` (or your own `LicenseRef-...`) and `"min_os": "3.10.1"`. `kind` is `instrument` or `effect`.
-   Not allowed: `asset_pattern`, `source_available`, `flags_reviewed`, `depends`, `conflicts`, `collection`, `devices`, build-yourself.
+   Not allowed: `source_available`, `flags_reviewed`, `depends`, `conflicts`, `collection`, `devices`, build-yourself.
+   **Several plugins from one release repo** (2026-12-16, offline: unit tests): give each entry an `asset_pattern` that matches only
+   its own SDK zip, such as `"vintage-vocoder-fx-*-mpc-sdk.zip"` and `"vintage-vocoder-sender-*-mpc-sdk.zip"`. The pattern must end in
+   `-mpc-sdk.zip`. The zips can sit on one release together or on releases of their own (tags like `fx-v1.0.0` and `sender-v1.0.0`);
+   a release with no zip for a plugin is skipped for it. Every closed entry on a shared repo needs a pattern, a zip that two patterns
+   match is refused for both, and a closed entry can't share a repo with a `catalog/plugins/` entry. A plugin with a repo of its
+   own needs no pattern. Each plugin is its own card (closed entries can't form a collection).
 3. Open the PR from the account that owns the release repo or can write to it (or confirm the entry in that repo), and have issues
    enabled there or a contact on your `homepage`. Support expectations: `POLICY.md`, the same section.
 4. Submitting the entry gives OpenMPC permission to host the converted zips on this repo's `sdk-converted` release.
@@ -467,6 +473,7 @@ here first and move to its own repo (recommended, for community ownership) once 
 - [x] `tools/catalog_site.py` generates the site from `catalog.json`; `catalog.yml` deploys with Pages on main (2026-09-29; checked in headless Chromium; Pages deploy live at https://sd88me.github.io/mpc-vst-plugins/).
 - [x] List with search (every word, aliases and best match first since 2026-12-07; see "Tag vocabulary"), filters (kind, style, developer, tags, MPC OS 2.x / 3.x, Gen1/Gen2, tier, beta; the License and Distribution filters were removed 2026-11-05, and old links that carry `lic=` or `dist=` still load and ignore them; pick several tags, or click a tag on a card, and a plugin must carry all of them: `tags=a,b` in the URL hash) and sorting (updated, newest in catalog, downloads, name, developer, kind), state kept in the URL hash; plugin page with history, install steps, checksum, source link.
 - [x] Guide pages Install, Build and Workflow (Add yours was merged into Workflow on 2026-10-09; add.html redirects) (2026-09-29): Markdown in `catalog/pages/*.md`, rendered by `tools/catalog_site.py`
+- [x] Plugin Manager manual page (2026-12-16, offline: site built, `PagesTest`): `catalog/pages/plugin-manager.md`, in the menu and main-page tiles as Plugin Manager, first, before Install (the Workflow page has an AI-agent route first and a by-hand route below it, 2026-12-18; the Workflow and Support main-page tiles were dropped to make room, 2026-12-17, with `tile: false` in their front matter: they keep their menu entries, and the funding pill; `hidden: true` removes both). Covers browsing, install/update/remove and APPLY, drives, local zips, the web page and background server, every SETTINGS row, thumbnail packs and troubleshooting; screenshots `img/pm-*.png`. Written from the Plugin Manager 2.5.1 README, DESIGN.md and skin source, not re-checked on a device: update it when the Manager's screens or settings change.
 - [x] Guide pages: FAQ page; images in pages (`![alt](img/x.png)` on its own line, files in `catalog/pages/img/`, copied to the site; only `img/` or https) (2026-11-02). Cards show "Needs your own ROM" and a Your files row from a release's required `user_files` (labels without "(optional)"), and an Install row pointing to the Plugin Manager.
 - [x] Support page (2026-12-09, offline: `PagesTest`, site built from the live `catalog.json`): `catalog/pages/support.md`, in the menu as Support. States what the catalog costs (about AU$40 a month), that it stays free, what "checked" and the tier badges mean in plain terms, and the planned features. `.github/FUNDING.yml` and a README line link to the Ko-fi page. The Support page and a percentage chip on the Support menu item show a monthly goal from `catalog/pages/support.json` (`goal`, `currency`, `url`, and `months`, a map of `YYYY-MM` to what Ko-fi shows for that month: add one line a month; the page takes the current month from the build date, so it rolls over by itself and the build warns on stderr when the current month has no entry; delete the file to hide the goal; an optional `yearly_goal` adds a bar for a 12-month span that starts at the first month logged (or `yearly_start`) and restarts every 12 months, summed from `months`; once the monthly goal is met it shows under the monthly bar and the menu pill reads "✓ Month · Year N%" (before that "Month N%"); 2026-12-11, offline: `SupportGoalTest`); the page marks where the card goes with a `{{support-goal}}` line; 2026-12-09, offline: `SupportGoalTest`, screenshot in headless Chromium). The counts on the page are dated and updated at the half-yearly review; GitHub Sponsors is added to `FUNDING.yml` once enrolled.
 - [x] Install page guide (2026-11-03, offline + headless Chrome): a `::: guide` line becomes a "Find your steps" box filled by `tools/catalog_site/guide.js` (model, then MPC OS version, then the steps with the right Gen1/Gen2 zip, or the desktop installer link when the app is needed). The full page text stays below it; a test checks that every link the guide gives exists on the page. A `::: folds` line makes every later `##` section a collapsed fold (the Install page starts with only the guide and section titles open).
@@ -475,7 +482,7 @@ here first and move to its own repo (recommended, for community ownership) once 
 - [x] (2026-09-29; live, `feed.xml` and `catalog.tsv` both served, checked 2026-10-02) Atom feed `feed.xml`; "Tested on" from optional `tested.json` in the plugin repo; contributor docs in `catalog/README.md`.
 - [x] (2026-10-03) `catalog/patches.json`, the device patches the installer app lists in its read-only step 7, is validated by `tools/patch_check.py` and published by `tools/catalog_site.py` next to `catalog.json` (`docs/PATCHES.md`).
 - [x] (2026-10-09, offline: browser-checked at desktop and phone width, not yet published) The catalog page has tabs: All, Instruments, MIDI, Effects and Addins (2026-10-10; All is every plugin together; since 2026-10-14, offline, All is the first tab and the landing tab, so a link without `tab=` opens on All and an Instruments link carries `#tab=instrument`: MIDI is the optional registry field `role: "midi"`, tagged by hand on 14 sequencers/generators and listed there instead of under Instruments; the other tabs are the old single Plugins tab split by kind; they share the filter bar and grid, a bundle shows under each kind it installs, old `#tab=plugins` links open Instruments), Device patches (the `patches.html` cards) and
-      Companion apps (`catalog/apps.json`, `tools/app_check.py`; issue #232, MPC Link first). The tab is in the URL hash (`#tab=apps`). The site is named "Open MPC - Plugin Catalog" and the footer links the Discord.
+      Desktop apps (`catalog/apps.json`, `tools/app_check.py`; issue #232, MPC Link first). The tab is in the URL hash (`#tab=apps`). The site is named "Open MPC - Plugin Catalog" and the footer links the Discord.
 - [x] (2026-10-09, tested offline against MPC Link v0.4.0 and a fake GitHub; the first nightly run is unverified) Companion app downloads are read from each app's newest stable GitHub release by `tools/app_resolve.py` (`assets` rules in `catalog/apps.json`), run by `catalog.yml`; pinned `downloads` are the fallback.
 - [x] (2026-11-02, live the same day) Collections: one card per repo's set of entries, the more-than-5 rule,
       `collections[]` in `catalog.json`, the collection view with Pick all, a grouped feed (see Collections above).

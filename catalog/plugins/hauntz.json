@@ -1,0 +1,21 @@
+{
+  "id": "hauntz",
+  "name": "Hauntz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Hauntz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A 32-pole phase computer: standard, manual and envelope sweeps, a poles knob from 2 to 32, feedback that sings, and a secret page for sweep shape, sweep top and envelope attack. Sync to MPC tempo, spread, and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "phaser",
+    "envelope-follower",
+    "feedback",
+    "analog-modeling",
+    "pedal-style",
+    "stereo",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Hauntz/v0.2.1/docs/screenshots/hauntz.png"
+}

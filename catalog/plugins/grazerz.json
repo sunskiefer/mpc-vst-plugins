@@ -1,0 +1,22 @@
+{
+  "id": "grazerz",
+  "name": "Grazerz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Grazerz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A granular slice repeater: it grazes tiny slices off what you play and repeats them, pitched up in steps, forward or backward, grabbed by hand or on a clock. Size, pitch, mix, tempo sync, an expression treadle and a circuit-bent BENT page.",
+  "style": "granular",
+  "tags": [
+    "glitch",
+    "stutter",
+    "pitch-shifter",
+    "buffer",
+    "reverse",
+    "pedal-style",
+    "circuit-bent",
+    "digital"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Grazerz/v0.2.0/docs/screenshots/grazerz.png"
+}

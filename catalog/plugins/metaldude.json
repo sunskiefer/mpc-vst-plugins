@@ -1,0 +1,21 @@
+{
+  "id": "metaldude",
+  "name": "MetalDude",
+  "author": "Doctor Disco",
+  "repo": "DoctorDisco92/metaldude",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Rockman X100 style insert effect for guitar: four amp voicings (REKT, ALT, SLO, CLEAN), a toggleable bucket-brigade chorus, noise gate, Keeley Halo style dual-tap delay, plate reverb and a strobe tuner on a leather-and-diamond-plate skin.",
+  "style": "distortion",
+  "tags": [
+    "amp-sim",
+    "guitar",
+    "chorus",
+    "bbd",
+    "plate",
+    "tuner",
+    "gate",
+    "90s"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/DoctorDisco92/metaldude/v1.0.0/panel_preview.png"
+}

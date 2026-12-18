@@ -80,6 +80,9 @@ ap.add_argument("--license", help="SPDX license id of the plugin (for the catalo
 ap.add_argument("--closed-source", action="store_true",
                 help="mark the package \"source\": \"closed\" in mpc-plugin.json (catalog/closed/ entries; the Plugin Manager badges it)")
 ap.add_argument("--requires", default="", help="extra requirements, one line (e.g. 'MPC OS 3.10.1 or later')")
+ap.add_argument("--min-os", default="", metavar="VER",
+                help="the generated install.sh refuses MPC OS older than VER (e.g. 3.10.1) before changing anything; the Plugin Manager's own "
+                     "package uses it so an old Manager on firmware it no longer supports rolls the update back")
 ap.add_argument("--depends", action="append", default=None, metavar="DEP",
                 help="another catalog plugin this one needs, with optional version rules: tr-mpc=same, percolator>=2.0.0,<3.0.0 (repeat for more)")
 ap.add_argument("--conflicts", action="append", default=None, metavar="ID",
@@ -93,6 +96,8 @@ ap.add_argument("--so-path", help="where the .so goes inside the plugin folder (
                 "build keeps it in VST/ (e.g. VST/simple-synth-arm32.so) and finds its folder by plugin.json, so the layout is kept")
 ap.add_argument("-o", "--out", default="dist")
 a = ap.parse_args()
+if a.min_os and not re.fullmatch(r"[0-9]+(\.[0-9]+){1,3}", a.min_os):
+    raise SystemExit("--min-os must be a version like 3.10.1")
 
 entry = open(a.entry).read().strip()
 attr = {k: html.unescape(v) for k, v in re.findall(r'(\w+)="([^"]*)"', entry)}
@@ -182,7 +187,7 @@ legacy_so = "/sdcard/vst/" + so_name   # where the previous layout installed the
 sub = {"@NAME@": name, "@SO_NAME@": so_path, "@SKIN@": skin_name,
        "@EXTRAS@": " ".join("'%s'" % e for e in extras), "@VERSION@": a.version,
        "@UID@": attr["uid"], "@LEGACY_SO@": legacy_so, "@USER_DATA@": " ".join(a.user_data),
-       "@RETIRE@": ":".join(a.retire), "@ID@": plugin_id}
+       "@RETIRE@": ":".join(a.retire), "@ID@": plugin_id, "@MIN_OS@": a.min_os}
 for script in ("install.sh", "uninstall.sh"):
     text = render_installer(open(os.path.join(HERE, "release", script)).read(), sub)
     p = os.path.join(root, script)
@@ -342,6 +347,7 @@ manifest = {
     "param_compat": int(a.version.split(".")[0]),
     "about": a.about,
     "requires": a.requires,
+    **({"min_os": a.min_os} if a.min_os else {}),   # install.sh refuses older firmware (--min-os)
     **({"depends": a.depends} if a.depends is not None else {}),   # absent unless given: the registry entry may hold them (docs/CATALOG_SPEC.md)
     **({"conflicts": a.conflicts} if a.conflicts is not None else {}),
     "source_repo": a.repo,

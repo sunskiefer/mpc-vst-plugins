@@ -1,0 +1,19 @@
+{
+  "id": "swayz",
+  "name": "Swayz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Swayz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo modulation filter: phaser, flanger and chorus on two circles, LEFT and RIGHT, each with its own rate and depth, plus feedback, mix, stereo link, sine / triangle / square sweeps and a click-free on / off. A BENT page adds circuit bends: starved battery, drunk and sticking LFO, BBD clock bleed and leak, inverted feedback and 4/6/12 stages.",
+  "style": "modulation",
+  "tags": [
+    "phaser",
+    "flanger",
+    "chorus",
+    "stereo",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Swayz/v1.2.0/docs/screenshots/swayz.png"
+}

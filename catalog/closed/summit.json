@@ -1,0 +1,21 @@
+{
+  "id": "summit",
+  "name": "Summit",
+  "author": "Precipice Audio",
+  "kind": "effect",
+  "style": "granular",
+  "tags": [
+    "ambient",
+    "freeze",
+    "reverb",
+    "shimmer",
+    "tempo-sync"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "repo": "precipiceaudio/summit",
+  "homepage": "https://github.com/precipiceaudio/summit",
+  "screenshot": "https://raw.githubusercontent.com/precipiceaudio/summit/v1.0.0/summit-screenshot.png",
+  "summary": "A dreamy granular effect for any track: turns the last few seconds of whatever plays into a drifting cloud of grains, pitched in octaves, fifths and scales, frozen or locked to the MPC's tempo. Two macros, Drift and Bloom, play it all at once, and Mist adds a huge, soft reverb with its own level. 11 presets. Free to use."
+}

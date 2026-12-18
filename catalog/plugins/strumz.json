@@ -1,0 +1,20 @@
+{
+  "id": "strumz",
+  "name": "Strumz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Strumz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A strum-harp instrument: pick a chord on the pads or the 37 screen keys and sweep the strum plate or a Q-Link across it, always in tune. Six harp and six chord voices, a rhythm box locked to the MPC clock, auto bass, chord progressions, 20 programs and a circuit-bent BENT page. No samples.",
+  "style": "keys-organ",
+  "tags": [
+    "strum",
+    "chords",
+    "organ",
+    "rhythm",
+    "bassline",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Strumz/v0.2.0/docs/screenshots/strumz.png"
+}

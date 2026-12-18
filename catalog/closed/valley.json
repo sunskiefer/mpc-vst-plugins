@@ -1,0 +1,21 @@
+{
+  "id": "valley",
+  "name": "Valley",
+  "author": "Precipice Audio",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "sidechain",
+    "ducker",
+    "pumping",
+    "tempo-sync",
+    "house"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "repo": "precipiceaudio/valley",
+  "homepage": "https://github.com/precipiceaudio/valley",
+  "screenshot": "https://raw.githubusercontent.com/precipiceaudio/valley/v1.0.0/valley-screenshot.png",
+  "summary": "The pumping sidechain sound with no sidechain: just add it as an insert on any audio track, program or submix. No routing, no kick needed. Pick how deep (Amount), how often (Rate, 1/1 to 1/16) and the curve from eight shapes, including Pump and Punch, with a Soften dial to remove clicks. Locks to the MPC's tempo and bar position. Free to use."
+}

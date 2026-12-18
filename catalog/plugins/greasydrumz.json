@@ -1,0 +1,20 @@
+{
+  "id": "greasydrumz",
+  "name": "GreasyDrumz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/GreasyDrumz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A six-part drum synth: kick, snare, clap, hats, tom and ride, each a drum model plus an FM and a noise-to-metal layer, with per-voice filter and transient shaper, a mixer, 17 kits and a 16-step sequencer synced to the MPC transport.",
+  "style": "drum-machine",
+  "tags": [
+    "analog",
+    "sequencer",
+    "percussion",
+    "kits",
+    "fm",
+    "noise"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/GreasyDrumz/v0.3.2/docs/screenshots/greasydrumz.png"
+}

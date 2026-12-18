@@ -1,0 +1,13 @@
+{
+  "id": "foxhole",
+  "name": "Foxhole",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Foxhole",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A buffer and granular repeat pedal: it grabs a grain of what you play (200-600 ms) and repeats it for 100 ms to 10 s, captured continuously, on a threshold or by hand, with stutter, rising, falling, wobbling or random pitch, a preamp you can clip, a filter, EXP depth knobs, 20 programs and a circuit-bent BENT page.",
+  "style": "glitch-performance",
+  "tags": ["granular", "glitch", "stutter", "buffer", "pitch-shifter", "delay", "circuit-bent", "pedal-style"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Foxhole/v0.1.2/docs/screenshots/foxhole.png"
+}

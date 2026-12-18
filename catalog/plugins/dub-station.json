@@ -14,6 +14,6 @@
   ],
   "license": "MIT",
   "summary": "Dub-techno multi-effect: two independent tape delays, a huge modulated reverb, tape grit, a noise/crackle ambience bed, phaser, ducking and a panic kill.",
-  "screenshot": "https://raw.githubusercontent.com/nachtaktiv303/mpc-vst-dub-station/dub-station-vst-v1.2.0/screenshots/dub-station_p1.png",
+  "screenshot": "https://raw.githubusercontent.com/nachtaktiv303/mpc-vst-dub-station/e9c66533707d780b7e3d68735ec4e157ea0dc0b4/screenshots/dub-station_title.png",
   "asset_pattern": "Dub-Station-*-mpc-armv7.zip"
 }

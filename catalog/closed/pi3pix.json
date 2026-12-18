@@ -1,0 +1,20 @@
+{
+  "id": "pi3pix",
+  "name": "π3piX",
+  "author": "Timo",
+  "repo": "timomacquis/pi3piX-MPC",
+  "kind": "instrument",
+  "style": "polysynth",
+  "summary": "Six-voice polyphonic synth for Akai Force and MPC, with two DCOs per voice, sync and metal cross-modulation, a resonant 24 dB filter, LFO, stereo chorus and a 20-mode arpeggiator. Includes 150 presets. Free for noncommercial use.",
+  "tags": [
+    "polyphonic",
+    "arpeggiator",
+    "chorus",
+    "analog-modeling"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-PolyForm-Noncommercial-1.0.0",
+  "min_os": "3.10.1",
+  "homepage": "https://github.com/timomacquis/pi3piX-MPC",
+  "screenshot": "https://raw.githubusercontent.com/timomacquis/pi3piX-MPC/7eb69d1b7e03058be017f54083f38c5067383aac/docs/images/card.png"
+}

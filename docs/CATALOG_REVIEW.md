@@ -179,7 +179,7 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   The strings are exactly the keys of `RISKY_CALLS` in `tools/catalog_check.py` (spelled and cased as here, no others are accepted):
   `"network"`, `"runs programs"`, `"loads code at runtime"`, `"changes the system"`. List every category the pre-check names, e.g.
   `"flags_reviewed": ["network", "runs programs"]`. `tools/test_catalog.py` checks the pre-check's line against `catalog_check.py`.
-- **Alternative OS entries** (`catalog/alt_os.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
+- **Alternative OS entries** (`catalog/device_apps.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
 - **Closed-source entries** (`catalog/closed/`, `CATALOG.md` "Free closed-source plugins"): always. The source and the licence text
   are not reviewed, and there is no `flags_reviewed` step. Check these, then hand over:
@@ -188,7 +188,8 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   - **Branding:** no other company's names, logos or wordmarks in the plugin name, maker, skin or screenshot (the same rule as for any entry).
     The pre-check does not read a closed entry: download the SDK zip and look at its skin.
   - **It qualifies:** free to download and use; an instrument or effect (no addin, patch or OS); a public repo whose release carries
-    one `*-mpc-sdk.zip` and no installer of its own; no third-party firmware, ROMs or samples without the rights (OpenMPC hosts the
+    one `*-mpc-sdk.zip` (on a repo shared by several closed plugins, one per plugin, each matched only by its entry's `asset_pattern`)
+    and no installer of its own; no third-party firmware, ROMs or samples without the rights (OpenMPC hosts the
     converted zip); CI green (it converts the release and runs `catalog_check.py`).
 - **Other sources listings** (`catalog/listings/`): always. Check that `tools/catalog_listings.py` passes, the shop page works and
   matches the listing (name, price, closed or source-available), the plugin is not built from GPL code without its source, there is no
