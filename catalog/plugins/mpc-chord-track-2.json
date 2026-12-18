@@ -1,0 +1,26 @@
+{
+  "id": "mpc-chord-track-2",
+  "name": "MPC CHORD TRACK 2",
+  "author": "Pryonix",
+  "repo": "dnkkit/MPC-CHORD-TRACK",
+  "kind": "instrument",
+  "role": "midi",
+  "style": "arp-chord",
+  "tags": [
+    "chords",
+    "chord-builder",
+    "bass",
+    "sequencer",
+    "arpeggiator",
+    "rhythm",
+    "tempo-sync"
+  ],
+  "license": "LicenseRef-MPC-Chord-Track-Free-Distribution-1.0",
+  "source_available": true,
+  "summary": "Tested on MPC XL and Live III with OS 3.11. Clears User/Pryonix CT. Copy PryonixCTDirect manually for GRID transfers. Enter chords and bass notes, shape the voicings and turn the encoder to try piano or synth patterns. Combine A/B rhythms, loop a phrase in sync with your song and write the MIDI notes to GRID.",
+  "screenshot": "https://raw.githubusercontent.com/dnkkit/MPC-CHORD-TRACK/ec1c2e4963eed44e227ddf63edea5c9d5b9220c0/PLAYING.png",
+  "asset_pattern": "MPC-CHORD-TRACK-2-*-mpc-aarch64.zip",
+  "homepage": "https://github.com/dnkkit/MPC-CHORD-TRACK",
+  "min_os": "3.10.1",
+  "flags_reviewed": ["loads code at runtime", "network", "runs programs"]
+}

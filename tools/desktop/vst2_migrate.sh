@@ -97,6 +97,9 @@ LOCS=$(sed -n 's:.*<Location>\(.*\)</Location>.*:\1:p' "$SETTINGS")
 # (Live III, 2026-11-13: no Move offered for plugins on a flash drive). Akai's own mounts are left out.
 STICKS=$(for m in "$ROOT"/media/*/Synths; do [ -d "$m" ] || continue; m=${m#"$ROOT"}; case $m in /media/az01-internal*|/media/acvs-*) continue ;; esac; echo "$m"; done)
 LOCS=$(printf '%s\n' "$LOCS" /nvme/Synths /sdcard/Synths /media/az01-internal/Synths $STICKS | sed 's:/*$::' | awk 'NF && !seen[$0]++')
+# 3.10.1 lists "<drive>/VST2 Plugins" as a content location too: that is where plugins move TO, not an old Synths copy. Scanned as one, a
+# freshly installed plugin's skin was set aside as its own "old copy" (plugin-manager #81).
+LOCS=$(printf '%s\n' "$LOCS" | awk -F/ '$NF != "VST2 Plugins"')
 
 # MPC OS 3.10.1 draws a plugin's skin from an old copy of the same folder in a Synths location when there is one, even when it
 # runs the plugin from VST2 Plugins (Live III, 2026-11-02): set that old "Plugin Skins" aside (renamed, not deleted) once the
@@ -106,6 +109,7 @@ retire_old_skins() {
     printf '%s\n' "$LOCS" | while IFS= read -r l; do
         o="$ROOT$l/$1"
         [ -d "$o/Plugin Skins" ] || continue
+        [ "$o" -ef "$ROOT$2/$1" ] && continue   # the same folder by another path (a Force's /sdcard and /media/az01-internal-sd): the new skin itself
         if [ $APPLY = 1 ] || [ -n "$JSON" ]; then
             rm -rf "$o/Plugin Skins.vst2-moved" && mv "$o/Plugin Skins" "$o/Plugin Skins.vst2-moved" && echo "SKIN  $1: old skin in $l set aside (MPC would draw it instead of the new one)"
         else

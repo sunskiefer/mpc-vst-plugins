@@ -1,0 +1,9 @@
+{ "id": "sidekick", "name": "MPC Sidekick", "author": "jhirn", "repo": "jhirn/mpc-sidekick",
+  "kind": "addin",
+  "style": "control",
+  "tags": ["q-links", "remote", "touch", "web", "companion-app"],
+  "license": "MIT",
+  "summary": "The missing auxiliary screen for your MPC: all 16 Q-Links with live values on an iPad, phone or any browser. Turn them by touch or keyboard, jump to any bank, switch Q-Link modes instantly, step sequencer bars, Q-Link Learn. Requires MPC OS 3.11 with Unverified Controller Scripts on. Gen2, tested on the MPC Live III.",
+  "screenshot": "https://raw.githubusercontent.com/jhirn/mpc-sidekick/v0.3.0/docs/screenshots/qlinks-row.png",
+  "asset_pattern": "MPC-Sidekick-*-mpc-aarch64.zip",
+  "flags_reviewed": ["runs programs"] }

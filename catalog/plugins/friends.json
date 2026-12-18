@@ -1,0 +1,6 @@
+{ "id": "friends", "name": "Friends", "author": "ModConcepts", "repo": "ModConcepts/friends",
+  "kind": "instrument", "style": "macro-hybrid", "tags": ["paraphonic", "wavefolder", "circuit-modeling", "generative", "delay", "eurorack", "q-links"], "license": "MIT",
+  "summary": "Eurorack-inspired paraphonic synth: two circuit-modelled analog oscillators with thru-zero FM, sync and a transistor wavefolder, two circuit-modelled filters and a discrete VCA, a stereo echo with reverb, four function generators, eight sine LFOs and a prime-rhythm melodic sequencer that plays chords.",
+  "screenshot": "https://raw.githubusercontent.com/ModConcepts/friends/070953d6bab1af288bdac59b4468c4ace780f124/docs/screenshots/1_1_COSC.png",
+  "min_os": "3.10.1",
+  "tip": "https://ko-fi.com/E2O82BZ5D8" }

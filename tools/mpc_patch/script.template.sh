@@ -1,6 +1,6 @@
 #!/bin/sh
-# mpc-drum-pad-patch.sh: give selected plugins MPC's 16-pad DRUM layout on the Force (MPC OS 3.9.1.2), on Gen1 MPCs (3.10.0), and on Gen2
-# devices such as the MPC Live III (aarch64; MPC OS 3.9.1 and the 3.10.0 kit; see "Gen2" below).
+# mpc-drum-pad-patch.sh: give selected plugins MPC's 16-pad DRUM layout on the Force (MPC OS 3.9.1.2, 3.10.1 and 3.11), on Gen1 MPCs (3.10.0, 3.10.1 and 3.11), and on Gen2
+# devices such as the MPC Live III (aarch64; MPC OS 3.9.1, the 3.10.0 kit, 3.10.1 and 3.11; see "Gen2" below).
 #
 # ADVANCED AND OPT-IN. This changes Akai's factory program, /usr/bin/MPC, on the device. Read the warnings below.
 #
@@ -24,7 +24,7 @@
 #
 # WARNINGS
 #  - It modifies the factory MPC OS. Do it only if you are comfortable with that; you use it at your own risk.
-#  - It works ONLY on the builds it knows (Force / MPC OS 3.9.1.2, Gen1 MPC OS 3.10.0, Gen2 3.9.1, 3.10.0 and 3.10.1), checked by the exact
+#  - It works ONLY on the builds it knows (Force MPC OS 3.9.1.2, 3.10.1 and 3.11, Gen1 MPC OS 3.10.0, 3.10.1 and 3.11, Gen2 3.9.1, 3.10.0, 3.10.1 and 3.11), checked by the exact
 #    checksum of /usr/bin/MPC. On anything else it refuses.
 #  - A firmware update replaces /usr/bin/MPC and removes the patch. Run this again after updating (it will refuse until
 #    this project supports the new build).
@@ -55,16 +55,49 @@ STOCK_G1_310=@@STOCK_G1_310@@
 PATCHED_G1_310=@@PATCHED_G1_310@@
 OLD_G1_310=496c22afe2f57f5c583072a02d754f07   # Gen1 3.10.0 with this patch up to script version 9 (before 8X8 and 9X9)
 PATCH_DATA_G1_310='@@PATCH_G1_310@@'
-pick_build() {   # $1 = md5 of /usr/bin/MPC: switch the globals to the Gen1 build when it is one (else the Force's 3.9.1.2 stay)
+# MPC OS 3.10.1 (the official release) on Gen1 and on the Force, same method.
+STOCK_G1_3101=@@STOCK_G1_3101@@
+PATCHED_G1_3101=@@PATCHED_G1_3101@@
+PATCH_DATA_G1_3101='@@PATCH_G1_3101@@'
+STOCK_F_3101=@@STOCK_F_3101@@
+PATCHED_F_3101=@@PATCHED_F_3101@@
+PATCH_DATA_F_3101='@@PATCH_F_3101@@'
+# MPC OS 3.11 on Gen1 and on the Force (same method; the code is the same, moved): the preview build 3.11.0.12.
+STOCK_G1_311=@@STOCK_G1_311@@
+PATCHED_G1_311=@@PATCHED_G1_311@@
+PATCH_DATA_G1_311='@@PATCH_G1_311@@'
+STOCK_F_311=@@STOCK_F_311@@
+PATCHED_F_311=@@PATCHED_F_311@@
+PATCH_DATA_F_311='@@PATCH_F_311@@'
+pick_build() {   # $1 = md5 of /usr/bin/MPC: switch the globals to the Gen1 / 3.11 build when it is one (else the Force's 3.9.1.2 stay)
     case "$1" in
         "$STOCK_G1_310"|"$PATCHED_G1_310"|"$OLD_G1_310") STOCK_MD5=$STOCK_G1_310; PATCHED_MD5=$PATCHED_G1_310; PATCH_DATA=$PATCH_DATA_G1_310
             FULL=$BK/MPC-3.10.0-Gen1.orig; BUILD="Gen1 MPC OS 3.10.0" ;;
+        "$STOCK_G1_3101"|"$PATCHED_G1_3101") STOCK_MD5=$STOCK_G1_3101; PATCHED_MD5=$PATCHED_G1_3101; PATCH_DATA=$PATCH_DATA_G1_3101
+            FULL=$BK/MPC-3.10.1-Gen1.orig; BUILD="Gen1 MPC OS 3.10.1" ;;
+        "$STOCK_F_3101"|"$PATCHED_F_3101") STOCK_MD5=$STOCK_F_3101; PATCHED_MD5=$PATCHED_F_3101; PATCH_DATA=$PATCH_DATA_F_3101
+            FULL=$BK/MPC-3.10.1-Force.orig; BUILD="Force MPC OS 3.10.1" ;;
+        "$STOCK_G1_311"|"$PATCHED_G1_311") STOCK_MD5=$STOCK_G1_311; PATCHED_MD5=$PATCHED_G1_311; PATCH_DATA=$PATCH_DATA_G1_311
+            FULL=$BK/MPC-3.11-Gen1.orig; BUILD="Gen1 MPC OS 3.11" ;;
+        "$STOCK_F_311"|"$PATCHED_F_311") STOCK_MD5=$STOCK_F_311; PATCHED_MD5=$PATCHED_F_311; PATCH_DATA=$PATCH_DATA_F_311
+            FULL=$BK/MPC-3.11-Force.orig; BUILD="Force MPC OS 3.11" ;;
     esac
 }
 BUILD="MPC OS 3.9.1.2 (Force, Gen1 3.9.1.2)"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 md5() { md5sum "$1" | cut -d' ' -f1; }
+# The MPC OS the running system reports (MPC writes it at start). A newer OS than the newest this script knows for this device (KNOWN_MINOR: 3.11 on every
+# product now) is never patched: the checksum gate refuses it anyway; this only says why, with the version the device itself gives.
+KNOWN_MINOR=11
+mpc_os_version() { _vf="${MPC_VERSION_FILE:-/tmp/com.akaipro.mpc.version}"; [ -r "$_vf" ] && tr -d '\r\n ' < "$_vf" 2>/dev/null; return 0; }
+newer_os() {
+    v=$(mpc_os_version); [ -n "$v" ] || return 1
+    maj=${v%%.*}; r=${v#*.}; min=${r%%.*}
+    case "$maj$min" in ""|*[!0-9]*) return 1 ;; esac
+    [ "$maj" -gt 3 ] || { [ "$maj" -eq 3 ] && [ "$min" -gt "$KNOWN_MINOR" ]; }
+}
+newer_os_note() { newer_os && echo "NOTE: this is MPC OS $(mpc_os_version), newer than this script was made for (3.$KNOWN_MINOR). It is not supported until a script for that build exists; nothing was changed."; true; }
 usage() { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 if [ -n "$TEST" ]; then F=$TEST; else F=$MNT/usr/bin/MPC; fi
@@ -142,8 +175,9 @@ cmd_status() {
         stock) echo "State: stock $BUILD, not patched." ;;
         patched) echo "State: PATCHED (plugin names: @@NAMES@@)." ;;
         old-patch) echo "State: patched with an earlier version of this patch (Machinedrum-only, or an older name table); 'install' upgrades it." ;;
-        *) echo "State: not a build this script supports (MPC OS 3.9.1.2 on a Force; Gen1 MPC OS 3.10.0), or a build this script did not make. 'install' will not touch it."
-           [ -f "$FULL" ] && echo "       A full backup from an earlier install is in $BK: 'uninstall' can put the stock program back from it (it checks the backup first)." ;;
+        *) echo "State: not a build this script supports (MPC OS 3.9.1.2, 3.10.1 or 3.11 on a Force; Gen1 MPC OS 3.10.0, 3.10.1 or 3.11), or a build this script did not make. 'install' will not touch it."
+           [ -f "$FULL" ] && echo "       A full backup from an earlier install is in $BK: 'uninstall' can put the stock program back from it (it checks the backup first)."
+           newer_os_note ;;
     esac
     [ -f "$FULL" ] && echo "Backup: $FULL present" || echo "Backup: no full backup in $BK"
     [ -f "$REG" ] && echo "Original bytes: $REG present" || echo "Original bytes: not saved yet"
@@ -252,14 +286,17 @@ STOCK_G2_391=@@STOCK_391@@
 STOCK_G2_310=@@STOCK_310@@
 STOCK_G2_3101=@@STOCK_3101@@
 STOCK_G2_3101R=@@STOCK_3101R@@
+STOCK_G2_311=@@STOCK_311@@
 PATCHED_G2_391=@@PATCHED_391@@
 PATCHED_G2_310=@@PATCHED_310@@
 PATCHED_G2_3101=@@PATCHED_3101@@
 PATCHED_G2_3101R=@@PATCHED_3101R@@
+PATCHED_G2_311=@@PATCHED_311@@
 PATCH_DATA_G2_391='@@PATCH_391@@'
 PATCH_DATA_G2_310='@@PATCH_310@@'
 PATCH_DATA_G2_3101='@@PATCH_3101@@'
 PATCH_DATA_G2_3101R='@@PATCH_3101R@@'
+PATCH_DATA_G2_311='@@PATCH_311@@'
 
 g2_sysd() { [ -n "$G2_TEST" ] || systemctl "$@"; }
 g2_source() {   # the MPC this system runs when we are not installed: a bind-mount drop-in of someone else's, else the root's
@@ -277,6 +314,7 @@ g2_pick() {   # $1 = stock md5 -> sets G2_ID, G2_STOCK, G2_PATCHED, G2_DATA; ret
         "$STOCK_G2_310") G2_ID=3.10.0; G2_STOCK=$STOCK_G2_310; G2_PATCHED=$PATCHED_G2_310; G2_DATA=$PATCH_DATA_G2_310 ;;
         "$STOCK_G2_3101R") G2_ID=3.10.1; G2_STOCK=$STOCK_G2_3101R; G2_PATCHED=$PATCHED_G2_3101R; G2_DATA=$PATCH_DATA_G2_3101R ;;
         "$STOCK_G2_3101") G2_ID=3.10.1; G2_STOCK=$STOCK_G2_3101; G2_PATCHED=$PATCHED_G2_3101; G2_DATA=$PATCH_DATA_G2_3101 ;;
+        "$STOCK_G2_311") G2_ID=3.11; G2_STOCK=$STOCK_G2_311; G2_PATCHED=$PATCHED_G2_311; G2_DATA=$PATCH_DATA_G2_311 ;;
         *) return 1 ;;
     esac
 }
@@ -306,7 +344,7 @@ g2_cmd_status() {
     echo "MPC this system runs: $SRC (checksum $SRC_MD5)"
     prepared=0; [ -f "$G2/MPC" ] && [ -f "$G2/STOCK" ] && [ "$(cat "$G2/STOCK")" = "$SRC_MD5" ] && prepared=1
     if [ -z "$G2_ID" ]; then
-        st=unsupported; sup=0; echo "State: not a Gen2 build this script knows (MPC OS 3.9.1, 3.10.0 or 3.10.1). 'install' will not touch it."
+        st=unsupported; sup=0; echo "State: not a Gen2 build this script knows (MPC OS 3.9.1, 3.10.0, 3.10.1 or 3.11). 'install' will not touch it."; newer_os_note
     elif [ -f "$G2_DROPIN" ] && [ "$(g2_running_md5)" = "$G2_PATCHED" ]; then
         st=patched; sup=1; echo "State: PATCHED and running (Gen2 $G2_ID; plugin names: @@NAMES@@)."
     else
@@ -319,7 +357,7 @@ g2_cmd_status() {
 }
 
 g2_cmd_install() {
-    g2_need || die "this is not a Gen2 build this script knows (checksum $SRC_MD5). Refusing; nothing was changed."
+    g2_need || { newer_os_note; die "this is not a Gen2 build this script knows (checksum $SRC_MD5). Refusing; nothing was changed."; }
     if [ -f "$G2_DROPIN" ] && [ "$(g2_running_md5)" = "$G2_PATCHED" ]; then echo "Already patched and running. Nothing to do."; exit 0; fi
     cat <<EOF
 
@@ -380,6 +418,7 @@ g2_cmd_uninstall() {
 
 G2_ARCH=${MPC_PATCH_ARCH:-$(uname -m)}
 if [ "$G2_ARCH" = aarch64 ]; then
+KNOWN_MINOR=11
 case "${1:-help}" in
     status) g2_cmd_status ;;
     install) case "${2:-}" in ""|--confirmed) g2_cmd_install "${2:-}" ;; *) usage 1 ;; esac ;;

@@ -1,0 +1,22 @@
+{
+  "id": "palettz",
+  "name": "Palettz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Palettz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Four-tone palette synth: each tone has its own wave, filter and two envelopes, with chorus, delay, reverb, a three-band EQ and 70 programs. Plays original waves; add your own WAVs and sysex dumps. A BENT page slows the clock, requantises and scrambles the wave address, starves the filter and shortens the DAC word.",
+  "style": "polysynth",
+  "tags": [
+    "rompler",
+    "wavetable",
+    "polyphonic",
+    "chorus",
+    "reverb",
+    "keys",
+    "90s",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Palettz/v0.2.0/docs/screenshots/palettz.png"
+}

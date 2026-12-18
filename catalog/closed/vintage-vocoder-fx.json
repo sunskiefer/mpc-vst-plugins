@@ -1,0 +1,22 @@
+{
+  "id": "vintage-vocoder-fx",
+  "name": "Vintage Vocoder FX",
+  "author": "Ruminant Audio Works",
+  "repo": "taylormadeapps/raw-mpc-catalogue",
+  "kind": "effect",
+  "style": "pitch-vocal",
+  "summary": "A stereo vocoder insert with eight carrier oscillators, a multimode filter and left/right split routing. For MIDI control, install the matching version of Vintage Vocoder Sender. Load it on a Plugin track and set the FX carrier to MIDI. Play the carrier from pads, keys or a sequence while speech or a sample runs through the FX.",
+  "tags": [
+    "vocoder",
+    "midi",
+    "stereo",
+    "filter-bank",
+    "oscillator"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "asset_pattern": "Vintage-Vocoder-FX-*-mpc-sdk.zip",
+  "homepage": "https://mpc.ruminantaudioworks.com/",
+  "screenshot": "https://raw.githubusercontent.com/taylormadeapps/raw-mpc-catalogue/240e6f717aa74c370502ec244d3235f7bbd7d640/assets/vintage-vocoder-mpc.png"
+}

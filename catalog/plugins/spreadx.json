@@ -1,0 +1,14 @@
+{
+  "id": "spreadx",
+  "name": "SpreadX",
+  "author": "3dthc",
+  "repo": "3dthc/SpreadX",
+  "kind": "effect",
+  "style": "modulation",
+  "tags": ["stereo-width", "doubler", "vocal", "chorus", "delay"],
+  "license": "MIT",
+  "summary": "A simple stereo spreader for layering vocals: Rate, Intensity, Channel Delay and Mix on one page, with bypass and 16 presets from a subtle lead to wide stacks and doubles. Zero latency. Also a VST3 for Mac and Windows and an Audio Unit for Mac.",
+  "screenshot": "https://raw.githubusercontent.com/3dthc/SpreadX/75b041768a22e89797be49cca955c173b2dc34a4/docs/spreadx.png",
+  "asset_pattern": "SpreadX-*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/3dthc"
+}

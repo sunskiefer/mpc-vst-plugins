@@ -537,7 +537,7 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
     sub = {"@NAME@": m["name"], "@SO_NAME@": m["so"], "@SKIN@": m.get("skin", ""),
            "@EXTRAS@": " ".join("'%s'" % e for e in m.get("extras", [])), "@VERSION@": m["version"],
            "@UID@": str(m.get("uid", "")), "@LEGACY_SO@": "/sdcard/vst/" + posixpath.basename(m["so"]), "@USER_DATA@": " ".join(m.get("user_data", [])),
-           "@RETIRE@": ":".join(m.get("retire", [])), "@ID@": str(m.get("id", ""))}
+           "@RETIRE@": ":".join(m.get("retire", [])), "@ID@": str(m.get("id", "")), "@MIN_OS@": str(m.get("min_os", ""))}
     for script in ([] if legacy else list(ADDIN_SCRIPTS) if addin else ["install.sh", "uninstall.sh"]):
         tpls = template_variants(script, addin)
         if tpls and script in files:

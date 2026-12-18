@@ -15,7 +15,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import app_check  # noqa: E402
-import alt_os_check  # noqa: E402
+import device_apps_check  # noqa: E402
 import catalog_check  # noqa: E402
 import deps  # noqa: E402
 
@@ -549,7 +549,7 @@ class CatalogTest(Base):
         import subprocess
         skin = "L'Cronx - VST - MAKINA"
         sub = {"@NAME@": "MAKINA", "@SO_NAME@": "makina.so", "@SKIN@": skin, "@EXTRAS@": "", "@VERSION@": "1.0.0",
-               "@UID@": "416e4d6b", "@LEGACY_SO@": "/sdcard/vst/makina.so", "@USER_DATA@": "", "@RETIRE@": "", "@ID@": "makina"}
+               "@UID@": "416e4d6b", "@LEGACY_SO@": "/sdcard/vst/makina.so", "@USER_DATA@": "", "@RETIRE@": "", "@ID@": "makina", "@MIN_OS@": ""}
         for script in ("install.sh", "uninstall.sh"):
             with open(os.path.join(catalog_check.HERE, "release", script)) as f:
                 text = catalog_check.render_installer(f.read(), sub)
@@ -1750,6 +1750,10 @@ class ClosedSourceTest(Base):
             self.assertTrue(catalog_build.check_closed_entry(dict(self.CLOSED, **change)), change)
         for missing in ("min_os", "source"):
             self.assertTrue(catalog_build.check_closed_entry({k: v for k, v in self.CLOSED.items() if k != missing}), missing)
+        # asset_pattern names the entry's SDK zip (several closed plugins in one release repo), never a per-build zip
+        self.assertEqual(catalog_build.check_closed_entry(dict(self.CLOSED, asset_pattern="shut-*-mpc-sdk.zip")), [])
+        for pat in ("*-mpc-armv7.zip", "shut-*.zip", "x/*-mpc-sdk.zip", ["*-mpc-sdk.zip"]):
+            self.assertTrue(catalog_build.check_closed_entry(dict(self.CLOSED, asset_pattern=pat)), pat)
         # an entry of catalog/plugins can't be, or become, a closed one
         self.assertTrue(catalog_build.check_entry(dict(self.OPEN, source="closed")))
         self.assertTrue(catalog_build.check_entry(self.CLOSED))
@@ -1910,6 +1914,92 @@ class ClosedSourceTest(Base):
         self.assertEqual(self.main(cat, *args, releases={"bee/shut-synth": [self.sdk_rel()]}, zips={20: self.sdk_zip_of()}), 0)
         shutil.rmtree(os.path.join(self.tmp, "cache-main"))
         self.assertEqual(self.main(cat, *args, releases={"bee/shut-synth": [self.rel("v1.0.0", 20)]}, zips={20: self.sdk_zip_of(version="1.0.1")}), 1)
+
+
+    # Two closed plugins from one release repo (Vintage Vocoder FX and Sender): each entry's asset_pattern picks its own SDK zip.
+    PAIR = [dict(CLOSED, id="shut-fx", name="Shut FX", kind="effect", style="delay", repo="bee/shut", asset_pattern="shut-fx-*-mpc-sdk.zip"),
+            dict(CLOSED, id="shut-send", name="Shut Send", kind="effect", style="delay", repo="bee/shut", asset_pattern="shut-send-*-mpc-sdk.zip")]
+
+    def pair_rel(self, tag, *assets, at="2026-09-29T00:00:00Z"):
+        return {"tag_name": tag, "prerelease": False, "draft": False, "published_at": at, "body": "notes",
+                "assets": [{"id": aid, "name": n, "browser_download_url": "https://x/" + n, "download_count": 3} for n, aid in assets]}
+
+    def pair_zips(self, version="1.0.0"):
+        return self.sdk_zip_of(name="Shut FX", uid="ShFx", version=version), self.sdk_zip_of(name="Shut Send", uid="ShSn", version=version)
+
+    def test_a_shared_repo_needs_a_pattern_on_every_closed_entry(self):
+        fx, send = self.PAIR
+        cat = self.write([], [fx, send])
+        self.assertEqual(self.main(cat, "--check-registry"), 0)
+        for pair in ([fx, {k: v for k, v in send.items() if k != "asset_pattern"}],      # the one without would take both zips
+                     [fx, dict(send, asset_pattern=fx["asset_pattern"])]):              # the same pattern twice
+            shutil.rmtree(cat)
+            cat = self.write([], pair)
+            self.assertEqual(self.main(cat, "--check-registry"), 1, pair)
+        closed, problems = catalog_build.load_closed(os.path.join(cat, "closed"), [])
+        self.assertEqual(([e["id"] for e in closed], len(problems)), (["shut-fx"], 1))
+        # a single closed entry needs no pattern, as before, and still can't share a repo with an open one
+        shutil.rmtree(cat)
+        cat = self.write([dict(self.OPEN, repo="bee/shut", asset_pattern="o-*-mpc-armv7.zip")], [fx])
+        self.assertEqual(self.main(cat, "--check-registry"), 1)
+
+    def test_two_closed_plugins_from_one_release(self):
+        zfx, zsend = self.pair_zips()
+        rel = self.pair_rel("v1.0.0", ("shut-fx-1.0.0-mpc-sdk.zip", 40), ("shut-send-1.0.0-mpc-sdk.zip", 41))
+        cat = self.write([self.OPEN], self.PAIR)
+        catalog_build.SDK_PENDING.clear()
+        self.assertEqual(self.main(cat, releases={"acme/test-synth": [self.rel("v1.0.0", 1)], "bee/shut": [rel]},
+                                   zips={1: self.build("1.0.0"), 40: zfx, 41: zsend}), 0)
+        self.assertEqual([p for p in self.out("problems.json") if p["id"].startswith("shut")], [])
+        got = {p["id"]: p["versions"][0] for p in self.out("catalog-closed.json")["plugins"]}
+        self.assertEqual(sorted(got), ["shut-fx", "shut-send"])
+        self.assertEqual(got["shut-fx"]["vst2"]["folder"], "Bee - VST - Shut FX")
+        self.assertEqual(got["shut-send"]["vst2"]["folder"], "Bee - VST - Shut Send")
+        self.assertTrue(got["shut-fx"]["assets"]["armv7"]["url"].endswith("/sdk-converted/shut-fx-1.0.0-40-mpc-armv7.zip"))
+        self.assertTrue(got["shut-send"]["assets"]["armv7"]["url"].endswith("/sdk-converted/shut-send-1.0.0-41-mpc-armv7.zip"))
+        # each version lists its own SDK zip, not the other plugin's
+        self.assertEqual((got["shut-fx"]["assets"]["sdk"]["url"], got["shut-send"]["assets"]["sdk"]["url"]),
+                         ("https://x/shut-fx-1.0.0-mpc-sdk.zip", "https://x/shut-send-1.0.0-mpc-sdk.zip"))
+        self.assertEqual(self.out("catalog.json")["plugins"][0]["id"], "test-synth")
+
+    def test_two_closed_plugins_with_releases_of_their_own(self):
+        zfx, zsend = self.pair_zips()
+        zfx2 = self.sdk_zip_of(name="Shut FX", uid="ShFx", version="1.1.0")
+        releases = {"bee/shut": [self.pair_rel("fx-v1.0.0", ("shut-fx-1.0.0-mpc-sdk.zip", 40), at="2026-09-01T00:00:00Z"),
+                                 self.pair_rel("send-v1.0.0", ("shut-send-1.0.0-mpc-sdk.zip", 41), at="2026-09-02T00:00:00Z"),
+                                 self.pair_rel("fx-v1.1.0", ("shut-fx-1.1.0-mpc-sdk.zip", 42), at="2026-09-03T00:00:00Z")]}
+        catalog_build.SDK_PENDING.clear()
+        cat, problems = catalog_build.build(self.PAIR, FakeGitHub(releases, {40: zfx, 41: zsend, 42: zfx2}), os.path.join(self.tmp, "own"), set())
+        self.assertEqual(problems, [])   # the other plugin's releases are skipped, not failed
+        got = {p["id"]: [v["version"] for v in p["versions"]] for p in cat["plugins"]}
+        self.assertEqual(got, {"shut-fx": ["1.1.0", "1.0.0"], "shut-send": ["1.0.0"]})
+
+    def test_a_shared_closed_release_is_refused_when_patterns_overlap_or_miss(self):
+        zfx, zsend = self.pair_zips()
+        fx, send = self.PAIR
+        both = dict(send, asset_pattern="shut-*-mpc-sdk.zip")   # matches the FX zip too
+        rel = self.pair_rel("v1.0.0", ("shut-fx-1.0.0-mpc-sdk.zip", 40), ("shut-send-1.0.0-mpc-sdk.zip", 41))
+        catalog_build.SDK_PENDING.clear()
+        cat, problems = catalog_build.build([fx, both], FakeGitHub({"bee/shut": [rel]}, {40: zfx, 41: zsend}), os.path.join(self.tmp, "ov"), set())
+        self.assertEqual([p["versions"] for p in cat["plugins"]], [[], []])
+        self.assertTrue(any("matches the asset_pattern of shut-send" in p["error"] for p in problems), problems)
+        self.assertTrue(any(p["id"] == "shut-send" and "found 2" in p["error"] for p in problems), problems)
+        # a pattern that matches nothing lists nothing, and the PR check says so
+        cat = self.write([], [fx])
+        self.assertEqual(self.main(cat, "--require-portable", "shut-fx", releases={"bee/shut": [self.pair_rel("v1.0.0", ("other-1.0.0-mpc-sdk.zip", 40))]},
+                                   zips={40: zfx}), 1)
+        # a per-build zip or an installer next to the SDK zips still refuses the release for every plugin in the repo
+        bad = self.pair_rel("v1.0.0", ("shut-fx-1.0.0-mpc-sdk.zip", 40), ("shut-send-1.0.0-mpc-sdk.zip", 41), ("install.sh", 43))
+        cat, problems = catalog_build.build(self.PAIR, FakeGitHub({"bee/shut": [bad]}, {40: zfx, 41: zsend}), os.path.join(self.tmp, "bad"), set())
+        self.assertEqual(sorted(p["id"] for p in problems if "own installer" in p["error"]), ["shut-fx", "shut-send"])
+
+    def test_pr_check_of_one_closed_plugin_in_a_shared_repo(self):
+        zfx, zsend = self.pair_zips()
+        releases = {"bee/shut": [self.pair_rel("send-v1.0.0", ("shut-send-1.0.0-mpc-sdk.zip", 41), at="2026-09-02T00:00:00Z"),
+                                 self.pair_rel("fx-v1.0.0", ("shut-fx-1.0.0-mpc-sdk.zip", 40), at="2026-09-01T00:00:00Z")]}
+        cat = self.write([], self.PAIR)
+        # only shut-fx is under review: the newest release is the Sender's, which is not a failure of the FX
+        self.assertEqual(self.main(cat, "--require-portable", "shut-fx", releases=releases, zips={40: zfx, 41: zsend}), 0)
 
 
 class CollectionTest(Base):
@@ -2331,6 +2421,30 @@ class PrBotTest(unittest.TestCase):
         self.assertIsNone(self.b.stale_action(self.pr(reviews=[]), self.now))   # nothing asked
         self.assertEqual(self.b.stale_action(self.pr(reviews=[], labels=["waiting-on-author"]), self.now)[0], "close")
 
+    def test_waiting_on_author_label_follows_whose_turn_it_is(self):
+        la = self.b.label_action
+        W = ["waiting-on-author"]
+        cr = {"user": "rev", "state": "CHANGES_REQUESTED", "at": "2026-12-10T00:00:00Z"}
+        ok = {"user": "rev", "state": "APPROVED", "at": "2026-12-12T00:00:00Z"}
+        pr = lambda **kw: dict({"labels": [], "catalog": True, "author": "alice", "label_at": None, "reviews": [cr],
+                                "author_activity": ["2026-12-09T00:00:00Z"]}, **kw)
+        self.assertEqual(la(pr()), "add")                                                    # changes requested, no reply yet
+        self.assertIsNone(la(pr(author_activity=["2026-12-11T00:00:00Z"])))                  # the author already answered: not added
+        self.assertEqual(la(pr(labels=W, author_activity=["2026-12-11T00:00:00Z"])), "remove")   # answered after the ask
+        self.assertIsNone(la(pr(labels=W)))                                                  # still waiting: unchanged
+        self.assertEqual(la(pr(labels=W, reviews=[cr, ok])), "remove")                       # a later approval
+        self.assertIsNone(la(pr(labels=W, reviews=[ok], label_at="2026-12-13T00:00:00Z")))  # /reply after the approval: asked again
+        self.assertEqual(la(pr(labels=W, reviews=[], label_at="2026-12-10T00:00:00Z",
+                               author_activity=["2026-12-11T00:00:00Z"])), "remove")         # a /reply label, then the author answered
+        self.assertIsNone(la(pr(labels=W, reviews=[], label_at="2026-12-10T00:00:00Z")))
+        self.assertIsNone(la(pr(labels=W, reviews=[], label_at=None)))                       # a label with no known time: left alone
+        self.assertIsNone(la(pr(reviews=[dict(cr, user="alice")])))                          # the author's own review is not an ask
+        self.assertIsNone(la(pr(reviews=[])))
+        for hold in ("needs-maintainer", "do-not-merge"):
+            self.assertIsNone(la(pr(labels=[hold])))
+            self.assertIsNone(la(pr(labels=W + [hold], author_activity=["2026-12-11T00:00:00Z"])))
+        self.assertIsNone(la(pr(catalog=False)))
+
     def mr(self, **kw):
         old = {"id": "x", "name": "X", "repo": "alice/x", "kind": "effect", "license": "MIT", "summary": "A."}
         d = {"author": "alice", "draft": False, "labels": [], "mergeable": True, "head": "h1",
@@ -2702,7 +2816,7 @@ class PagesTest(unittest.TestCase):
     def test_repo_pages_render_with_nav(self):
         pages = catalog_site.load_pages(os.path.join(HERE, "..", "catalog", "pages"))
         self.assertGreaterEqual(len(pages), 3)
-        self.assertEqual([p["slug"] for p in pages], ["install", "faq", "build", "workflow", "support", "privacy"])
+        self.assertEqual([p["slug"] for p in pages], ["plugin-manager", "install", "faq", "build", "workflow", "support", "privacy"])
         for p in pages:
             html = catalog_site.render_page(p, pages)
             if not p.get("hidden"): self.assertIn('aria-current="page"', html)   # a hidden page (Privacy) has no menu entry, only a footer link
@@ -2711,6 +2825,10 @@ class PagesTest(unittest.TestCase):
         idx = catalog_site.render({"schema": 1, "generated": "x", "plugins": []}, pages)
         for p in pages:
             self.assertIn('href="%s.html"' % p["slug"], idx)
+        tiles = re.findall(r'<a href="([a-z-]+)\.html"><b>', idx.split('class="pagelist"')[1].split("</div>")[0])
+        self.assertNotIn("workflow", tiles)   # tile: false keeps the menu entry only
+        self.assertNotIn("support", tiles)
+        self.assertIn("plugin-manager", tiles)
         self.assertNotIn("/*NAV*/", idx)
 
 class SupportGoalTest(unittest.TestCase):
@@ -3439,6 +3557,24 @@ class InstallerTest(Base):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(os.path.isfile(os.path.join(ext_vst2, self.SKIN, "test_synth.so")), r.stdout)
 
+    def test_an_empty_vst2_plugins_does_not_win_over_one_with_plugins(self):
+        """mpc-vst-plugins #1640: a Gen1 (MPC Live II) had an empty "VST2 Plugins" on /media/az01-internal, listed before /sdcard, which
+        held the device's plugins: the installer chose the empty one and MPC did not load the plugin from there."""
+        dev = os.path.join(self.tmp, "device")
+        first, second = os.path.join(dev, "az01-internal"), os.path.join(dev, "sdcard")
+        os.makedirs(os.path.join(first, "VST2 Plugins"))
+        os.makedirs(os.path.join(second, "VST2 Plugins", "acme - VST - Other"))
+        mounts = os.path.join(self.tmp, "mounts")
+        with open(mounts, "w") as f:
+            f.write("/dev/root / ext4 rw 0 0\n")
+        env = dict(MPC_TEST_DRIVES=first + " " + second, MPC_TEST_MEDIA=os.path.join(self.tmp, "media"),
+                   MPC_MOUNTS=mounts, MPC_TEST_OSV="3.10.1.12")
+        r = self.run_without_t("install.sh", env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("using " + os.path.join(second, "VST2 Plugins"), r.stdout)
+        self.assertTrue(os.path.isfile(os.path.join(second, "VST2 Plugins", self.SKIN, "test_synth.so")))
+        self.assertEqual(os.listdir(os.path.join(first, "VST2 Plugins")), [])
+
     def test_internal_vst2_plugins_comes_before_an_external_one(self):
         env, ext_vst2, int_vst2 = self.external_drive(vst2_internal=True)
         r = self.run_without_t("install.sh", env)
@@ -3969,7 +4105,11 @@ class StoreTest(Base):
         self.assertTrue(os.path.isfile(os.path.join(ssd, "VST2 Plugins", ".mpc-store")))
         self.assertFalse(os.path.exists(os.path.join(akai, "VST2 Plugins", self.SKIN)))
         self.assertEqual(os.listdir(os.path.join(internal, "Synths")), [])
-        os.makedirs(os.path.join(internal, "VST2 Plugins"))                     # an internal VST2 Plugins folder comes first
+        os.makedirs(os.path.join(internal, "VST2 Plugins"))                     # an EMPTY internal one does not win over a folder with plugins (#1640)
+        r = run("install", "test-synth")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(os.listdir(os.path.join(internal, "VST2 Plugins")), [])
+        os.makedirs(os.path.join(internal, "VST2 Plugins", "acme - VST - Other"))   # one with plugins in it comes first
         r = run("install", "test-synth")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(os.path.isfile(os.path.join(internal, "VST2 Plugins", self.SKIN, "test_synth.so")))
@@ -4360,7 +4500,7 @@ class AppResolveTest(unittest.TestCase):
 
 
 class AltOsTest(unittest.TestCase):
-    """tools/alt_os_check.py and the Alt OS tab (MPC Sample OS / Alt OS): entry requirements agreed in issue #958."""
+    """tools/device_apps_check.py and the Apps tab (MPC Sample OS / Apps): entry requirements agreed in issue #958."""
 
     SHA = "ab" * 32
 
@@ -4381,11 +4521,11 @@ class AltOsTest(unittest.TestCase):
             "flags_reviewed": {"by": "a-maintainer", "date": "2026-11-21", "flags": ["root", "network"]}}]}
 
     def errs(self, doc):
-        return alt_os_check.check(doc)[0]
+        return device_apps_check.check(doc)[0]
 
     def test_repo_file_and_valid_entry(self):
         root = os.path.dirname(HERE)
-        self.assertEqual(alt_os_check.check(json.load(open(os.path.join(root, "catalog", "alt_os.json"))))[0], [])
+        self.assertEqual(device_apps_check.check(json.load(open(os.path.join(root, "catalog", "device_apps.json"))))[0], [])
         self.assertEqual(self.errs(self.doc()), [])
 
     def test_device_report_must_cover_everything_for_the_listed_version(self):
@@ -4423,7 +4563,7 @@ class AltOsTest(unittest.TestCase):
         d = self.doc(); d["systems"][0]["bundled_plugins"] = [{"id": "no-such-plugin", "version": "1.0.0", "sha256": self.SHA}]
         self.assertEqual(self.errs(d), [])
         plugins = os.path.join(os.path.dirname(HERE), "catalog", "plugins")
-        self.assertTrue(any("not a catalog plugin" in x for x in alt_os_check.check(d, plugins)[0]))
+        self.assertTrue(any("not a catalog plugin" in x for x in device_apps_check.check(d, plugins)[0]))
         d["systems"][0]["bundled_plugins"][0]["sha256"] = ""
         self.assertTrue(any("bundled_plugins[0]" in x for x in self.errs(d)))
 
@@ -4443,7 +4583,7 @@ class AltOsTest(unittest.TestCase):
 
     def test_card_shows_flags_report_and_download(self):
         import catalog_site
-        html = catalog_site.alt_os_cards(self.doc())
+        html = catalog_site.device_apps_cards(self.doc())
         for needle in ("Runs as root", "port 80 (no auth)", "1.0.0 by tester on stock 1.3.0.12, 2026-11-20", "Answer No at the stock autorun prompt.",
                        "test-os-sd.zip", self.SHA, "a-maintainer, 2026-11-21"):
             self.assertIn(needle, html)
@@ -4454,12 +4594,12 @@ class AltOsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             json.dump(self.doc(), open(os.path.join(t, "os.json"), "w"))
             subprocess.run([sys.executable, os.path.join(HERE, "catalog_site.py"), "--catalog", os.path.join(HERE, "catalog_site", "fixture-catalog.json"),
-                            "--alt-os", os.path.join(t, "os.json"), "--out", os.path.join(t, "site")], cwd=root, check=True, capture_output=True)
+                            "--device-apps", os.path.join(t, "os.json"), "--out", os.path.join(t, "site")], cwd=root, check=True, capture_output=True)
             html = open(os.path.join(t, "site", "index.html"), encoding="utf-8").read()
-            self.assertTrue(os.path.isfile(os.path.join(t, "site", "alt_os.json")))
-        self.assertIn('id="tab-altos"', html)
+            self.assertTrue(os.path.isfile(os.path.join(t, "site", "device_apps.json")))
+        self.assertIn('id="tab-devapps"', html)
         self.assertIn("<h2>Test OS</h2>", html)
-        self.assertNotIn("/*ALT_OS_HTML*/", html)
+        self.assertNotIn("/*DEVICE_APPS_HTML*/", html)
 
 
 class MirrorTest(unittest.TestCase):
@@ -5034,6 +5174,33 @@ class PrecheckTest(Base):
         self.assertIn("refs/pull/${PR}/head", text)
         self.assertNotIn("git checkout", text)
         self.assertNotIn("git merge", text)
+
+
+class MinOsInstallerTest(unittest.TestCase):
+    """release.py --min-os: the generated install.sh refuses older firmware before it touches anything (the Plugin Manager's own
+    package, so an old Manager on MPC OS 3.9.1 rolls an update back)."""
+
+    def run_installer(self, min_os, osv):
+        sub = {"@NAME@": "Plugin Manager", "@SO_NAME@": "x.so", "@SKIN@": "S", "@EXTRAS@": "", "@VERSION@": "2.5.1", "@UID@": "u",
+               "@LEGACY_SO@": "/sdcard/vst/x.so", "@USER_DATA@": "", "@RETIRE@": "", "@ID@": "pm", "@MIN_OS@": min_os}
+        text = catalog_check.render_installer(open(os.path.join(os.path.dirname(__file__), "release", "install.sh")).read(), sub)
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "install.sh"), "w", newline="\n").write(text)
+            env = dict(os.environ, MPC_INSTALL_TEST="1", MPC_SETTINGS=os.path.join(d, "no-such-settings"), MPC_TEST_OSV=osv)
+            r = subprocess.run(["sh", "install.sh", "-y"], cwd=d, env=env, capture_output=True, text=True)
+        return r.returncode, r.stderr
+
+    def test_older_firmware_is_refused_and_newer_is_not(self):
+        rc, err = self.run_installer("3.10.0", "3.9.1")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("needs MPC OS 3.10.0 or later; this is 3.9.1. Nothing was changed.", err)
+        for osv in ("3.10.0", "3.10.1.12", "3.11.0.12"):
+            rc, err = self.run_installer("3.10.0", osv)
+            self.assertNotIn("needs MPC OS", err, osv)       # goes on to the next check (here: no MPC.settings)
+
+    def test_no_min_os_means_no_check(self):
+        rc, err = self.run_installer("", "3.9.1")
+        self.assertNotIn("needs MPC OS", err)
 
 
 if __name__ == "__main__":

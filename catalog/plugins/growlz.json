@@ -1,0 +1,22 @@
+{
+  "id": "growlz",
+  "name": "Growlz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Growlz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A bass preamp and direct box: tube-amp grit with the fundamental kept clean, a blend back to the string, active bass, mid and treble, and a presence control that adds the attack. Input trim, tight, air and width on the deck, plus a circuit-bent BENT page.",
+  "style": "distortion",
+  "tags": [
+    "amp-sim",
+    "bass",
+    "overdrive",
+    "tube",
+    "pedal-style",
+    "eq",
+    "saturation",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Growlz/v0.2.1/docs/screenshots/growlz.png"
+}

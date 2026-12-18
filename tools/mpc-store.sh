@@ -76,9 +76,18 @@ drive_list() {
 }
 # first_vst2: the first drive's "VST2 Plugins" folder; nothing when there is none.
 first_vst2() {
-    drive_list | while IFS= read -r d; do
-        if [ -d "$d/VST2 Plugins" ]; then echo "$d/VST2 Plugins"; break; fi
-    done
+    # a folder that already holds plugins wins over an empty one (an empty "VST2 Plugins" on the settings drive of a Gen1 won the choice and the
+    # plugin landed where MPC does not load from: mpc-vst-plugins #1640); with none holding plugins, the first that exists
+    V=$(drive_list | while IFS= read -r d; do
+        f="$d/VST2 Plugins"
+        [ -d "$f${1:+/$1}" ] || continue
+        if [ -n "${1:-}" ]; then echo "$f"; break; fi
+        for p in "$f"/*/; do if [ -d "$p" ]; then echo "$f"; break 2; fi; done
+    done)
+    [ -n "$V" ] || V=$(drive_list | while IFS= read -r d; do
+        if [ -d "$d/VST2 Plugins${1:+/$1}" ]; then echo "$d/VST2 Plugins"; break; fi   # if, not &&: set -e
+    done)
+    [ -z "$V" ] || echo "$V"
     return 0
 }
 # No -t: the folder this device loads plugins from, as the packages' install.sh picks it.

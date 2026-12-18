@@ -1,0 +1,19 @@
+{
+  "id": "musiccat-catalog-sync",
+  "name": "MusicCat Catalog Sync",
+  "author": "esazhin",
+  "repo": "esazhin/musiccat-mpc",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Syncs the MPC's projects and their mixdowns to a MusicCat catalogue (musiccat.studio) to search and play from any browser. Needs a network connection and a free MusicCat account; sign in once from a phone or computer on the same network. Keeps its sign-in in a hidden folder outside its own folder. Tested on MPC Live III, MPC OS 3.10.1.",
+  "style": "utility",
+  "tags": [
+    "sync",
+    "upload",
+    "projects",
+    "preservation",
+    "network",
+    "web"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/esazhin/musiccat-mpc/v0.1.0/docs/catalog-sync-screen.png"
+}

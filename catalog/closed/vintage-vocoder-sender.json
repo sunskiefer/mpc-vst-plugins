@@ -1,0 +1,21 @@
+{
+  "id": "vintage-vocoder-sender",
+  "name": "Vintage Vocoder Sender",
+  "author": "Ruminant Audio Works",
+  "repo": "taylormadeapps/raw-mpc-catalogue",
+  "kind": "instrument",
+  "role": "midi",
+  "style": "utility",
+  "summary": "Silent MIDI companion for Vintage Vocoder FX. Insert the matching version of the FX on an audio track and set its carrier to MIDI. Load Sender on a Plugin track to send notes, pitch bend and control changes to every FX instance in MIDI mode.",
+  "tags": [
+    "vocoder",
+    "routing",
+    "notes",
+    "midi-cc"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "asset_pattern": "Vintage-Vocoder-Sender-*-mpc-sdk.zip",
+  "homepage": "https://mpc.ruminantaudioworks.com/"
+}

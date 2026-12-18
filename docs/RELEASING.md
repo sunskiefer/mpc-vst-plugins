@@ -35,6 +35,12 @@ An addin (a library MPC preloads) is released with `tools/release_addin.py`, or 
    `gh release create maze-voice-vst-v1.2.0 dist/Maze-Voice-1.2.0-mpc-armv7.zip [dist/Maze-Voice-1.2.0-mpc-aarch64.zip] --notes-file ...`
    Paste the zip's INSTALL.md "Requirements" and "Install" sections into the notes.
 
+**Refusing old firmware (`--min-os VER`, CI: `min_os`).** The generated `install.sh` stops with "needs MPC OS VER or later" before it
+changes anything, and the manifest carries `min_os`. The catalog's own `min_os` only hides a package that is not installed yet, so
+it cannot stop an update; this can: an install that fails makes the Plugin Manager roll the plugin folder and `MPC.settings` back.
+The OS is read from `/tmp/com.akaipro.mpc.version` (MPC running), else from `/usr/bin/MPC`; if neither gives a version it does not
+refuse. Used for the Plugin Manager's own package: 2.3.1 is the last version for MPC OS 3.9.1.
+
 **Catalog rule:** always pass `--repo` and `--license` (CI: `plugin_id`, `license`, `requires`) and run the `--catalog` check; see PORTING.md section 5.
 
 ## Releasing from CI
@@ -234,3 +240,8 @@ After "Run workflow" on the Plugin Manager's workflow (open-mpc/plugin-manager, 
 stick and makes its draft. Check on a device, then `--publish` publishes both (neither becomes "Latest"), and `--pins` opens the PR
 that moves catalog/downloads.json, tools/desktop/g2stick-pin.json, the Install page and the site guide to the new version (the pinned
 URLs must answer 200 first). A person merges the pins PR: installers read the stick pin live from main. Test: tools/test_pm_release.py.
+
+**MPC OS 3.9.1 is frozen at Manager 2.3.1 (2026-12-17).** From 2.5.2 the Manager's package is built with `min_os: 3.10.0`, so its `install.sh`
+refuses 3.9.1 and an older Manager rolls the update back. 2.4.0 and later misdraw the Manager's list on 3.9.1 and 2.5.0 crashed MPC on a Gen1
+3.9.1 emulator (emulator only, no 3.9.1 device). `tools/desktop/g2stick-pin.json` points at the 2.3.1 stick (installers read it live from main); keep it there: do not build a new stick,
+and move only the downloads, Install page and site guide pins by hand (`pm_release.py --pins` would move the stick pin too).

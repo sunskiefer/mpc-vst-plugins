@@ -78,6 +78,10 @@ on:
         description: One line of extra requirements for the manifest (e.g. a firmware)
         type: string
         default: ''
+      min_os:
+        description: Refuse MPC OS older than this in the package's install.sh (e.g. 3.10.1); empty = no check
+        type: string
+        default: ''
       depends:
         description: Other catalog plugins this release needs, space separated (e.g. percolator>=2.0.0 or tr-mpc=same; docs/CATALOG_SPEC.md "Dependencies")
         type: string
@@ -189,6 +193,7 @@ jobs:
           PLUGIN_ID: ${{ inputs.plugin_id }}
           LICENSE_ID: ${{ inputs.license }}
           REQUIRES: ${{ inputs.requires }}
+          MIN_OS: ${{ inputs.min_os }}
           DEPENDS: ${{ inputs.depends }}
           CONFLICTS: ${{ inputs.conflicts }}
           USER_DATA: ${{ inputs.user_data }}
@@ -205,6 +210,7 @@ jobs:
           [ -z "$PLUGIN_ID" ] || args+=(--id "$PLUGIN_ID")
           [ -z "$LICENSE_ID" ] || args+=(--license "$LICENSE_ID")
           [ -z "$REQUIRES" ] || args+=(--requires "$REQUIRES")
+          [ -z "$MIN_OS" ] || args+=(--min-os "$MIN_OS")
           for d in $DEPENDS; do args+=(--depends "$d"); done
           for c in $CONFLICTS; do args+=(--conflicts "$c"); done
           for u in $USER_DATA; do args+=(--user-data "$u"); done
@@ -242,6 +248,7 @@ jobs:
           PLUGIN_ID: ${{ inputs.plugin_id }}
           LICENSE_ID: ${{ inputs.license }}
           REQUIRES: ${{ inputs.requires }}
+          MIN_OS: ${{ inputs.min_os }}
           DEPENDS: ${{ inputs.depends }}
           CONFLICTS: ${{ inputs.conflicts }}
           USER_DATA: ${{ inputs.user_data }}
@@ -261,6 +268,7 @@ jobs:
           [ -z "$PLUGIN_ID" ] || args+=(--id "$PLUGIN_ID")
           [ -z "$LICENSE_ID" ] || args+=(--license "$LICENSE_ID")
           [ -z "$REQUIRES" ] || args+=(--requires "$REQUIRES")
+          [ -z "$MIN_OS" ] || args+=(--min-os "$MIN_OS")
           for d in $DEPENDS; do args+=(--depends "$d"); done
           for c in $CONFLICTS; do args+=(--conflicts "$c"); done
           if [ -f "$VST_DIR/bench.txt" ]; then

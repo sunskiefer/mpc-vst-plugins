@@ -1,0 +1,21 @@
+{
+  "id": "junkz",
+  "name": "Junkz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Junkz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A bright, spanky compressor blended into a smashed, warbling vibrato: full left is clear compression, full right is lo-fi vibrato, the middle is a chorus. Tone darkens the vibrato only. Adds width, mix and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "compressor",
+    "vibrato",
+    "chorus",
+    "lo-fi",
+    "pedal-style",
+    "analog",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Junkz/v0.2.0/docs/screenshots/junkz.png"
+}

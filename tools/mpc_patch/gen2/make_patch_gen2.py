@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the Gen2 (aarch64) drum-layout patch for a stock MPC 3.9.1 or 3.10.0 and check it against the user's own copy.
+"""Build the Gen2 (aarch64) drum-layout patch for a stock MPC 3.9.1, 3.10.0, 3.10.1 or 3.11 and check it against the user's own copy.
 
-    make_patch_gen2.py <build: 3.9.1|3.10.0|3.10.1|3.10.1r> <stock /usr/bin/MPC> [-o patched-copy-for-checking]
+    make_patch_gen2.py <build: 3.9.1|3.10.0|3.10.1|3.10.1r|3.11> <stock /usr/bin/MPC> [-o patched-copy-for-checking]
 
 Same three changes as the armv7 patch (../make_patch.py), at the aarch64 addresses found by a string/table cross-reference:
   1. the one-caller helper "is this the DrumSynth:Multi program?" jumps to a name table matcher;
@@ -35,6 +35,12 @@ BUILDS = {
         colour=0x2c54bb0, resume=0x2c54bd8, setcol=None,
         sites_fix=[0x17b20a8, 0x17b2b48, 0x17b2d00, 0x17b3dcc, 0x17b3e6c, 0x17b417c],
         code=0x7b100f0, table=None, limit=0x7b11000),            # segment ends 0x7b100e0 here; zero tail of the page after it
+    "3.11": dict(
+        md5="0e776500a318a3b4cb8e388dda0194dd",                  # MPC OS 3.11.0.12 (Live III, 2026-12-03); relocated from 3.10.1r by find_pad_sites.py: same code, shifted by +0x15a80 at the pad sites
+        helper=0x2cdcbe0, string=0x4fa5dd8, eq=None,
+        colour=0x2cdcdd0, resume=0x2cdcdf8, setcol=None,
+        sites_fix=[0x17c7b28, 0x17c85c8, 0x17c8780, 0x17c984c, 0x17c98ec, 0x17c9bfc],
+        code=0x7c5b590, table=None, limit=0x7c5c000),            # the code segment ends at 0x7c5b580: zero tail of its last page
     "3.9.1": dict(
         md5="a7ace6a9993df33afeae50571755bbf9",
         helper=0x28b00a0, string=0x4b77eb8,

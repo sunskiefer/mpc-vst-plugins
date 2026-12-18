@@ -1,0 +1,24 @@
+{
+  "id": "cristobaldion-apex",
+  "name": "APEX",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "style": "mixing",
+  "tags": [
+    "exciter",
+    "air",
+    "brighten",
+    "saturation",
+    "circuit-modeling",
+    "stereo",
+    "oversampled",
+    "vintage"
+  ],
+  "source": "closed",
+  "homepage": "https://www.cristobaldion.com/apex-a-stereo-harmonic-exciter-for-the-mpc-free/",
+  "summary": "Stereo parallel harmonic exciter built from the schematics of a classic 1980s studio rack exciter and calibrated to its service manual's curves. Tune, Peaking, Null Fill, Harmonics, Timbre and Mix bring parts forward without just making them louder. ECO 2x, Clean 4x or Pristine 8x, all with ADAA, picked per MPC from measured aliasing and CPU.",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/768107a8a0e0355d8db078aea40cc8ad153aeda0/cristobaldion-apex.png",
+  "repo": "cristobaldion/apex-mpc",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1"
+}
