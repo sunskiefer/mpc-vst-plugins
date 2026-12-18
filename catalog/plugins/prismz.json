@@ -1,0 +1,21 @@
+{
+  "id": "prismz",
+  "name": "Prismz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Prismz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Four-module colour console: CHARACTER, MOVEMENT, DIFFUSION and TEXTURE, five effects each, chained in any of 24 orders. Gesture recording of knob moves, a 30-second capture looper and sustainer, tap or MPC-tempo sync, 21 programs and a circuit-bent BENT page.",
+  "style": "multi-fx",
+  "tags": [
+    "modulation",
+    "delay",
+    "reverb",
+    "looper",
+    "lo-fi",
+    "saturation",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Prismz/v0.1.1/docs/screenshots/prismz.png"
+}
