@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open MPC catalog prototype</title>
-<meta name="claude:search" content="A working prototype of the Open MPC plugin catalog for Akai MPC and Force, rebuilt around pad-style shelves, style modules and one filter bar. Browse about 600 real plugins by kind and style, filter by developer, tags and device, open plugin, developer and collection pages, and bookmark entries. Looks like a hardware-styled app store with a dark sidebar, MPC pads as category buttons and a small MPC drawing under the Open MPC name, with a switcher for five colour schemes.">
+<meta name="claude:search" content="A working prototype of the Open MPC plugin catalog for Akai MPC and Force, rebuilt around pad-style shelves, style modules and one filter bar. Browse about 600 real plugins by kind and style, filter by developer, tags and device, open plugin, developer and collection pages, and bookmark entries. Looks like a hardware-styled app store with a dark sidebar, MPC pads as category buttons and a small MPC drawing under the Open MPC name, in light grey with a Night switch.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Titillium+Web:wght@400;600;700&display=swap" rel="stylesheet">
@@ -36,7 +36,6 @@
     <button id="menu" type="button" aria-label="Menu">
       <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2"/></svg>
     </button>
-    <nav id="crumbs" aria-label="Breadcrumbs"></nav>
     <div class="search">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2"/></svg>
       <input id="q" type="search" placeholder="Search plugins, developers, tags" autocomplete="off" aria-label="Search">
@@ -45,13 +44,14 @@
     <div class="devsw" role="group" aria-label="My devices"><span>My devices</span>
       <button type="button" data-devt="gen1" aria-pressed="true">Gen1</button><button type="button" data-devt="gen2" aria-pressed="false">Gen2</button><button type="button" data-devt="sample" aria-pressed="false">MPC Sample</button>
     </div>
+    <button id="mode" type="button" aria-label="Switch to night"></button>
     <button id="signin" type="button">Sign in</button>
   </header>
   <p class="proto">Prototype built from the live catalog of <span id="gen"></span>. Likes and Works for me counts are a snapshot from the community service; bookmarks, follows and likes you add here stay in this browser.</p>
+  <nav id="crumbs" aria-label="Breadcrumbs"></nav>
   <div id="view"><p class="loading">Loading the catalog…</p></div>
 </div>
 
-<div id="pal" role="group" aria-label="Colour options"><span>Colours</span><button type="button" data-pal="charcoal"><i><b style="background:#2c2d31"></b><b style="background:#e9e7e2"></b><b style="background:#d63a30"></b></i>Charcoal</button><button type="button" data-pal="hardware"><i><b style="background:#dcd9d3"></b><b style="background:#eeece8"></b><b style="background:#36383d"></b></i>Hardware</button><button type="button" data-pal="slate"><i><b style="background:#26303b"></b><b style="background:#eceef1"></b><b style="background:#d63a30"></b></i>Slate</button><button type="button" data-pal="white"><i><b style="background:#2c2d31"></b><b style="background:#ffffff"></b><b style="background:#d63a30"></b></i>White</button><button type="button" data-pal="night"><i><b style="background:#1f2023"></b><b style="background:#131416"></b><b style="background:#d63a30"></b></i>Night</button></div>
 <script src="app.js"></script>
 </body>
 </html>

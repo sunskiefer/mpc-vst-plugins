@@ -456,12 +456,16 @@ function describe(f) {
   return [f.kind && kindLabel[f.kind], f.style && styleOptLabel(f.style), f.dev, f.tested && 'tested', f.source, f.q && '“' + f.q + '”', ...f.tags].filter(Boolean).join(' · ') || 'Everything';
 }
 
-function setPal(p) {
-  if (p === 'charcoal') delete document.documentElement.dataset.palette; else document.documentElement.dataset.palette = p;
-  store.set('palette', p);
-  for (const b of document.querySelectorAll('[data-pal]')) b.setAttribute('aria-pressed', b.dataset.pal === p);
+// Day / Night: a stored choice wins; otherwise the device's (or the viewer's) dark-mode setting decides.
+const isNight = () => { const m = document.documentElement.dataset.mode; if (m) return m === 'night';
+  const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+function paintMode() {
+  const n = isNight(), b = document.getElementById('mode');
+  b.innerHTML = n ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Day'
+                  : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>Night';
+  b.setAttribute('aria-label', n ? 'Switch to day' : 'Switch to night');
 }
-setPal(store.get('palette', 'charcoal'));
+{ const m = store.get('mode', ''); if (m) document.documentElement.dataset.mode = m; paintMode(); }
 function syncDev() { for (const b of document.querySelectorAll('[data-devt]')) b.setAttribute('aria-pressed', devices.includes(b.dataset.devt)); }
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'overview';
@@ -511,7 +515,6 @@ document.addEventListener('click', ev => {
   if (d.like) { liked.has(d.like) ? liked.delete(d.like) : liked.add(d.like); store.set('lk', [...liked]);
     t.setAttribute('aria-pressed', liked.has(d.like)); t.querySelector('span').textContent = likes(byId[d.like]); return; }
   if (d.follow) { follows.has(d.follow) ? follows.delete(d.follow) : follows.add(d.follow); store.set('fd', [...follows]); route(); return; }
-  if (d.pal) { setPal(d.pal); return; }
   if (d.devssort) { devsSort = d.devssort; developers(); return; }
   if (d.devsort) { devSort = d.devsort; const y = scrollY; route(); scrollTo(0, y); return; }
   if (d.devt) { const on = devices.includes(d.devt); if (on && devices.length === 1) return; devices = on ? devices.filter(x => x !== d.devt) : ['gen1', 'gen2', 'sample'].filter(x => x === d.devt || devices.includes(x)); store.set('devices', devices); syncDev(); const y = scrollY; if (location.hash.startsWith('#all')) renderGrid(); else route(); scrollTo(0, y); return; }
@@ -542,6 +545,7 @@ document.addEventListener('click', ev => {
     s.unshift({name: describe(f), desc: 'Saved ' + new Date().toLocaleDateString(), f}); store.set('saved', s.slice(0, 8));
     t.textContent = 'Saved'; nav('all'); return;
   }
+  if (t.id === 'mode') { const m = isNight() ? 'day' : 'night'; document.documentElement.dataset.mode = m; store.set('mode', m); paintMode(); return; }
   if (t.id === 'menu') { document.body.classList.toggle('open'); return; }
   if (t.id === 'signin') { t.textContent = 'Sign-in is on the live site'; return; }
   if (t.getAttribute('href') === '#all' && location.hash === '#all' && !d.kind && !d.load) { F = {...F0, view: F.view}; renderGrid(); }

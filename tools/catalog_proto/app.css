@@ -26,7 +26,7 @@ button,select,input{font:inherit;color:inherit}
 #nav a[aria-current=page]{background:var(--side-on);box-shadow:inset 3px 0 0 var(--accent)}
 #nav .n{margin-left:auto;color:var(--side-muted);font-size:13px}
 #nav .soon{margin-left:auto;font-size:11px;background:var(--amber);color:#1b1c1f;border-radius:4px;padding:1px 6px;font-weight:700}
-.devsw{display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 3px 3px 12px;min-height:44px}
+.devsw{flex:none;display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 3px 3px 12px;min-height:44px}
 .devsw span{font:600 12px var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);white-space:nowrap;margin-right:4px}
 .devsw button{background:none;border:0;border-radius:6px;padding:7px 10px;min-height:36px;color:var(--muted);font-weight:500;cursor:pointer;white-space:nowrap}
 .devsw button:hover{color:var(--ink);background:var(--panel2)}
@@ -36,16 +36,17 @@ button,select,input{font:inherit;color:inherit}
 #main{min-width:0}
 #top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px clamp(16px,3vw,36px);background:var(--bg);border-bottom:1px solid var(--line)}
 #menu{display:none;background:none;border:0;padding:8px;cursor:pointer}
-#crumbs{display:flex;gap:6px;flex-wrap:wrap;font-size:15px;color:var(--muted);flex:1}
+#crumbs{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--muted);padding:16px clamp(20px,3vw,36px) 0;max-width:1400px}
+#crumbs:empty{display:none}
 #crumbs a{text-decoration:none}#crumbs a:hover{color:var(--ink)}
 #crumbs span:last-child{color:var(--ink)}
-.search{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 10px;width:min(380px,40vw);color:var(--muted)}
+.search{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 10px;flex:1;max-width:520px;margin-right:auto;color:var(--muted)}
 .search input{border:0;background:none;outline:0;font-size:16px;padding:10px 0;flex:1;color:var(--ink)}
 .search kbd{font:12px var(--text);border:1px solid var(--line);border-radius:4px;padding:0 5px}
-#signin{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-weight:500;cursor:pointer;min-height:44px}
+#signin{white-space:nowrap;flex:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-weight:500;cursor:pointer;min-height:44px}
 #signin:hover{border-color:var(--accent);color:var(--accent)}
 .proto{margin:0;padding:8px clamp(16px,3vw,36px);font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--panel2)}
-#view{padding:clamp(20px,3vw,36px);max-width:1400px}
+#view{padding:clamp(12px,2vw,24px) clamp(20px,3vw,36px) clamp(20px,3vw,36px);max-width:1400px}
 .loading{color:var(--muted)}
 
 /* headings */
@@ -212,7 +213,8 @@ th{color:var(--muted);font-weight:500;font-size:14px}
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:28px;color:var(--muted)}
 .note{font-size:13px;color:var(--muted);margin:8px 0 0}
 
-@media (max-width:1250px){.devsw span{display:none}}
+@media (max-width:1440px){.devsw span{display:none}}
+@media (max-width:1180px){#mode{font-size:0;gap:0;padding:0 12px}#mode svg{width:20px;height:20px}}
 @media (max-width:1100px){.pads{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){
   body{grid-template-columns:minmax(0,1fr)}
@@ -222,32 +224,21 @@ th{color:var(--muted);font-weight:500;font-size:14px}
   .search{width:auto;flex:1}
   .devsw{padding-left:4px}
 
-  #crumbs{display:none}
   .hero,.detail{grid-template-columns:minmax(0,1fr)}
   .row{grid-template-columns:72px minmax(0,1fr) 44px}.row .th{width:72px}.row .hide{display:none}
 }
 @media (max-width:520px){.pads{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px}.spad{padding:12px;min-height:116px}.spad p{display:none}.spad svg{width:44px}.tile{grid-template-columns:64px minmax(0,1fr)}#top{flex-wrap:wrap;gap:10px}.devsw{order:5;width:100%;padding-left:4px}.devsw button{flex:1}#signin{display:none}.search kbd{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* Colour options (prototype only): pick one with the switcher at the bottom right. Charcoal is the default above. */
-:root[data-palette=hardware]{--bg:light-dark(#eeece8,#131416);--side:light-dark(#dcd9d3,#26272b);--side-ink:light-dark(#1f2023,#f1f0ec);--side-muted:light-dark(#62646a,#a4a6ab);
+/* Hardware: a light sidebar like the MPC's body, with the pads as the only dark parts. Night (the device's dark mode, or the
+   Day/Night button) is the same layout in the dark. */
+:root{--bg:light-dark(#eeece8,#131416);--side:light-dark(#dcd9d3,#26272b);--side-ink:light-dark(#1f2023,#f1f0ec);--side-muted:light-dark(#62646a,#a4a6ab);
   --side-line:light-dark(#c8c5be,#3e4046);--side-hi:light-dark(#d0cdc6,#34363b);--side-on:light-dark(#c3c0b9,#45474d);--side-art:light-dark(#cfccc5,#34363b);--padbg:#3a3c41;
   --sm-body:light-dark(#ebe9e4,#3c3e43);--sm-line:light-dark(#bdbab3,#4a4c52);--sm-ctl:light-dark(#f8f7f4,#4a4c52);--sm-line2:light-dark(#a9a6a0,#5a5c62);--sm-tick:light-dark(#1b1c1f,#e9e7e2);--sm-pad:light-dark(#4a4c52,#2c2d31)}
-:root[data-palette=hardware] #nav a:hover{color:var(--side-ink)}
-:root[data-palette=slate]{--bg:light-dark(#eceef1,#12161b);--panel:light-dark(#f9fafb,#1b2128);--panel2:light-dark(#e7eaee,#232a32);--tile:light-dark(#dde1e6,#26303a);
-  --ink:light-dark(#18202a,#e8ecf1);--glyph:var(--ink);--muted:light-dark(#566170,#9aa5b2);--line:light-dark(#cdd3da,#2f3944);--body-fill:light-dark(#dde2e8,#222a33);
-  --side:#26303b;--side-line:#36414e;--side-hi:#303b47;--side-on:#3b4756;--side-muted:#9aa6b4;--side-art:#303b47;--padbg:#313c49;--lcd:#2d3844;
-  --solid:light-dark(#3b4756,#cfd6de);--sm-body:#3a4552;--sm-ctl:#47525f;--sm-line:#4b5663;--sm-line2:#5a6572;--sm-pad:#26303b}
-:root[data-palette=white]{--bg:light-dark(#ffffff,#131416);--panel:light-dark(#ffffff,#1d1e21);--panel2:light-dark(#f4f4f2,#25262a);--line:light-dark(#e2e0db,#34363b);
-  --body-fill:light-dark(#f2f1ee,#2a2b2f);--tile:light-dark(#f2f1ee,#2a2b2f)}
-:root[data-palette=white] .card,:root[data-palette=white] .tile{box-shadow:0 1px 2px rgb(0 0 0/.05)}
-:root[data-palette=night]{color-scheme:dark;--side:#1f2023;--side-hi:#2c2d31;--side-on:#36383d;--side-line:#2f3035;--side-art:#2a2b2f}
-
-#pal{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgb(0 0 0/.18);font-size:14px}
-#pal>span{color:var(--muted);margin-right:4px}
-#pal button{display:flex;align-items:center;gap:7px;background:none;border:1px solid transparent;border-radius:8px;padding:6px 10px;min-height:40px;cursor:pointer;color:var(--ink)}
-#pal button:hover{background:var(--panel2)}
-#pal button[aria-pressed=true]{border-color:var(--ink);font-weight:500}
-#pal i{display:flex;width:26px;height:18px;border-radius:4px;overflow:hidden;border:1px solid rgb(0 0 0/.15)}
-#pal i b{flex:1}
-@media (max-width:900px){#pal{left:12px;right:12px;bottom:12px;overflow-x:auto}#pal>span{display:none}#pal button{flex:none}}
+#nav a:hover{color:var(--side-ink)}
+:root[data-mode=night]{color-scheme:dark;--side:#1f2023;--side-hi:#2c2d31;--side-on:#36383d;--side-line:#2f3035;--side-art:#2a2b2f}
+:root[data-mode=day]{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-mode=day]):not([data-theme=light]){--side:#1f2023;--side-hi:#2c2d31;--side-on:#36383d;--side-line:#2f3035;--side-art:#2a2b2f}}
+:root[data-theme=dark]:not([data-mode=day]){--side:#1f2023;--side-hi:#2c2d31;--side-on:#36383d;--side-line:#2f3035;--side-art:#2a2b2f}
+#mode{flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:44px;cursor:pointer;font-weight:500}
+#mode:hover{border-color:var(--ink)}#mode svg{width:18px;height:18px}
