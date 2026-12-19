@@ -255,7 +255,7 @@ function nav(cur) {
 }
 
 function overview() {
-  crumbs([['Overview', 'overview']]);
+  crumbs([]);
   const live = E.filter(e => fits(e) && e.tier !== 'experimental');
   const tested = live.filter(testedMine).length;
   // New this week, grouped by drop: one tile per developer per day.
