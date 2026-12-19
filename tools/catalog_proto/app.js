@@ -456,6 +456,12 @@ function describe(f) {
   return [f.kind && kindLabel[f.kind], f.style && styleOptLabel(f.style), f.dev, f.tested && 'tested', f.source, f.q && '“' + f.q + '”', ...f.tags].filter(Boolean).join(' · ') || 'Everything';
 }
 
+function setPal(p) {
+  if (p === 'charcoal') delete document.documentElement.dataset.palette; else document.documentElement.dataset.palette = p;
+  store.set('palette', p);
+  for (const b of document.querySelectorAll('[data-pal]')) b.setAttribute('aria-pressed', b.dataset.pal === p);
+}
+setPal(store.get('palette', 'charcoal'));
 function syncDev() { for (const b of document.querySelectorAll('[data-devt]')) b.setAttribute('aria-pressed', devices.includes(b.dataset.devt)); }
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'overview';
@@ -505,6 +511,7 @@ document.addEventListener('click', ev => {
   if (d.like) { liked.has(d.like) ? liked.delete(d.like) : liked.add(d.like); store.set('lk', [...liked]);
     t.setAttribute('aria-pressed', liked.has(d.like)); t.querySelector('span').textContent = likes(byId[d.like]); return; }
   if (d.follow) { follows.has(d.follow) ? follows.delete(d.follow) : follows.add(d.follow); store.set('fd', [...follows]); route(); return; }
+  if (d.pal) { setPal(d.pal); return; }
   if (d.devssort) { devsSort = d.devssort; developers(); return; }
   if (d.devsort) { devSort = d.devsort; const y = scrollY; route(); scrollTo(0, y); return; }
   if (d.devt) { const on = devices.includes(d.devt); if (on && devices.length === 1) return; devices = on ? devices.filter(x => x !== d.devt) : ['gen1', 'gen2', 'sample'].filter(x => x === d.devt || devices.includes(x)); store.set('devices', devices); syncDev(); const y = scrollY; if (location.hash.startsWith('#all')) renderGrid(); else route(); scrollTo(0, y); return; }

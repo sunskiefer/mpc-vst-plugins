@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open MPC catalog prototype</title>
-<meta name="claude:search" content="A working prototype of the Open MPC plugin catalog for Akai MPC and Force, rebuilt around pad-style shelves, style modules and one filter bar. Browse about 600 real plugins by kind and style, filter by developer, tags and device, open plugin, developer and collection pages, and bookmark entries. Looks like a hardware-styled app store with a dark sidebar, MPC pads as category buttons and a small MPC drawing under the Open MPC name.">
+<meta name="claude:search" content="A working prototype of the Open MPC plugin catalog for Akai MPC and Force, rebuilt around pad-style shelves, style modules and one filter bar. Browse about 600 real plugins by kind and style, filter by developer, tags and device, open plugin, developer and collection pages, and bookmark entries. Looks like a hardware-styled app store with a dark sidebar, MPC pads as category buttons and a small MPC drawing under the Open MPC name, with a switcher for five colour schemes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Titillium+Web:wght@400;600;700&display=swap" rel="stylesheet">
@@ -51,6 +51,7 @@
   <div id="view"><p class="loading">Loading the catalog…</p></div>
 </div>
 
+<div id="pal" role="group" aria-label="Colour options"><span>Colours</span><button type="button" data-pal="charcoal"><i><b style="background:#2c2d31"></b><b style="background:#e9e7e2"></b><b style="background:#d63a30"></b></i>Charcoal</button><button type="button" data-pal="hardware"><i><b style="background:#dcd9d3"></b><b style="background:#eeece8"></b><b style="background:#36383d"></b></i>Hardware</button><button type="button" data-pal="slate"><i><b style="background:#26303b"></b><b style="background:#eceef1"></b><b style="background:#d63a30"></b></i>Slate</button><button type="button" data-pal="white"><i><b style="background:#2c2d31"></b><b style="background:#ffffff"></b><b style="background:#d63a30"></b></i>White</button><button type="button" data-pal="night"><i><b style="background:#1f2023"></b><b style="background:#131416"></b><b style="background:#d63a30"></b></i>Night</button></div>
 <script src="app.js"></script>
 </body>
 </html>
