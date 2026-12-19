@@ -1,0 +1,17 @@
+{
+  "id": "sinwarp",
+  "name": "SinWarp",
+  "author": "garrettw472",
+  "repo": "garrettw472/SinWarp",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Eight-voice sine bass synth with four reorderable processing stages, four LFOs, a clean sub path and 55 bass patches.",
+  "style": "polysynth",
+  "tags": [
+    "bass",
+    "distortion",
+    "tempo-sync"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/garrettw472/SinWarp/f3fdfb57ac2aee8751708701e256b82246560f29/assets/main.png",
+  "asset_pattern": "*-mpc-aarch64.zip"
+}

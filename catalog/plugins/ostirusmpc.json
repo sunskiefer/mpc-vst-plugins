@@ -11,6 +11,6 @@
   "asset_pattern": "OsTirusMPC-[0-9]*-mpc-aarch64.zip",
   "homepage": "https://github.com/dnkkit/OsTirusMPC",
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/dnkkit/OsTirusMPC/4312af0feddf8f0d2fc69963d2b08c4585243ead/MAIN-1.0.png",
+  "screenshot": "https://raw.githubusercontent.com/dnkkit/OsTirusMPC/a7cc4a7cc25afadc72bda1097e4d104ab070dee8/MAIN-1.3.png",
   "collection": "ostirusmpc"
 }
