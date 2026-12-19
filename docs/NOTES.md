@@ -3372,5 +3372,9 @@ so it was not taken further.
   `<` and `"` in it (no catalog vendor has them); `catalog_check.py` compares the raw `file=`. Plugin Manager runs each zip's own
   `install.sh`, so zips already published stay broken until rebuilt; the catalog check now fails them, which drops those versions
   from the catalog (the builder reports a newest stable one as a problem).
+- Zips already published stay broken (Plugin Manager runs each zip's own `install.sh`), so `catalog_build.py` now lists a repaired
+  copy of them (offline): `catalog_check.repair_escaped_meta()` unescapes that one `file=` and its `SHA256SUMS` line, the workflow
+  hosts the copy in the `repaired-zips` release, and the version carries `repaired` and a warning (docs/CATALOG.md). The repaired zip
+  was installed offline with `InstallerTest`; not tried on a device.
 - Not checked on a device: that MPC loads an entry whose `file=` has a plain `'`. An older release written that way (DINXXL 1.0.0)
   installs and is reported to work.

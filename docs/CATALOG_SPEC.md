@@ -172,7 +172,8 @@ never carry these plugins.
 newest first. `attribution` (2026-11-23) is the credit line and licence of the compilation (`catalog/LICENSE-DATA.md`); readers ignore it, and
 installers and managers are unaffected. `feed.xml` and the per-plugin feeds carry the same text in `<rights>`. A record is what `catalog_check.py --json` prints (`version`, `size`, `sha256` of the zip,
 `param_compat`, `max_glibc`, `os_compat`, `os_compat_why`, `cpu`, `defer`, `requires`, `manifest`, and for an addin `hooks`) plus `url`, `date`, `channel` (`stable`|`beta`), `notes`, `yanked`
-and `tested` (`[{device, firmware, date}]`), added by the builder. `tier` is `verified`|`listed`|`experimental`; `verified_on`
+and `tested` (`[{device, firmware, date}]`), added by the builder; `repaired` (`{url, reason}`, optional, 2026-12-19) means `url`/`sha256` are the
+catalog's repaired copy of the author's zip at `repaired.url` (docs/CATALOG.md): clients treat it like any other version. `tier` is `verified`|`listed`|`experimental`; `verified_on`
 (`[]`, or `gen1`, `gen2` and/or `sample`) says which devices the newest stable release was tested on: a `tested` device naming the MPC
 Sample is `sample` and one naming Gen2 is `gen2` (both only on a version with an aarch64 build), any other is `gen1`. `devices` (optional,
 from the registry) lists the only devices the plugin is for (`"mpc-sample"`); clients must not offer it on others. `min_os` (optional,

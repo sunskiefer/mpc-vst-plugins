@@ -968,6 +968,50 @@ class BuildTest(Base):
         self.assertEqual(p["downloads"], 6)
         self.assertEqual(catalog_build.check_entry(dict(moved, previous_repos=["acme/new-home"])) != [], True)   # not its own repo
 
+    def escaped(self, version="1.0.0"):
+        """A release zip as release.py wrote it before #1816: the folder's apostrophe XML-escaped in plugin-meta.xml's file=."""
+        self.MANUFACTURER = "L'Acme"
+        return self.resum(self.build(version), "plugin-meta.xml", lambda d: d.replace(b"/L'Acme", b"/L&#x27;Acme"))
+
+    def test_escaped_meta_is_listed_as_a_repaired_copy(self):
+        """#1816: a release whose file= is XML-escaped can't install, and its zip can't be changed: the catalog lists a copy with that
+        one attribute fixed (hosted once, in release repaired-zips) and says so. A zip with anything else wrong is not repaired."""
+        z = self.escaped()
+        rel = self.rel("v1.0.0", 7, name="Test-Synth-1.0.0-mpc-armv7.zip")
+        cache = os.path.join(self.tmp, "cache")
+        self.assertTrue(catalog_check.check(z, catalog=True)[0])   # fails as published
+        cat, problems = catalog_build.build([self.ENTRY], FakeGitHub({"acme/test-synth": [rel]}, {7: z}), cache, set())
+        self.assertEqual(problems, [])
+        v = cat["plugins"][0]["versions"][0]
+        name = "repaired-7-Test-Synth-1.0.0-mpc-armv7.zip"
+        self.assertEqual(v["url"], "https://github.com/%s/releases/download/%s/%s" % (
+            catalog_build.SDK_CONVERTED_REPO, catalog_build.REPAIRED_TAG, name))
+        self.assertEqual(v["repaired"]["url"], "https://x/Test-Synth-1.0.0-mpc-armv7.zip")
+        self.assertTrue([w for w in v["warnings"] if "repaired by the catalog" in w])
+        local = os.path.join(cache, "repaired", name)
+        self.assertEqual(catalog_build.REPAIRED_PENDING[-1], local)
+        self.assertEqual(catalog_check.check(local, catalog=True)[0], [])   # now passes, and v["sha256"] is the copy's
+        self.assertEqual(v["sha256"], __import__("hashlib").sha256(open(local, "rb").read()).hexdigest())
+        with zipfile.ZipFile(z) as a, zipfile.ZipFile(local) as b:   # nothing but the meta file and the checksum list differs
+            self.assertEqual([i.filename for i in a.infolist()], [i.filename for i in b.infolist()])
+            diff = sorted(n.rsplit("/", 1)[-1] for n in a.namelist() if a.read(n) != b.read(n))
+            self.assertEqual(diff, ["SHA256SUMS", "plugin-meta.xml"])
+        # the next build finds the hosted copy and makes no new one; the download count adds up
+        catalog_build.REPAIRED_PENDING.clear()
+        hosted = {"tag_name": catalog_build.REPAIRED_TAG, "assets": [{"id": 99, "name": name, "download_count": 4,
+                  "browser_download_url": v["url"]}]}
+        cat2, problems = catalog_build.build([self.ENTRY], FakeGitHub({"acme/test-synth": [rel], catalog_build.SDK_CONVERTED_REPO: [hosted]},
+                                                                      {7: z, 99: local}), os.path.join(self.tmp, "cache2"), set())
+        self.assertEqual(problems, [])
+        self.assertEqual(catalog_build.REPAIRED_PENDING, [])
+        v2 = cat2["plugins"][0]["versions"][0]
+        self.assertEqual((v2["url"], v2["sha256"], v2["downloads"]), (v["url"], v["sha256"], 7))
+        # more wrong than the escape: reported as it is
+        bad = self.resum(z, "test_synth.so", lambda d: b"not elf")
+        cat3, problems = catalog_build.build([self.ENTRY], FakeGitHub({"acme/test-synth": [rel]}, {7: bad}), os.path.join(self.tmp, "cache3"), set())
+        self.assertEqual(cat3["plugins"][0]["versions"], [])
+        self.assertEqual(catalog_build.REPAIRED_PENDING, [])
+
     def test_310_folder_and_sdk_zip(self):
         """A release whose builds are Akai plugin folders gets vst2.folder; its -mpc-sdk.zip is listed under assets.sdk after a check
         (docs/CATALOG_SPEC.md "MPC OS 3.10.1"). There is no tested_310 field: tested.json and Works for me reports already say the OS."""
