@@ -155,9 +155,12 @@ Run on the device as root (`sh install.sh [-y] [-n] [-t <synths-dir>]`):
    the same `file=` or `uid` (an older install at another path) and inserts the folder's `plugin-meta.xml`, with
    `%payload-path%` replaced by the Synths folder, into `pluginList-arm`, creating the list if needed. The result is
    checked (exactly one entry, valid XML when python3 exists) before it replaces the original. That check greps for the plain
-   `file="<path>"`, so `release.py` writes the folder name into `plugin-meta.xml`'s `file=` as it is, an apostrophe included
-   (`L'Cronx - VST - X`), and refuses a folder name with `&`, `<` or `"`; `catalog_check.py` flags an XML-escaped one. Releases
-   built before 2026-12-19 could have `L&#x27;Cronx` there, and their installs roll back (#1816): rebuild them.
+   `file="<path>"` or the path with `& < > "` XML-escaped (`FILE_X`), so `release.py` writes the folder name into
+   `plugin-meta.xml`'s `file=` with exactly those four escaped and an apostrophe left as it is (`L'Cronx - VST - X`,
+   `Found &amp; Lost`). `catalog_check.py` flags any other escape, and `&amp;` etc. in a zip whose `install.sh` has no
+   `FILE_X`. Releases built before 2026-12-19 could have `L&#x27;Cronx` there (the catalog lists a repaired copy, docs/CATALOG.md)
+   or `&amp;` for an installer that can't match it (no repair is possible: rebuild); their installs roll back (#1816).
+   The `install.sh` before `FILE_X` is kept in `tools/release/previous/2026-12-19/`.
 5. If the plugin was installed the old way (`.so` in `/sdcard/vst`): removes that `.so` and the data the package ships
    there, and moves the user's own files (`user_data`) from `/sdcard/vst/<path>` into the plugin folder. Done only after
    the settings edit succeeded; nothing else in `/sdcard/vst` is touched.

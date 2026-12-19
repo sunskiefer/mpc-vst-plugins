@@ -408,11 +408,20 @@ class CatalogTest(Base):
         e = catalog_check.check(bad, catalog=True)[0]
         self.assertTrue(any("written XML-escaped" in x for x in e), e)
 
-    def test_folder_name_xml_cannot_hold_plainly_is_refused(self):
-        """& < and " can't go unescaped into an XML attribute, and escaped they defeat install.sh's plain-text check: refused."""
+    def test_folder_name_with_an_ampersand(self):
+        """Found & Lost: & is written &amp; (XML needs it), the check accepts that for an installer that matches it (FILE_X), and
+        refuses it for an older install.sh, which can't: those installs roll back and the zip can't be repaired."""
         self.MANUFACTURER = "A&B"
-        with self.assertRaises(subprocess.CalledProcessError):
-            self.build()
+        z = self.build()
+        with zipfile.ZipFile(z) as zf:
+            meta = zf.read([n for n in zf.namelist() if n.endswith("plugin-meta.xml")][0]).decode()
+        self.assertIn('file="%payload-path%/A&amp;B - VST - Test Synth/test_synth.so"', meta)
+        self.assertEqual(catalog_check.check(z, catalog=True)[0], [])
+        old = self.resum(z, "install.sh", lambda d: d.replace(b"FILE_X", b"FILE_Y"))
+        e = catalog_check.check(old, catalog=True)[0]
+        self.assertTrue(any("can't match" in x for x in e), e)
+        self.assertNotIn(catalog_check.ESCAPED_META, " ".join(e))   # not repairable: no repair is attempted
+        self.assertFalse(catalog_check.repair_escaped_meta(old, os.path.join(self.tmp, "x.zip")))
 
     def test_tampering_is_caught(self):
         z = self.build()
@@ -3249,6 +3258,20 @@ class InstallerTest(Base):
             e = self.entries()
             self.assertEqual(e["Test Synth"], os.path.join(self.synths, self.SKIN, "test_synth.so"))
             self.assertEqual(len(e), 2)
+        r = self.run_script("uninstall.sh")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("Test Synth", self.entries())
+
+    def test_folder_name_with_an_ampersand(self):
+        """Found & Lost: the entry is stored as &amp;, and install, update and uninstall still find it (#1816)."""
+        self.MANUFACTURER, self.SKIN = "A&B", "A&B - VST - Test Synth"
+        self.setUp()
+        for _ in range(2):
+            r = self.run_script("install.sh")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(self.entries()["Test Synth"], os.path.join(self.synths, self.SKIN, "test_synth.so"))
+            self.assertEqual(len(self.entries()), 2)
+        self.assertIn("A&amp;B - VST", open(self.settings_path).read())
         r = self.run_script("uninstall.sh")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertNotIn("Test Synth", self.entries())

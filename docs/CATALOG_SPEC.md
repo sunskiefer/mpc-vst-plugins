@@ -18,7 +18,7 @@ content folder and register it from a file inside it (Locrian's builds; verified
 <Vendor> - VST - <Name>/
   version.xml          identical to our skin's version.xml (<plugincontent>, identifier <vendor>.vst.<name>, version from vst.json `version`, e.g. 3.1.2.0)
   plugin-meta.xml      the plugin-list <PLUGIN .../> element, with file="%payload-path%/<Vendor> - VST - <Name>/<so>"
-                       (the folder name as it is, not XML-escaped: install.sh matches it as plain text; no & < " in it)
+                       (the folder name with only & < > " XML-escaped, an apostrophe plain: install.sh matches it as plain text or in that form)
   <name>.so            the plugin, inside the skin folder
   Plugin Skins/        the skin
   <extras>             any engine data, next to the .so (relative paths like `engine/` for MODULE_SUBDIR)
