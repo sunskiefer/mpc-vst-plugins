@@ -81,6 +81,7 @@ func removeScript(tmp, settings string, all []RemovePlan) string {
 	w := func(f string, a ...any) { fmt.Fprintf(&b, f+"\n", a...) }
 	w("T=%s; SET=%s; rc=0", shQuote(tmp), shQuote(settings))
 	w("SVC=acvs; if systemctl cat ac50 >/dev/null 2>&1; then SVC=ac50; elif ! systemctl cat acvs >/dev/null 2>&1 && systemctl cat inmusic-mpc >/dev/null 2>&1; then SVC=inmusic-mpc; fi")
+	w("%s", settleMPC)
 	w("systemctl stop $SVC")
 	w("i=0; while { pidof MPC || pidof 'MPC Sample'; } >/dev/null 2>&1 && [ $i -lt 30 ]; do sleep 1; i=$((i + 1)); done")
 	w(`if { pidof MPC || pidof 'MPC Sample'; } >/dev/null 2>&1; then echo "MPC did not stop: nothing was removed"; rc=3; fi`)
@@ -94,11 +95,29 @@ func removeScript(tmp, settings string, all []RemovePlan) string {
 			shQuote("Removed the addin "+p.Folder), shQuote("removing the addin "+p.Folder+" failed"))
 		w(`fi`)
 	}
+	if len(plans) > 0 {
+		w("%s", keepBackups)
+	}
+	w("%s", emptyImageCache)
 	w("systemctl start $SVC")
 	w(`rm -rf "$T"`)
 	w("exit $rc")
 	return b.String()
 }
+
+// settleMPC waits, up to 30 s, until MPC catches SIGTERM. MPC OS 3.11 writes MPC.running as it starts and removes it when it quits
+// cleanly. Stopped in the second or two before it has its handler, it is killed outright, MPC.running stays, and at its next start
+// MPC takes that for a crash and turns Enhancements off, and with them VST2 plugins and the launchers (compat tests, 2026-12-18).
+// Bit 15 of SigCgt is SIGTERM, read from the last four hex digits as BusyBox sh does 32-bit sums.
+const settleMPC = `w=0; for p in $({ pidof MPC; pidof 'MPC Sample'; } 2>/dev/null); do i=0; while [ $i -lt 30 ] && [ -r /proc/$p/status ]; do m=$(sed -n 's/^SigCgt:[[:space:]]*//p' /proc/$p/status 2>/dev/null); m=${m#"${m%????}"}; [ $(( 0x${m:-0} & 0x4000 )) = 0 ] || break; [ $w = 1 ] || echo "Waiting for MPC to finish starting"; w=1; sleep 1; i=$((i + 1)); done; done`
+
+// emptyImageCache: MPC keeps every skin image it draws and never deletes one (each Plugin Manager screen is about 220 MB of them).
+// On some units that is a RAM disk (/var/volatile/tmp), on others /var/tmp, which is an overlay on /data and so outlives a reboot
+// (a Key 37 on 3.11 had 1.5 GB of it). With MPC stopped nothing has the files open, so they go.
+const emptyImageCache = `pidof MPC >/dev/null 2>&1 || rm -f /var/volatile/tmp/filmstrips/temp_*.img /var/tmp/filmstrips/temp_*.img 2>/dev/null`
+
+// keepBackups keeps the newest 10 MPC.settings backups, as the Plugin Manager does. It needs $SET set.
+const keepBackups = `ls -t "$SET".bak-* 2>/dev/null | tail -n +11 | while IFS= read -r f; do rm -f "$f"; done`
 
 // pluginsPart: back up MPC.settings, take the plugins' entries out, write it once checked, delete their folders.
 func pluginsPart(w func(string, ...any), plans []RemovePlan) {
@@ -139,7 +158,7 @@ func pluginsPart(w func(string, ...any), plans []RemovePlan) {
 		w(`  echo %s`, shQuote("Removed "+p.Folder))
 		if p.ID != "" {
 			w(`  STATE=%s`, shQuote(p.Root+"/.mpc-store"))
-			w(`  if [ -f "$STATE" ]; then awk -F'\t' -v id=%s '$1 != id' "$STATE" > "$STATE.new" && mv "$STATE.new" "$STATE"; fi`, shQuote(p.ID))
+			w(`  if [ -f "$STATE" ]; then awk -F'\t' -v id=%s '$1 != id' "$STATE" > "$STATE.new" && mv "$STATE.new" "$STATE"; [ -s "$STATE" ] || rm -f "$STATE"; fi`, shQuote(p.ID))
 		}
 		w(`fi`)
 	}

@@ -199,6 +199,8 @@ Parameter entries feeding `gen_vst.py` (`tools/params.py` format) can carry:
 - `vst.json`'s `"tile"` (a 270x110 PNG) becomes `Plugin Skins/browser_images/soundsmode.png` plus
   `Presets/0000-Default.xpl` in the skin folder (`tools/xpl.py`): the Sounds > INSTRUMENTS browser draws the
   artwork and a tap opens the plugin. MPC indexes `Presets/` at startup, so a new preset file needs a restart.
+  `"browser_images"` (a folder with `soundsmode.png` 270x110 and `trackedit.png` 64x64) ships the tile and the Track Edit
+  button icon together; the Default preset is added only if `Presets/` has no `.xpl` yet.
 - In `layout.conf`, a stepper's `prev=`/`next=` can call a different param's key than the one it displays,
   and `get=` (paired with the widget's own separate "Text" handle) can display a different key than the one
   it steps -- both needed together when the DSP's stepping verb and its human-readable name live on
@@ -255,7 +257,7 @@ thread-safe, but a slow `set_param` holds audio. Links need `-lpthread`. host_te
   once, and turn only the pointer and any non-round parts (a 303-style chamfer). Shade those parts by how they face
   the light. Draw the plate as a bevelled slab with depth, a drop shadow and screws, with sections recessed as wells
   and lettering engraved. Draw everything (no product photos, no maker's marks) and check min/mid/max frames side by
-  side.
+  side. To render the panel and parts in Blender instead, follow docs/SKIN_3D.md.
 
 ## Skin studio (layout design)
 `tools/studio.py`: `auto` (params → first-pass layout.conf), `to-svg` / `from-svg` (Inkscape round trip; tabs are layers,

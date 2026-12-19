@@ -1,0 +1,11 @@
+{
+  "id": "stadium-drive",
+  "name": "Stadium Drive",
+  "author": "DoctorDisco92",
+  "repo": "DoctorDisco92/stadium-rectifier",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "High-gain stadium-rock guitar effect with cab, chorus, dual echo, reverb and strobe tuner.",
+  "style": "multi-fx",
+  "tags": ["guitar", "amp-sim", "distortion", "chorus", "delay", "tuner"]
+}

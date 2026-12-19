@@ -30,7 +30,7 @@ MAX_GLIBC = (2, 36)   # the newest glibc a catalog plugin may need: MPC OS 3.x a
 SEMVER = re.compile(r"\d+\.\d+\.\d+")
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 ADDIN_KEYS = ("ADDIN_ID", "ADDIN_NAME", "ADDIN_SO", "ADDIN_CONF", "ADDIN_FILES", "ADDIN_DONE", "ADDIN_NETWORK", "ADDIN_VERSION",
-              "ADDIN_LOGIN", "ADDIN_WEB_PORT", "ADDIN_WEB_PORT_SETTING", "ADDIN_WEB_PATH")
+              "ADDIN_LOGIN", "ADDIN_WEB_PORT", "ADDIN_WEB_PORT_SETTING", "ADDIN_WEB_PATH", "ADDIN_REMOVE")
 # ADDIN_WEB_PATH: /seg/ or /seg/seg/ (letters, digits . _ ~ -), no empty, . or .. segments (docs/ADDINS.md, "Declaring a web page")
 ADDIN_WEB_PATH = re.compile(r"/(?:(?!\.\.?/)[A-Za-z0-9._~-]+/)+")
 ADDIN_SCRIPTS = ("install.sh", "uninstall.sh", "addin-lib.sh")
@@ -230,6 +230,9 @@ def addin_manifest_problems(am):
         out.append("ADDIN_WEB_PORT_SETTING needs ADDIN_CONF (the settings file it is read from)")
     if path and not ADDIN_WEB_PATH.fullmatch(path):
         out.append("ADDIN_WEB_PATH must start and end with / (like /files/), with letters, digits and . _ ~ - between")
+    rm = am.get("ADDIN_REMOVE", "")
+    if rm and rm not in am.get("ADDIN_FILES", "").split():
+        out.append("ADDIN_REMOVE must be one of ADDIN_FILES (the script uninstall.sh runs)")
     return out
 
 
@@ -257,6 +260,39 @@ def template_variants(script, addin=False):
     if os.path.isdir(PREVIOUS_TEMPLATES):
         out += [os.path.join(PREVIOUS_TEMPLATES, d, sub, script) for d in sorted(os.listdir(PREVIOUS_TEMPLATES))]
     return [p for p in out if os.path.exists(p)]
+
+
+ESCAPED_META = "written XML-escaped"   # in the error check() gives for a plugin-meta.xml file= that is only wrong in that way (#1816)
+
+
+def repair_escaped_meta(zpath, dest):
+    """Copy zpath to dest with plugin-meta.xml's file= unescaped (L&#x27;Cronx -> L'Cronx) and its SHA256SUMS line updated, nothing
+    else touched (members, order, modes and timestamps stay). The zips release.py wrote before #1816 have it escaped, and their
+    install.sh rolls back on it. -> True when it changed something, False (dest not written) when there was nothing to repair or the
+    unescaped name could not be written as it is (& < ")."""
+    with zipfile.ZipFile(zpath) as zin:
+        infos = list(zin.infolist())
+        data = {i.filename: zin.read(i.filename) for i in infos}
+    metas = [n for n in data if n.count("/") == 3 and n.split("/")[1] == "portable" and n.endswith("/plugin-meta.xml")]
+    sums = [n for n in data if n.count("/") == 1 and n.endswith("/SHA256SUMS")]
+    if len(metas) != 1 or len(sums) != 1:
+        return False
+    top = sums[0].split("/")[0]
+    text = data[metas[0]].decode()
+    m = re.search(r'(\sfile=")([^"]*)(")', text)
+    fixed = html.unescape(m.group(2)) if m else None
+    if not m or fixed == m.group(2) or any(c in fixed for c in '&<"'):
+        return False
+    data[metas[0]] = (text[:m.start(2)] + fixed + text[m.end(2):]).encode()
+    lines = []
+    for line in data[sums[0]].decode().splitlines():
+        h, _, f = line.partition("  ")
+        lines.append("%s  %s" % (hashlib.sha256(data[metas[0]]).hexdigest(), f) if top + "/" + f == metas[0] else line)
+    data[sums[0]] = ("\n".join(lines) + "\n").encode()
+    with zipfile.ZipFile(dest, "w") as zout:
+        for i in infos:
+            zout.writestr(i, data[i.filename])
+    return True
 
 
 def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portable=False):
@@ -468,8 +504,17 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
             entry = files.get(base + "plugin-meta.xml", b"").decode(errors="replace").strip()
             attr = {k: html.unescape(v) for k, v in re.findall(r'(\w+)="([^"]*)"', entry)}
             want_file = "%%payload-path%%/%s/%s" % (m["skin"], m["so"])
-            if entry and attr.get("file") != want_file:
-                err("plugin-meta.xml file=%r, expected %r" % (attr.get("file"), want_file))
+            # file= as written, not unescaped: install.sh greps MPC.settings for the plain path or the path with & < > " escaped
+            # (FILE_X), so any other escape (L&#x27;Cronx) installs, finds no entry by file and rolls back (#1816); an older install.sh
+            # has no FILE_X, so a name that needs those escapes (Found & Lost) is refused for it
+            raw_file = dict(re.findall(r'(\w+)="([^"]*)"', entry)).get("file")
+            minimal = html.escape(want_file, quote=False).replace('"', "&quot;")   # & < > " escaped, what release.py writes
+            if entry and raw_file not in (want_file, minimal):
+                err("plugin-meta.xml file=%r, expected %r%s" % (raw_file, want_file, " (" + ESCAPED_META + ": install.sh can't find "
+                    "the entry it adds and rolls back; rebuild with a current tools/release.py)" if attr.get("file") == want_file else ""))
+            elif entry and raw_file != want_file and b"FILE_X=" not in files.get("install.sh", b""):
+                err("plugin-meta.xml file= has XML-escaped characters (%s) that this zip's install.sh can't match, so the install rolls "
+                    "back (#1816); rebuild with a current tools/release.py" % raw_file)
             if entry and attr.get("uid", "").lower() != str(m["uid"]).lower():
                 err("plugin-meta.xml uid %r != manifest uid %r" % (attr.get("uid"), m["uid"]))
             if entry and attr.get("name") != m["name"]:
