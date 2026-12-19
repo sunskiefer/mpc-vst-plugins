@@ -144,7 +144,7 @@ with sync_playwright() as p:
     check("a shared link opens the Sample view", "SAMPLE ONLY" in names(pg))
     pg.goto(URL + "#tab=addin&plat=nonsense"); pg.wait_for_timeout(300)
     check("an unknown device in a link falls back to MPC / Force", "SAMPLE ONLY" not in names(pg))
-    # 2d. sections (Plugins, Addins, Apps, Device patches, Desktop apps) and the remembered device choice
+    # 2d. sections (Plugins, Addins, Apps, Device patches, Companion apps) and the remembered device choice
     pg.goto(URL); pg.wait_for_timeout(300)
     check("All under Plugins leaves addins out", "SAMPLE ONLY" not in names(pg) and pg.locator("#tab-plugins").get_attribute("aria-selected") == "true" and pg.locator("#kinds").is_visible())
     check("a section with nothing in it is hidden (no alternative OS listed in the repo file)", pg.locator("#tab-devapps").is_hidden())
@@ -156,7 +156,7 @@ with sync_playwright() as p:
     pg.click('[data-plat=""]')
     if pg.locator("#tab-apps").is_visible():
         pg.click("#tab-apps"); pg.wait_for_timeout(100)
-        check("no device switch on Desktop apps", pg.locator("#plat").is_hidden())
+        check("no device switch on Companion apps", pg.locator("#plat").is_hidden())
         pg.click("#tab-plugins"); pg.wait_for_timeout(100)
         check("back on Plugins the switch is shown again, inside the panel", pg.locator("#panel-plugins #plat").is_visible())
     pg.goto(URL); pg.wait_for_timeout(300)

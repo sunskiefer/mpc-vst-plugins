@@ -48,10 +48,10 @@
     <button type="button" role="tab" id="tab-addin" aria-controls="panel-plugins" aria-selected="false" data-tab="addin" tabindex="-1">Addins</button>
     <button type="button" role="tab" id="tab-devapps" aria-controls="panel-devapps" aria-selected="false" data-tab="devapps" tabindex="-1">Apps</button>
     <button type="button" role="tab" id="tab-patches" aria-controls="panel-patches" aria-selected="false" data-tab="patches" tabindex="-1">Device patches</button>
-    <button type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="false" data-tab="apps" tabindex="-1">Desktop apps</button>
+    <button type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="false" data-tab="apps" tabindex="-1">Companion apps</button>
     <!--OTHER_TAB-->
   </div>
-  <!-- the device switch: one shared choice, moved into the open section's panel (not Device patches or Desktop apps), remembered in this browser -->
+  <!-- the device switch: one shared choice, moved into the open section's panel (not Device patches or Companion apps), remembered in this browser -->
   <div class="plat" role="group" aria-label="Device" id="plat">
     <span class="plat-l">Device</span>
     <button type="button" data-plat="" aria-pressed="true">MPC / Force <span class="n" id="n-plat"></span></button>
@@ -146,13 +146,13 @@
   </div>
 
   <div role="tabpanel" id="panel-apps" aria-labelledby="tab-apps" hidden>
-    <p class="tabintro">Desktop tools for use alongside a standalone MPC. Not plugins, and the catalog installs none of them: each links to its own release page.</p>
+    <p class="tabintro">Desktop and phone apps for use alongside a standalone MPC. Not plugins, and the catalog installs none of them: each links to its own release page.</p>
     <div class="tools">
       <label class="search">Search<input id="a-q" type="search" placeholder="Name, developer or description"></label>
-      <label>Platform<select id="a-plat"><option value="">All platforms</option><option value="macos">macOS</option><option value="windows">Windows</option><option value="linux">Linux</option></select></label>
+      <label>Platform<select id="a-plat"><option value="">All platforms</option><option value="macos">macOS</option><option value="windows">Windows</option><option value="linux">Linux</option><option value="android">Android</option><option value="ios">iOS</option></select></label>
     </div>
     <div class="grid" id="apps">/*APPS_HTML*/</div>
-    <p class="empty" id="a-empty" hidden>No desktop apps match.</p>
+    <p class="empty" id="a-empty" hidden>No companion apps match.</p>
   </div>
 
   <div role="tabpanel" id="panel-devapps" aria-labelledby="tab-devapps" hidden>
@@ -924,7 +924,7 @@ $("stylechips").addEventListener("click", function (e) {
 });
 $("more-btn").addEventListener("click", function () { var open = $("morebox").hidden; $("morebox").hidden = !open; $("more-btn").setAttribute("aria-expanded", String(open)); });
 
-/* Sections (Plugins, Addins, Apps, Device patches, Desktop apps) on top; inside Plugins, a row of kinds (All, Instruments, MIDI,
+/* Sections (Plugins, Addins, Apps, Device patches, Companion apps) on top; inside Plugins, a row of kinds (All, Instruments, MIDI,
    Effects). Plugins and Addins share the filter bar and grid. state.tab is one value (a kind, or a section) and is part of the URL hash. */
 var TABS = ["all", "instrument", "midi", "effect", "addin", "patches", "apps", "devapps", "other"];
 var SECS = ["plugins", "addin", "devapps", "patches", "apps", "other"], lastKind = "all";
