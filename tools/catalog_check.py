@@ -30,7 +30,7 @@ MAX_GLIBC = (2, 36)   # the newest glibc a catalog plugin may need: MPC OS 3.x a
 SEMVER = re.compile(r"\d+\.\d+\.\d+")
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 ADDIN_KEYS = ("ADDIN_ID", "ADDIN_NAME", "ADDIN_SO", "ADDIN_CONF", "ADDIN_FILES", "ADDIN_DONE", "ADDIN_NETWORK", "ADDIN_VERSION",
-              "ADDIN_LOGIN", "ADDIN_WEB_PORT", "ADDIN_WEB_PORT_SETTING", "ADDIN_WEB_PATH")
+              "ADDIN_LOGIN", "ADDIN_WEB_PORT", "ADDIN_WEB_PORT_SETTING", "ADDIN_WEB_PATH", "ADDIN_REMOVE")
 # ADDIN_WEB_PATH: /seg/ or /seg/seg/ (letters, digits . _ ~ -), no empty, . or .. segments (docs/ADDINS.md, "Declaring a web page")
 ADDIN_WEB_PATH = re.compile(r"/(?:(?!\.\.?/)[A-Za-z0-9._~-]+/)+")
 ADDIN_SCRIPTS = ("install.sh", "uninstall.sh", "addin-lib.sh")
@@ -230,6 +230,9 @@ def addin_manifest_problems(am):
         out.append("ADDIN_WEB_PORT_SETTING needs ADDIN_CONF (the settings file it is read from)")
     if path and not ADDIN_WEB_PATH.fullmatch(path):
         out.append("ADDIN_WEB_PATH must start and end with / (like /files/), with letters, digits and . _ ~ - between")
+    rm = am.get("ADDIN_REMOVE", "")
+    if rm and rm not in am.get("ADDIN_FILES", "").split():
+        out.append("ADDIN_REMOVE must be one of ADDIN_FILES (the script uninstall.sh runs)")
     return out
 
 

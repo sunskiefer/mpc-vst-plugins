@@ -4487,7 +4487,21 @@ class StoreTest(Base):
         self.assertNotIn("Test Synth", self.entries())
         self.assertIn("Other", self.entries())
         self.assertEqual(self.state(), [])
+        self.assertFalse(os.path.exists(os.path.join(self.synths, ".mpc-store")))      # the last one gone: no empty state file left
         self.assertEqual(self.calls(), ["stop", "start"])
+
+    def test_remove_keeps_only_the_newest_ten_settings_backups(self):
+        base = self.settings_path
+        for i in range(14):
+            f = "%s.bak-acid-20260101-%06d" % (base, i)
+            open(f, "w").write("backup %d" % i)
+            os.utime(f, (1_700_000_000 + i * 100, 1_700_000_000 + i * 100))
+        self.assertEqual(self.store("install", "test-synth").returncode, 0)
+        r = self.store("remove", "test-synth")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        left = sorted(n for n in os.listdir(os.path.dirname(base)) if ".bak-" in n)
+        self.assertEqual(len(left), 10, left)
+        self.assertNotIn(os.path.basename(base) + ".bak-acid-20260101-000000", left)    # the oldest went
 
     def test_sync_command_uses_hash_checked_helpers(self):
         shutil.copytree(os.path.join(self.tmp, "web"), os.path.join(self.tmp, "keep"))
