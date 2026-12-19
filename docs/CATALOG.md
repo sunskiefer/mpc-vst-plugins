@@ -89,6 +89,15 @@ checks, `tested.json` tier, uid and download; `catalog.tsv`, the installer and `
   `sd88me/mpc-vst-TR-MPC` lists 4 drum machines by athousanddetails beside 2 plugins by sd88me, which are not one set and stay separate
   cards. When the rule was added (2026-11-02) two repos were over it and got collections: `mpc-airwindows` (22 entries) and
   `airwindows-collection` (`sd88me/mpc-vst-airwindows`, 11).
+- **Catalog v2 site (2026-12-19, offline: `tools/test_catalog_browse.py`, and a headless-browser run of the redirect on a site built from the live catalog):**
+  the redesign prototype (`tools/catalog_proto/`: shelves, style tiles, one filter bar, evidence strip on every card, developer and collection
+  pages; the decisions are in the overhaul plan) is built by the nightly run at `/v2/`, beside the current site. `tools/catalog_browse.py` reads
+  `catalog.json` and `catalog-closed.json`, downloads each plugin's screenshot into `catalog/dist/shots` (kept between runs; one that fails only
+  warns), reads the community counts from `GET /api/counts` (likes, Works for me, recent reports and likes; skipped when unreachable), and writes
+  `v2/browse.json` (the compact browse index every client can read: shelf, style, entries, collections, tags), `v2/sheets/s<N>.jpg` (screenshots
+  packed 100 to a sheet, needs Pillow) and the page. `?v2=1` on the current site's address redirects there (`index.template.html`). The workflow
+  step is `continue-on-error`, so the current site goes out whatever happens to it. About 4.5 MB and 20 s for 597 entries. Not yet the main site:
+  that follows once it has been used for a while.
 - **First live build (2026-11-02, run #770):** 182 plugins on 148 cards, both collections listed (Airwindows Singles: 22 effects, Verified;
   Airwindows Collection: 11 effects, Listed), the TR-MPC entries as separate cards, `catalog.tsv` unchanged, the Airwindows Collection 0.1.0
   release as one feed entry ("11 plugins updated"), `p/c/<id>.html` share pages and the "Part of" breadcrumb present. Checked on the copy the
