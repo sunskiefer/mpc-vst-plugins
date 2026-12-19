@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate catalog/apps.json: companion apps (desktop tools that work with a standalone MPC but are not plugins), shown on the
+"""Validate catalog/apps.json: companion apps (desktop and phone apps that work with a standalone MPC but are not plugins), shown on the
 catalog page's Companion apps tab. Each app may list `assets` ({platform, label, pattern}: tools/app_resolve.py fills `downloads`, `version` and `release` from the newest stable release) and/or `downloads` ({platform, label, url, sha256}: pinned to a release asset, the fallback). Usage: app_check.py [apps.json]. Returns (errors, apps) from check()."""
 import json
 import re

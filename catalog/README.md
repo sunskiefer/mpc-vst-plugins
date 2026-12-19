@@ -147,8 +147,8 @@ no ROMs, firmware or unlicensed samples, no other company's branding, no closed 
 contact answered within 14 days, a refund policy on your shop page, and licence activation that works offline. If your source is open,
 add your plugin to the catalog proper instead (above).
 
-## Desktop apps
-A desktop tool that works with a standalone MPC but is not a plugin (for example MPC Link) is listed on the site's **Desktop apps**
+## Companion apps
+A desktop or phone app that works with a standalone MPC but is not a plugin (for example MPC Link) is listed on the site's **Companion apps**
 tab from `catalog/apps.json`, not from `catalog/plugins/`. Open a PR adding one object to `apps`: `id`, `title`, `summary`, `author`,
 `license` (open source), `repo` (`owner/name`), `release` (https link to the release page), `platforms` (`macos`, `windows`, `linux`, `android`, `ios`),
 and `assets` (`{platform, label, pattern}` rules, for example `MyApp-*-macOS.zip`), plus optional `version`, `needs` (list) and `tested` (`{device, os}`).
