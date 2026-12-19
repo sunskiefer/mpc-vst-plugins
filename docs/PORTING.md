@@ -229,7 +229,9 @@ for the pattern). This applies to every future port, not just ones that hit the 
       layout lines, so each mode shows its own set in the same space (SKIN_STUDIO "Mode panels").
 - [ ] Instruments-browser tile: `"tile": "art/tile.png"` (270x110 PNG) in vst.json puts the artwork tile in the Sounds >
       INSTRUMENTS browser and ships a Default preset so the tile opens the plugin (`tools/xpl.py`; NOTES.md
-      "Instruments-browser tiles"). Without it the plugin is a folder tile in the browser.
+      "Instruments-browser tiles"). Without it the plugin is a folder tile in the browser. Or `"browser_images": "browser_images"`:
+      a folder with `soundsmode.png` (270x110) and `trackedit.png` (64x64, the Track Edit button icon on the Main mode panel, a
+      circle with a white arrow; MPC Plugin SDK 1.2 `docs/plugin-images.md`); a Default preset is added only if the folder has none.
 - [ ] Presets in MPC's PRESET menu (2026-10-07; menu listing and loading checked on a Force, reload behaviour not yet): an engine with its own preset parameter
       sets vst.json `"programs": {"param": "<key>"}` (an option list, or a `"display": "int"` range whose names the engine
       gives as `get_param("<key>:<n>")`); one without sets `"presets": "presets.json"` (`{"presets": [{"name", "values":
