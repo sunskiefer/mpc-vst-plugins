@@ -214,8 +214,9 @@ keep_backups() {   # the newest 10 MPC.settings backups stay, as the Plugin Mana
 stop_mpc() {
     settle_mpc
     mpc_ctl stop
-    # MPC keeps every skin image it draws in a RAM disk only a reboot empties. With MPC stopped they go, as the Plugin Manager does
-    trap '[ -n "$MPC_INSTALL_TEST" ] || pidof MPC >/dev/null 2>&1 || rm -f /var/volatile/tmp/filmstrips/temp_*.img 2>/dev/null; mpc_ctl start; rm -rf "$W"' EXIT
+    # MPC keeps every skin image it draws and never deletes one, in a RAM disk or in /var/tmp, which is kept on /data across reboots.
+    # With MPC stopped they go
+    trap '[ -n "$MPC_INSTALL_TEST" ] || pidof MPC >/dev/null 2>&1 || rm -f /var/volatile/tmp/filmstrips/temp_*.img /var/tmp/filmstrips/temp_*.img 2>/dev/null; mpc_ctl start; rm -rf "$W"' EXIT
     i=0; while { pidof MPC || pidof "MPC Sample"; } >/dev/null 2>&1 && [ $i -lt 30 ]; do sleep 1; i=$((i + 1)); done
     if { pidof MPC || pidof "MPC Sample"; } >/dev/null 2>&1; then die "MPC did not stop"; fi
 }

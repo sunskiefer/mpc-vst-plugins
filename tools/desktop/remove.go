@@ -111,9 +111,10 @@ func removeScript(tmp, settings string, all []RemovePlan) string {
 // Bit 15 of SigCgt is SIGTERM, read from the last four hex digits as BusyBox sh does 32-bit sums.
 const settleMPC = `w=0; for p in $({ pidof MPC; pidof 'MPC Sample'; } 2>/dev/null); do i=0; while [ $i -lt 30 ] && [ -r /proc/$p/status ]; do m=$(sed -n 's/^SigCgt:[[:space:]]*//p' /proc/$p/status 2>/dev/null); m=${m#"${m%????}"}; [ $(( 0x${m:-0} & 0x4000 )) = 0 ] || break; [ $w = 1 ] || echo "Waiting for MPC to finish starting"; w=1; sleep 1; i=$((i + 1)); done; done`
 
-// emptyImageCache: MPC keeps every skin image it draws in a RAM disk only a reboot empties (each Plugin Manager screen is about
-// 220 MB of it). With MPC stopped nothing has the files open, so they go, as the Plugin Manager's own APPLY does.
-const emptyImageCache = `pidof MPC >/dev/null 2>&1 || rm -f /var/volatile/tmp/filmstrips/temp_*.img 2>/dev/null`
+// emptyImageCache: MPC keeps every skin image it draws and never deletes one (each Plugin Manager screen is about 220 MB of them).
+// On some units that is a RAM disk (/var/volatile/tmp), on others /var/tmp, which is an overlay on /data and so outlives a reboot
+// (a Key 37 on 3.11 had 1.5 GB of it). With MPC stopped nothing has the files open, so they go.
+const emptyImageCache = `pidof MPC >/dev/null 2>&1 || rm -f /var/volatile/tmp/filmstrips/temp_*.img /var/tmp/filmstrips/temp_*.img 2>/dev/null`
 
 // keepBackups keeps the newest 10 MPC.settings backups, as the Plugin Manager does. It needs $SET set.
 const keepBackups = `ls -t "$SET".bak-* 2>/dev/null | tail -n +11 | while IFS= read -r f; do rm -f "$f"; done`
