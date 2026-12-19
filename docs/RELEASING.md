@@ -154,7 +154,10 @@ Run on the device as root (`sh install.sh [-y] [-n] [-t <synths-dir>]`):
 4. Backs up `MPC.settings` to `MPC.settings.bak-<so>-<date>`. `plugin_list.awk` (BusyBox awk) drops any entry with
    the same `file=` or `uid` (an older install at another path) and inserts the folder's `plugin-meta.xml`, with
    `%payload-path%` replaced by the Synths folder, into `pluginList-arm`, creating the list if needed. The result is
-   checked (exactly one entry, valid XML when python3 exists) before it replaces the original.
+   checked (exactly one entry, valid XML when python3 exists) before it replaces the original. That check greps for the plain
+   `file="<path>"`, so `release.py` writes the folder name into `plugin-meta.xml`'s `file=` as it is, an apostrophe included
+   (`L'Cronx - VST - X`), and refuses a folder name with `&`, `<` or `"`; `catalog_check.py` flags an XML-escaped one. Releases
+   built before 2026-12-19 could have `L&#x27;Cronx` there, and their installs roll back (#1816): rebuild them.
 5. If the plugin was installed the old way (`.so` in `/sdcard/vst`): removes that `.so` and the data the package ships
    there, and moves the user's own files (`user_data`) from `/sdcard/vst/<path>` into the plugin folder. Done only after
    the settings edit succeeded; nothing else in `/sdcard/vst` is touched.

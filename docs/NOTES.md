@@ -3360,3 +3360,21 @@ so it was not taken further.
   3.10.1 was not supported; that line was stale and is corrected.
 - So on 3.10.1 the Force can use the folder install too. The `MPC.settings` route (and the root installer) remains for MPC OS 2.x
   to 3.10.0, MockbaMod, the MPC Sample, and any device with External Plugin Support off.
+
+## 2026-12-19: plugins from a vendor with an apostrophe failed to install (#1816; reported on an MPC Live Gen1, MPC OS 3.11.0; reproduced and fixed offline)
+- Reported (third party, MPC Live Gen1, MPC OS 3.11.0, Plugin Manager VST 2.5.3, target `VST2 Plugins`): DISTRUCTION 0.2.3,
+  FM1EXXL 0.1.13 and WEBSHRUB 0.1.8 (L'Cronx) stopped with `settings edit failed (entries: 0 by file, 1 by uid)` and rolled back.
+- Cause (reproduced offline with `InstallerTest`): `release.py` wrote the folder name into `plugin-meta.xml`'s `file=` with
+  `html.escape()`, so `L'Cronx` became `L&#x27;Cronx`. `install.sh` checks the edited `MPC.settings` with a plain-text
+  `grep -c "file=\"$FILE\""`, which never matches the escaped form. `catalog_check.py` unescaped `file=` before comparing it, so it
+  passed those zips.
+- Fix: `release.py` writes the folder name as it is (an apostrophe is legal inside a double-quoted XML attribute) and refuses `&`,
+  `<` and `"` in it (no catalog vendor has them); `catalog_check.py` compares the raw `file=`. Plugin Manager runs each zip's own
+  `install.sh`, so zips already published stay broken until rebuilt; the catalog check now fails them, which drops those versions
+  from the catalog (the builder reports a newest stable one as a problem).
+- Zips already published stay broken (Plugin Manager runs each zip's own `install.sh`), so `catalog_build.py` now lists a repaired
+  copy of them (offline): `catalog_check.repair_escaped_meta()` unescapes that one `file=` and its `SHA256SUMS` line, the workflow
+  hosts the copy in the `repaired-zips` release, and the version carries `repaired` and a warning (docs/CATALOG.md). The repaired zip
+  was installed offline with `InstallerTest`; not tried on a device.
+- Not checked on a device: that MPC loads an entry whose `file=` has a plain `'`. An older release written that way (DINXXL 1.0.0)
+  installs and is reported to work.

@@ -111,6 +111,11 @@ skin_name = os.path.basename(os.path.normpath(a.skin))
 fname = a.folder_name or name
 if skin_name != "%s - VST - %s" % (attr["manufacturer"], fname):
     raise SystemExit("skin folder must be named '%s - VST - %s'" % (attr["manufacturer"], fname))
+# The folder name goes into plugin-meta.xml's file= as it is: install.sh finds the entry it wrote with a plain-text grep for
+# file="<path>", so an XML-escaped name (L&#x27;Cronx) is never found and the install rolls back (#1816). ' and > are legal in a
+# double-quoted XML attribute; & < " are not, and no plain-text match can work with them, so refuse those instead.
+if any(c in skin_name for c in '&<"'):
+    raise SystemExit("the skin folder name can't contain & < or \" (it goes unescaped into MPC.settings' file=): %r" % skin_name)
 for need in ("version.xml", "Plugin Skins/TUI.json"):
     if not os.path.exists(os.path.join(a.skin, need)):
         raise SystemExit("skin is missing " + need)
@@ -157,7 +162,7 @@ for spec in a.extra:
             with open(p, "wb") as f:
                 f.write(fixed)
     extras.append(dest)
-meta = re.sub(r'(\s)file="[^"]*"', lambda m: '%sfile="%%payload-path%%/%s/%s"' % (m.group(1), html.escape(skin_name), so_path), entry, count=1)
+meta = re.sub(r'(\s)file="[^"]*"', lambda m: '%sfile="%%payload-path%%/%s/%s"' % (m.group(1), skin_name, so_path), entry, count=1)
 open(os.path.join(pdir, "plugin-meta.xml"), "w", newline="\n").write(meta + "\n")
 # plugin_list.awk runs on the device, so it has to ship with LF line endings: with CRLF the device awk stops at
 # the first line of code ("Unexpected token"), and a Windows checkout (core.autocrlf) has CRLF in tools/release/.
