@@ -10,10 +10,11 @@
   "tags": [
     "saturation",
     "compressor",
-    "metering"
+    "metering",
+    "punch"
   ],
   "homepage": "https://github.com/cjnolet/fatstack-mpc",
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/cjnolet/fatstack-mpc/fatstack-mpc-v0.2.19/mpc-skin/skin-preview.png",
+  "screenshot": "https://raw.githubusercontent.com/cjnolet/fatstack-mpc/fatstack-mpc-v1.0.0/mpc-skin/skin-preview.png",
   "asset_pattern": "Fatstack-*-mpc-armv7.zip"
 }

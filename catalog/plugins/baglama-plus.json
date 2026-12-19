@@ -1,0 +1,23 @@
+{
+ "id": "baglama-plus",
+ "name": "Baglama+",
+ "author": "Leirrhea",
+ "repo": "leirrhea/mpc-vst-banglama",
+ "kind": "instrument",
+ "style": "sampler-rompler",
+ "tags": [
+  "sampler",
+  "pluck",
+  "strings",
+  "scales",
+  "rompler",
+  "reverb",
+  "tremolo",
+  "soundfont"
+ ],
+ "license": "MIT AND LicenseRef-Baglama-Samples",
+ "source_available": true,
+ "asset_pattern": "*-mpc-armv7.zip",
+ "screenshot": "https://raw.githubusercontent.com/leirrhea/mpc-vst-banglama/v1.0.0/docs/img/baglama-mpc-default.png",
+ "summary": "Baglama+ MPC port: six SoundFont samples via a Hann-sinc engine, 14 AEU 53-TET makams mapped to the keys, ADSR, tremolo, reverb, Body/Bright shelves, 8 Sound presets. Port code MIT; samples (c) Safwan Matni, allowed for this free non-commercial port with credit; music made with it is yours. Verified on MPC One+ Gen1; Gen2 untested."
+}
