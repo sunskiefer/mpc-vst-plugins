@@ -101,6 +101,7 @@ fi
 case "$SYNTHS" in /*) ;; *) die "-t must be an absolute path" ;; esac
 case "$SYNTHS" in *"&"*|*"|"*|*"\\"*) die "the Synths path may not contain & | or backslash" ;; esac
 FILE="$SYNTHS/$SKIN/$SO"
+FILE_X=$(printf '%s' "$FILE" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g')   # the same path as plugin-meta.xml writes it (XML: & < > ")
 OLDFILE="$MPC_LEGACY_ROOT$LEGACY_SO"   # MPC_LEGACY_ROOT is empty on a device; tests point it at a scratch folder
 OLDROOT="$MPC_LEGACY_ROOT$(dirname "$LEGACY_SO")"   # the previous layout kept the data next to the .so, in /sdcard/vst
 LEGACY=0; [ -f "$OLDFILE" ] && LEGACY=1; MIGRATED=""
@@ -244,7 +245,7 @@ cp "$SETTINGS" "$BAK"
 sed "s|%payload-path%|$SYNTHS_SED|g" "portable/$SKIN/plugin-meta.xml" > "$SETTINGS.entry"
 awk -v mode=add -v file="$FILE" -v alt="$LEGACY_SO" -v uid="$UID_HEX" -v entryfile="$SETTINGS.entry" -v listkey="$LISTKEY" -f plugin_list.awk "$SETTINGS" > "$SETTINGS.new"
 rm -f "$SETTINGS.entry"
-n=$(grep -c "file=\"$FILE\"" "$SETTINGS.new" || true)
+n=$(grep -c -e "file=\"$FILE\"" -e "file=\"$FILE_X\"" "$SETTINGS.new" || true)   # a folder name with & is stored as &amp; (#1816)
 u=$(grep -c " uid=\"$UID_HEX\"" "$SETTINGS.new" || true)
 [ "$n" = 1 ] && [ "$u" = 1 ] || { rm -f "$SETTINGS.new"; die "settings edit failed (entries: $n by file, $u by uid); MPC.settings unchanged"; }
 # without python3 (it may be absent on the device) at least make sure the file still has its root element

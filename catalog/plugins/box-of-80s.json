@@ -1,0 +1,12 @@
+{
+  "id": "box-of-80s",
+  "name": "Box of 80s",
+  "author": "DoctorDisco92",
+  "repo": "DoctorDisco92/box-of-80s",
+  "kind": "effect",
+  "style": "multi-fx",
+  "tags": ["amp-sim", "chorus", "delay", "reverb", "spring", "tuner", "pedal-style", "guitar"],
+  "license": "MIT",
+  "summary": "Four-mode 80s rack-style preamp with chorus and a Hi-Z compensation switch, a three-mode stereo reverb, a dual-echo delay and a strobe tuner. Touchable pedal page.",
+  "screenshot": "https://raw.githubusercontent.com/DoctorDisco92/box-of-80s/v1.0.0/docs/screenshots/preamp.png"
+}

@@ -4,7 +4,8 @@
 MPC's Sounds > INSTRUMENTS browser draws a plugin as a 270x110 artwork tile when the plugin folder holds
 `Plugin Skins/browser_images/soundsmode.png`, and tapping the tile opens the plugin's preset page, which lists the
 `.xpl` files in the folder's `Presets/`; a tile without presets does nothing on a tap. gen_vst.py calls write_tile()
-and write_default_preset() for a vst.json with a "tile", so both ship inside the skin folder with every release.
+and write_default_preset() for a vst.json with a "tile", so both ship inside the skin folder with every release; a
+"browser_images" folder (write_browser_images()) also ships the 64x64 Track Edit icon, trackedit.png.
 
 An .xpl is MPC's <pluginstate>: the plugin's description (as in the plugin list) and a <state> holding the JUCE
 VST2 state, i.e. an fxb chunk set ("CcnK" / "FBCh" with the plugin uid) around the plugin's own chunk, encoded in
@@ -25,6 +26,8 @@ import sys
 T = ".ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 TILE_W, TILE_H = 270, 110
 TILE_REL = os.path.join("Plugin Skins", "browser_images", "soundsmode.png")
+ICON_W = ICON_H = 64
+ICON_REL = os.path.join("Plugin Skins", "browser_images", "trackedit.png")
 
 
 def b64enc(b):
@@ -94,6 +97,31 @@ def write_tile(src, skin_folder):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copyfile(src, dst)
     return dst
+
+
+def write_browser_images(src_dir, skin_folder):
+    """Copy a port's browser_images/ folder: soundsmode.png (270x110, the Sounds mode tile) and trackedit.png (64x64, the
+    Track Edit button on the Main mode panel; MPC Plugin SDK 1.2 docs/plugin-images.md). Either may be missing, not both."""
+    out = []
+    tile, icon = os.path.join(src_dir, "soundsmode.png"), os.path.join(src_dir, "trackedit.png")
+    if not os.path.exists(tile) and not os.path.exists(icon):
+        raise SystemExit("browser_images: %s has neither soundsmode.png nor trackedit.png" % src_dir)
+    if os.path.exists(tile):
+        out.append(write_tile(tile, skin_folder))
+    if os.path.exists(icon):
+        w, h = png_size(icon)
+        if (w, h) != (ICON_W, ICON_H):
+            raise SystemExit("browser_images: %s is %dx%d; the Track Edit icon is %dx%d" % (icon, w, h, ICON_W, ICON_H))
+        dst = os.path.join(skin_folder, ICON_REL)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(icon, dst)
+        out.append(dst)
+    return out
+
+
+def has_presets(skin_folder):
+    d = os.path.join(skin_folder, "Presets")
+    return os.path.isdir(d) and any(f.endswith(".xpl") for f in os.listdir(d))
 
 
 def write_default_preset(skin_folder, name, vendor, uid4, so, version=1000, effect=False):

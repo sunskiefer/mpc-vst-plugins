@@ -827,14 +827,22 @@ class GitHub:
 # workflow does it, from <out>/sdk-converted.txt) and reused from there by later builds, so their URLs and checksums never change.
 SDK_CONVERTED_REPO = os.environ.get("SDK_CONVERTED_REPO", "open-mpc/mpc-vst-plugins")
 SDK_CONVERTED_TAG = "sdk-converted"
+# Repaired zips (#1816): a release whose plugin-meta.xml file= is XML-escaped (L&#x27;Cronx) can't be installed (install.sh rolls
+# back), and a published zip can't be changed. catalog_check.repair_escaped_meta() makes a copy with that one attribute fixed; it is
+# hosted once in release REPAIRED_TAG of the catalog's own repo (the workflow uploads <out>/repaired.txt) and listed in place of the
+# author's zip, named "repaired-<original asset id>-<original name>" so a new upload by the author is a new name.
+REPAIRED_TAG = "repaired-zips"
+REPAIRED_PENDING = []   # local paths of repaired zips this build made that are not hosted yet
+REPAIRED_WHY = ("plugin-meta.xml's file= was XML-escaped, so install.sh rolled back (#1816): the catalog lists a copy with that one "
+                "attribute fixed; the author's zip is unchanged")
 SDK_PENDING = []   # local paths of converted zips this build made that are not hosted yet (main() writes them out)
 
 
-def sdk_hosted(src):
-    """{asset name: asset} of the converted zips already hosted (empty when the release does not exist yet)."""
+def sdk_hosted(src, tag=SDK_CONVERTED_TAG):
+    """{asset name: asset} of the zips already hosted in release `tag` (empty when the release does not exist yet)."""
     try:
         for r in src.list_releases(SDK_CONVERTED_REPO):
-            if r.get("tag_name") == SDK_CONVERTED_TAG:
+            if r.get("tag_name") == tag:
                 return {a["name"]: a for a in r.get("assets", [])}
     except Exception:
         pass
@@ -908,6 +916,28 @@ def sdk_converted_assets(e, rel, src, cache, hosted):
                     "browser_download_url": "https://github.com/%s/releases/download/%s/%s" % (
                         SDK_CONVERTED_REPO, SDK_CONVERTED_TAG, urllib.parse.quote(names[a]))})
     return out
+
+
+def repaired_asset(src, asset, zpath, cache):
+    """The hosted (or, new, pending) repaired copy of the release asset `asset` (downloaded at zpath), or None when repair_escaped_meta
+    has nothing it can fix. Keeps the original in _repaired_from and its download count."""
+    name = "repaired-%s-%s" % (asset["id"], asset["name"])
+    hosted = sdk_hosted(src, REPAIRED_TAG)
+    if name in hosted:
+        return dict(hosted[name], download_count=asset.get("download_count", 0) + hosted[name].get("download_count", 0), _repaired_from=asset)
+    dest = os.path.join(cache, "repaired", name)
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    if not catalog_check.repair_escaped_meta(zpath, dest):
+        return None
+    REPAIRED_PENDING.append(dest)
+    return {"name": name, "id": "repaired-%s" % asset["id"], "download_count": asset.get("download_count", 0), "_local": dest,
+            "_repaired_from": asset, "browser_download_url": "https://github.com/%s/releases/download/%s/%s" % (
+                SDK_CONVERTED_REPO, REPAIRED_TAG, urllib.parse.quote(name))}
+
+
+def only_escaped_meta(errors):
+    """True when the check failed for nothing but an XML-escaped plugin-meta.xml file= (what repaired_asset() fixes)."""
+    return bool(errors) and all(catalog_check.ESCAPED_META in x for x in errors)
 
 
 def fetch(src, asset, dest):
@@ -1089,12 +1119,21 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                 continue
             pub = rel.get("published_at") or ""
             asset = assets[0]
+            repaired = None   # set when the zip listed is the catalog's repaired copy of the author's (repaired_asset)
             zpath = os.path.join(cache, "%s-%s.zip" % (e["id"], asset["id"]))
             try:
                 if not os.path.exists(zpath):
                     fetch(src, asset, zpath)
                 errors, warnings, rec = catalog_check.check(zpath, catalog=True, expect_id=e["id"], expect_repo=rel.get("_repo", e["repo"]),
                                                               require_portable=e["id"] in require_portable)
+                if only_escaped_meta(errors) and (fixed := repaired_asset(src, asset, zpath, cache)):   # #1816: list a repaired copy
+                    zpath = os.path.join(cache, "%s-%s.zip" % (e["id"], fixed["id"]))
+                    fetch(src, fixed, zpath)
+                    errors, warnings, rec = catalog_check.check(zpath, catalog=True, expect_id=e["id"], expect_repo=rel.get("_repo", e["repo"]),
+                                                                  require_portable=e["id"] in require_portable)
+                    if not errors:
+                        repaired = {"url": asset["browser_download_url"], "reason": REPAIRED_WHY}
+                        asset = fixed
             except Exception as ex:
                 failed.append(({"id": e["id"], "tag": tag, "error": "download/validate failed: %s" % ex}, pub))
                 continue
@@ -1125,6 +1164,13 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                     if not os.path.exists(z64):
                         fetch(src, a64[0], z64)
                     err64, warn64, rec64 = catalog_check.check(z64, catalog=True, expect_id=e["id"], expect_repo=rel.get("_repo", e["repo"]))
+                    if only_escaped_meta(err64) and (fixed := repaired_asset(src, a64[0], z64, cache)):   # #1816, as for the armv7 zip
+                        z64 = os.path.join(cache, "%s-%s.zip" % (e["id"], fixed["id"]))
+                        fetch(src, fixed, z64)
+                        err64, warn64, rec64 = catalog_check.check(z64, catalog=True, expect_id=e["id"], expect_repo=rel.get("_repo", e["repo"]))
+                        if not err64:
+                            repaired = repaired or {"url": a64[0]["browser_download_url"], "reason": REPAIRED_WHY}
+                            a64 = [fixed]
                     # an addin's manifest has no "uid" (that's a VST plugin's concept, for save-file compatibility
                     # across generations); expect_id above already ties both zips to the same catalog entry
                     if not err64 and (rec64["manifest"]["arch"] != "aarch64" or rec64["version"] != rec["version"]
@@ -1145,6 +1191,9 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                         rec["chains"] = rec.get("chains", True) and rec64["chains"]
             elif len(a64) > 1:
                 failed.append(({"id": e["id"], "tag": tag, "error": "expected one asset matching %s, found %d" % (pat64, len(a64))}, pub))
+            if repaired:
+                rec["repaired"] = repaired
+                warnings = warnings + ["repaired by the catalog: " + repaired["reason"]]
             rec.update({
                 "url": asset["browser_download_url"],
                 "date": (rel.get("published_at") or "")[:10],
@@ -1610,6 +1659,8 @@ def main():
     catalog_listings.write_listings(listings, a.out)   # its own file: catalog.json never carries a listing
     # converted SDK zips to upload to <SDK_CONVERTED_REPO> release <SDK_CONVERTED_TAG> before the catalog is published (catalog.yml)
     open(os.path.join(a.out, "sdk-converted.txt"), "w").write("".join(p + "\n" for p in SDK_PENDING))
+    # repaired zips to upload to the same repo's release REPAIRED_TAG (catalog.yml)
+    open(os.path.join(a.out, "repaired.txt"), "w").write("".join(p + "\n" for p in REPAIRED_PENDING))
     flagged = flagged_of(catalog, entries)
     json.dump(flagged, open(os.path.join(a.out, "flags.json"), "w"), indent=1)
     overlaps = hook_overlaps_of(catalog["plugins"])

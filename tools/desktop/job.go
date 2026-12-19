@@ -312,6 +312,7 @@ func installScriptVST2(synths, addins, tmp string, pkgs []*Package, settings, sy
 		}
 		w("if [ $rc = 0 ]; then")
 		w("  printf '%%s\\n' %s", shQuote("Installing "+p.Title+" (its installer restarts MPC by itself)"))
+		w("%s", settleMPC)
 		w(`  if sh "$T/p%d/install.sh" -y -t %s; then`, i+1, target(p))
 		record(p)
 		w("  else rc=1; fi")
@@ -332,6 +333,7 @@ func installScriptVST2(synths, addins, tmp string, pkgs []*Package, settings, sy
 	}
 	if anyDefer || syncRoots != "" { // MPC is stopped once for the batch and for registering
 		w("if [ $rc = 0 ]; then")
+		w("%s", settleMPC)
 		w("  systemctl stop $SVC")
 		w("  i=0; while { pidof MPC || pidof 'MPC Sample'; } >/dev/null 2>&1 && [ $i -lt 30 ]; do sleep 1; i=$((i + 1)); done")
 		w(`  if { pidof MPC || pidof 'MPC Sample'; } >/dev/null 2>&1; then echo "MPC did not stop: nothing was installed"; rc=3; fi`)
@@ -348,15 +350,19 @@ func installScriptVST2(synths, addins, tmp string, pkgs []*Package, settings, sy
 			w("fi")
 		}
 		register()
+		w("%s", emptyImageCache)
 		w("systemctl start $SVC")
 	}
 	if vst2 { // an installer that restarts MPC by itself started it before plugin.json was written: once more, so MPC lists it
 		for _, p := range pkgs {
 			if !p.Defer && !p.Addin {
-				w(`if [ $rc = 0 ]; then echo 'Restarting MPC once more so it lists the new plugin'; systemctl restart $SVC; fi`)
+				w("if [ $rc = 0 ]; then echo 'Restarting MPC once more so it lists the new plugin'; %s; systemctl restart $SVC; fi", settleMPC)
 				break
 			}
 		}
+	}
+	if settings != "" { // each installer leaves a settings backup: the newest 10 stay
+		w("SET=%s; %s", shQuote(settings), keepBackups)
 	}
 	w(`rm -rf "$T"`)
 	w("exit $rc")
