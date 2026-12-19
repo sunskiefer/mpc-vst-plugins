@@ -34,6 +34,11 @@ function notesHtml(text) {
   return `<div class="notes">${html(head)}${rest.length ? `<details><summary>Full release notes (${rest.length} more)</summary>${html(rest)}</details>` : ''}` +
     tests.map(t => `<p class="ntest">${ICON.check}<span><b>Tested by the developer:</b> ${t}</span></p>`).join('') + '</div>';
 }
+// Title Case for headings: a capital on each word (each part of a hyphenated word), small words lower case unless first or last;
+// letters already in capitals (MIDI, EQ, Gen2) stay as they are. Plugin and developer names are never passed through this.
+const SMALL = /^(a|an|and|as|at|but|by|for|from|in|into|nor|of|on|or|per|the|to|vs|via|with|&)$/i;
+const tc = s => String(s).split(' ').map((w, i, a) => i && i < a.length - 1 && SMALL.test(w) ? w.toLowerCase()
+  : w.split(/([-\u2011/])/).map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('')).join(' ');
 const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('proto.' + k)) ?? d; } catch { return d; } },
@@ -248,10 +253,10 @@ function nav(cur) {
   const link = (h, label, extra = '') => `<a href="#${h}"${cur === h ? ' aria-current="page"' : ''}>${label}${extra}</a>`;
   $('#nav').innerHTML = '<h2>Browse</h2>' + link('overview', 'Overview') +
     SHELVES.map(s => link('shelf-' + s.id, s.label, s.soon ? '<span class="soon">3.11</span>' : `<span class="n">${n(s.id)}</span>`)).join('') +
-    link('all', 'All plugins') +
-    '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size}</span>`) +
+    link('all', 'All Plugins') +
+    '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size}</span>`) +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
-    '<h2>Get started</h2><a href="https://open-mpc.github.io/">Install the Plugin Manager</a><a href="https://open-mpc.github.io/">FAQ</a><a href="https://open-mpc.github.io/">Build a plugin</a>';
+    '<h2>Get Started</h2><a href="https://open-mpc.github.io/">Install the Plugin Manager</a><a href="https://open-mpc.github.io/">FAQ</a><a href="https://open-mpc.github.io/">Build a Plugin</a>';
 }
 
 function overview() {
@@ -268,16 +273,16 @@ function overview() {
   const trending = spread(sorted(live.filter(e => e.rc || e.rl), 'trend')).slice(0, 10);
   const updated = spread(sorted(live.filter(e => days(e.up) <= 21 && e.up !== e.ad), 'upd')).slice(0, 12);
   const reports = live.reduce((s, e) => s + e.wf, 0);
-  $('#view').innerHTML = `<section class="hero"><div><h1>Free, community‑provided features for MPC standalone</h1>
+  $('#view').innerHTML = `<section class="hero"><div><h1>Free, Community‑Provided Features for MPC Standalone</h1>
     <p class="lead">Instruments, effects, MIDI tools and addins for MPC and Force, with sounds, controller scripts and apps next. Every entry is checked by the catalog and installs from the Plugin Manager.</p>
     </div>
     <div class="stats"><div><b>${live.length}</b><span>for ${devLabel()}</span></div><div><b>${new Set(live.map(e => e.a)).size}</b><span>developers</span></div><div><b>${tested}</b><span>tested on ${devLabel()}</span></div><div><b>${kfmt(reports)}</b><span>Works for me reports</span></div></div></section>
-    <div class="pads"><a class="spad" href="#all" style="--c:#f1f0ec"><div class="top">${art('sliders')}<span class="c">${live.length}</span></div><div><b>All plugins</b><p>Every kind in one list, with filters and sorts.</p></div></a>${SHELVES.map(s => shelfTile(s)).join('')}</div>
+    <div class="pads"><a class="spad" href="#all" style="--c:#f1f0ec"><div class="top">${art('sliders')}<span class="c">${live.length}</span></div><div><b>All Plugins</b><p>Every kind in one list, with filters and sorts.</p></div></a>${SHELVES.map(s => shelfTile(s)).join('')}</div>
     <h3>Picks <small>Featured, or the best evidence: device tests, Works for me and likes</small><a href="#all">See all</a></h3><div class="rail">${picks.map(card).join('')}</div>
     ${trending.length ? `<h3>Trending <small>Works for me reports and likes from the last 7 days; a report counts more than a like</small></h3><div class="rail">${trending.map(card).join('')}</div>` : ''}
-    <h3>New this week <small>${recent.length} plugins in ${drops.length} drops; a developer's batch is one tile</small></h3><div class="rail">${drops.map(dropTile).join('')}</div>
-    <h3>Recently updated <small>At most two in a row from one developer</small></h3><div class="rail">${updated.map(card).join('')}</div>
-    <h3>Starter packs <small>Example packs, picked automatically for this prototype</small></h3><div class="tiles">${packs().map(p => `<a class="tile" href="#pack-${p.id}"><div class="art">${art(p.art)}</div><div class="cap"><b>${esc(p.title)}</b><span class="c">${p.m.length}</span><p>${esc(p.desc)}</p></div></a>`).join('')}</div>`;
+    <h3>New This Week <small>${recent.length} plugins in ${drops.length} drops; a developer's batch is one tile</small></h3><div class="rail">${drops.map(dropTile).join('')}</div>
+    <h3>Recently Updated <small>At most two in a row from one developer</small></h3><div class="rail">${updated.map(card).join('')}</div>
+    <h3>Starter Packs <small>Example packs, picked automatically for this prototype</small></h3><div class="tiles">${packs().map(p => `<a class="tile" href="#pack-${p.id}"><div class="art">${art(p.art)}</div><div class="cap"><b>${esc(p.title)}</b><span class="c">${p.m.length}</span><p>${esc(p.desc)}</p></div></a>`).join('')}</div>`;
 }
 function shelfTile(s) {
   const n = s.soon ? 0 : E.filter(e => e.k === s.id && fits(e) && e.tier !== 'experimental').length;
@@ -287,9 +292,9 @@ function packs() {
   const live = sorted(E.filter(e => fits(e) && e.tier !== 'experimental'), 'rec');
   const pick = (pred, styles, n) => { const out = [], used = new Set(); for (const st of styles) { const e = live.find(x => x.st === st && pred(x) && !used.has(x.a)); if (e) { out.push(e); used.add(e.a); } } return out.slice(0, n); };
   return [
-    {id: 'first-instruments', title: 'First instruments', art: 'keys', desc: 'One well-tested instrument per style, each from a different developer.', m: pick(e => e.k === 'instrument', D.styles.instrument.map(s => s.id), 10)},
-    {id: 'mix-basics', title: 'Mixing basics', art: 'sliders', desc: 'Compressor, EQ, reverb, delay, saturation and a mastering tool.', m: pick(e => e.k === 'effect', ['dynamics', 'filter-eq', 'reverb', 'delay', 'distortion', 'mixing', 'lofi-tape', 'modulation'], 8)},
-    {id: 'beat-kit', title: 'Beat making', art: 'pads', desc: 'Drum machines, a sampler, a sequencer and lo-fi colour.', m: pick(e => true, ['drum-machine', 'sampler-rompler', 'groovebox', 'step-sequencer', 'lofi-tape', 'glitch-performance', 'dynamics'], 8)},
+    {id: 'first-instruments', title: 'First Instruments', art: 'keys', desc: 'One well-tested instrument per style, each from a different developer.', m: pick(e => e.k === 'instrument', D.styles.instrument.map(s => s.id), 10)},
+    {id: 'mix-basics', title: 'Mixing Basics', art: 'sliders', desc: 'Compressor, EQ, reverb, delay, saturation and a mastering tool.', m: pick(e => e.k === 'effect', ['dynamics', 'filter-eq', 'reverb', 'delay', 'distortion', 'mixing', 'lofi-tape', 'modulation'], 8)},
+    {id: 'beat-kit', title: 'Beat Making', art: 'pads', desc: 'Drum machines, a sampler, a sequencer and lo-fi colour.', m: pick(e => true, ['drum-machine', 'sampler-rompler', 'groovebox', 'step-sequencer', 'lofi-tape', 'glitch-performance', 'dynamics'], 8)},
     {id: 'gen2-tested', title: 'Tested on Gen2', art: 'screen', desc: 'Every pick has a recorded Gen2 device test.', m: spread(live.filter(e => e.vo.includes('gen2'))).slice(0, 10)}
   ];
 }
@@ -300,7 +305,7 @@ function shelf(id) {
   crumbs([['Overview', 'overview'], [s.label, 'shelf-' + id]]);
   if (s.soon) {
     $('#view').innerHTML = `<h1>${s.label}</h1><p class="lead">${s.desc} MPC OS 3.11 reads these in the formats of Akai's SDK; the catalog will list and install them like plugins. No entries yet.</p>
-      <div class="tiles">${SOON_STYLES[id].map(([l, a]) => `<div class="tile off"><div class="art">${art(a)}</div><div class="cap"><b>${l}</b><span class="c">0</span></div></div>`).join('')}</div>
+      <div class="tiles">${SOON_STYLES[id].map(([l, a]) => `<div class="tile off"><div class="art">${art(a)}</div><div class="cap"><b>${tc(l)}</b><span class="c">0</span></div></div>`).join('')}</div>
       <p class="note">The shelf shows how the new content kinds sit beside plugins. See the content-types plan for formats, install targets and trust tiers.</p>`;
     return;
   }
@@ -308,8 +313,8 @@ function shelf(id) {
   const live = E.filter(e => e.k === id && fits(e) && e.tier !== 'experimental');
   const st = (D.styles[id] || []).map(x => ({...x, n: live.filter(e => e.st === x.id).length})).filter(x => x.n).sort((a, b) => b.n - a.n);
   const head = `<div class="head"><div><h1>${s.label}</h1><p class="lead">${live.length} for ${devLabel()} in ${st.length} styles. Jump to a style, or scroll through them all below.</p></div></div>
-    <div class="tiles mini">${st.map(x => `<a class="tile" href="#style-${id}-${x.id}"><div class="art">${art(ART[x.id])}</div><div class="cap"><b>${esc(x.label)}</b><span class="c">${x.n}</span></div></a>`).join('')}</div>
-    <h2 class="all">All ${s.label.toLowerCase()}</h2>`;
+    <div class="tiles mini">${st.map(x => `<a class="tile" href="#style-${id}-${x.id}"><div class="art">${art(ART[x.id])}</div><div class="cap"><b>${esc(tc(x.label))}</b><span class="c">${x.n}</span></div></a>`).join('')}</div>
+    <h2 class="all">All ${s.label}</h2>`;
   grid('', [['Overview', 'overview'], [s.label, 'shelf-' + id]], head);
 }
 
@@ -328,7 +333,7 @@ function grid(title, crumb, head) {
   const kinds = count('k', 'kind'), sts = count('st', 'style'), dv = count('a', 'dev'), tg = count('tg', 'tags'), srcs = count('src', 'source');
   const styleOpts = (F.kind ? D.styles[F.kind] : Object.entries(D.styles).flatMap(([k, v]) => v.map(s => ({...s, k}))))
     .filter((s, i, a) => sts[s.id] && a.findIndex(x => x.id === s.id) === i).map(s => [s.id, s.label, sts[s.id]]);
-  const tagOpts = D.tagGroups.map(g => { const t = g.tags.filter(x => tg[x]).sort((a, b) => tg[b] - tg[a]); return t.length ? `<h4>${esc(g.label)}</h4>` + opts('tags', t.map(x => [x, x, tg[x]]), F.tags) : ''; }).join('');
+  const tagOpts = D.tagGroups.map(g => { const t = g.tags.filter(x => tg[x]).sort((a, b) => tg[b] - tg[a]); return t.length ? `<h4>${esc(tc(g.label))}</h4>` + opts('tags', t.map(x => [x, x, tg[x]]), F.tags) : ''; }).join('');
   const devOpts = Object.keys(dv).sort((a, b) => dv[b] - dv[a]).map(a => [a, a, dv[a]]);
   const SORTS = [['rec', 'Recommended'], ['trend', 'Trending'], ['working', 'Most Works for me'], ['liked', 'Most liked'], ['new', 'Newest'], ['upd', 'Recently updated'], ['dl', 'Most downloaded'], ['shuffle', 'Shuffle of the day'], ['name', 'Name'], ['dev', 'Developer']];
   let list = sorted(base, F.sort);
@@ -366,7 +371,7 @@ function plugin(id) {
   const e = byId[id];
   if (!e) return notFound();
   const s = SHELVES.find(x => x.id === e.k);
-  crumbs([['Overview', 'overview'], [s.label, 'shelf-' + e.k], [styleLabel[e.k + ':' + e.st] || e.st, `style-${e.k}-${e.st}`], [e.n, 'p-' + e.id]]);
+  crumbs([['Overview', 'overview'], [s.label, 'shelf-' + e.k], [tc(styleLabel[e.k + ':' + e.st] || e.st), `style-${e.k}-${e.st}`], [e.n, 'p-' + e.id]]);
   const g = gens(e), miss = e.bm.filter(b => b !== 'cpu-bench');
   const more = spread(sorted(E.filter(x => x.a === e.a && x.id !== e.id && x.tier !== 'experimental'), 'rec')).slice(0, 8);
   const similar = spread(sorted(E.filter(x => x.st === e.st && x.k === e.k && x.a !== e.a && fits(x) && x.tier !== 'experimental'), 'rec')).slice(0, 8);
@@ -375,7 +380,7 @@ function plugin(id) {
     <div class="shot">${thumb(e)}</div>
     <p>${esc(e.sum)}</p>
     <div class="chips">${e.tg.map(t => `<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-    <h3>What's new in ${esc(e.ver)} <small>${esc(e.up || '')}, ${ago(e.up)}</small></h3>
+    <h3>What's New in ${esc(e.ver)} <small>${esc(e.up || '')}, ${ago(e.up)}</small></h3>
     ${notesHtml(e.notes)}
     <h3>Versions</h3><div class="scroll"><table><thead><tr><th>Version</th><th>Released</th><th>Downloads</th></tr></thead><tbody>${e.hist.map(h => `<tr><td>${esc(h.v)}</td><td>${esc(h.d || '')}</td><td>${kfmt(h.dl || 0)}</td></tr>`).join('')}</tbody></table></div>
   </div><div>
@@ -389,10 +394,10 @@ function plugin(id) {
       <dt>Downloads</dt><dd>${e.dl.toLocaleString()} across all versions</dd>
       <dt>Builds</dt><dd>${e.g2 ? 'Gen1 and Gen2' : g.includes('sample') ? 'MPC Sample' : 'Gen1 only'}${e.min_os ? ', MPC OS ' + esc(e.min_os) + '+' : ''}</dd>
       <dt>Licence</dt><dd>${esc(e.lic)}${e.repo ? ` · <a href="https://github.com/${esc(e.repo)}">source</a>` : ''}</dd>
-    </dl>${miss.length ? `<h4 style="margin-top:16px">To improve this listing</h4><ul class="miss">${miss.map(b => `<li>${esc(D.bar[b] || b)}</li>`).join('')}</ul>` : ''}</div>
+    </dl>${miss.length ? `<h4 style="margin-top:16px">To Improve This Listing</h4><ul class="miss">${miss.map(b => `<li>${esc(D.bar[b] || b)}</li>`).join('')}</ul>` : ''}</div>
   </div></div>
   ${more.length ? `<h3>More from ${esc(e.a)}<a href="#dev-${esc(slug(e.a))}">All ${E.filter(x => x.a === e.a).length}</a></h3><div class="rail">${more.map(card).join('')}</div>` : ''}
-  ${similar.length ? `<h3>Other ${esc((styleLabel[e.k + ':' + e.st] || e.st).toLowerCase())} plugins</h3><div class="rail">${similar.map(card).join('')}</div>` : ''}`;
+  ${similar.length ? `<h3>Other ${esc(tc(styleLabel[e.k + ':' + e.st] || e.st))} Plugins</h3><div class="rail">${similar.map(card).join('')}</div>` : ''}`;
 }
 
 function developer(s) {
@@ -422,7 +427,7 @@ function collection(id) {
 function pack(id) {
   const p = packs().find(x => x.id === id);
   if (!p) return notFound();
-  crumbs([['Overview', 'overview'], ['Starter packs', 'overview'], [p.title, 'pack-' + id]]);
+  crumbs([['Overview', 'overview'], ['Starter Packs', 'overview'], [p.title, 'pack-' + id]]);
   $('#view').innerHTML = `<div class="head"><div><h1>${esc(p.title)}</h1><p class="lead">${esc(p.desc)}</p></div><button class="btn primary" type="button" data-install="${esc(id)}">Send all ${p.m.length} to my MPC</button></div>
     <p class="note">Example pack picked automatically from the catalog. Real packs would be curated JSON files in the registry.</p><div class="grid" style="margin-top:14px">${p.m.map(card).join('')}</div>`;
 }
@@ -443,14 +448,14 @@ function listPage(title, ids, emptyText) {
   $('#view').innerHTML = `<h1>${title}</h1>` + (list.length ? `<div class="grid" style="margin-top:20px">${list.map(card).join('')}</div>` : `<div class="empty">${emptyText}</div>`);
 }
 function saved() {
-  crumbs([['Saved filters', 'saved']]);
+  crumbs([['Saved Filters', 'saved']]);
   const s = store.get('saved', []);
-  $('#view').innerHTML = `<h1>Saved filters</h1><p class="lead">Up to four sync to the Plugin Manager's saved-filter button when you are signed in.</p>` +
+  $('#view').innerHTML = `<h1>Saved Filters</h1><p class="lead">Up to four sync to the Plugin Manager's saved-filter button when you are signed in.</p>` +
     (s.length ? `<div class="tiles">${s.map((x, i) => `<a class="tile" href="#all" data-load="${i}"><div class="cap"><b>${esc(x.name)}</b><span class="c">${filtered({...F0, ...x.f}).length}</span><p>${esc(x.desc)}</p></div></a>`).join('')}</div>`
       : '<div class="empty">No saved filters yet. Set some filters on any list and press “Save this filter”.</div>');
 }
 function planned(title, text) { crumbs([[title, '']]); $('#view').innerHTML = `<h1>${title}</h1><div class="empty">${text}</div>`; }
-function notFound() { $('#view').innerHTML = '<h1>Not found</h1><p class="lead"><a href="#overview">Back to the overview</a></p>'; }
+function notFound() { $('#view').innerHTML = '<h1>Not Found</h1><p class="lead"><a href="#overview">Back to the overview</a></p>'; }
 
 function describe(f) {
   return [f.kind && kindLabel[f.kind], f.style && styleOptLabel(f.style), f.dev, f.tested && 'tested', f.source, f.q && '“' + f.q + '”', ...f.tags].filter(Boolean).join(' · ') || 'Everything';
@@ -486,7 +491,7 @@ function route() {
   else if (h.startsWith('pack-')) pack(h.slice(5));
   else if (h === 'developers') developers();
   else if (h === 'bookmarks') { crumbs([['Bookmarks', 'bookmarks']]); listPage('Bookmarks', [...bookmarks], 'Nothing bookmarked yet. Use the ribbon on any card.'); }
-  else if (h === 'following') { crumbs([['Following', 'following']]); listPage('From developers you follow', sorted(E.filter(e => follows.has(e.a)), 'upd').map(e => e.id), 'Follow a developer from their page to see their releases here and, later, in a weekly email.'); }
+  else if (h === 'following') { crumbs([['Following', 'following']]); listPage('From Developers You Follow', sorted(E.filter(e => follows.has(e.a)), 'upd').map(e => e.id), 'Follow a developer from their page to see their releases here and, later, in a weekly email.'); }
   else if (h === 'saved') saved();
   else if (h === 'news') planned('News', 'A static page from markdown in the repo: announcements, plus an automatic monthly “New in the catalog” post. The same text goes to Discord and the weekly email.');
   else if (h === 'forum') planned('Forum', 'GitHub Discussions on the open-mpc organisation, one category per shelf, linked from every plugin page. Discord stays the chat.');
@@ -496,10 +501,10 @@ function route() {
 function renderGrid() {
   const h = location.hash.slice(1);
   if (h.startsWith('shelf-') && F.kind === h.slice(6)) return shelf(h.slice(6));
-  const title = F.style ? styleOptLabel(F.style) + (F.kind ? ' ' + SHELVES.find(s => s.id === F.kind).label.toLowerCase() : '') : F.kind ? 'All ' + SHELVES.find(s => s.id === F.kind).label.toLowerCase() : F.q ? 'Search' : 'All plugins';
+  const title = F.style ? tc(styleOptLabel(F.style)) + (F.kind ? ' ' + SHELVES.find(s => s.id === F.kind).label : '') : F.kind ? 'All ' + SHELVES.find(s => s.id === F.kind).label : F.q ? 'Search' : 'All Plugins';
   const cr = [['Overview', 'overview']];
   if (F.kind) cr.push([SHELVES.find(s => s.id === F.kind).label, 'shelf-' + F.kind]);
-  cr.push([F.style ? styleOptLabel(F.style) : F.q ? 'Search' : 'All', h || 'all']);
+  cr.push([F.style ? tc(styleOptLabel(F.style)) : F.q ? 'Search' : 'All', h || 'all']);
   grid(title, cr);
 }
 
