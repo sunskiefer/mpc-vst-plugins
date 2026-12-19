@@ -185,6 +185,14 @@ never change. A conversion that fails is reported like any bad release. A Gen2-o
 with `vst-release.yml` `sdk_project` and `asset_pattern "*-mpc-aarch64.zip"`. Developers who run `vst-release.yml` with `sdk_project`
 publish the per-build zips themselves and are not converted.
 
+A release whose zip fails the check only because `plugin-meta.xml`'s `file=` is XML-escaped (`L&#x27;Cronx`: `release.py` before
+#1816 wrote it so, and `install.sh` rolls such an install back) is repaired by `catalog_build.py` instead of being dropped:
+`catalog_check.repair_escaped_meta()` copies the zip with that one attribute and its `SHA256SUMS` line fixed, the catalog workflow
+uploads the copy once to the `repaired-zips` release of this repo (`repaired-<asset id>-<original name>`), and the version lists that URL
+and the copy's checksum, with `repaired: {url, reason}` (the author's zip) and a warning. The same goes for the aarch64 sibling. A zip
+with anything else wrong is reported as before. The author need not rebuild; a new upload of theirs is a new asset and is checked
+again. The copy is not byte-identical to the author's release, which is why it carries the flag.
+
 ### Generated `catalog.json`
 Per plugin (`distribution: release`): registry fields + `versions[]` (newest first, last N kept): `version`, `date`, `url`, `size`, `sha256`,
 `channel` (stable, or beta for GitHub prereleases), `notes` (release body), `param_compat`, `yanked`,

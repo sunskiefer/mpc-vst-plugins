@@ -19,6 +19,9 @@ vst.json (paths are relative to the vst.json's folder):
       "short_names": {"LFO1 > ": "L1 "},          # optional on-screen name shortening
       "art": "html",                             # optional: draw the skin artwork in a browser (tools/html_art.py)
       "tile": "art/tile.png",                    # optional: 270x110 Instruments-browser tile (+ a Default preset; tools/xpl.py)
+      "browser_images": "browser_images",        # optional instead: a folder with soundsmode.png (270x110 tile) and trackedit.png
+                                                 #   (64x64 Track Edit icon), copied to Plugin Skins/browser_images/ (+ a Default
+                                                 #   preset when the folder has no Presets/*.xpl yet)
       "effect": true,                            # optional: an audio effect (2 inputs, category Effect); the engine provides process()
       "skin_post": "skin_post.py",               # optional: run as `python3 skin_post.py <skin dir>` after the skin is built, to
                                                  #   adjust TUI.json the layout can't express (e.g. per-role live-text sizes/colours)
@@ -565,6 +568,13 @@ def main():
         print("tile:", xpl.write_tile(os.path.join(here, cfg["tile"]), skin))
         print("preset:", xpl.write_default_preset(skin, cfg["name"], cfg["vendor"], cfg["uid"], cfg["so"],
                                                   cfg.get("version", 1000), bool(cfg.get("effect"))))
+    elif cfg.get("browser_images"):   # tile + Track Edit icon; a Default preset only if nothing else opens from the tile
+        import xpl
+        for f in xpl.write_browser_images(os.path.join(here, cfg["browser_images"]), skin):
+            print("browser_images:", f)
+        if not cfg.get("effect") and not xpl.has_presets(skin):
+            print("preset:", xpl.write_default_preset(skin, cfg["name"], cfg["vendor"], cfg["uid"], cfg["so"],
+                                                      cfg.get("version", 1000), False))
 
 
 if __name__ == "__main__":

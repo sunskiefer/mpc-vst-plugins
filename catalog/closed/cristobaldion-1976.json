@@ -1,0 +1,23 @@
+{
+  "id": "cristobaldion-1976",
+  "name": "1976",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "fet",
+    "vintage",
+    "circuit-modeling",
+    "drums",
+    "vocal",
+    "oversampled"
+  ],
+  "source": "closed",
+  "homepage": "https://www.cristobaldion.com/1976-a-stereo-fet-compressor-for-the-mpc-free/",
+  "summary": "A fast, punchy stereo FET compressor modelled on the circuit of a classic 1970s studio limiting amplifier: a feedback detector, a very fast attack, and four ratio buttons plus ALL that change both the ratio and how the detector reacts. Input, Threshold and Output gain staging, Mix for parallel compression, oversampled.",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/9718fd533df3360a9a680fe744d3777d6a33db1a/cristobaldion-1976.png",
+  "repo": "cristobaldion/1976-mpc",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1"
+}
