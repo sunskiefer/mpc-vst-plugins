@@ -61,7 +61,7 @@ def main(data, shots, out):
                 'dev': p.get('devices') or [], 'col': p.get('collection'), 'ft': bool(p.get('featured')),
                 'lic': p.get('license'), 'repo': p.get('repo'), 'min_os': p.get('min_os'),
                 'notes': notes_of(v.get('notes')), 'url': v.get('url'),
-                'lk': c.get('likes', 0), 'wf': c.get('working', 0), 'rc': c.get('recent', 0),
+                'lk': c.get('likes', 0), 'wf': c.get('working', 0), 'rc': c.get('recent', 0), 'rl': c.get('recent_likes', 0),
                 'wfv': (c.get('versions') or {}).get(p.get('latest') or '', 0),
                 'hist': [{'v': x.get('version'), 'd': x.get('date'), 'dl': x.get('downloads', 0)}
                          for x in p['versions'][:6]],

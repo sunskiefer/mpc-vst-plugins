@@ -134,10 +134,11 @@ const testedMine = e => devices.some(d => e.vo.includes(d));
 function score(e) {
   if (e.tier === 'experimental') return -10;
   const g = gens(e), hit = g.filter(x => e.vo.includes(x)).length;
-  const community = e.wfv + (e.wf - e.wfv) * 0.25 + e.lk * 0.2;
+  const community = e.wfv + (e.wf - e.wfv) * 0.25 + e.lk * 0.2 + trend(e);
   return (e.ft ? 5 : 0) + (hit === g.length ? 3 : hit ? 1.5 : 0) + community;
 }
-const trend = e => Math.min(e.rc, 6) * 2.5;
+// Trending: a Works for me report in the last 7 days counts 2.5, a like in the last 7 days 1; each capped at 6 people.
+const trend = e => Math.min(e.rc, 6) * 2.5 + Math.min(e.rl || 0, 6);
 let liked = new Set(store.get('lk', []));
 const likes = e => e.lk + (liked.has(e.id) ? 1 : 0);
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -264,7 +265,7 @@ function overview() {
   const dropTile = g => g.m.length === 1 ? card(g.m[0]) :
     `<a class="drop" href="#dev-${esc(slug(g.a))}"><div class="mosaic">${g.m.slice(0, 4).map(thumb).join('')}</div><div class="body"><h4 class="nm">${esc(g.a)} added ${g.m.length}</h4><p>${esc([...new Set(g.m.map(x => kindLabel[x.k].toLowerCase() + 's'))].join(' and '))}, ${ago(g.d)}</p><p>${esc(g.m.slice(0, 3).map(x => x.n).join(', '))}${g.m.length > 3 ? ' …' : ''}</p></div></a>`;
   const picks = spread(sorted(live.filter(e => e.ft || (score(e) >= 3 && e.dl > 300)), 'rec')).slice(0, 10);
-  const trending = spread(sorted(live.filter(e => e.rc), 'trend')).slice(0, 10);
+  const trending = spread(sorted(live.filter(e => e.rc || e.rl), 'trend')).slice(0, 10);
   const updated = spread(sorted(live.filter(e => days(e.up) <= 21 && e.up !== e.ad), 'upd')).slice(0, 12);
   const reports = live.reduce((s, e) => s + e.wf, 0);
   $('#view').innerHTML = `<section class="hero"><div><h1>Free, community‑provided features for MPC standalone</h1>
@@ -273,7 +274,7 @@ function overview() {
     <div class="stats"><div><b>${live.length}</b><span>for ${devLabel()}</span></div><div><b>${new Set(live.map(e => e.a)).size}</b><span>developers</span></div><div><b>${tested}</b><span>tested on ${devLabel()}</span></div><div><b>${kfmt(reports)}</b><span>Works for me reports</span></div></div></section>
     <div class="pads"><a class="spad" href="#all" style="--c:#f1f0ec"><div class="top">${art('sliders')}<span class="c">${live.length}</span></div><div><b>All plugins</b><p>Every kind in one list, with filters and sorts.</p></div></a>${SHELVES.map(s => shelfTile(s)).join('')}</div>
     <h3>Picks <small>Featured, or the best evidence: device tests, Works for me and likes</small><a href="#all">See all</a></h3><div class="rail">${picks.map(card).join('')}</div>
-    ${trending.length ? `<h3>Trending <small>Most Works for me reports in the last 7 days</small></h3><div class="rail">${trending.map(card).join('')}</div>` : ''}
+    ${trending.length ? `<h3>Trending <small>Works for me reports and likes from the last 7 days; a report counts more than a like</small></h3><div class="rail">${trending.map(card).join('')}</div>` : ''}
     <h3>New this week <small>${recent.length} plugins in ${drops.length} drops; a developer's batch is one tile</small></h3><div class="rail">${drops.map(dropTile).join('')}</div>
     <h3>Recently updated <small>At most two in a row from one developer</small></h3><div class="rail">${updated.map(card).join('')}</div>
     <h3>Starter packs <small>Example packs, picked automatically for this prototype</small></h3><div class="tiles">${packs().map(p => `<a class="tile" href="#pack-${p.id}"><div class="art">${art(p.art)}</div><div class="cap"><b>${esc(p.title)}</b><span class="c">${p.m.length}</span><p>${esc(p.desc)}</p></div></a>`).join('')}</div>`;
@@ -425,11 +426,17 @@ function pack(id) {
   $('#view').innerHTML = `<div class="head"><div><h1>${esc(p.title)}</h1><p class="lead">${esc(p.desc)}</p></div><button class="btn primary" type="button" data-install="${esc(id)}">Send all ${p.m.length} to my MPC</button></div>
     <p class="note">Example pack picked automatically from the catalog. Real packs would be curated JSON files in the registry.</p><div class="grid" style="margin-top:14px">${p.m.map(card).join('')}</div>`;
 }
+const DEVSORTS = [['n', 'Plugins', 'plugins'], ['dl', 'Downloads', 'downloads'], ['wf', 'Works for me', 'Works for me'], ['lk', 'Likes', 'likes'], ['t', 'Tested', 'tested'], ['ad', 'Newest', ''], ['a', 'Name', '']];
+let devsSort = 'n';
 function developers() {
   crumbs([['Developers', 'developers']]);
-  const max = devs[0].n;
-  $('#view').innerHTML = `<h1>Developers</h1><p class="lead">${devs.length} people and teams publish to the catalog. Follow one to see their new plugins in your feed.</p>
-    ${devs.map(d => `<a class="devrow" href="#dev-${esc(slug(d.a))}"><div><b>${esc(d.a)}</b><br><small>${d.n} plugins · ${d.t} tested</small></div><div class="barw"><i style="width:${d.n / max * 100}%"></i></div><small>${kfmt(d.dl)} downloads</small></a>`).join('')}`;
+  const [key, , unit] = DEVSORTS.find(x => x[0] === devsSort);
+  const list = devs.slice().sort((x, y) => key === 'a' ? x.a.localeCompare(y.a) : key === 'ad' ? y.ad.localeCompare(x.ad) : y[key] - x[key] || y.dl - x.dl);
+  const max = Math.max(1, ...list.map(d => typeof d[key] === 'number' ? d[key] : 0));
+  const val = d => key === 'ad' ? `<b>${ago(d.ad)}</b>newest plugin` : key === 'a' ? `<b>${d.n}</b>plugins` : `<b>${key === 'dl' ? kfmt(d.dl) : d[key]}</b>${unit}`;
+  $('#view').innerHTML = `<div class="head"><div><h1>Developers</h1><p class="lead">${devs.length} people and teams publish to the catalog. Follow one to see their new plugins in your feed.</p></div></div>
+    <div class="seg" role="group" aria-label="Sort developers" style="margin:4px 0 12px;display:inline-flex;flex-wrap:wrap">${DEVSORTS.map(([v, l]) => `<button type="button" data-devssort="${v}" aria-pressed="${devsSort === v}">${l}</button>`).join('')}</div>
+    ${list.map(d => `<a class="devrow" href="#dev-${esc(slug(d.a))}"><div><b>${esc(d.a)}</b><br><small>${d.n} plugins · ${d.t} tested · ${kfmt(d.dl)} downloads · ${d.wf} working · ${d.lk} likes</small></div><div class="barw">${typeof d[key] === 'number' ? `<i style="width:${d[key] / max * 100}%"></i>` : ''}</div><div class="v">${val(d)}</div></a>`).join('')}`;
 }
 function listPage(title, ids, emptyText) {
   const list = ids.map(i => byId[i]).filter(Boolean);
@@ -498,6 +505,7 @@ document.addEventListener('click', ev => {
   if (d.like) { liked.has(d.like) ? liked.delete(d.like) : liked.add(d.like); store.set('lk', [...liked]);
     t.setAttribute('aria-pressed', liked.has(d.like)); t.querySelector('span').textContent = likes(byId[d.like]); return; }
   if (d.follow) { follows.has(d.follow) ? follows.delete(d.follow) : follows.add(d.follow); store.set('fd', [...follows]); route(); return; }
+  if (d.devssort) { devsSort = d.devssort; developers(); return; }
   if (d.devsort) { devSort = d.devsort; const y = scrollY; route(); scrollTo(0, y); return; }
   if (d.devt) { const on = devices.includes(d.devt); if (on && devices.length === 1) return; devices = on ? devices.filter(x => x !== d.devt) : ['gen1', 'gen2', 'sample'].filter(x => x === d.devt || devices.includes(x)); store.set('devices', devices); syncDev(); const y = scrollY; if (location.hash.startsWith('#all')) renderGrid(); else route(); scrollTo(0, y); return; }
   if (d.install) { t.textContent = 'Sent to the Plugin Manager queue (prototype)'; return; }
@@ -556,7 +564,7 @@ fetch('browse.json').then(r => r.json()).then(data => {
   for (const [k, v] of Object.entries(D.styles)) for (const s of v) styleLabel[k + ':' + s.id] = s.label;
   for (const e of E) if (e.k === 'midi') styleLabel['midi:' + e.st] = styleLabel['midi:' + e.st] || styleLabel['instrument:' + e.st] || e.st;
   const m = {};
-  for (const e of E) { const d = m[e.a] ||= {a: e.a, n: 0, t: 0, dl: 0}; d.n++; d.t += e.vo.length ? 1 : 0; d.dl += e.dl; }
+  for (const e of E) { const d = m[e.a] ||= {a: e.a, n: 0, t: 0, dl: 0, wf: 0, lk: 0, ad: ''}; d.n++; d.t += e.vo.length ? 1 : 0; d.dl += e.dl; d.wf += e.wf; d.lk += e.lk; if ((e.ad || '') > d.ad) d.ad = e.ad; }
   devs = Object.values(m).sort((a, b) => b.n - a.n || b.dl - a.dl);
   syncDev();
   $('#gen').textContent = new Date(today).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
