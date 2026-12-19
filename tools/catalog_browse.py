@@ -21,7 +21,10 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "catalog_proto"))
+import re  # noqa: E402
 import build as browse_build  # noqa: E402
+import catalog_md  # noqa: E402
+import catalog_site  # noqa: E402   (support_goal and load_pages: the current site's own reading of catalog/pages)
 
 COUNTS_URL = "https://openmpc-signals.open-mpc.workers.dev/api/counts"
 STATIC = ("index.html", "app.js", "app.css")
@@ -60,6 +63,102 @@ def fetch_screenshots(plugins, cache, get=fetch):
         return sum(ex.map(one, todo))
 
 
+def support_and_pages(catalog):
+    """The v2 sidebar's Support card and Guides group: the funding goal from catalog/pages/support.json (None when the file is
+    deleted, which hides the card) and the guide pages that have a menu entry, in menu order."""
+    goal = catalog_site.support_goal()
+    keep = ("currency", "goal", "raised", "pct", "left", "month", "url")
+    sup = None
+    if goal:
+        sup = {k: goal[k] for k in keep}
+        y = goal.get("yearly")
+        if y:
+            sup["yearly"] = {k: y[k] for k in ("span", "goal", "raised", "pct", "left", "show")}
+    pages = [{"slug": p["slug"], "nav": p["nav"]} for p in catalog_site.load_pages(os.path.join(os.path.dirname(HERE), "catalog", "pages"))
+             if not p.get("hidden")]
+    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "platformNames": catalog_site.PLATFORM_NAMES}
+
+
+def companion_apps(catalog):
+    """The companion apps (catalog/apps.json: desktop and phone apps used alongside a standalone MPC, not plugins) for the v2 page. The
+    resolved copy app_resolve.py writes beside the built catalog is used when it exists, as on the current site."""
+    resolved = os.path.join(os.path.dirname(os.path.abspath(catalog)), "apps.json")
+    path = resolved if os.path.isfile(resolved) else os.path.join(os.path.dirname(HERE), "catalog", "apps.json")
+    if not os.path.isfile(path):
+        return []
+    keep = ("id", "title", "author", "summary", "screenshot", "license", "repo", "release", "version", "platforms", "needs", "tested")
+    out = []
+    for a in json.load(open(path, encoding="utf-8")).get("apps", []):
+        x = {k: a[k] for k in keep if a.get(k)}
+        x["downloads"] = [{k: f[k] for k in ("platform", "label", "url", "sha256") if k in f} for f in a.get("downloads") or []]
+        if not str(x.get("screenshot", "")).startswith("https://"):
+            x.pop("screenshot", None)
+        out.append(x)
+    return out
+
+
+def alternative_os():
+    """The alternative OS entries (catalog/device_apps.json: apps that run on the device's own system and take the MPC app's place) for the
+    v2 Apps shelf: what the current site's card shows, so the reviewed flags and the checksum are in front of the person before the download."""
+    path = os.path.join(os.path.dirname(HERE), "catalog", "device_apps.json")
+    if not os.path.isfile(path):
+        return []
+    keep = ("id", "device", "models", "title", "summary", "author", "license", "repo", "version", "release", "screenshot", "docs", "download",
+            "stock_firmware", "boot_skip", "flags", "flags_reviewed", "bundled_plugins")
+    out = []
+    for s in json.load(open(path, encoding="utf-8")).get("systems", []):
+        x = {k: s[k] for k in keep if s.get(k)}
+        t = sorted(s.get("tested") or [], key=lambda r: r.get("date", ""))
+        x["tested"] = t[-1] if t else None
+        x["uninstall"] = (s.get("footprint") or {}).get("uninstall", "")
+        x["writes_outside"] = (s.get("user_data") or {}).get("writes_outside") or []
+        if not str(x.get("screenshot", "")).startswith("https://"):
+            x.pop("screenshot", None)
+        out.append(x)
+    return out
+
+
+def guide_links(html, slug, slugs):
+    """A guide page's links for the v2 single-page site: links to another guide become #guide-<slug> (with :anchor for a section), links
+    to a section of this page become #guide-<slug>:anchor, index.html becomes the overview, and images are read from this site's img/."""
+    def href(m):
+        h = m.group(1)
+        if h.startswith("#"):
+            return 'href="#guide-%s:%s"' % (slug, h[1:])
+        g = re.match(r"^([a-z0-9-]+)\.html(?:#(.+))?$", h)
+        if g and g.group(1) in slugs:
+            return 'href="#guide-%s%s"' % (g.group(1), (":" + g.group(2)) if g.group(2) else "")
+        if h == "index.html":
+            return 'href="#overview"'
+        if re.match(r"^[a-z0-9-]+\.html", h):   # a page the v2 site has no copy of: the current site's
+            return 'href="../%s"' % h
+        return m.group(0)
+    return re.sub(r'href="([^"]*)"', href, html)
+
+
+def build_guides(out, goal):
+    """<out>/guides/<slug>.html (each guide page's body as the current site renders it, in the v2 layout's terms), guide.js (the drive writer and
+    the Install page's guide, once) and img/ (the screenshots the pages use). The v2 page loads a fragment when its #guide-<slug> is opened."""
+    pages_dir = os.path.join(os.path.dirname(HERE), "catalog", "pages")
+    pages = catalog_site.load_pages(pages_dir)
+    slugs = {p["slug"] for p in pages}
+    os.makedirs(os.path.join(out, "guides"), exist_ok=True)
+    for pg in pages:
+        body = "<h1>%s</h1>\n%s%s" % (catalog_site.html_escape(pg["title"]), ("<p class=\"lede\">%s</p>\n" % catalog_md.inline(pg["summary"])) if pg.get("lede", True) else "",
+                                      pg["html"] if "html" in pg else catalog_md.render(pg["body"]))
+        body = body.replace("<p>{{support-goal}}</p>", catalog_site.goal_card_html(goal) if goal else "")
+        with open(os.path.join(out, "guides", pg["slug"] + ".html"), "w", encoding="utf-8") as f:
+            f.write(guide_links(body, pg["slug"], slugs))
+    site = os.path.join(HERE, "catalog_site")
+    js = open(os.path.join(site, "drivewrite.js"), encoding="utf-8").read() + "\n" + \
+        open(os.path.join(site, "guide.js"), encoding="utf-8").read().replace("/*EASY_PIN*/null", catalog_site.easy_pin())
+    with open(os.path.join(out, "guides", "guide.js"), "w", encoding="utf-8") as f:
+        f.write(js)
+    img = os.path.join(pages_dir, "img")
+    if os.path.isdir(img):
+        shutil.copytree(img, os.path.join(out, "img"), dirs_exist_ok=True)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--catalog", default="catalog/dist/catalog.json")
@@ -91,9 +190,10 @@ def main(argv=None):
         os.makedirs(a.cache, exist_ok=True)
         shutil.rmtree(a.out, ignore_errors=True)
         os.makedirs(a.out)
-        browse_build.main(data, a.cache, a.out)
+        browse_build.main(data, a.cache, a.out, support_and_pages(a.catalog))
         for f in STATIC:
             shutil.copy(os.path.join(HERE, "catalog_proto", f), a.out)
+        build_guides(a.out, catalog_site.support_goal())
     finally:
         shutil.rmtree(data, ignore_errors=True)
 

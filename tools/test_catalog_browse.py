@@ -45,8 +45,64 @@ class BrowseTest(unittest.TestCase):
         ids = {e["id"] for e in idx["entries"]}
         cat = json.load(open(FIX))
         self.assertTrue(ids >= {p["id"] for p in cat["plugins"] if p.get("versions")})
+        self.assertEqual([x["slug"] for x in idx["pages"]][-1], "support")   # the Guides group, in menu order
+        self.assertTrue(idx["support"]["url"].startswith("https://") and idx["support"]["goal"] > 0)   # the Support card
+        self.assertTrue(idx["apps"] and all(a["platforms"] and a["release"].startswith("https://") for a in idx["apps"]))   # Companion Apps
+        self.assertIn("android", idx["platformNames"])
+        self.assertTrue(idx["systems"] and all(x["download"]["sha256"] and x["device"] in ("mpc", "mpc-sample") for x in idx["systems"]))   # the Apps shelf
         self.assertFalse(idx["counts"])                              # --no-fetch: no community counts
         self.assertTrue(all(e["t"] == -1 for e in idx["entries"]))   # and no thumbnails
+
+
+class GuideTest(unittest.TestCase):
+    def test_guide_links_stay_inside_the_v2_page(self):
+        slugs = {"install", "faq", "support"}
+        f = lambda h: catalog_browse.guide_links(h, "faq", slugs)
+        self.assertEqual(f('<a href="install.html">x</a>'), '<a href="#guide-install">x</a>')
+        self.assertEqual(f('<a href="install.html#mpc-os-2-x">x</a>'), '<a href="#guide-install:mpc-os-2-x">x</a>')
+        self.assertEqual(f('<a href="#the-web-page">x</a>'), '<a href="#guide-faq:the-web-page">x</a>')
+        self.assertEqual(f('<a href="index.html">x</a>'), '<a href="#overview">x</a>')
+        self.assertEqual(f('<a href="patches.html">x</a>'), '<a href="../patches.html">x</a>')   # a page v2 has no copy of: the current site's
+        self.assertEqual(f('<a href="https://github.com/x">x</a>'), '<a href="https://github.com/x">x</a>')
+
+    def test_the_guides_are_written_with_their_script_and_images(self):
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out)
+        catalog_browse.build_guides(out, catalog_browse.catalog_site.support_goal())
+        names = set(os.listdir(os.path.join(out, "guides")))
+        self.assertTrue({"support.html", "install.html", "guide.js"} <= names)
+        self.assertIn("supportcard", open(os.path.join(out, "guides", "support.html")).read())   # the goal card replaced {{support-goal}}
+        self.assertNotIn("{{support-goal}}", open(os.path.join(out, "guides", "support.html")).read())
+        js = open(os.path.join(out, "guides", "guide.js")).read()
+        self.assertIn("DriveWrite", js)
+        self.assertNotIn("/*EASY_PIN*/", js)   # the pinned stick was filled in
+        self.assertTrue(os.path.isdir(os.path.join(out, "img")))
+
+
+class DownloadTest(unittest.TestCase):
+    def test_the_download_menu_offers_what_the_current_site_does(self):
+        import build
+        v = {"channel": "stable", "yanked": False, "url": "https://x/g1.zip", "vst2": True, "gen2": True,
+             "assets": {"sdk": {"url": "https://x/sdk.zip"}, "aarch64": {"url": "https://x/g2.zip"}}}
+        mains = lambda p: [o["main"] for o in build.download_options(p)]
+        self.assertEqual(mains({"versions": [v]}), ["MPC OS 3.10.1 or later", "Gen1, MPC OS 3.10 or earlier", "Gen2, MPC OS 3.10 or earlier"])
+        self.assertEqual(mains({"versions": [dict(v, gen2_only=True)]}), ["MPC OS 3.10.1 or later", "Gen2, MPC OS 3.10 or earlier"])   # no Gen1 build
+        self.assertEqual(mains({"versions": [dict(v, gen2=False, assets={})], "devices": []}), ["Gen1, MPC OS 3.10 or earlier"])
+        self.assertEqual(mains({"versions": [v], "devices": ["mpc-sample"]}), ["MPC OS 3.10.1 or later", "MPC Sample, MPC OS 3.10 or earlier"])   # a Sample-only plugin has no Gen1 zip
+        self.assertEqual(build.download_options({"versions": [dict(v, yanked=True)]}), [])
+        # the newest stable release, not a beta
+        beta = dict(v, channel="beta", url="https://x/beta.zip")
+        self.assertEqual(build.download_options({"versions": [beta, dict(v, assets={})]})[0]["url"], "https://x/g1.zip")
+
+
+class TipTest(unittest.TestCase):
+    def test_only_the_accepted_tip_jars_reach_the_index(self):
+        import build
+        ok = lambda u: bool(build.TIP_RE.match(u))
+        for u in ("https://ko-fi.com/sd88me", "https://github.com/sponsors/x", "https://www.patreon.com/x", "https://paypal.me/x"):
+            self.assertTrue(ok(u), u)
+        for u in ("http://ko-fi.com/x", "https://evil.example/ko-fi.com/x", "https://ko-fi.com/", "javascript:alert(1)", "https://ko-fi.com.evil.example/x"):
+            self.assertFalse(ok(u), u)
 
 
 if __name__ == "__main__":
