@@ -53,6 +53,10 @@ run a uninstall.sh
   && ok "uninstalling one leaves the other" || bad "uninstall one: $(line)"
 run b uninstall.sh
 [ "$(line)" = "Environment=LD_PRELOAD=/usr/lib/x.so:/usr/lib/y.so" ] && ok "back to the original line" || bad "restore: $(line)"
+[ ! -e "$T/root/usr/lib/systemd/system/acvs.service.bak-mpc-addins" ] && ok "the backup goes once the unit is as it was" || bad "backup left behind"
+fresh; unit 'Environment=LD_PRELOAD=/usr/lib/x.so'; run a install.sh
+sed -i 's/^Description=MPC/Description=MPC changed/' "$T/root/usr/lib/systemd/system/acvs.service"; run a uninstall.sh
+[ -f "$T/root/usr/lib/systemd/system/acvs.service.bak-mpc-addins" ] && ok "a unit changed since keeps its backup" || bad "backup of a changed unit removed"
 
 # 2. quoted, space-separated, with another variable on the line
 fresh; unit 'Environment="LD_PRELOAD=/usr/lib/x.so /usr/lib/y.so" FOO=1'
@@ -433,5 +437,20 @@ fresh; unit 'Restart=always'; run a install.sh; echo old > "$T/addins/a/a.dat"; 
 ! stubrun cp && [ -z "$(ls "$T/addins/a" | grep '\.new$')" ] && grep -q old "$T/addins/a/a.dat" \
   && ok "a failed copy leaves no .new file" || bad "failed copy: $(ls "$T/addins/a"; cat "$T/out")"
 fresh; unit 'Restart=always'; ! stubrun df && [ ! -e "$T/addins/a" ] && ok "no room on a fresh install: no empty folder left" || bad "fresh, no room: $(ls "$T/addins/a" 2>&1)"
+
+# uninstall leaves nothing: ADDIN_REMOVE takes away what the addin made while it ran, and the shared folder goes with the last addin
+fresh; unit 'Restart=always'; pkg c
+printf 'mkdir -p "$1/made" && echo "$1" > "%s/hook-ran"; rm -rf "$1/made" "$1/cache.fw"\n' "$T" > "$T/pkg-c/c-remove.sh"
+sed -i 's/^ADDIN_FILES=.*/ADDIN_FILES="c.dat c-remove.sh"\nADDIN_REMOVE=c-remove.sh/' "$T/pkg-c/addin.manifest"
+creal() { ADDIN_INSTALL_TEST=1 SYSTEMD_ROOT="$T/root" ADDIN_TEST_LOG="$T/log" $SH "$T/pkg-c/$1" -y -t "$T/mpc-addins/c" > "$T/out" 2>&1 || cat "$T/out"; }
+creal install.sh; echo per-build > "$T/mpc-addins/c/cache.fw"; mkdir -p "$T/mpc-addins/c/made"; creal uninstall.sh
+grep -qx "$T/mpc-addins/c" "$T/hook-ran" 2>/dev/null && [ ! -e "$T/mpc-addins" ] && ok "ADDIN_REMOVE ran, and the empty mpc-addins folder went" \
+  || bad "remove hook / folder: $(cat "$T/out"; ls -R "$T/mpc-addins" 2>&1)"
+mkdir -p "$T/mpc-addins/other"; creal install.sh; creal uninstall.sh
+[ -d "$T/mpc-addins/other" ] && ok "mpc-addins stays while something else is in it" || bad "mpc-addins removed with another folder in it"
+rm -rf "$T/mpc-addins"
+sed -i 's/^ADDIN_REMOVE=.*/ADDIN_REMOVE=nothere.sh/' "$T/pkg-c/addin.manifest"
+! ADDIN_INSTALL_TEST=1 SYSTEMD_ROOT="$T/root" ADDIN_TEST_LOG="$T/log" $SH "$T/pkg-c/install.sh" -y -t "$T/mpc-addins/c" > "$T/out" 2>&1 && grep -q "ADDIN_REMOVE must be one of ADDIN_FILES" "$T/out" \
+  && ok "ADDIN_REMOVE must be one of the addin's files" || bad "ADDIN_REMOVE not checked: $(cat "$T/out")"
 
 [ $fails = 0 ] && echo "installer: all passed" || { echo "installer: $fails FAILED"; exit 1; }

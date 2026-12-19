@@ -1205,7 +1205,7 @@ meters) and the `when=` panels that hang on them. Rebased on that poll 2026-10-0
 - **Tapping the option already selected in a popup list sends nothing** (no setParameter), so the wrapper can't close the list then; tapping the field again closes it.
 - **Value text was cut at 23 characters** by the wrapper's own 24-byte copy in effGetParamDisplay, not by MPC. #130 adds `PARAM_TEXT_MAX` (48 in vst.json "defines" shows 47 characters) so a status readout can say a whole sentence; until it merges, text is cut at 23. MPC drew a 42-character readout whole (2026-10-01, Chordsmith).
 - **Seven tabs** show as five plus a ">" pager; page 2 shows "<" and the last five.
-- **Instruments-browser tiles** (verified 2026-10-01, Key 37, 3.9.1.2). Sounds > INSTRUMENTS draws a plugin as a 270x110 artwork tile when its plugin folder holds `Plugin Skins/browser_images/soundsmode.png` (`.jpg` is tried second); the page builder resolves every plugin in the plugin list to its folder (`<location>/Instruments/<folder>/Plugin Skins`, then `<location>/<folder>/Plugin Skins`) and looks there. The file is read when the page is drawn: no restart. Akai's own instruments map through a name table to firmware `soundsbrowser/sounds-<name>.png` instead (an earlier note here claimed no lookup happens for VSTs; wrong, the file was in the wrong place). Tapping the tile opens the plugin's preset page, which lists `<plugin folder>/Presets/*.xpl` (indexed at MPC startup: new files need a restart); with no presets the tap does nothing. An `.xpl` is `<pluginstate>` with the plugin's `<PLUGIN .../>` description, `<preset>Name</preset>` and a `<state>` holding a JUCE fxb chunk set (`CcnK`/`FBCh`, the uid, the wrapper's chunk) in JUCE's base64 variant (`<size>.` + 6-bit groups, low bits first); `tools/xpl.py` writes one with an empty chunk (the engine's defaults) and `gen_vst.py` ships it with the tile for a vst.json `"tile"`, `file=` using `%payload-path%` that install.sh fills in (whether MPC matches the preset by uid alone is untested). Stock DrumSynth folders also hold a 64x64 `browser_images/trackedit.png`; its use is unverified. Presets saved on the device go to `MPC Documents/Plugin Presets/Instruments/<folder>/`.
+- **Instruments-browser tiles** (verified 2026-10-01, Key 37, 3.9.1.2). Sounds > INSTRUMENTS draws a plugin as a 270x110 artwork tile when its plugin folder holds `Plugin Skins/browser_images/soundsmode.png` (`.jpg` is tried second); the page builder resolves every plugin in the plugin list to its folder (`<location>/Instruments/<folder>/Plugin Skins`, then `<location>/<folder>/Plugin Skins`) and looks there. The file is read when the page is drawn: no restart. Akai's own instruments map through a name table to firmware `soundsbrowser/sounds-<name>.png` instead (an earlier note here claimed no lookup happens for VSTs; wrong, the file was in the wrong place). Tapping the tile opens the plugin's preset page, which lists `<plugin folder>/Presets/*.xpl` (indexed at MPC startup: new files need a restart); with no presets the tap does nothing. An `.xpl` is `<pluginstate>` with the plugin's `<PLUGIN .../>` description, `<preset>Name</preset>` and a `<state>` holding a JUCE fxb chunk set (`CcnK`/`FBCh`, the uid, the wrapper's chunk) in JUCE's base64 variant (`<size>.` + 6-bit groups, low bits first); `tools/xpl.py` writes one with an empty chunk (the engine's defaults) and `gen_vst.py` ships it with the tile for a vst.json `"tile"`, `file=` using `%payload-path%` that install.sh fills in (whether MPC matches the preset by uid alone is untested). Stock DrumSynth folders also hold a 64x64 `browser_images/trackedit.png`: per the MPC Plugin SDK 1.2 (`docs/plugin-images.md`, read 2026-12-19, not yet device-checked here) it is the TRACK EDIT button's picture on the Main mode panel of a plugin track, drawn unscaled and centred in a 194x70 button; a vst.json `"browser_images"` folder ships it with the tile. Presets saved on the device go to `MPC Documents/Plugin Presets/Instruments/<folder>/`.
 - **Toggle and knob names** (MPC draws them from the param names) are a fixed 15-17 px and ignore `label_scale`, so a layout at 1.3 had small names under big values and a toggle's name overran its 120 px box. `scale_names=1` in layout.conf makes them 21 px × label_scale and grows the toggle box and its Q-Link bounds with them (checked on the device at 1.3); it is opt-in so no existing skin re-renders. (2026-10-24, offline only: `slider_v`/`slider_h` ignored it and kept 17/22 px names and values in a 130 px box; with `scale_names=1` they now follow `label_scale` like knobs, and are unchanged without it; `test_shadow_skin.py`.)
 
 ### 2026-10-04: a changed skin needs an MPC restart; skins are found by folder name (Key 37, MPC OS 3.9.1)
@@ -3360,3 +3360,31 @@ so it was not taken further.
   3.10.1 was not supported; that line was stale and is corrected.
 - So on 3.10.1 the Force can use the folder install too. The `MPC.settings` route (and the root installer) remains for MPC OS 2.x
   to 3.10.0, MockbaMod, the MPC Sample, and any device with External Plugin Support off.
+
+## 2026-12-19: plugins from a vendor with an apostrophe failed to install (#1816; reported on an MPC Live Gen1, MPC OS 3.11.0; reproduced and fixed offline)
+- Reported (third party, MPC Live Gen1, MPC OS 3.11.0, Plugin Manager VST 2.5.3, target `VST2 Plugins`): DISTRUCTION 0.2.3,
+  FM1EXXL 0.1.13 and WEBSHRUB 0.1.8 (L'Cronx) stopped with `settings edit failed (entries: 0 by file, 1 by uid)` and rolled back.
+- Cause (reproduced offline with `InstallerTest`): `release.py` wrote the folder name into `plugin-meta.xml`'s `file=` with
+  `html.escape()`, so `L'Cronx` became `L&#x27;Cronx`. `install.sh` checks the edited `MPC.settings` with a plain-text
+  `grep -c "file=\"$FILE\""`, which never matches the escaped form. `catalog_check.py` unescaped `file=` before comparing it, so it
+  passed those zips.
+- Fix: `release.py` writes the folder name as it is (an apostrophe is legal inside a double-quoted XML attribute) and refuses `&`,
+  `<` and `"` in it (no catalog vendor has them); `catalog_check.py` compares the raw `file=`. Plugin Manager runs each zip's own
+  `install.sh`, so zips already published stay broken until rebuilt; the catalog check now fails them, which drops those versions
+  from the catalog (the builder reports a newest stable one as a problem).
+- Zips already published stay broken (Plugin Manager runs each zip's own `install.sh`), so `catalog_build.py` now lists a repaired
+  copy of them (offline): `catalog_check.repair_escaped_meta()` unescapes that one `file=` and its `SHA256SUMS` line, the workflow
+  hosts the copy in the `repaired-zips` release, and the version carries `repaired` and a warning (docs/CATALOG.md). The repaired zip
+  was installed offline with `InstallerTest`; not tried on a device.
+- Not checked on a device: that MPC loads an entry whose `file=` has a plain `'`. An older release written that way (DINXXL 1.0.0)
+  installs and is reported to work.
+
+## 2026-12-19: follow-up to #1816: a folder name with `&` (Found & Lost, GreasyCratez; offline)
+- After #1818 the first catalog build dropped Found & Lost v0.1.2 and v0.1.3 (#1831): their `file=` has `&amp;`, which my check
+  rejected, and the repair deliberately skips `&`. The error was mine: "no vendor uses & < \"" was checked on author names, not plugin or
+  folder names. Those zips could not install before either (`install.sh` grepped for a plain `&`; reproduced offline with `A&B`).
+- Fix: `install.sh` also accepts the path with `& < > "` escaped (`FILE_X`), `release.py` writes exactly that form (an apostrophe stays
+  plain), and `catalog_check.py` accepts it for a zip whose `install.sh` has `FILE_X`. Zips with `&amp;` and the older installer stay
+  refused (they cannot install, and a repair would need a new `install.sh`); the author rebuilds with a current `release.py`.
+- Same build (offline): #1818's repair listed 18 versions of 11 plugins, not the 3 in the report: every plugin with an apostrophe in its
+  folder name released since `html.escape()` was added had the problem.

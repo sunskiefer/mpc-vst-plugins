@@ -25,6 +25,7 @@ func migrateCommand(apply bool) string {
 	}
 	return `SVC=acvs; systemctl cat acvs >/dev/null 2>&1 || ! systemctl cat inmusic-mpc >/dev/null 2>&1 || SVC=inmusic-mpc
 T=$(mktemp -d) && cat > "$T/m.sh" || exit 1
+` + settleMPC + `
 systemctl stop $SVC; i=0; while pidof MPC >/dev/null && [ $i -lt 30 ]; do sleep 1; i=$((i + 1)); done
 sh "$T/m.sh" --apply; rc=$?
 rm -rf "$T"

@@ -170,7 +170,7 @@ record() {   # record <kind> <id> <version> <skin> <param_compat> (an addin's fo
     awk -F'\t' -v id="$1" '$1 != id' "$STATE" > "$STATE.new" || true
     printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" >> "$STATE.new"; mv "$STATE.new" "$STATE"
 }
-forget() { [ -f "$STATE" ] || return 0; awk -F'\t' -v id="$1" '$1 != id' "$STATE" > "$STATE.new" || true; mv "$STATE.new" "$STATE"; }
+forget() { [ -f "$STATE" ] || return 0; awk -F'\t' -v id="$1" '$1 != id' "$STATE" > "$STATE.new" || true; mv "$STATE.new" "$STATE"; [ -s "$STATE" ] || rm -f "$STATE"; }
 helper() {   # helper <file>: download a helper listed in the catalog and check its hash
     [ -f "$W/h/$1" ] && return 0
     mkdir -p "$W/h"
@@ -190,9 +190,33 @@ mpc_ctl() {   # stop | start; a test run logs the call to $MPC_TEST_LOG instead 
     if [ -n "$MPC_INSTALL_TEST" ]; then [ -z "$MPC_TEST_LOG" ] || echo "$1" >> "$MPC_TEST_LOG"; return 0; fi
     systemctl "$1" "$(mpc_service)"
 }
+# MPC OS 3.11 writes MPC.running as it starts and removes it when it quits cleanly. Stopped in the second or two before it
+# catches SIGTERM, it is killed outright, MPC.running stays, and at its next start MPC takes that for a crash and turns
+# Enhancements off, and with them VST2 plugins and the launchers. So wait, up to 30 s, until it catches SIGTERM. Bit 15 of
+# SigCgt is SIGTERM, read from the last four hex digits as BusyBox sh does 32-bit sums.
+settle_mpc() {
+    [ -z "$MPC_INSTALL_TEST" ] || return 0
+    said=0
+    for p in $({ pidof MPC; pidof "MPC Sample"; } 2>/dev/null); do
+        i=0
+        while [ $i -lt 30 ] && [ -r "/proc/$p/status" ]; do
+            m=$(sed -n 's/^SigCgt:[[:space:]]*//p' "/proc/$p/status" 2>/dev/null); m=${m#"${m%????}"}
+            [ $(( 0x${m:-0} & 0x4000 )) = 0 ] || break
+            [ $said = 1 ] || echo "Waiting for MPC to finish starting"; said=1
+            sleep 1; i=$((i + 1))
+        done
+    done
+}
+keep_backups() {   # the newest 10 MPC.settings backups stay, as the Plugin Manager keeps them
+    [ -n "$SETTINGS" ] && [ -f "$SETTINGS" ] || return 0
+    ls -t "$SETTINGS".bak-* 2>/dev/null | tail -n +11 | while IFS= read -r f; do rm -f -- "$f"; done
+}
 stop_mpc() {
+    settle_mpc
     mpc_ctl stop
-    trap 'mpc_ctl start; rm -rf "$W"' EXIT
+    # MPC keeps every skin image it draws and never deletes one, in a RAM disk or in /var/tmp, which is kept on /data across reboots.
+    # With MPC stopped they go
+    trap '[ -n "$MPC_INSTALL_TEST" ] || pidof MPC >/dev/null 2>&1 || rm -f /var/volatile/tmp/filmstrips/temp_*.img /var/tmp/filmstrips/temp_*.img 2>/dev/null; mpc_ctl start; rm -rf "$W"' EXIT
     i=0; while { pidof MPC || pidof "MPC Sample"; } >/dev/null 2>&1 && [ $i -lt 30 ]; do sleep 1; i=$((i + 1)); done
     if { pidof MPC || pidof "MPC Sample"; } >/dev/null 2>&1; then die "MPC did not stop"; fi
 }
@@ -406,6 +430,7 @@ do_install_rows() {
         [ "$(cat "$W/defer.$id")" = 0 ] || continue
         dir=$(ls -d "$W/x/$id"/*/ | head -n 1); dir="${dir%/}"
         echo "Installing $name $ver (its installer restarts MPC by itself)"
+        settle_mpc
         if sh "$dir/install.sh" -y -t "$(target "$k" "$id")"; then record "$k" "$id" "$ver" "$skin" "$compat"; ok=$((ok + 1))
         else echo "error: $name failed; continuing would leave a mixed state, so stopping here" >&2; failed=1; break; fi
     done < "$W/todo"
@@ -420,6 +445,7 @@ do_install_rows() {
             else echo "error: $name failed; continuing would leave a mixed state, so stopping here" >&2; break; fi
         done < "$W/todo"
     fi
+    keep_backups
     if [ $skipped -gt 0 ]; then echo "Installed $ok of $n ($skipped skipped: no build for this device)."
     else echo "Installed $ok of $n."; fi
     [ $ok = $n ] || return 1
@@ -514,6 +540,7 @@ do_remove() {
         python3 -c 'import sys, xml.etree.ElementTree as E; E.parse(sys.argv[1])' "$W/cur" 2>/dev/null || die "edited settings aren't valid XML; MPC.settings unchanged"
     fi
     cp "$W/cur" "$SETTINGS.new" && mv "$SETTINGS.new" "$SETTINGS"; sync
+    keep_backups
     echo "Done. Settings backup: $BAK. MPC is being started."
 }
 
