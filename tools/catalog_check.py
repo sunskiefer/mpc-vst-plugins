@@ -468,8 +468,12 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
             entry = files.get(base + "plugin-meta.xml", b"").decode(errors="replace").strip()
             attr = {k: html.unescape(v) for k, v in re.findall(r'(\w+)="([^"]*)"', entry)}
             want_file = "%%payload-path%%/%s/%s" % (m["skin"], m["so"])
-            if entry and attr.get("file") != want_file:
-                err("plugin-meta.xml file=%r, expected %r" % (attr.get("file"), want_file))
+            # file= as written, not unescaped: install.sh greps MPC.settings for the plain path, so an escaped folder name
+            # (L&#x27;Cronx) installs, finds no entry by file and rolls back (#1816)
+            raw_file = dict(re.findall(r'(\w+)="([^"]*)"', entry)).get("file")
+            if entry and raw_file != want_file:
+                err("plugin-meta.xml file=%r, expected %r%s" % (raw_file, want_file, " (written XML-escaped: install.sh can't find "
+                    "the entry it adds and rolls back; rebuild with a current tools/release.py)" if attr.get("file") == want_file else ""))
             if entry and attr.get("uid", "").lower() != str(m["uid"]).lower():
                 err("plugin-meta.xml uid %r != manifest uid %r" % (attr.get("uid"), m["uid"]))
             if entry and attr.get("name") != m["name"]:

@@ -18,6 +18,7 @@ content folder and register it from a file inside it (Locrian's builds; verified
 <Vendor> - VST - <Name>/
   version.xml          identical to our skin's version.xml (<plugincontent>, identifier <vendor>.vst.<name>, version from vst.json `version`, e.g. 3.1.2.0)
   plugin-meta.xml      the plugin-list <PLUGIN .../> element, with file="%payload-path%/<Vendor> - VST - <Name>/<so>"
+                       (the folder name as it is, not XML-escaped: install.sh matches it as plain text; no & < " in it)
   <name>.so            the plugin, inside the skin folder
   Plugin Skins/        the skin
   <extras>             any engine data, next to the .so (relative paths like `engine/` for MODULE_SUBDIR)
@@ -68,7 +69,7 @@ anywhere, engines must find their data next to it (`wrapper/plugin_dir.h`, `MODU
 Errors (exit 1): unsafe paths; missing required file; manifest missing a field or wrong schema; bad id/version;
 `param_compat` != major; arch neither armv7 nor aarch64; GLIBC above 2.36 (above 2.39 for aarch64; 2.33 to 2.36 on armv7 only warns, and the version is listed as MPC OS 3.x only); `.so` not ELF, or not the manifest's `arch`; a file missing from or wrong in `SHA256SUMS`;
 a plugin folder (`portable/<skin>/`) that is missing `version.xml`, `Plugin Skins/TUI.json`, `plugin-meta.xml`, the `.so` or
-an extra; a `plugin-meta.xml` whose `file=` is not `%payload-path%/<skin>/<so>` or whose `uid`/`name` disagree with the manifest;
+an extra; a `plugin-meta.xml` whose `file=` is not `%payload-path%/<skin>/<so>` as written (an XML-escaped folder name such as `L&#x27;Cronx` fails) or whose `uid`/`name` disagree with the manifest;
 an `os_compat` that is not `["2.x","3.x"]` or `["3.x"]`, or that claims 2.x when the check below does not confirm it;
 an unknown `layout`; with `--catalog`, no `source_repo` or `license`; with `--expect-id/--expect-repo`, a registry mismatch.
 Zips of the old layout (no `layout` field) are checked against their own rules (`payload/`, `plugin.xml`). `catalog_check.py` warns for each one ("old layout"); with `--require-portable` it is an error. The builder reports a problem (and `catalog_issues.py` opens an issue) when a plugin's **newest stable** release is of the old layout; older versions stay silent history. A PR that adds or changes a registry entry runs `catalog_build.py --require-portable <ids>`, so a new listing must already release the portable folder. The plugins those entries depend on are built

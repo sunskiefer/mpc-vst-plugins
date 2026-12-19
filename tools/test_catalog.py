@@ -64,6 +64,8 @@ def fake_so(path, machine=40, glibc=b"GLIBC_2.30", elf_class=1, imports=(), expo
 
 
 class Base(unittest.TestCase):
+    MANUFACTURER = "Acme"   # the entry's manufacturer, so the skin folder is "<MANUFACTURER> - VST - Test Synth"
+
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tmp)
@@ -90,11 +92,12 @@ class Base(unittest.TestCase):
     def build(self, version="1.2.0", machine=40, glibc=b"GLIBC_2.30", extra=(), elf_class=1, tui="{}", imports=()):
         t = self.tmp
         fake_so(os.path.join(t, "test_synth.so"), machine, glibc, elf_class, imports)
-        skin = os.path.join(t, "Acme - VST - Test Synth")
+        skin = os.path.join(t, "%s - VST - Test Synth" % self.MANUFACTURER)
         os.makedirs(os.path.join(skin, "Plugin Skins"), exist_ok=True)
         open(os.path.join(skin, "version.xml"), "w").write("<v/>")
         open(os.path.join(skin, "Plugin Skins", "TUI.json"), "w").write(tui)
-        open(os.path.join(t, "entry.xml"), "w").write(ENTRY)
+        import html
+        open(os.path.join(t, "entry.xml"), "w").write(ENTRY.replace('manufacturer="Acme"', 'manufacturer="%s"' % html.escape(self.MANUFACTURER)))
         out = os.path.join(t, "dist")
         subprocess.check_call([sys.executable, os.path.join(HERE, "release.py"), "--so", os.path.join(t, "test_synth.so"),
                                "--skin", skin, "--entry", os.path.join(t, "entry.xml"), "--version", version,
@@ -390,6 +393,26 @@ class CatalogTest(Base):
         open(os.path.join(eng, "a"), "w").write("x")
         z = self.build(extra=("--extra", eng + ":vst/engine"))
         self.assertEqual(catalog_check.check(z, catalog=True)[2]["manifest"]["extras"], ["engine"])
+
+    def test_folder_name_with_an_apostrophe_is_written_plain(self):
+        """L'Cronx - VST - X: plugin-meta.xml's file= keeps the apostrophe as it is (install.sh greps MPC.settings for the plain
+        path; release.py wrote L&#x27;Cronx before #1816, and those installs rolled back). An escaped one is now caught."""
+        self.MANUFACTURER = "L'Acme"
+        z = self.build()
+        with zipfile.ZipFile(z) as zf:
+            meta = zf.read([n for n in zf.namelist() if n.endswith("plugin-meta.xml")][0]).decode()
+        self.assertIn('file="%payload-path%/L\'Acme - VST - Test Synth/test_synth.so"', meta)
+        self.assertIn('manufacturer="L&#x27;Acme"', meta)   # other attributes stay escaped: MPC unescapes them, nothing greps them
+        self.assertEqual(catalog_check.check(z, catalog=True)[0], [])
+        bad = self.resum(z, "plugin-meta.xml", lambda d: d.replace(b"/L'Acme", b"/L&#x27;Acme"))
+        e = catalog_check.check(bad, catalog=True)[0]
+        self.assertTrue(any("written XML-escaped" in x for x in e), e)
+
+    def test_folder_name_xml_cannot_hold_plainly_is_refused(self):
+        """& < and " can't go unescaped into an XML attribute, and escaped they defeat install.sh's plain-text check: refused."""
+        self.MANUFACTURER = "A&B"
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.build()
 
     def test_tampering_is_caught(self):
         z = self.build()
@@ -3171,6 +3194,20 @@ class InstallerTest(Base):
         import xml.etree.ElementTree as ET
         root = ET.parse(self.settings_path).getroot()
         return {e.get("name"): e.get("file") for e in root.iter("PLUGIN")}
+
+    def test_folder_name_with_an_apostrophe(self):
+        """A vendor with an apostrophe (L'Cronx): install, update and uninstall all find the MPC.settings entry (#1816)."""
+        self.MANUFACTURER, self.SKIN = "L'Acme", "L'Acme - VST - Test Synth"
+        self.setUp()   # rebuild the package and the fake device with that folder name
+        for _ in range(2):   # a fresh install, then an update over it
+            r = self.run_script("install.sh")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            e = self.entries()
+            self.assertEqual(e["Test Synth"], os.path.join(self.synths, self.SKIN, "test_synth.so"))
+            self.assertEqual(len(e), 2)
+        r = self.run_script("uninstall.sh")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("Test Synth", self.entries())
 
     def test_fresh_and_legacy_upgrade(self):
         r = self.run_script("install.sh")
