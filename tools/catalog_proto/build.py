@@ -16,7 +16,10 @@ import json
 import os
 import sys
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:   # the nightly build goes on without thumbnails (cards then show their art glyph)
+    Image = None
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TW, TH, COLS, PER = 240, 150, 10, 100   # thumbnail size, sheet columns, thumbs per sheet
@@ -52,7 +55,7 @@ def main(data, shots, out):
             entries.append({
                 'id': p['id'], 'n': p['name'], 'a': p['author'], 'k': kind, 'st': p['style'],
                 'tg': p.get('tags', []), 'sum': p.get('summary', ''), 'src': p.get('source') or src,
-                'tier': p['tier'], 'vo': p.get('verified_on', []), 'bm': p.get('bar_missing', []),
+                'tier': p.get('tier', 'listed'), 'vo': p.get('verified_on', []), 'bm': p.get('bar_missing', []),
                 'dl': p.get('downloads', 0), 'up': p.get('updated'), 'ad': p.get('added'),
                 'ver': p.get('latest'), 'g2': bool(v.get('gen2')),
                 'cpu': (v.get('cpu') or {}).get('verdict'),
@@ -69,6 +72,10 @@ def main(data, shots, out):
             })
 
     # Sprite sheets: thumbnails letterboxed on the MPC screen's near-black.
+    if Image is None:
+        for en in entries:
+            en['t'] = -1
+        thumbs = []
     for s in range(0, len(thumbs), PER):
         chunk = thumbs[s:s + PER]
         rows = (len(chunk) + COLS - 1) // COLS
