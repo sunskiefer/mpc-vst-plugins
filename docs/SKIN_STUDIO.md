@@ -141,6 +141,9 @@ Use this when a port asks for a realistic, hardware-looking or "3D module" skin.
 that draws each tab as a picture and cuts every control's frames from it. It doesn't use the renderer's `look=`. Model-72
 (`skin/make_skin.py`) and Model-303 (`skin/make_skin.py`, `skin/tabs.py`) are the reference ports.
 
+To render the panel and its parts in Blender instead (real materials, lighting and shadows, or a three-quarter product
+shot), see `docs/SKIN_3D.md`: the same goal as a 3D pipeline, with reference plugins for each feature.
+
 **Other routes, and when to use them.** Most of these turn the whole knob picture, highlights included, so their
 lighting turns too.
 
@@ -151,6 +154,7 @@ lighting turns too.
 | A hardware project's own pictures under its licence | assets + a script | Model-72 pastes the knob's cap back unturned, so its sheen stays put; the pointer and skirt turn | Model-72 (CA-72's GPL panel art) |
 | An HTML mockup rendered in Chromium: page as background, knobs rendered at 64 angles | a mockup tool | depends on the mockup | vst_instruments (COMMUNITY_SKINS "Mockup-to-skin") |
 | `art_css` restyle (`filter: url(#grain)`) plus Inkscape `art` | CSS / SVG | flat or drawn | painted panels |
+| Blender renders: the plate and every part per frame, or a baked three-quarter plate with 2D overlays (`docs/SKIN_3D.md`) | Blender (Docker) + scripts | rendered; fixed lights, so highlights stay put | JUPE6, Weasel-208, Pedal Rack, Acid-303, Spacez |
 
 This section's fully drawn method is for a skin meant to look like the actual hardware.
 

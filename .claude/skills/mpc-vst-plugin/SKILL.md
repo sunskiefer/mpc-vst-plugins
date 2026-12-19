@@ -255,7 +255,7 @@ thread-safe, but a slow `set_param` holds audio. Links need `-lpthread`. host_te
   once, and turn only the pointer and any non-round parts (a 303-style chamfer). Shade those parts by how they face
   the light. Draw the plate as a bevelled slab with depth, a drop shadow and screws, with sections recessed as wells
   and lettering engraved. Draw everything (no product photos, no maker's marks) and check min/mid/max frames side by
-  side.
+  side. To render the panel and parts in Blender instead, follow docs/SKIN_3D.md.
 
 ## Skin studio (layout design)
 `tools/studio.py`: `auto` (params → first-pass layout.conf), `to-svg` / `from-svg` (Inkscape round trip; tabs are layers,
