@@ -1,0 +1,21 @@
+{
+  "id": "cristobaldion-sonteq",
+  "name": "SONTEQ",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "style": "mixing",
+  "tags": [
+    "mastering",
+    "eq",
+    "parametric-eq",
+    "circuit-modeling",
+    "stereo"
+  ],
+  "source": "closed",
+  "homepage": "https://www.cristobaldion.com/sonteq-a-five-band-stereo-mastering-eq-for-the-mpc-free/",
+  "summary": "A five-band stereo mastering EQ for fine moves: a 50/100 Hz low shelf, a 10 kHz air shelf and three overlapping bells with continuous gain and shape. Built from a circuit model whose bands interact as in hardware, it follows that model within 0.03 dB up to 20 kHz, at about 2 % CPU on an MPC X.",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/9718fd533df3360a9a680fe744d3777d6a33db1a/cristobaldion-sonteq.png",
+  "repo": "cristobaldion/sonteq-mpc",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1"
+}

@@ -1,0 +1,7 @@
+{ "id": "samplelib", "name": "SAMPLELIB", "author": "L'Cronx", "repo": "sunskiefer/SAMPLELIB",
+  "kind": "instrument", "style": "sampler-rompler", "tags": ["sampler", "step-sequencer", "chopping", "streaming", "crate-digging", "touch", "q-links", "vintage"],
+  "license": "PolyForm-Noncommercial-1.0.0", "source_available": true,
+  "asset_pattern": "SAMPLELIB-[0-9]*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/lcronx",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/SAMPLELIB/v0.2.5/docs/img/samples.png",
+  "summary": "30 free sample libraries streamed straight to the Force (Citizen DJ's Library of Congress sets, world and folk 78s, the 1900-1922 National Jukebox, University of Iowa instruments, NASA sounds) as a touch sample pool: send any clip to four tracks, sequence them on 16 steps or play one chromatically on the pads. Needs Wi-Fi; nothing is downloaded." }

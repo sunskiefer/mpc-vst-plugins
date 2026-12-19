@@ -174,6 +174,12 @@ preload_add() {   # service unit so
     fi
 }
 
+# The backup an edit kept goes once the file is exactly as it was before the first edit, so it is not left behind
+drop_backup() {   # file
+    [ -f "$1.bak-mpc-addins" ] && cmp -s "$1" "$1.bak-mpc-addins" 2>/dev/null && rm -f "$1.bak-mpc-addins"
+    return 0
+}
+
 preload_remove() {   # service so: out of every writable file that lists it, then out of the shared drop-in
     o=$(ours "$1")
     for d in $UNIT_DIRS; do
@@ -181,7 +187,7 @@ preload_remove() {   # service so: out of every writable file that lists it, the
             [ -f "$f" ] && [ "$f" != "$o" ] && [ "$f" != "$(ours_logical "$1")" ] || continue
             wf=$(upper_of "$f")   # a stacked /etc shows its old copy until the cache is dropped: look in the writable layer
             grep -qF "$2" "$wf" || continue
-            if writable "$wf"; then edit_preload "$wf" remove "$2"; etc_refresh; else echo "warning: $f lists $2 but is read-only" >&2; fi
+            if writable "$wf"; then edit_preload "$wf" remove "$2"; drop_backup "$wf"; etc_refresh; else echo "warning: $f lists $2 but is read-only" >&2; fi
         done
     done
     if [ -f "$o" ]; then
@@ -307,6 +313,8 @@ boot_reload_remove() {   # service: once no drop-in loads an addin (the last one
 #   ADDIN_WEB_PORT, ADDIN_WEB_PORT_SETTING, ADDIN_WEB_PATH  the web page it serves on 127.0.0.1, for the gateway addin's
 #                 start page and routes (docs/ADDINS.md, "Declaring a web page"); the installer only checks them ("" none)
 #   ADDIN_VERSION X.Y.Z, written by tools/release_addin.py ("" for a build that was not released)
+#   ADDIN_REMOVE  one of ADDIN_FILES, a script uninstall runs with sh before the files go, given the folder. It takes away what
+#                 the addin made while it ran (files in its folder or in /run, a unit it started) ("" none)
 # Only plain assignments: tools/catalog_check.py refuses a manifest with anything else in it.
 SELF_FILES="addin.manifest addin-lib.sh uninstall.sh install.sh mpc-plugin.json"   # copied into the folder too, so it
     # can remove itself, and reinstall itself (needed on a device with no persistent /etc: the LD_PRELOAD drop-in
@@ -316,7 +324,7 @@ SELF_FILES="addin.manifest addin-lib.sh uninstall.sh install.sh mpc-plugin.json"
 load_manifest() {
     [ -f addin.manifest ] || die "addin.manifest is missing next to install.sh"
     ADDIN_ID=""; ADDIN_NAME=""; ADDIN_SO=""; ADDIN_CONF=""; ADDIN_FILES=""; ADDIN_DONE=""; ADDIN_NETWORK=""; ADDIN_VERSION=""
-    ADDIN_LOGIN=""; ADDIN_WEB_PORT=""; ADDIN_WEB_PORT_SETTING=""; ADDIN_WEB_PATH=""
+    ADDIN_LOGIN=""; ADDIN_WEB_PORT=""; ADDIN_WEB_PORT_SETTING=""; ADDIN_WEB_PATH=""; ADDIN_REMOVE=""
     . ./addin.manifest
     case "$ADDIN_ID" in ""|*[!A-Za-z0-9_-]*) die "addin.manifest: bad ADDIN_ID '$ADDIN_ID'" ;; esac
     for f in "$ADDIN_SO" $ADDIN_CONF $ADDIN_FILES; do
@@ -337,6 +345,7 @@ load_manifest() {
     [ -n "$ADDIN_WEB_PORT" ] || [ -z "$ADDIN_WEB_PORT_SETTING$ADDIN_WEB_PATH" ] ||
         die "addin.manifest: ADDIN_WEB_PORT_SETTING and ADDIN_WEB_PATH need ADDIN_WEB_PORT"
     case "$ADDIN_VERSION" in ""|[0-9]*.[0-9]*.[0-9]*) ;; *) die "addin.manifest: bad ADDIN_VERSION '$ADDIN_VERSION'" ;; esac
+    [ -z "$ADDIN_REMOVE" ] || case " $ADDIN_FILES " in *" $ADDIN_REMOVE "*) ;; *) die "addin.manifest: ADDIN_REMOVE must be one of ADDIN_FILES" ;; esac
     case "$ADDIN_VERSION" in *[!0-9.]*) die "addin.manifest: bad ADDIN_VERSION '$ADDIN_VERSION'" ;; esac
     [ -n "$ADDIN_NAME" ] || ADDIN_NAME="$ADDIN_ID"
     DIR="${DIR:-/data/mpc-addins/$ADDIN_ID}"
@@ -353,8 +362,13 @@ check_dir() {   # the addin's folder: absolute, plain characters, no . or .. seg
 # Delete what the installer put in the folder (the addin's files, its settings, the installer's own files and any
 # staged .new copies), then the folder itself if nothing else is left in it.
 remove_files() {
+    if [ -n "$ADDIN_REMOVE" ] && [ -f "$DIR/$ADDIN_REMOVE" ]; then
+        sh "$DIR/$ADDIN_REMOVE" "$DIR" || echo "warning: $ADDIN_REMOVE did not finish, so some of what $ADDIN_NAME made while it ran may be left" >&2
+    fi
     for f in "$ADDIN_SO" $ADDIN_CONF $ADDIN_FILES $SELF_FILES; do rm -f "$DIR/$f" "$DIR/$f.new"; done
     rmdir "$DIR" 2>/dev/null || echo "kept $DIR: it holds files the addin did not install"
+    # the folder all addins go in, once the last one is gone and nothing else is in it
+    [ "$(basename "$(dirname "$DIR")")" != mpc-addins ] || rmdir "$(dirname "$DIR")" 2>/dev/null || true
 }
 
 # The library must be a 32-bit little-endian ARM shared object: anything else in LD_PRELOAD stops MPC from starting.
@@ -475,7 +489,7 @@ launcher_add() {   # so
 }
 launcher_remove() {   # so
     [ -f "$LAUNCHER" ] && grep -qF "$1" "$LAUNCHER" || return 0
-    launcher_write remove "$1" && ! grep -qF "$1" "$LAUNCHER" ||
+    launcher_write remove "$1" && ! grep -qF "$1" "$LAUNCHER" && drop_backup "$(readlink -f "$LAUNCHER" 2>/dev/null || echo "$LAUNCHER")" ||
         echo "warning: $LAUNCHER still lists $1: take it out of its LD_PRELOAD by hand (docs/ADDINS.md, Hakai)" >&2
 }
 
