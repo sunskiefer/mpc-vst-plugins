@@ -262,7 +262,6 @@ function nav(cur) {
 function overview() {
   crumbs([]);
   const live = E.filter(e => fits(e) && e.tier !== 'experimental');
-  const tested = live.filter(testedMine).length;
   // New this week, grouped by drop: one tile per developer per day.
   const recent = live.filter(e => days(e.ad) <= 7).sort((a, b) => b.ad.localeCompare(a.ad));
   const drops = [], key = {};
@@ -272,11 +271,10 @@ function overview() {
   const picks = spread(sorted(live.filter(e => e.ft || (score(e) >= 3 && e.dl > 300)), 'rec')).slice(0, 10);
   const trending = spread(sorted(live.filter(e => e.rc || e.rl), 'trend')).slice(0, 10);
   const updated = spread(sorted(live.filter(e => days(e.up) <= 21 && e.up !== e.ad), 'upd')).slice(0, 12);
-  const reports = live.reduce((s, e) => s + e.wf, 0);
   $('#view').innerHTML = `<section class="hero"><div><h1>Free, Community‑Provided Features for MPC Standalone</h1>
     <p class="lead">Instruments, effects, MIDI tools and addins for MPC and Force, with sounds, controller scripts and apps next. Every entry is checked by the catalog and installs from the Plugin Manager.</p>
     </div>
-    <div class="stats"><div><b>${live.length}</b><span>for ${devLabel()}</span></div><div><b>${new Set(live.map(e => e.a)).size}</b><span>developers</span></div><div><b>${tested}</b><span>tested on ${devLabel()}</span></div><div><b>${kfmt(reports)}</b><span>Works for me reports</span></div></div></section>
+</section>
     <div class="pads"><a class="spad" href="#all" style="--c:#f1f0ec"><div class="top">${art('sliders')}<span class="c">${live.length}</span></div><div><b>All Plugins</b><p>Every kind in one list, with filters and sorts.</p></div></a>${SHELVES.map(s => shelfTile(s)).join('')}</div>
     <h3>Picks <small>Featured, or the best evidence: device tests, Works for me and likes</small><a href="#all">See all</a></h3><div class="rail">${picks.map(card).join('')}</div>
     ${trending.length ? `<h3>Trending <small>Works for me reports and likes from the last 7 days; a report counts more than a like</small></h3><div class="rail">${trending.map(card).join('')}</div>` : ''}
