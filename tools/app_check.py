@@ -6,7 +6,7 @@ import re
 import sys
 
 ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-PLATFORMS = {"macos", "windows", "linux"}
+PLATFORMS = {"macos", "windows", "linux", "android", "ios"}
 REQUIRED = ("id", "title", "summary", "author", "license", "repo", "platforms")
 
 

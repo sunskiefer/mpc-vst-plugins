@@ -290,7 +290,7 @@ refuses an invalid file). `{"schema": 1, "apps": [...]}`, each app:
 |---|---|
 | `id`, `title`, `summary`, `author`, `license`, `repo` | required; `id` is lowercase words joined by hyphens, `repo` is `owner/name` |
 | `release` | required https URL of the release page |
-| `platforms` | required, from `macos`, `windows`, `linux` |
+| `platforms` | required, from `macos`, `windows`, `linux`, `android`, `ios` (`android` and `ios`: a phone or tablet app, 2026-12-19) |
 | `release` | https URL of the release page; optional when `assets` is given (then set from the release) |
 | `assets` | optional rules `{platform, label, pattern}` (`pattern` is an fnmatch over asset names); `tools/app_resolve.py` reads them against the newest stable release (no drafts or prereleases) and fills `downloads`, `version` and `release` |
 | `downloads` | optional list of `{platform, label, url, sha256}`, `platform` one of the app's, `url` https, `sha256` 64 lowercase hex. Written by `app_resolve.py`; when there are no `assets`, or the release can't be read, the pinned list in the file is used |

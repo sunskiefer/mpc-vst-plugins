@@ -95,7 +95,7 @@ def patch_pages(doc, root):
     return pages
 
 
-PLATFORM_NAMES = {"macos": "macOS", "windows": "Windows", "linux": "Linux"}
+PLATFORM_NAMES = {"macos": "macOS", "windows": "Windows", "linux": "Linux", "android": "Android", "ios": "iOS"}
 
 
 def app_cards(doc):
