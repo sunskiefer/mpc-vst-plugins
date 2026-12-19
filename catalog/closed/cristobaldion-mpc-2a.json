@@ -1,0 +1,24 @@
+{
+  "id": "cristobaldion-mpc-2a",
+  "name": "MPC-2A",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "opto",
+    "tube",
+    "vintage",
+    "circuit-modeling",
+    "vocal",
+    "limiter",
+    "oversampled"
+  ],
+  "source": "closed",
+  "homepage": "https://www.cristobaldion.com/mpc-2a-an-optical-tube-compressor-for-the-mpc-free/",
+  "summary": "A smooth optical tube levelling amplifier, modelled on the circuit of a classic 1960s optical compressor. The light cell sets attack and release from the music and remembers it, so the release starts fast and slows the longer it works. Input, Threshold, Output and a Compress/Limit switch, with the whole circuit 2x oversampled.",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/openmpc-media/9718fd533df3360a9a680fe744d3777d6a33db1a/cristobaldion-mpc-2a.png",
+  "repo": "cristobaldion/mpc-2a-mpc",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1"
+}
