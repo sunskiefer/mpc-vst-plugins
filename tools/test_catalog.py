@@ -681,6 +681,28 @@ class TilePresetTest(Base):
         with self.assertRaises(SystemExit):
             xpl.write_tile(png, skin)
 
+    def test_browser_images_folder_ships_tile_and_icon(self):
+        import xpl
+        skin = os.path.join(self.tmp, "Acme - VST - Icon Synth")
+        src = os.path.join(self.tmp, "browser_images")
+        os.makedirs(skin)
+        os.makedirs(src)
+        open(os.path.join(src, "soundsmode.png"), "wb").write(fake_png(270, 110))
+        open(os.path.join(src, "trackedit.png"), "wb").write(fake_png(64, 64))
+        out = xpl.write_browser_images(src, skin)
+        self.assertEqual(sorted(os.path.relpath(p, skin) for p in out),
+                         [os.path.join("Plugin Skins", "browser_images", f) for f in ("soundsmode.png", "trackedit.png")])
+        self.assertFalse(xpl.has_presets(skin))
+        xpl.write_default_preset(skin, "Icon Synth", "Acme", "IcSy", "icon_synth.so")
+        self.assertTrue(xpl.has_presets(skin))
+        open(os.path.join(src, "trackedit.png"), "wb").write(fake_png(48, 48))
+        with self.assertRaises(SystemExit):
+            xpl.write_browser_images(src, skin)
+        os.remove(os.path.join(src, "trackedit.png"))
+        os.remove(os.path.join(src, "soundsmode.png"))
+        with self.assertRaises(SystemExit):
+            xpl.write_browser_images(src, skin)
+
 
 def fake_png(w, h):
     import struct
