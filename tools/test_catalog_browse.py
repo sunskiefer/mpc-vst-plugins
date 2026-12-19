@@ -62,7 +62,8 @@ class GuideTest(unittest.TestCase):
         self.assertEqual(f('<a href="install.html#mpc-os-2-x">x</a>'), '<a href="#guide-install:mpc-os-2-x">x</a>')
         self.assertEqual(f('<a href="#the-web-page">x</a>'), '<a href="#guide-faq:the-web-page">x</a>')
         self.assertEqual(f('<a href="index.html">x</a>'), '<a href="#overview">x</a>')
-        self.assertEqual(f('<a href="patches.html">x</a>'), '<a href="../patches.html">x</a>')   # a page v2 has no copy of: the current site's
+        self.assertEqual(f('<a href="patches.html">x</a>'), '<a href="#patches">x</a>')   # the Device Patches page
+        self.assertEqual(f('<a href="other.html">x</a>'), '<a href="../other.html">x</a>')   # a page v2 has no copy of: the current site's
         self.assertEqual(f('<a href="https://github.com/x">x</a>'), '<a href="https://github.com/x">x</a>')
 
     def test_the_guides_are_written_with_their_script_and_images(self):
@@ -77,6 +78,15 @@ class GuideTest(unittest.TestCase):
         self.assertIn("DriveWrite", js)
         self.assertNotIn("/*EASY_PIN*/", js)   # the pinned stick was filled in
         self.assertTrue(os.path.isdir(os.path.join(out, "img")))
+        pids = [x["id"] for x in catalog_browse.device_patches()]
+        self.assertTrue(pids and all("patch-%s.html" % i in names for i in pids))   # one guide per device patch
+        self.assertNotIn("patches.html", names)   # the overview is the v2 page, not a guide fragment
+
+    def test_device_patches_carry_what_the_card_shows(self):
+        for x in catalog_browse.device_patches():
+            self.assertRegex(x["script"]["sha256"], r"^[0-9a-f]{64}$")
+            self.assertTrue(x["modifies"] and x["backup"] and x["os"])
+            self.assertNotIn("UNTESTED", x["summary"])
 
 
 class DownloadTest(unittest.TestCase):

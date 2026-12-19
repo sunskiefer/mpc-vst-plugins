@@ -76,7 +76,7 @@ def support_and_pages(catalog):
             sup["yearly"] = {k: y[k] for k in ("span", "goal", "raised", "pct", "left", "show")}
     pages = [{"slug": p["slug"], "nav": p["nav"]} for p in catalog_site.load_pages(os.path.join(os.path.dirname(HERE), "catalog", "pages"))
              if not p.get("hidden")]
-    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "platformNames": catalog_site.PLATFORM_NAMES}
+    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "patches": device_patches(), "platformNames": catalog_site.PLATFORM_NAMES}
 
 
 def companion_apps(catalog):
@@ -94,6 +94,23 @@ def companion_apps(catalog):
         if not str(x.get("screenshot", "")).startswith("https://"):
             x.pop("screenshot", None)
         out.append(x)
+    return out
+
+
+def device_patches():
+    """The device patches (catalog/patches.json: community patches that change the device itself, listed read-only) for the v2 Device Patches
+    page: what the current site's card shows, with the script's checksum, and the guide each one links to (guides/patch-<id>.html)."""
+    path = os.path.join(os.path.dirname(HERE), "catalog", "patches.json")
+    if not os.path.isfile(path):
+        return []
+    out = []
+    for p in json.load(open(path, encoding="utf-8")).get("patches", []):
+        untested = "UNTESTED" in p["summary"]
+        out.append({"id": p["id"], "title": p["title"], "author": p["author"], "license": p["license"], "untested": untested,
+                    "summary": p["summary"].replace("UNTESTED on a device by this project (testers wanted, see issue #150). ", ""),
+                    "os": p["supports"].get("os", ""), "arch": p["supports"].get("arch", ""), "modifies": p["modifies"], "backup": p["backup"],
+                    "restarts": bool(p["restarts_mpc"]), "reversible": bool(p["reversible"]),
+                    "script": {"url": p["script"]["url"], "sha256": p["script"]["sha256"]}})
     return out
 
 
@@ -130,6 +147,8 @@ def guide_links(html, slug, slugs):
             return 'href="#guide-%s%s"' % (g.group(1), (":" + g.group(2)) if g.group(2) else "")
         if h == "index.html":
             return 'href="#overview"'
+        if h == "patches.html":
+            return 'href="#patches"'
         if re.match(r"^[a-z0-9-]+\.html", h):   # a page the v2 site has no copy of: the current site's
             return 'href="../%s"' % h
         return m.group(0)
@@ -141,6 +160,9 @@ def build_guides(out, goal):
     the Install page's guide, once) and img/ (the screenshots the pages use). The v2 page loads a fragment when its #guide-<slug> is opened."""
     pages_dir = os.path.join(os.path.dirname(HERE), "catalog", "pages")
     pages = catalog_site.load_pages(pages_dir)
+    pj = os.path.join(os.path.dirname(HERE), "catalog", "patches.json")
+    if os.path.isfile(pj):   # each device patch's own guide (its README), out of the menu, linked from the Device Patches page
+        pages += [g for g in catalog_site.patch_pages(json.load(open(pj, encoding="utf-8")), os.path.dirname(HERE)) if g["slug"].startswith("patch-")]
     slugs = {p["slug"] for p in pages}
     os.makedirs(os.path.join(out, "guides"), exist_ok=True)
     for pg in pages:

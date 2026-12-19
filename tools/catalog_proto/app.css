@@ -347,3 +347,7 @@ th{color:var(--muted);font-weight:500;font-size:14px}
 .doc .btn-l{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
 .doc .btn-l:hover{border-color:var(--ink)}
 .doc .btn-l.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.warnbox{margin:0 0 18px;padding:12px 16px;border:1px solid var(--amber);border-radius:10px;background:var(--panel);font-size:15px;line-height:1.5}
+.acard .sum{display:block;word-break:break-all;font-size:12px;color:var(--muted);margin-top:2px}
+.facts dd{overflow-wrap:anywhere}
+.acard .clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
