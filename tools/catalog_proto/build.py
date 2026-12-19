@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Build the catalog site prototype (v2 browse model) from catalog data.
+
+Usage: build.py <data_dir> <shots_dir> <out_dir>
+  data_dir may also hold counts.json, a snapshot of the community service's GET /api/counts
+  (likes, Works for me, recent reports); without it the cards show no community counts.
+  data_dir  holds catalog.json and catalog-closed.json (as published on the site)
+  shots_dir holds one downloaded screenshot per plugin id (file named <id>)
+  out_dir   receives browse.json and sheets/s<N>.jpg; copy index.html, app.js and
+            app.css from this folder beside them.
+
+browse.json is the "browse index" the plan proposes: one compact file that the site,
+the Plugin Manager's web page and the MPC screen could all read.
+"""
+import json
+import os
+import sys
+
+from PIL import Image
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+TW, TH, COLS, PER = 240, 150, 10, 100   # thumbnail size, sheet columns, thumbs per sheet
+
+
+def notes_of(md, limit=4000):
+    text = (md or '').strip()
+    return text if len(text) <= limit else text[:limit].rsplit('\n', 1)[0] + '\n…'
+
+
+def main(data, shots, out):
+    cat = json.load(open(os.path.join(data, 'catalog.json')))
+    closed = json.load(open(os.path.join(data, 'catalog-closed.json')))
+    styles = json.load(open(os.path.join(REPO, 'catalog/styles.json')))['styles']
+    tags = json.load(open(os.path.join(REPO, 'catalog/tags.json')))['groups']
+    os.makedirs(os.path.join(out, 'sheets'), exist_ok=True)
+    cpath = os.path.join(data, 'counts.json')
+    counts = json.load(open(cpath)).get('counts', {}) if os.path.exists(cpath) else {}
+
+    entries, thumbs = [], []
+    for src, plugins in (('open', cat['plugins']), ('closed', closed['plugins'])):
+        for p in plugins:
+            if not p.get('versions'):
+                continue
+            v = p['versions'][0]
+            kind = 'midi' if p.get('role') == 'midi' else p['kind']
+            c = counts.get(p['id'], {})
+            shot = os.path.join(shots, p['id'])
+            ti = -1
+            if os.path.exists(shot):
+                ti = len(thumbs)
+                thumbs.append(shot)
+            entries.append({
+                'id': p['id'], 'n': p['name'], 'a': p['author'], 'k': kind, 'st': p['style'],
+                'tg': p.get('tags', []), 'sum': p.get('summary', ''), 'src': p.get('source') or src,
+                'tier': p['tier'], 'vo': p.get('verified_on', []), 'bm': p.get('bar_missing', []),
+                'dl': p.get('downloads', 0), 'up': p.get('updated'), 'ad': p.get('added'),
+                'ver': p.get('latest'), 'g2': bool(v.get('gen2')),
+                'cpu': (v.get('cpu') or {}).get('verdict'),
+                'iss': (p.get('maintenance') or {}).get('open_issues', 0),
+                'arch': (p.get('maintenance') or {}).get('archived', False),
+                'dev': p.get('devices') or [], 'col': p.get('collection'), 'ft': bool(p.get('featured')),
+                'lic': p.get('license'), 'repo': p.get('repo'), 'min_os': p.get('min_os'),
+                'notes': notes_of(v.get('notes')), 'url': v.get('url'),
+                'lk': c.get('likes', 0), 'wf': c.get('working', 0), 'rc': c.get('recent', 0), 'rl': c.get('recent_likes', 0),
+                'wfv': (c.get('versions') or {}).get(p.get('latest') or '', 0),
+                'hist': [{'v': x.get('version'), 'd': x.get('date'), 'dl': x.get('downloads', 0)}
+                         for x in p['versions'][:6]],
+                't': ti,
+            })
+
+    # Sprite sheets: thumbnails letterboxed on the MPC screen's near-black.
+    for s in range(0, len(thumbs), PER):
+        chunk = thumbs[s:s + PER]
+        rows = (len(chunk) + COLS - 1) // COLS
+        sheet = Image.new('RGB', (COLS * TW, rows * TH), (24, 25, 28))
+        for i, path in enumerate(chunk):
+            try:
+                im = Image.open(path).convert('RGB')
+            except Exception:
+                continue
+            im.thumbnail((TW, TH), Image.LANCZOS)
+            x = (i % COLS) * TW + (TW - im.width) // 2
+            y = (i // COLS) * TH + (TH - im.height) // 2
+            sheet.paste(im, (x, y))
+        sheet.save(os.path.join(out, 'sheets', 's%d.jpg' % (s // PER)), quality=72, optimize=True)
+
+    index = {
+        'generated': cat.get('generated'),
+        'counts': bool(counts),
+        'thumb': {'w': TW, 'h': TH, 'cols': COLS, 'per': PER},
+        'bar': cat.get('bar', {}),
+        'styles': {k: [{'id': x['id'], 'label': x['label']} for x in v] for k, v in styles.items()},
+        'tagGroups': [{'id': g['id'], 'label': g['label'], 'tags': g['tags']} for g in tags],
+        'collections': [{k: c[k] for k in ('id', 'title', 'author', 'summary', 'members', 'downloads',
+                                           'updated', 'added', 'tier')} for c in cat.get('collections', [])],
+        'entries': entries,
+    }
+    with open(os.path.join(out, 'browse.json'), 'w') as f:
+        json.dump(index, f, separators=(',', ':'), ensure_ascii=False)
+    print(len(entries), 'entries,', len(thumbs), 'thumbs,', (len(thumbs) + PER - 1) // PER, 'sheets')
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:4])

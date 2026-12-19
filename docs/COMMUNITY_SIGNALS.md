@@ -63,7 +63,7 @@ CREATE INDEX reports_plugin ON working_reports(plugin_id, hidden);
 ## Endpoints
 | Route | Auth | Purpose |
 |---|---|---|
-| `GET /api/counts` | none, edge-cached | `{counts: {id: {working, likes, versions: {version: n}, recent?}}}` (`recent`: distinct people reporting working in the last 7 days, used by the Recommended trending boost; sent by the deployed Worker since 2026-12-01; absent when 0); the page picks the newest version from its own catalog data |
+| `GET /api/counts` | none, edge-cached | `{counts: {id: {working, likes, versions: {version: n}, recent?, recent_likes?}}}` (`recent`: distinct people reporting working in the last 7 days, used by the Recommended trending boost; sent by the deployed Worker since 2026-12-01; absent when 0); the page picks the newest version from its own catalog data |
 | `POST /api/working` | member | body `{plugin, version, device, os}`; insert or no-op on duplicate |
 | `DELETE /api/working` | member | withdraw own report |
 | `POST /api/like`, `DELETE /api/like` | member | like or unlike |
@@ -186,7 +186,7 @@ setting `hidden`; counts exclude hidden rows. State this in the announcement so 
     community points are added to the verification points (complete Verified 3, partly verified 1.5, Listed 0): each person reporting the newest
     release working is 1, an older release 0.25, a like 0.2 (0.1 until 2026-12-01), so 4 people confirming a Listed plugin outrank an unreported Verified one. This is
     the maintainer's 2026-11-05 decision (see CATALOG_QUALITY.md); the Verified badge and tier themselves are unchanged.
-    **Trending (2026-12-01, offline):** `counts[id].recent`, the distinct people who reported it working in the last 7 days, adds 2.5 each, at most 6
+    **Trending (2026-12-01, offline):** `counts[id].recent`, the distinct people who reported it working in the last 7 days, adds 2.5 each, at most 6 **Recent likes (2026-12-19, offline: Worker tests and the site's browser test):** the service also sends `recent_likes`, the likes given in the last 7 days (only when above 0); each adds 1, at most 6, so a fresh Works for me report still counts more than a fresh like. Needs the Worker redeployed.
     people (15 points; first 1.5 and 4 people, raised 2026-12-01 after the live counts showed the top barely moving), so a plugin with a few fresh reports can pass a long-established one and the top of the list changes as reports arrive. A
     service that sends no `recent` adds nothing (tested). **The Worker sends it (open-mpc/open-mpc.github.io#1, merged
     2026-12-01, 44 offline Worker tests pass; deployed 2026-12-01 per the maintainer, not checked from the agent session, whose network blocks the
