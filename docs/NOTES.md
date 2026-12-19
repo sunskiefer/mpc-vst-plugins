@@ -3378,3 +3378,13 @@ so it was not taken further.
   was installed offline with `InstallerTest`; not tried on a device.
 - Not checked on a device: that MPC loads an entry whose `file=` has a plain `'`. An older release written that way (DINXXL 1.0.0)
   installs and is reported to work.
+
+## 2026-12-19: follow-up to #1816: a folder name with `&` (Found & Lost, GreasyCratez; offline)
+- After #1818 the first catalog build dropped Found & Lost v0.1.2 and v0.1.3 (#1831): their `file=` has `&amp;`, which my check
+  rejected, and the repair deliberately skips `&`. The error was mine: "no vendor uses & < \"" was checked on author names, not plugin or
+  folder names. Those zips could not install before either (`install.sh` grepped for a plain `&`; reproduced offline with `A&B`).
+- Fix: `install.sh` also accepts the path with `& < > "` escaped (`FILE_X`), `release.py` writes exactly that form (an apostrophe stays
+  plain), and `catalog_check.py` accepts it for a zip whose `install.sh` has `FILE_X`. Zips with `&amp;` and the older installer stay
+  refused (they cannot install, and a repair would need a new `install.sh`); the author rebuilds with a current `release.py`.
+- Same build (offline): #1818's repair listed 18 versions of 11 plugins, not the 3 in the report: every plugin with an apostrophe in its
+  folder name released since `html.escape()` was added had the problem.

@@ -504,12 +504,17 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
             entry = files.get(base + "plugin-meta.xml", b"").decode(errors="replace").strip()
             attr = {k: html.unescape(v) for k, v in re.findall(r'(\w+)="([^"]*)"', entry)}
             want_file = "%%payload-path%%/%s/%s" % (m["skin"], m["so"])
-            # file= as written, not unescaped: install.sh greps MPC.settings for the plain path, so an escaped folder name
-            # (L&#x27;Cronx) installs, finds no entry by file and rolls back (#1816)
+            # file= as written, not unescaped: install.sh greps MPC.settings for the plain path or the path with & < > " escaped
+            # (FILE_X), so any other escape (L&#x27;Cronx) installs, finds no entry by file and rolls back (#1816); an older install.sh
+            # has no FILE_X, so a name that needs those escapes (Found & Lost) is refused for it
             raw_file = dict(re.findall(r'(\w+)="([^"]*)"', entry)).get("file")
-            if entry and raw_file != want_file:
+            minimal = html.escape(want_file, quote=False).replace('"', "&quot;")   # & < > " escaped, what release.py writes
+            if entry and raw_file not in (want_file, minimal):
                 err("plugin-meta.xml file=%r, expected %r%s" % (raw_file, want_file, " (" + ESCAPED_META + ": install.sh can't find "
                     "the entry it adds and rolls back; rebuild with a current tools/release.py)" if attr.get("file") == want_file else ""))
+            elif entry and raw_file != want_file and b"FILE_X=" not in files.get("install.sh", b""):
+                err("plugin-meta.xml file= has XML-escaped characters (%s) that this zip's install.sh can't match, so the install rolls "
+                    "back (#1816); rebuild with a current tools/release.py" % raw_file)
             if entry and attr.get("uid", "").lower() != str(m["uid"]).lower():
                 err("plugin-meta.xml uid %r != manifest uid %r" % (attr.get("uid"), m["uid"]))
             if entry and attr.get("name") != m["name"]:
