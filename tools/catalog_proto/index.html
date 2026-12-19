@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open MPC catalog prototype</title>
-<meta name="claude:search" content="A working prototype of the Open MPC plugin catalog for Akai MPC and Force, rebuilt around pad-style shelves, style modules and one filter bar. Browse about 600 real plugins by kind and style, filter by developer, tags and device, open plugin, developer and collection pages, and bookmark entries. Looks like a hardware-styled app store with a dark sidebar, MPC pads as category buttons and an MPC drawing.">
+<meta name="claude:search" content="A working prototype of the Open MPC plugin catalog for Akai MPC and Force, rebuilt around pad-style shelves, style modules and one filter bar. Browse about 600 real plugins by kind and style, filter by developer, tags and device, open plugin, developer and collection pages, and bookmark entries. Looks like a hardware-styled app store with a dark sidebar, MPC pads as category buttons and a small MPC drawing under the Open MPC name.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Titillium+Web:wght@400;600;700&display=swap" rel="stylesheet">
@@ -13,32 +13,7 @@
 <body>
 <aside id="side">
   <a class="logo" href="#overview"><span class="led"></span><span><b>Open MPC</b><small>Catalog</small></span></a>
-  <nav id="nav"></nav>
-</aside>
-<div id="main">
-  <header id="top">
-    <button id="menu" type="button" aria-label="Menu">
-      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2"/></svg>
-    </button>
-    <nav id="crumbs" aria-label="Breadcrumbs"></nav>
-    <label class="devsw"><span>My device</span>
-      <select id="device">
-        <option value="gen1">MPC / Force Gen1</option>
-        <option value="gen2">MPC / Force Gen2</option>
-        <option value="sample">MPC Sample</option>
-      </select>
-    </label>
-    <div class="search">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2"/></svg>
-      <input id="q" type="search" placeholder="Search plugins, developers, tags" autocomplete="off" aria-label="Search">
-      <kbd>/</kbd>
-    </div>
-    <button id="signin" type="button">Sign in</button>
-  </header>
-  <p class="proto">Prototype built from the live catalog of <span id="gen"></span>. Likes and Works for me counts are a snapshot from the community service; bookmarks, follows and likes you add here stay in this browser.</p>
-  <div id="view"><p class="loading">Loading the catalog…</p></div>
-</div>
-<template id="mpcart"><svg class="mpc" viewBox="0 0 560 334" role="img" aria-label="Line drawing of an MPC: screen with four Q-Link encoders and buttons beneath it, a jog wheel below, and sixteen pads on the left">
+  <a class="logoart" href="#overview" aria-label="Open MPC home"><svg class="mpc" viewBox="0 0 560 334" role="img" aria-label="Line drawing of an MPC: screen with four Q-Link encoders and buttons beneath it, a jog wheel below, and sixteen pads on the left">
       <rect class="body" x="4" y="4" width="552" height="326" rx="18"></rect>
       <g transform="translate(268 0)">
       <rect class="screen" x="26" y="26" width="240" height="96" rx="6"></rect>
@@ -53,7 +28,29 @@
       <g id="sbtns"><rect class="btn" x="26" y="240" width="40" height="18" rx="3"></rect><rect class="btn" x="226" y="240" width="40" height="18" rx="3"></rect><rect class="btn" x="26" y="264" width="40" height="18" rx="3"></rect><rect class="btn" x="226" y="264" width="40" height="18" rx="3"></rect><rect class="btn rec" x="26" y="288" width="40" height="18" rx="3"></rect><rect class="btn" x="226" y="288" width="40" height="18" rx="3"></rect></g>
       </g>
       <g id="pads"><rect class="pad " x="26" y="26" width="57" height="65" rx="5"></rect><rect class="pad on" x="89" y="26" width="57" height="65" rx="5"></rect><rect class="pad on" x="152" y="26" width="57" height="65" rx="5"></rect><rect class="pad " x="215" y="26" width="57" height="65" rx="5"></rect><rect class="pad " x="26" y="97" width="57" height="65" rx="5"></rect><rect class="pad " x="89" y="97" width="57" height="65" rx="5"></rect><rect class="pad alt" x="152" y="97" width="57" height="65" rx="5"></rect><rect class="pad " x="215" y="97" width="57" height="65" rx="5"></rect><rect class="pad " x="26" y="168" width="57" height="65" rx="5"></rect><rect class="pad on" x="89" y="168" width="57" height="65" rx="5"></rect><rect class="pad " x="152" y="168" width="57" height="65" rx="5"></rect><rect class="pad on pulse" x="215" y="168" width="57" height="65" rx="5"></rect><rect class="pad " x="26" y="239" width="57" height="65" rx="5"></rect><rect class="pad " x="89" y="239" width="57" height="65" rx="5"></rect><rect class="pad alt" x="152" y="239" width="57" height="65" rx="5"></rect><rect class="pad " x="215" y="239" width="57" height="65" rx="5"></rect></g>
-    </svg></template>
+    </svg></a>
+  <nav id="nav"></nav>
+</aside>
+<div id="main">
+  <header id="top">
+    <button id="menu" type="button" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+    <nav id="crumbs" aria-label="Breadcrumbs"></nav>
+    <div class="devsw" role="group" aria-label="My devices"><span>My devices</span>
+      <button type="button" data-devt="gen1" aria-pressed="true">Gen1</button><button type="button" data-devt="gen2" aria-pressed="false">Gen2</button><button type="button" data-devt="sample" aria-pressed="false">MPC Sample</button>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2"/></svg>
+      <input id="q" type="search" placeholder="Search plugins, developers, tags" autocomplete="off" aria-label="Search">
+      <kbd>/</kbd>
+    </div>
+    <button id="signin" type="button">Sign in</button>
+  </header>
+  <p class="proto">Prototype built from the live catalog of <span id="gen"></span>. Likes and Works for me counts are a snapshot from the community service; bookmarks, follows and likes you add here stay in this browser.</p>
+  <div id="view"><p class="loading">Loading the catalog…</p></div>
+</div>
+
 <script src="app.js"></script>
 </body>
 </html>
