@@ -17,6 +17,6 @@
   ],
   "license": "MIT",
   "min_os": "3.10.1",
-  "summary": "Made for basses and leads with real analog character. Two drifting VCOs and one WAVE knob morphing seven oscillator mixes into a self-oscillating 24 dB ladder filter with audio-rate FM. MONO/POLY (6 voices), 3 modulators with a 16-step sequencer, 3 FX slots, MPE, and a bunch of nice musical presets with movement built in.",
+  "summary": "Two-oscillator analog-style synth for basses and leads. Two drifting VCOs and one WAVE knob morphing seven oscillator mixes into a self-oscillating 24 dB ladder filter with audio-rate FM. Mono or 6-voice poly, 3 modulators with a 16-step sequencer, 3 FX slots, MPE and 53 presets.",
   "screenshot": "https://raw.githubusercontent.com/moo-audio/moophon/eec04306ea3bf2f3fd03f7c47588621815a2126e/docs/screenshots/catalog-card.png"
 }
