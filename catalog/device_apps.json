@@ -105,17 +105,17 @@
       "id": "melodee",
       "device": "mpc-sample",
       "title": "Melodee",
-      "summary": "A 16-track groovebox that runs in place of the stock app, from the microSD card. Each pad is a track: a drum kit, a sampled instrument, a plug-in instrument, a MIDI track or an audio track. It has clips, scenes and a song, a looper, a mixer, effects, and a host for Open MPC, VST3, LV2 and CLAP plug-ins.",
+      "summary": "A 16-track groovebox that runs in place of the stock app, from the microSD card. Each pad is a track: a drum kit, a sampled instrument, a plug-in instrument, a MIDI track or an audio track. It has clips, scenes and a song, a looper, a mixer, effects, and a host for Open MPC, VST3, LV2 and CLAP plug-ins and Schwung modules.",
       "author": "Kerem Kilic (Ellic Studio)",
       "license": "AGPL-3.0-only",
       "repo": "keremimo/melodee-sample",
-      "version": "0.18.1",
-      "release": "https://github.com/keremimo/melodee-sample/releases/tag/v0.18.1",
-      "screenshot": "https://raw.githubusercontent.com/keremimo/melodee-sample/v0.18.1/docs/images/melodee-promo.png",
-      "docs": "https://github.com/keremimo/melodee-sample/blob/v0.18.1/docs/QUICKSTART.md",
+      "version": "1.0.3",
+      "release": "https://github.com/keremimo/melodee-sample/releases/tag/v1.0.3",
+      "screenshot": "https://raw.githubusercontent.com/keremimo/melodee-sample/v1.0.3/docs/images/melodee-promo.png",
+      "docs": "https://github.com/keremimo/melodee-sample/blob/v1.0.3/docs/QUICKSTART.md",
       "download": {
-        "url": "https://github.com/keremimo/melodee-sample/releases/download/v0.18.1/Melodee-MPC-Sample-v0.18.1.zip",
-        "sha256": "87572a1f36bcb06fb1e1effb721acf2efea587d5bb53d615b75105d9f75c76b0"
+        "url": "https://github.com/keremimo/melodee-sample/releases/download/v1.0.3/Melodee-MPC-Sample-v1.0.3.zip",
+        "sha256": "bcbd7a0225a9da4bb9d9d985b8cee8c294e400b1ce005314793e166f96cc2cba"
       },
       "stock_firmware": [
         {
@@ -134,6 +134,30 @@
       "tested": [
         {
           "by": "keremimo",
+          "date": "2026-12-20",
+          "version": "1.0.3",
+          "firmware": "1.4.0.8",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        },
+        {
+          "by": "keremimo",
+          "date": "2026-12-20",
+          "version": "1.0.3",
+          "firmware": "1.3.0.12",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        },
+        {
+          "by": "keremimo",
           "date": "2026-12-17",
           "version": "0.18.1",
           "firmware": "1.4.0.8",
@@ -148,13 +172,14 @@
       "footprint": {
         "rootfs_writes": false,
         "without_media": "stock",
-        "uninstall": "Delete the autorun folder and the autorun.sh file from the top of the card. Your projects and samples stay in the card's Melodee folder; delete it too to remove everything."
+        "uninstall": "Delete the autorun folder and the autorun.sh file from the top of the card. Your projects and samples stay in the card's Melodee folder; delete it too to remove them. If you used an iPhone's internet, its pairing records stay in /data/melodee-iphone on the MPC."
       },
       "boot_skip": "Firmware 1.4: the stock app asks before it runs the card's autorun; answer No. Firmware 1.3.0.12: it starts without asking; press Power, then B3 (MPC APP), to return to the stock app until the next boot.",
       "user_data": {
         "changes_stock_data": false,
         "writes_outside": [
-          "Melodee/ at the top of the card: projects, samples, recordings, exports, plug-ins, cache and crash reports",
+          "Melodee/ at the top of the card: projects, samples, recordings, exports, plug-ins, Schwung modules, cache and crash reports",
+          "/data/melodee-iphone: pairing records of an iPhone, only when one is used for internet",
           "/run: memory only"
         ]
       },
@@ -171,22 +196,27 @@
           {
             "port": 80,
             "auth": false,
-            "purpose": "Web page (8080 if 80 is taken) for the computer on USB-C: installs plug-ins and modules, which run as root, manages the card's files and takes signed updates. No password"
+            "purpose": "Web page (8080 if 80 is taken): installs plug-ins and modules, which run as root, manages the card's files and takes signed updates. Over USB-C only the connected computer gets in, without a PIN. With USB HOST on (USB Ethernet or an iPhone), every browser needs the PIN shown on the MPC. Plain HTTP; changes need the page's own header, and a foreign Origin is refused"
           },
           {
             "port": 445,
             "auth": false,
-            "purpose": "File sharing on the USB-C network: the card as a read-write network drive, guest login. Firmware 1.3.0.12 only; on by default, off in Settings"
+            "purpose": "File sharing on the USB-C network: the card as a read-write network drive, guest login. Firmware 1.3.0.12 only; off until turned on in Settings"
           },
           {
             "port": 8090,
             "auth": false,
-            "purpose": "Screen Mirror on firmware 1.4: the screen as a video stream. Off by default"
+            "purpose": "Screen Mirror on firmware 1.4: the screen as a video stream. Off by default; same access rule as the web page"
           },
           {
             "port": 5353,
             "auth": false,
             "purpose": "mDNS (UDP): answers for the name melodee.local"
+          },
+          {
+            "port": 443,
+            "auth": false,
+            "purpose": "Outgoing only: Get more downloads code that runs as root. Ellic Studio's plug-ins come from an Ed25519-signed list with a SHA-256 for each zip. Schwung modules come over HTTPS from Schwung's catalog and their authors' GitHub releases, with no signature or checksum check"
           }
         ]
       }
