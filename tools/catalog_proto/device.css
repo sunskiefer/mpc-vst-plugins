@@ -1,0 +1,8 @@
+/* Device mode (device.js): the MPC's own page. What needs a sign-in or the site's own browser storage is hidden. */
+.device #acct,.device .bmk,.device [data-bm],.device [data-pfollow],.device [data-cfollow],.device .devsw{display:none}
+.pmmark{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line);border-radius:9px;font-size:11px;line-height:17px;color:var(--muted);vertical-align:1px}
+.pmmark.ok{color:var(--ok,#1c7c3a);border-color:currentColor}
+.pmmark.up{color:var(--warn,#b45f06);border-color:currentColor;font-weight:600}
+.pmmark.q{color:var(--ink);border-color:currentColor}
+.pmact{display:inline-flex;align-items:center;margin-right:8px}
+.pmnote{margin:4px 12px 8px;font-size:13px;color:var(--muted)}

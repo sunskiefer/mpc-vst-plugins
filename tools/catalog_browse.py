@@ -12,6 +12,7 @@ art glyph, and without counts the cards show none. The current site links here f
 """
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
 import shutil
@@ -206,6 +207,36 @@ def make_main(out):
     return classic
 
 
+
+SITE_URL = "https://open-mpc.github.io/"   # where the Plugin Manager's web page (on an MPC) loads device/ from; docs/CATALOG.md, "Device mode"
+DEVICE_API = 1   # the Manager's /api/state and POST verbs this build supports (plugin-manager DESIGN.md, "device mode"); bump only for an incompatible change
+
+
+def device_files(out, site=SITE_URL):
+    """<out>/device/: the v2 app for the Plugin Manager's web page on an MPC. device.json is the contract the Manager checks (api must equal its own number, else it
+    keeps its built-in page); page.html is the app's page with absolute addresses, written into the Manager's page by its shell; app.js is the same file the site runs."""
+    d = os.path.join(out, "device")
+    os.makedirs(d, exist_ok=True)
+    src = {n: open(os.path.join(HERE, "catalog_proto", n), encoding="utf-8").read() for n in ("index.html", "app.js", "app.css", "device.js", "device.css")}
+    page, n = PROTO_BANNER.subn('<p class="proto"><span id="gen" hidden></span>This MPC\'s page in the catalog\'s layout (preview: it shows what is installed; installing is on the <a href="classic">built-in page</a>).</p>', src["index.html"], count=1)
+    if n != 1:
+        raise SystemExit("the preview banner was not found in catalog_proto/index.html")
+    page = page.replace("<title>Open MPC catalog (preview)</title>", "<title>Plugin Manager</title>")
+    page = page.replace('<link rel="stylesheet" href="app.css">', '<link rel="stylesheet" href="%sdevice/app.css"><link rel="stylesheet" href="%sdevice/device.css">' % (site, site))
+    page = page.replace('<script src="app.js"></script>', '<script src="%sdevice/device.js"></script><script src="%sdevice/app.js"></script>' % (site, site))
+    for tag in ("device/app.css", "device/device.js", "device/app.js"):
+        if site + tag not in page:
+            raise SystemExit("device page: %s was not wired (catalog_proto/index.html changed?)" % tag)
+    files = {"page.html": page, "app.js": src["app.js"], "app.css": src["app.css"], "device.js": src["device.js"], "device.css": src["device.css"]}
+    for name, text in files.items():
+        with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+            f.write(text)
+    build = hashlib.sha256("".join(files[k] for k in sorted(files)).encode()).hexdigest()[:12]
+    with open(os.path.join(d, "device.json"), "w", encoding="utf-8") as f:
+        json.dump({"api": DEVICE_API, "app": build}, f)
+    return d
+
+
 def main_files(out):
     """The v2 app's files for the main site: the preview's banner becomes a link to the classic layout, ?classic=1 opens it, and the links to the site's
     other pages stay in the same folder."""
@@ -219,7 +250,7 @@ def main_files(out):
             text = text.replace("<title>Open MPC catalog (preview)</title>", "<title>Open MPC catalog</title>")
             text = text.replace("<head>", '<head>\n<script>if(/[?&]classic=1\\b/.test(location.search))location.replace("classic.html"+location.hash)</script>', 1)
         if name == "app.js":
-            text = text.replace('href="../feed/', 'href="feed/')
+            text = text.replace(": '../feed/'", ": 'feed/'")
         with open(os.path.join(out, name), "w", encoding="utf-8") as f:
             f.write(text)
     os.makedirs(os.path.join(out, "v2"), exist_ok=True)
@@ -269,6 +300,8 @@ def main(argv=None):
             for f in STATIC:
                 shutil.copy(os.path.join(HERE, "catalog_proto", f), a.out)
         build_guides(a.out, catalog_site.support_goal(), "" if a.main else "../")
+        if a.main:
+            device_files(a.out)
     finally:
         shutil.rmtree(data, ignore_errors=True)
 

@@ -91,11 +91,25 @@ class MainSiteTest(unittest.TestCase):
         self.assertIn('id="gen"', idx)                            # app.js writes the catalog date there
         self.assertNotIn("(preview)", idx)
         self.assertIn("feed/", open(os.path.join(self.tmp, "app.js")).read())
-        self.assertNotIn('href="../feed/', open(os.path.join(self.tmp, "app.js")).read())
+        self.assertNotIn("'../feed/'", open(os.path.join(self.tmp, "app.js")).read())
         self.assertIn('location.replace("../"', open(os.path.join(self.tmp, "v2", "index.html")).read())
         for g in os.listdir(os.path.join(self.tmp, "guides")):    # guide fragments link to the site's own pages, not ../
             if g.endswith(".html"):
                 self.assertNotIn('href="../', open(os.path.join(self.tmp, "guides", g)).read(), g)
+
+
+    def test_device_files_carry_the_contract_and_absolute_addresses(self):
+        self.classic()
+        catalog_browse.main(["--main", "--catalog", FIX, "--out", self.tmp, "--cache", os.path.join(self.tmp, "c"), "--no-fetch"])
+        d = os.path.join(self.tmp, "device")
+        man = json.load(open(os.path.join(d, "device.json")))
+        self.assertEqual(man["api"], catalog_browse.DEVICE_API)
+        page = open(os.path.join(d, "page.html")).read()
+        for f in ("app.css", "device.css", "device.js", "app.js"):
+            self.assertIn(catalog_browse.SITE_URL + "device/" + f, page)
+        self.assertLess(page.index("device/device.js"), page.index("device/app.js"))   # PMD exists before app.js reads it
+        self.assertIn('id="gen"', page)
+        self.assertEqual(open(os.path.join(d, "app.js")).read(), open(os.path.join(self.tmp, "app.js")).read())   # one app, two homes
 
 
 class GuideTest(unittest.TestCase):
