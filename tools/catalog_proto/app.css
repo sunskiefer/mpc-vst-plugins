@@ -6,7 +6,7 @@
   --display:"Titillium Web","Arial Narrow",sans-serif;--text:"Roboto",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html{height:100%}body{min-height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--text);overflow-x:clip;display:grid;grid-template-columns:248px minmax(0,1fr)}
 a{color:inherit}
 button,select,input{font:inherit;color:inherit}
@@ -364,3 +364,4 @@ th{color:var(--muted);font-weight:500;font-size:14px}
 .mine{list-style:none;padding:0;margin:8px 0 18px;display:grid;gap:6px}.mine li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.linkbtn{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;padding:2px 4px;text-decoration:underline}
 .sigt{border-collapse:collapse;margin:8px 0 14px;font-size:14px;width:100%}.sigt caption{text-align:left;font-weight:700;padding:4px 0;color:var(--muted);font-size:13px}.sigt td{padding:5px 12px 5px 0;border-top:1px solid var(--line)}
 #vtable .wk,#vtable .is{white-space:nowrap;font-size:14px}.vi td{background:var(--panel2,var(--panel))}.issues{margin:4px 0;padding-left:18px}.issues li{margin:5px 0}.issues li.closed a{color:var(--muted)}.issues small{color:var(--muted)}
+.scroll{overflow-x:auto;max-width:100%}
