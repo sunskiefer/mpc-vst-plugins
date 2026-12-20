@@ -144,8 +144,11 @@ function score(e) {
 }
 // Trending: a Works for me report in the last 7 days counts 2.5, a like in the last 7 days 1; each capped at 6 people.
 const trend = e => Math.min(e.rc, 6) * 2.5 + Math.min(e.rl || 0, 6);
-let liked = new Set(store.get('lk', []));
-const likes = e => e.lk + (liked.has(e.id) ? 1 : 0);
+/* Likes and Works for me are the community service's (docs/COMMUNITY_SIGNALS.md): the counts in browse.json are a snapshot, `me` is the signed-in person's own
+   likes and reports, and likeDelta/reportDelta hold what this visit changed so the figures move without a reload. */
+let me = null, liked = new Set(), likeDelta = {}, reportDelta = {};
+const likes = e => Math.max(0, e.lk + (likeDelta[e.id] || 0));
+const wfCount = e => e.wf + (reportDelta[e.id] || 0);
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const styleColor = st => COLORS[hash(st) % COLORS.length];
 
@@ -278,10 +281,9 @@ function nav(cur) {
   const n = k => k === 'apps' ? sysList().length : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
   const link = (h, label, extra = '') => `<a href="#${h}"${cur === h ? ' aria-current="page"' : ''}>${label}${extra}</a>`;
   $('#nav').innerHTML = '<h2>Browse</h2>' + link('overview', 'Overview') +
+    link('all', 'All Plugins', `<span class="n">${E.filter(e => fits(e) && e.tier !== 'experimental').length}</span>`) +
     SHELVES.map(s => link('shelf-' + s.id, s.label, s.soon ? '<span class="soon">3.11</span>' : `<span class="n">${n(s.id)}</span>`)).join('') +
-    link('all', 'All Plugins') +
     ((D.apps || []).length ? link('companion', 'Companion Apps', `<span class="n">${D.apps.length}</span>`) : '') +
-    ((D.patches || []).length ? link('patches', 'Device Patches', `<span class="n">${D.patches.length}</span>`) : '') +
     '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size}</span>`) +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
     '<h2>Guides</h2>' + (D.pages || []).map(g => link('guide-' + g.slug, esc(g.nav))).join('');
@@ -302,7 +304,7 @@ async function guidePage(h) {
   if (decodeURIComponent(location.hash.slice(1)).split(':')[0] !== slugId) return;   // moved on while it loaded
   $('#view').innerHTML = `<article class="doc">${html}</article>`;
   const title = ($('#view h1') || {}).textContent || slugPart;
-  crumbs(slugPart.startsWith('patch-') ? [['Overview', 'overview'], ['Device Patches', 'patches'], [title, slugId]] : [['Overview', 'overview'], [title, slugId]]);
+  crumbs(slugPart.startsWith('patch-') ? [['Overview', 'overview'], ['Addins', 'shelf-addin'], ['Device Patches', 'patches'], [title, slugId]] : [['Overview', 'overview'], [title, slugId]]);
   document.querySelectorAll('script[data-guide]').forEach(x => x.remove());
   if ($('#guide')) { const sc = document.createElement('script'); sc.src = 'guides/guide.js'; sc.dataset.guide = '1'; document.body.appendChild(sc); }
   const el = anchor ? document.getElementById(anchor) : null;
@@ -329,23 +331,30 @@ function companion() {
     <div class="seg" role="group" aria-label="Platform"><button type="button" data-aplat="" aria-pressed="${!appPlat}">All</button>${plats.map(p => `<button type="button" data-aplat="${p}" aria-pressed="${appPlat === p}">${esc(names[p])}</button>`).join('')}</div>
     <div class="agrid">${list.length ? list.map(card).join('') : '<p class="empty">No companion apps for this platform yet.</p>'}</div>`;
 }
-/* Device patches (catalog/patches.json): community patches that change the device itself, listed read-only; each has its own guide */
+/* Device patches (catalog/patches.json): community patches that change the device itself, listed read-only; each has its own guide. They sit at the foot of
+   the Addins shelf (both change how MPC behaves), apart from the addin cards and under their own warning: a patch is run by hand, not installed by Plugin Manager. */
+function patchCard(x) {
+  const rows = [['Works on', x.os + (x.arch ? ` (${x.arch})` : '')], ['Changes', x.modifies.join(', ')], ['Backup', x.backup]];
+  return `<article class="acard"><h3>${esc(x.title)}</h3><p class="by">by ${esc(x.author)}</p>
+    <div class="chips"><span class="tagp">Device patch</span><span class="tagp">${esc(x.license)}</span>
+      ${x.untested ? '<span class="tagp warn" title="Not yet run on a device by this project">Untested</span>' : ''}
+      <span class="tagp${x.restarts ? ' warn' : ''}">${x.restarts ? 'MPC restarts' : 'No MPC restart'}</span><span class="tagp${x.reversible ? '' : ' warn'}">${x.reversible ? 'Undo built in' : 'No undo'}</span></div>
+    <p class="clamp" title="${esc(x.summary)}">${esc(x.summary)}</p>
+    ${x.untested ? '<p class="note"><b>Untested on a device by this project.</b> Testers wanted (issue #150).</p>' : ''}
+    <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Script</dt><dd><a href="${esc(x.script.url)}" rel="noopener">${esc(x.script.url.split('/').pop())}</a><br><code class="sum">sha256 ${esc(x.script.sha256)}</code></dd></dl>
+    <div class="btns"><a class="btn primary" href="#guide-patch-${esc(x.id)}">Read the guide</a></div></article>`;
+}
+function patchSection() {
+  if (!(D.patches || []).length) return '';
+  return `<section id="devpatches"><h2 class="all">Device Patches</h2><p class="lead">Advanced and optional: community patches that change the device itself, for example Akai's own MPC program. They are not addins.</p>
+    <p class="warnbox"><b>Not for most people.</b> Read each guide first, back up your projects, and use a patch at your own risk. Plugin Manager and the installer app only list these; you run one by hand over SSH with the script shown, whose checksum you can check.</p>
+    <div class="agrid">${D.patches.map(patchCard).join('')}</div></section>`;
+}
+/* #patches: the Addins shelf, scrolled to its Device Patches section */
 function patches() {
-  crumbs([['Overview', 'overview'], ['Device Patches', 'patches']]);
-  const card = x => {
-    const rows = [['Works on', x.os + (x.arch ? ` (${x.arch})` : '')], ['Changes', x.modifies.join(', ')], ['Backup', x.backup]];
-    return `<article class="acard"><h3>${esc(x.title)}</h3><p class="by">by ${esc(x.author)}</p>
-      <div class="chips"><span class="tagp">Device patch</span><span class="tagp">${esc(x.license)}</span>
-        ${x.untested ? '<span class="tagp warn" title="Not yet run on a device by this project">Untested</span>' : ''}
-        <span class="tagp${x.restarts ? ' warn' : ''}">${x.restarts ? 'MPC restarts' : 'No MPC restart'}</span><span class="tagp${x.reversible ? '' : ' warn'}">${x.reversible ? 'Undo built in' : 'No undo'}</span></div>
-      <p class="clamp" title="${esc(x.summary)}">${esc(x.summary)}</p>
-      ${x.untested ? '<p class="note"><b>Untested on a device by this project.</b> Testers wanted (issue #150).</p>' : ''}
-      <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Script</dt><dd><a href="${esc(x.script.url)}" rel="noopener">${esc(x.script.url.split('/').pop())}</a><br><code class="sum">sha256 ${esc(x.script.sha256)}</code></dd></dl>
-      <div class="btns"><a class="btn primary" href="#guide-patch-${esc(x.id)}">Read the guide</a></div></article>`;
-  };
-  $('#view').innerHTML = `<div class="head"><div><h1>Device Patches</h1><p class="lead">Advanced and optional: community patches that change the device itself, for example Akai's own MPC program. They are not plugins.</p></div></div>
-    <p class="warnbox"><b>Not for most people.</b> Read each guide first, back up your projects, and use a patch at your own risk. The installer app only lists these; you run one by hand over SSH with the script shown, whose checksum you can check.</p>
-    <div class="agrid">${(D.patches || []).map(card).join('')}</div>`;
+  shelf('addin');
+  crumbs([['Overview', 'overview'], ['Addins', 'shelf-addin'], ['Device Patches', 'patches']]);
+  requestAnimationFrame(() => { const el = document.getElementById('devpatches'); if (el) el.scrollIntoView(); });
 }
 function overview() {
   crumbs([]);
@@ -365,7 +374,6 @@ function overview() {
 </section>
     <div class="pads"><a class="spad" href="#all" style="--c:#f1f0ec"><div class="top">${art('sliders')}<span class="c">${live.length}</span></div><div><b>All Plugins</b><p>Every kind in one list, with filters and sorts.</p></div></a>${SHELVES.map(s => shelfTile(s)).join('')}</div>
     ${(D.apps || []).length ? `<p class="strip"><b>Companion Apps</b> Desktop and phone apps that work alongside your MPC. <a href="#companion">See the ${D.apps.length}</a></p>` : ''}
-    ${(D.patches || []).length ? `<p class="strip"><b>Device Patches</b> Advanced, optional patches that change the device itself. <a href="#patches">See the ${D.patches.length}</a></p>` : ''}
     <h3>Picks <small>Featured, or the best evidence: device tests, Works for me and likes</small><a href="#all">See all</a></h3><div class="rail">${picks.map(card).join('')}</div>
     ${trending.length ? `<h3>Trending <small>Works for me reports and likes from the last 7 days; a report counts more than a like</small></h3><div class="rail">${trending.map(card).join('')}</div>` : ''}
     <h3>New This Week <small>${recent.length} plugins in ${drops.length} drops; a developer's batch is one tile</small></h3><div class="rail">${drops.map(dropTile).join('')}</div>
@@ -428,6 +436,7 @@ function shelf(id) {
   const st = (D.styles[id] || []).map(x => ({...x, n: live.filter(e => e.st === x.id).length})).filter(x => x.n).sort((a, b) => b.n - a.n);
   const head = `<div class="head"><div><h1>${s.label}</h1><p class="lead">${live.length} for ${devLabel()} in ${st.length} styles. Jump to a style, or scroll through them all below.</p></div></div>
     <div class="tiles mini">${st.map(x => `<a class="tile" href="#style-${id}-${x.id}"><div class="art">${art(ART[x.id])}</div><div class="cap"><b>${esc(tc(x.label))}</b><span class="c">${x.n}</span></div></a>`).join('')}</div>
+    ${id === 'addin' && (D.patches || []).length ? `<p class="strip"><b>Device Patches</b> Advanced, optional patches that change the device itself, run by hand. <a href="#patches">See the ${D.patches.length}</a></p>` : ''}
     <h2 class="all">All ${s.label}</h2>`;
   grid('', [['Overview', 'overview'], [s.label, 'shelf-' + id]], head);
 }
@@ -453,7 +462,7 @@ function grid(title, crumb, head) {
   let list = sorted(base, F.sort);
   if (F.spread && !['name', 'dev'].includes(F.sort)) list = spread(list);
   const items = fold(list, F);
-  const onShelf = location.hash.slice(1) === 'shelf-' + F.kind;
+  const onShelf = location.hash.slice(1) === 'shelf-' + F.kind || (location.hash === '#patches' && F.kind === 'addin');
   const pills = [F.kind && !onShelf && ['kind', kindLabel[F.kind]], F.style && ['style', styleOptLabel(F.style)], F.dev && ['dev', F.dev], F.source && ['source', F.source === 'closed' ? 'Closed source' : 'Open source'],
     F.tested && ['tested', F.tested === 'mine' ? 'Tested on ' + devLabel() : 'Tested on any device'], F.q && ['q', '“' + F.q + '”'], ...F.tags.map(t => ['tag:' + t, t])].filter(Boolean);
   $('#view').innerHTML = `${head || `<div class="head"><div><h1>${esc(title)}</h1></div></div>`}
@@ -475,7 +484,8 @@ function grid(title, crumb, head) {
       ? `<div class="grid">${items.slice(0, shown).map(x => x.c ? collCard(x.c, x.m) : card(x)).join('')}</div>`
       : `<div class="list">${items.slice(0, shown).flatMap(x => x.c ? x.m : [x]).map(row).join('')}</div>`)
     : '<div class="empty">Nothing matches. Remove a filter, or turn on experimental entries.</div>'}
-  ${items.length > shown ? `<button class="more" type="button" id="more">Show more (${items.length - shown} left)</button>` : ''}`;
+  ${items.length > shown ? `<button class="more" type="button" id="more">Show more (${items.length - shown} left)</button>` : ''}
+  ${onShelf && F.kind === 'addin' ? patchSection() : ''}`;
   const inp = openMenu && document.getElementById('dd-' + openMenu);
   if (inp) { inp.focus(); inp.addEventListener('input', () => { const w = inp.value.toLowerCase(); for (const b of document.querySelectorAll('#ddl-' + openMenu + ' .opt')) b.hidden = !b.textContent.toLowerCase().includes(w); for (const h of document.querySelectorAll('#ddl-' + openMenu + ' h4')) { let n = h.nextElementSibling, any = false; while (n && n.tagName !== 'H4') { if (!n.hidden) any = true; n = n.nextElementSibling; } h.hidden = !any; } }); }
 }
@@ -501,7 +511,8 @@ function plugin(id) {
     <div class="btns"><button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>${dlMenu(e)}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button></div>
     <div class="panel"><h4>Evidence</h4><dl class="facts">
       <dt>Tested</dt><dd>${g.map(x => e.vo.includes(x) ? `<b style="color:var(--good)">${deviceLabel[x]} ✓</b>` : `${deviceLabel[x]}: not yet`).join(' · ')}</dd>
-      <dt>Works for me</dt><dd>${e.wf ? `<b style="color:var(--good)">${e.wf} ${e.wf === 1 ? 'person' : 'people'}</b> report it working${e.wfv ? `, ${e.wfv} on ${esc(e.ver)}` : ', none yet on ' + esc(e.ver)}` : 'No reports yet'}</dd>
+      <dt>Works for me</dt><dd>${wfCount(e) ? `<b style="color:var(--good)">${wfCount(e)} ${wfCount(e) === 1 ? 'person' : 'people'}</b> report it working${e.wfv ? `, ${e.wfv} on ${esc(e.ver)}` : ', none yet on ' + esc(e.ver)}` : 'No reports yet'}</dd>
+      <dt>Report</dt><dd><button class="btn" type="button" data-report="${esc(e.id)}">${myReports(e.id).length ? 'Reported ✓' : 'Works for me'}</button> <small style="color:var(--muted)">A community report, not hardware verification.</small></dd>
       <dt>Likes</dt><dd><button class="like" type="button" data-like="${esc(e.id)}" aria-pressed="${liked.has(e.id)}">${ICON.heart}<span>${likes(e)}</span></button></dd>
       <dt>Kept up</dt><dd>Updated ${ago(e.up)}, ${e.iss} open issue${e.iss === 1 ? '' : 's'}${e.arch ? ', repo archived' : ''}</dd>
       <dt>CPU</dt><dd>${e.cpu ? ({PASS: 'Light', WARN: 'Medium', FAIL: 'Heavy'})[e.cpu] + ' (bench)' : 'No bench figure yet'}</dd>
@@ -606,7 +617,7 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'overview';
   document.body.classList.remove('open');
   openMenu = ''; shown = 60;
-  nav(h.startsWith('guide-patch-') ? 'patches' : h.startsWith('guide-') ? h.split(':')[0] : h.startsWith('style-') ? 'shelf-' + h.split('-')[1] : h.startsWith('p-') && byId[h.slice(2)] ? 'shelf-' + byId[h.slice(2)].k : h);
+  nav(h.startsWith('guide-patch-') || h === 'patches' ? 'shelf-addin' : h.startsWith('guide-') ? h.split(':')[0] : h.startsWith('style-') ? 'shelf-' + h.split('-')[1] : h.startsWith('p-') && byId[h.slice(2)] ? 'shelf-' + byId[h.slice(2)].k : h);
   if (h === 'overview') overview();
   else if (h.startsWith('shelf-')) shelf(h.slice(6));
   else if (h.startsWith('style-')) {
@@ -641,6 +652,110 @@ function renderGrid() {
   grid(title, cr);
 }
 
+/* Community account: sign-in with Discord, Google or GitHub through the community service, then likes and Works for me reports. The token is the current site's
+   (same key, same origin), so signing in on either shows on both; it is kept in this browser and sent to nothing but the service. Following plugins and the feed
+   address stay on the current site for now. */
+const SIG = 'https://openmpc-signals.open-mpc.workers.dev', TOKEN_KEY = 'openmpc-signals-token', LAST_KEY = 'openmpc-signals-last', PEND_KEY = 'openmpc-signals-pending';
+const SIG_DEVICES = ['MPC Live', 'MPC Live II', 'MPC Live III', 'MPC One', 'MPC One+', 'MPC One G2', 'MPC X', 'MPC Key 37', 'MPC Key 61', 'MPC Key G2', 'MPC XL', 'Force', 'MPC Sample'];
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } return null; };
+let sigToken = ls(TOKEN_KEY);
+const myReports = id => me ? me.reports.filter(r => r.plugin_id === id) : [];
+async function sigCall(method, path, body) {
+  const h = {'content-type': 'application/json'}; if (sigToken) h.authorization = 'Bearer ' + sigToken;
+  const r = await fetch(SIG + path, {method, headers: h, body: body === undefined ? undefined : JSON.stringify(body)});
+  const t = await r.text(); let data = null; try { data = JSON.parse(t); } catch (e) { /* not JSON */ }
+  return {status: r.status, data, token: r.headers.get('set-auth-token')};
+}
+const sigFailed = r => (r.data && r.data.error) || 'Something went wrong; try again later.';
+let toastTimer = 0;
+function say(t) {
+  let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = t; el.hidden = !t; clearTimeout(toastTimer); if (t) toastTimer = setTimeout(() => { el.hidden = true; }, 7000);
+}
+function paintAcct() {
+  const el = $('#acct'); if (!el) return;
+  el.innerHTML = me
+    ? `<details class="dlmenu acct"><summary class="btn">${esc(me.user.name)}</summary><div class="dlpop"><button type="button" data-sigout>Sign out</button><button type="button" data-sigdel>Delete my account</button></div></details>`
+    : '<button id="signin" type="button">Sign in</button>';
+}
+const sigDlg = () => { let d = $('#sigdlg'); if (!d) { d = document.createElement('dialog'); d.id = 'sigdlg'; document.body.appendChild(d); d.addEventListener('click', ev => { if (ev.target === d) d.close(); }); } return d; };
+function openDlg(html) { const d = sigDlg(); d.innerHTML = html; if (!d.open) d.showModal(); return d; }
+function signInDialog() {
+  openDlg(`<h2>Sign in</h2><ul class="points"><li>Report that a plugin works, and like it.</li><li>We keep your provider, its id and your email.</li><li>Browsing needs no account. <a href="#guide-support">Support</a>, <a href="#guide-workflow">release workflow</a>, <a href="#guide-privacy">privacy</a>.</li></ul>
+    <div class="btns">${[['discord', 'Discord'], ['google', 'Google'], ['github', 'GitHub']].map(([p, l]) => `<button type="button" class="btn primary" data-sigprov="${p}">${l}</button>`).join('')}<button type="button" class="btn" data-sigclose>Cancel</button></div>`);
+}
+/* A normal navigation to the service, not a fetch: the OAuth state cookie has to be set while the browser is on the service's own site. */
+const startSignIn = provider => { location.href = SIG + '/api/signin/start?provider=' + encodeURIComponent(provider) + '&return=' + encodeURIComponent(location.origin + location.pathname); };
+function reportDialog(e, pre) {
+  let last = {}; try { last = JSON.parse(ls(LAST_KEY) || '{}'); } catch (x) { /* none */ }
+  const vers = (e.hist || []).map(h => h.v);
+  const ver = pre && vers.includes(pre.version) ? pre.version : e.ver;
+  const dev = pre && SIG_DEVICES.includes(pre.device) ? pre.device : last.device;
+  const d = openDlg(`<h2>${esc(e.n)}: works on my device</h2><p class="note">A community report, not hardware verification. One report per plugin version, device and OS.</p>
+    ${pre ? `<p class="note">Filled in by the Plugin Manager on your MPC${vers.includes(pre.version) ? '' : ` (its version ${esc(pre.version)} is not in the catalog: pick the one you have)`}. Check the MPC OS version, then send.</p>` : ''}
+    <form id="sigform"><label>Version<select name="version">${vers.map(v => `<option value="${esc(v)}"${v === ver ? ' selected' : ''}>v${esc(v)}</option>`).join('')}</select></label>
+    <label>Device<select name="device">${SIG_DEVICES.map(x => `<option${x === dev ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+    <label>MPC OS<input name="os" required maxlength="32" placeholder="e.g. 3.9.1 or 3.10.1" value="${esc(last.os || '')}"></label>
+    <div class="btns"><button type="submit" class="btn primary">Send report</button><button type="button" class="btn" data-sigclose>Cancel</button></div></form><p class="err" id="sigerr" role="alert"></p>`);
+  d.dataset.plugin = e.id;
+}
+async function toggleLike(id, btn) {
+  if (!me) { signInDialog(); return; }
+  const on = !liked.has(id), r = await sigCall(on ? 'POST' : 'DELETE', '/api/like', {plugin: id});
+  if (r.status !== 200) { say(sigFailed(r)); return; }
+  if (on) { liked.add(id); me.likes.push(id); likeDelta[id] = (likeDelta[id] || 0) + 1; } else { liked.delete(id); me.likes = me.likes.filter(x => x !== id); likeDelta[id] = (likeDelta[id] || 0) - 1; }
+  for (const b of document.querySelectorAll(`[data-like="${CSS.escape(id)}"]`)) { b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = likes(byId[id]); }
+}
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('button'); if (!t) return;
+  const d = t.dataset;
+  if (t.id === 'signin') { signInDialog(); return; }
+  if (d.sigclose !== undefined) { sigDlg().close(); return; }
+  if (d.sigprov) { startSignIn(d.sigprov); return; }
+  if (d.sigout !== undefined) { sigCall('POST', '/api/auth/sign-out', {}).catch(() => {}); sigToken = null; me = null; liked = new Set(); ls(TOKEN_KEY, null); paintAcct(); say('Signed out.'); route(); return; }
+  if (d.sigdel !== undefined) {
+    if (!confirm('Delete your account and every report and like it made? This cannot be undone.')) return;
+    const r = await sigCall('DELETE', '/api/me', {confirm: 'delete my account'});
+    if (r.status !== 200) { say(sigFailed(r)); return; }
+    sigToken = null; me = null; liked = new Set(); ls(TOKEN_KEY, null); paintAcct(); say('Your account was deleted.'); route();
+  }
+});
+document.addEventListener('submit', async ev => {
+  if (ev.target.id !== 'sigform') return;
+  ev.preventDefault();
+  const f = ev.target, id = sigDlg().dataset.plugin, rep = {plugin: id, version: f.version.value, device: f.device.value, os: f.os.value.trim()};
+  const r = await sigCall('POST', '/api/working', rep);
+  if (r.status !== 200) { $('#sigerr').textContent = sigFailed(r); return; }
+  ls(LAST_KEY, JSON.stringify({device: rep.device, os: rep.os}));
+  const first = !myReports(id).length;
+  me.reports.unshift({plugin_id: id, version: rep.version, device: rep.device, os: rep.os});
+  if (r.data && r.data.created && first) reportDelta[id] = (reportDelta[id] || 0) + 1;
+  sigDlg().close(); say('Thanks, your report is in.'); route();
+});
+/* On load: finish a sign-in that just came back (#ott=), read a Plugin Manager prefill (#p=<id>&report=<version>&rdev=<device>), then load the person's own data.
+   A prefill survives the sign-in round trip (the service returns to the bare page address) in PEND for 30 minutes. */
+async function accountInit(raw) {   // raw: the hash as the page was opened, before route() rewrote a legacy one
+  const g = k => { const m = raw.match(new RegExp('(?:^|&)' + k + '=([^&]*)')); try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; } };
+  const ott = g('ott'), rp = g('report') !== null && g('p') ? {plugin: g('p'), version: g('report'), device: g('rdev') || ''} : null;
+  let note = '';
+  if (rp) ls(PEND_KEY, JSON.stringify({r: rp, t: Date.now()}));
+  if (ott) {
+    try { const r = await sigCall('POST', '/api/auth/one-time-token/verify', {token: ott}); if (r.status === 200 && r.token) { sigToken = r.token; ls(TOKEN_KEY, sigToken); note = 'You are signed in.'; } else note = 'Sign-in did not finish; try again.'; }
+    catch (e) { note = 'Sign-in did not finish; try again.'; }
+  } else if (/(^|&)signin=failed/.test(raw)) note = 'Sign-in did not finish; try again.';
+  let pend = rp; if (!pend && ott) { try { const x = JSON.parse(ls(PEND_KEY) || 'null'); if (x && x.r && Date.now() - x.t < 1800000) pend = x.r; } catch (e) { /* none */ } }
+  if (sigToken) {
+    try { const r = await sigCall('GET', '/api/me'); if (r.status === 200 && r.data && r.data.user) { me = r.data; liked = new Set(me.likes); } else if (r.status === 401) { sigToken = null; ls(TOKEN_KEY, null); } } catch (e) { /* offline */ }
+  }
+  paintAcct();
+  if (ott || /(^|&)signin=failed/.test(raw)) history.replaceState(null, '', location.pathname + location.search + (pend && byId[pend.plugin] ? '#p-' + pend.plugin : ''));
+  if (note) say(note);
+  if (me || note) route();
+  const e = pend && byId[pend.plugin];
+  if (!e) { if (ott) ls(PEND_KEY, null); return; }
+  if (me) { ls(PEND_KEY, null); reportDialog(e, pend); } else signInDialog();
+}
+
 /* events */
 document.addEventListener('click', ev => {
   const t = ev.target.closest('button, a');
@@ -650,8 +765,8 @@ document.addEventListener('click', ev => {
     const on = bookmarks.has(d.bm);
     for (const b of document.querySelectorAll(`[data-bm="${CSS.escape(d.bm)}"]`)) { b.setAttribute('aria-pressed', on); b.innerHTML = b.classList.contains('bmk') ? (on ? ICON.bm : ICON.bmo) : on ? 'Bookmarked' : 'Bookmark'; }
     nav(decodeURIComponent(location.hash.slice(1)) || 'overview'); return; }
-  if (d.like) { liked.has(d.like) ? liked.delete(d.like) : liked.add(d.like); store.set('lk', [...liked]);
-    t.setAttribute('aria-pressed', liked.has(d.like)); t.querySelector('span').textContent = likes(byId[d.like]); return; }
+  if (d.like) { toggleLike(d.like, t); return; }
+  if (d.report) { if (!me) signInDialog(); else reportDialog(byId[d.report]); return; }
   if (d.follow) { follows.has(d.follow) ? follows.delete(d.follow) : follows.add(d.follow); store.set('fd', [...follows]); route(); return; }
   if (d.devssort) { devsSort = d.devssort; developers(); return; }
   if (d.aplat !== undefined) { appPlat = d.aplat; const y = scrollY; route(); scrollTo(0, y); return; }
@@ -686,7 +801,6 @@ document.addEventListener('click', ev => {
   }
   if (t.id === 'mode') { const m = isNight() ? 'day' : 'night'; document.documentElement.dataset.mode = m; store.set('mode', m); paintMode(); return; }
   if (t.id === 'menu') { document.body.classList.toggle('open'); return; }
-  if (t.id === 'signin') { t.textContent = 'Sign-in is on the live site'; return; }
   if (t.getAttribute('href') === '#all' && location.hash === '#all' && !d.kind && !d.load) { F = {...F0, view: F.view}; renderGrid(); }
   else if (t.getAttribute('href') === '#all' && location.hash === '#all') renderGrid();
 });
@@ -718,6 +832,9 @@ fetch('browse.json').then(r => r.json()).then(data => {
   devs = Object.values(m).sort((a, b) => b.n - a.n || b.dl - a.dl);
   syncDev();
   $('#gen').textContent = new Date(today).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
+  const boot = location.hash.slice(1);
+  paintAcct();
   route();
+  accountInit(boot);
 }).catch(err => { $('#view').innerHTML = '<p class="loading">Could not load the catalog index.</p>'; console.error(err); });
 }

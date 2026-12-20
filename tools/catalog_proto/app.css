@@ -227,7 +227,7 @@ th{color:var(--muted);font-weight:500;font-size:14px}
   .hero,.detail{grid-template-columns:minmax(0,1fr)}
   .row{grid-template-columns:72px minmax(0,1fr) 44px}.row .th{width:72px}.row .hide{display:none}
 }
-@media (max-width:520px){.pads{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px}.spad{padding:12px;min-height:116px}.spad p{display:none}.spad svg{width:44px}.tile{grid-template-columns:64px minmax(0,1fr)}#top{flex-wrap:wrap;gap:10px}.devsw{order:5;width:100%;padding-left:7px}.devsw button{flex:1}#signin{display:none}.search kbd{display:none}}
+@media (max-width:520px){.pads{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px}.spad{padding:12px;min-height:116px}.spad p{display:none}.spad svg{width:44px}.tile{grid-template-columns:64px minmax(0,1fr)}#top{flex-wrap:wrap;gap:10px}.devsw{order:5;width:100%;padding-left:7px}.devsw button{flex:1}#signin{min-height:40px;padding:6px 12px}.search kbd{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Hardware: a light sidebar like the MPC's body, with the pads as the only dark parts. Night (the device's dark mode, or the
@@ -351,3 +351,11 @@ th{color:var(--muted);font-weight:500;font-size:14px}
 .acard .sum{display:block;word-break:break-all;font-size:12px;color:var(--muted);margin-top:2px}
 .facts dd{overflow-wrap:anywhere}
 .acard .clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+#devpatches{scroll-margin-top:90px}
+#acct{flex:none}#acct .acct>summary{min-height:44px;display:inline-flex;align-items:center}#acct .dlpop{left:auto;right:0;min-width:200px}
+#acct .dlpop button{background:none;border:0;text-align:left;padding:9px 12px;border-radius:7px;color:var(--ink);font:inherit;cursor:pointer}#acct .dlpop button:hover{background:var(--line)}
+#sigdlg{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);max-width:min(460px,92vw);padding:20px}#sigdlg::backdrop{background:rgba(0,0,0,.45)}
+#sigdlg h2{margin:0 0 10px;font:700 22px var(--display)}#sigdlg .points{margin:0 0 12px;padding-left:20px;color:var(--muted)}
+#sigdlg form{display:grid;gap:12px}#sigdlg label{display:grid;gap:4px;font-size:14px;color:var(--muted)}#sigdlg select,#sigdlg input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+#sigdlg .err{color:var(--accent);min-height:1.2em;margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:90vw}
