@@ -564,7 +564,7 @@ function pack(id) {
     <p class="note">Example pack picked automatically from the catalog. Real packs would be curated JSON files in the registry.</p><div class="grid" style="margin-top:14px">${p.m.map(card).join('')}</div>`;
 }
 const DEVSORTS = [['n', 'Plugins', 'plugins'], ['dl', 'Downloads', 'downloads'], ['wf', 'Works for me', 'Works for me'], ['lk', 'Likes', 'likes'], ['t', 'Tested', 'tested'], ['ad', 'Newest', ''], ['a', 'Name', '']];
-let devsSort = 'n', devsView = 'cards', devsQ = '', devsF = 'all';
+let devsSort = 'n', devsView = 'bars', devsQ = '', devsF = 'all';
 const DEVFILTERS = [['all', 'Everyone'], ['active', 'Updated in the last 30 days'], ['tested', 'Has device-tested plugins']];
 function devsData() {
   const [key, , unit] = DEVSORTS.find(x => x[0] === devsSort), q = devsQ.trim().toLowerCase();
@@ -594,7 +594,7 @@ function developers() {
     <div class="devtotals">${stat(devs.length, 'developers')}${stat(sum('n'), 'plugins')}${stat(sum('dl') >= 1e6 ? (sum('dl') / 1e6).toFixed(1) + 'M' : kfmt(sum('dl')), 'downloads')}${stat(sum('t'), 'tested on a device')}${stat(sum('wf'), 'Works for me')}${stat(sum('lk'), 'likes')}</div>
     <div class="devtools"><input id="devq" type="search" placeholder="Find a developer" value="${esc(devsQ)}" aria-label="Find a developer">
       <select id="devf" aria-label="Show">${DEVFILTERS.map(([v, l]) => `<option value="${v}"${devsF === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      <div class="seg" role="group" aria-label="View">${[['cards', 'Cards'], ['bars', 'Compare']].map(([v, l]) => `<button type="button" data-devsview="${v}" aria-pressed="${devsView === v}">${l}</button>`).join('')}</div></div>
+      <div class="seg" role="group" aria-label="View">${[['bars', 'Compare'], ['cards', 'Cards']].map(([v, l]) => `<button type="button" data-devsview="${v}" aria-pressed="${devsView === v}">${l}</button>`).join('')}</div></div>
     <div class="seg" role="group" aria-label="Sort developers" style="margin:4px 0 12px;display:inline-flex;flex-wrap:wrap">${DEVSORTS.map(([v, l]) => `<button type="button" data-devssort="${v}" aria-pressed="${devsSort === v}">${l}</button>`).join('')}</div>
     <div id="devlist">${devsRows()}</div>`;
 }
