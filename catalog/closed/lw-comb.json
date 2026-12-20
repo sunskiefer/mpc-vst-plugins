@@ -1,0 +1,21 @@
+{
+  "id": "lw-comb",
+  "name": "LW-COMB - Resonant Comb Filter",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "filter-eq",
+  "tags": [
+    "filter",
+    "resonator",
+    "feedback"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Resonant comb filter for AKAI MPC for metallic tones, flanging sweeps and pitched resonances.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/10c0e9f99e0b17d4a82b6da3c00a3be9b04e2c14/media/lw-comb.jpg",
+  "asset_pattern": "lw-comb-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=n23yFiWnIDk&t=8606"
+}
