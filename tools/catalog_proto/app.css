@@ -365,3 +365,13 @@ th{color:var(--muted);font-weight:500;font-size:14px}
 .sigt{border-collapse:collapse;margin:8px 0 14px;font-size:14px;width:100%}.sigt caption{text-align:left;font-weight:700;padding:4px 0;color:var(--muted);font-size:13px}.sigt td{padding:5px 12px 5px 0;border-top:1px solid var(--line)}
 #vtable .wk,#vtable .is{white-space:nowrap;font-size:14px}.vi td{background:var(--panel2,var(--panel))}.issues{margin:4px 0;padding-left:18px}.issues li{margin:5px 0}.issues li.closed a{color:var(--muted)}.issues small{color:var(--muted)}
 .scroll{overflow-x:auto;max-width:100%}
+
+/* Phone: the filter dropdowns fold behind one Filters button, and the developer page's sort is a menu, not seven buttons */
+.ftog,.devsel{display:none}
+@media (max-width:700px){
+  .ftog{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+  #view:not(.fopen) .fbar>.dd,#view:not(.fopen) .fchk{display:none}
+  .fbar{gap:8px}.fbar>.right{margin-left:0;width:100%}
+  .devsel{display:block;font:inherit;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+  .devseg{display:none}
+}
