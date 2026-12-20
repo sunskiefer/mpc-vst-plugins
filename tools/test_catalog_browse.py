@@ -54,6 +54,64 @@ class BrowseTest(unittest.TestCase):
         self.assertTrue(all(e["t"] == -1 for e in idx["entries"]))   # and no thumbnails
 
 
+class MainSiteTest(unittest.TestCase):
+    """--main: the v2 app takes over the site root and the previous layout moves to classic.html."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def classic(self, body="<head>\n<script>if(/[?&]v2=1\\b/.test(location.search))" + catalog_browse.CLASSIC_REDIRECT + "</script></head><body><p>hi</p></body>"):
+        with open(os.path.join(self.tmp, "index.html"), "w") as f:
+            f.write(body)
+
+    def test_the_old_index_becomes_classic_html_with_a_way_back(self):
+        self.classic()
+        catalog_browse.make_main(self.tmp)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "index.html")))
+        c = open(os.path.join(self.tmp, "classic.html")).read()
+        self.assertIn('location.replace("index.html"+location.hash)', c)   # ?v2=1 now leads to the root
+        self.assertNotIn('"v2/"', c)
+        self.assertIn("Try the new layout", c)
+
+    def test_it_stops_when_the_site_is_not_what_it_expects(self):
+        with self.assertRaises(SystemExit):
+            catalog_browse.make_main(self.tmp)                    # no index.html
+        self.classic("<head></head><body></body>")
+        with self.assertRaises(SystemExit):
+            catalog_browse.make_main(self.tmp)                    # the ?v2=1 line was renamed: fail the build, not the site
+
+    def test_a_full_main_build(self):
+        self.classic()
+        catalog_browse.main(["--main", "--catalog", FIX, "--out", self.tmp, "--cache", os.path.join(self.tmp, "c"), "--no-fetch"])
+        for f in ("index.html", "classic.html", "app.js", "app.css", "browse.json", "v2/index.html", "guides/guide.js"):
+            self.assertTrue(os.path.exists(os.path.join(self.tmp, f)), f)
+        idx = open(os.path.join(self.tmp, "index.html")).read()
+        self.assertIn("classic=1", idx)
+        self.assertIn('id="gen"', idx)                            # app.js writes the catalog date there
+        self.assertNotIn("(preview)", idx)
+        self.assertIn("feed/", open(os.path.join(self.tmp, "app.js")).read())
+        self.assertNotIn("'../feed/'", open(os.path.join(self.tmp, "app.js")).read())
+        self.assertIn('location.replace("../"', open(os.path.join(self.tmp, "v2", "index.html")).read())
+        for g in os.listdir(os.path.join(self.tmp, "guides")):    # guide fragments link to the site's own pages, not ../
+            if g.endswith(".html"):
+                self.assertNotIn('href="../', open(os.path.join(self.tmp, "guides", g)).read(), g)
+
+
+    def test_device_files_carry_the_contract_and_absolute_addresses(self):
+        self.classic()
+        catalog_browse.main(["--main", "--catalog", FIX, "--out", self.tmp, "--cache", os.path.join(self.tmp, "c"), "--no-fetch"])
+        d = os.path.join(self.tmp, "device")
+        man = json.load(open(os.path.join(d, "device.json")))
+        self.assertEqual(man["api"], catalog_browse.DEVICE_API)
+        page = open(os.path.join(d, "page.html")).read()
+        for f in ("app.css", "device.css", "device.js", "app.js"):
+            self.assertIn(catalog_browse.SITE_URL + "device/" + f, page)
+        self.assertLess(page.index("device/device.js"), page.index("device/app.js"))   # PMD exists before app.js reads it
+        self.assertIn('id="gen"', page)
+        self.assertEqual(open(os.path.join(d, "app.js")).read(), open(os.path.join(catalog_browse.HERE, "catalog_proto", "app.js")).read())   # one app, two homes (the root copy only differs in its feed address)
+
+
 class GuideTest(unittest.TestCase):
     def test_guide_links_stay_inside_the_v2_page(self):
         slugs = {"install", "faq", "support"}

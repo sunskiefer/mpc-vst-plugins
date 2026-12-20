@@ -4,12 +4,12 @@ Repo-level features still to do, in rough priority order. Verified behaviour goe
 there (with the date) once it's done and seen on a device. Port-specific work lives in each port's repo.
 
 ## Catalog v2 site (`CATALOG.md`, "Catalog v2 site")
-The new layout is built nightly at `/v2/` (2026-12-19, offline: unit tests and headless-browser checks); the current site is still the main one.
+The new layout is built nightly at `/v2/` (2026-12-19, offline: unit tests and headless-browser checks). The change that makes it the main site (`--main`, the previous layout at `classic.html`) is ready (2026-12-20, offline); it goes live when the maintainers say.
 - [x] Browse index, shelves, search, Support pill, guides, tip buttons, Companion Apps, Apps shelf (alternative OS), download menu, Device Patches (at the foot of the Addins shelf), links made for the current site (`#p=`, `#c=`, `#tab=`, `#q=`, `#plat=`).
 - [x] Sign-in, likes, Works for me and the Plugin Manager's prefilled report (`#ott=`, `#report=`) in v2 (offline, mocked service; not tried with a real provider).
 - [x] Plugin and collection follows, and the personal feed address (copy, regenerate), in v2 (offline, mocked service).
 - [x] The plugin page's Community section and the Versions and issues table (who reported what, open issues) in v2 (offline, mocked service and GitHub).
-- [ ] Use the preview for a while, then port it into `catalog_site.py` behind `?v2=1`, and make it the main site.
+- [x] Make v2 the main site (`catalog_browse.py --main`; previous layout at `classic.html`; `/v2/` redirects). Awaiting the go-live decision.
 
 ## Free closed-source plugins in Plugin Manager (`CLOSED_SOURCE.md`)
 Catalog and website built 2026-12-12 (offline: unit tests and headless-browser checks).
