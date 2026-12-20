@@ -1,0 +1,13 @@
+{
+  "id": "clampz",
+  "name": "Clampz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Clampz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A compressor you can see: a live picture shows the sound being squeezed. Six styles (Clean, Glue, Punch, Smooth, Tube, Smash) on the same sixteen controls: Input, Squeeze, Output, attack, release, ratio, bass-safe detector, 3-band EQ, mix, auto gain, lookahead, limiter and a switch that plays only what is removed.",
+  "style": "dynamics",
+  "tags": ["compressor", "limiter", "mixing", "mastering", "drums", "vocal", "parallel", "visualizer"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Clampz/v0.2.1/docs/screenshots/clampz.png"
+}
