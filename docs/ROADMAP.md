@@ -3,6 +3,12 @@
 Repo-level features still to do, in rough priority order. Verified behaviour goes in `NOTES.md`; move an item
 there (with the date) once it's done and seen on a device. Port-specific work lives in each port's repo.
 
+## Catalog v2 site (`CATALOG.md`, "Catalog v2 site")
+The new layout is built nightly at `/v2/` (2026-12-19, offline: unit tests and headless-browser checks); the current site is still the main one.
+- [x] Browse index, shelves, search, Support pill, guides, tip buttons, Companion Apps, Apps shelf (alternative OS), download menu, Device Patches, links made for the current site (`#p=`, `#c=`, `#tab=`, `#q=`, `#plat=`).
+- [ ] Sign-in and the prefilled report form (`#ott=`, `#report=`) in v2.
+- [ ] Use the preview for a while, then port it into `catalog_site.py` behind `?v2=1`, and make it the main site.
+
 ## Free closed-source plugins in Plugin Manager (`CLOSED_SOURCE.md`)
 Catalog and website built 2026-12-12 (offline: unit tests and headless-browser checks).
 - [x] `catalog/closed/` entries, their checks and `catalog-closed.json`; website badge, flags, source filter and warning.

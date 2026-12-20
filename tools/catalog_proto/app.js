@@ -586,7 +586,23 @@ function paintMode() {
 }
 { const m = store.get('mode', ''); if (m) document.documentElement.dataset.mode = m; paintMode(); }
 function syncDev() { for (const b of document.querySelectorAll('[data-devt]')) b.setAttribute('aria-pressed', devices.includes(b.dataset.devt)); }
+/* Links made for the current site (#p=<id> from share pages and the Plugin Manager, #c=<id>, #tab=<section>, #q=<text>, #plat=sample) open the same thing here,
+   so nothing that was shared breaks when this layout replaces it. Anything else with an = (a sign-in token, say) is left to the current site. */
+const LEGACY_TABS = {instrument: 'shelf-instrument', effect: 'shelf-effect', midi: 'shelf-midi', addin: 'shelf-addin', devapps: 'shelf-apps', patches: 'patches', apps: 'companion', all: 'all'};
+function legacyHash(raw) {
+  if (!raw.includes('=')) return null;
+  const q = {};
+  for (const kv of raw.split('&')) { const i = kv.indexOf('='); if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* skip */ } } }
+  if (q.plat === 'sample' && devices.join() !== 'sample') { devices = ['sample']; store.set('devices', devices); syncDev(); }
+  if (q.p && byId[q.p]) return 'p-' + q.p;
+  if (q.c && colls[q.c]) return 'c-' + q.c;
+  if (q.q) { F = {...F0, q: q.q, view: F.view}; return 'all'; }
+  if (q.tab && LEGACY_TABS[q.tab]) return LEGACY_TABS[q.tab];
+  return null;
+}
 function route() {
+  const legacy = legacyHash(decodeURIComponent(location.hash.slice(1)));
+  if (legacy) history.replaceState(null, '', '#' + legacy);
   const h = decodeURIComponent(location.hash.slice(1)) || 'overview';
   document.body.classList.remove('open');
   openMenu = ''; shown = 60;
