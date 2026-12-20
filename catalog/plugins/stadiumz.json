@@ -1,0 +1,22 @@
+{
+  "id": "stadiumz",
+  "name": "Stadiumz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Stadiumz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Belt-clip headphone amp from the 1980s, rebuilt from its patent: sustain compressor, LED distortion behind a mid band-pass, speaker filter, wide stereo doubler and a six-tap chamber echo. Four modes (Dist, Edge, Cln 1, Cln 2) plus extra controls and a circuit-bent BENT page.",
+  "style": "distortion",
+  "tags": [
+    "amp-sim",
+    "compressor",
+    "overdrive",
+    "chorus",
+    "bbd",
+    "chamber",
+    "guitar",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Stadiumz/v0.1.0/docs/screenshots/stadiumz.png"
+}
