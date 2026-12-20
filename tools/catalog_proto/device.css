@@ -22,6 +22,18 @@
 .pmmine{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start;max-width:900px}
 .pmmine .th{border-radius:5px}
 .pmmine header .pmmark{flex:none}
+.pmview{display:flex;justify-content:flex-end;margin:0 0 10px;max-width:900px}
+.pmview button{font:inherit;font-size:13px;padding:3px 14px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.pmview button:first-child{border-radius:14px 0 0 14px}.pmview button:last-child{border-radius:0 14px 14px 0;border-left:0}
+.pmview button[aria-pressed=true]{background:var(--ink);color:var(--bg,#fff)}
+.pmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;max-width:1100px}
+.pmgrid .pmmine{display:flex;flex-direction:column;gap:8px;margin:0;max-width:none}
+.pmgrid .pmbody{display:flex;flex-direction:column;flex:1}
+.pmgrid .pmbody header{flex-direction:column;gap:4px}
+.pmgrid .pmmine p.pmsum,.pmgrid .pmmine details{display:none}
+.pmgrid .pmth{display:block;align-self:stretch}
+.pmgrid .pmmine{align-items:stretch}
+.pmgrid .btns{margin-top:auto;padding-top:6px}
 .pmmine p.pmsum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pmmine details summary{cursor:pointer;color:var(--accent);font-size:14px;min-height:32px}
 .pmmine details .notes{margin-top:4px;font-size:14px;padding:12px 14px}

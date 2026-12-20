@@ -9,7 +9,7 @@
   if (!P) return;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const H = {'X-PM': '1'};   // the Manager refuses a change without it; another web site cannot send it
-  let S = null, by = {}, app = null, sig = '', timer = 0, restarting = false, lastErr = '';
+  let S = null, by = {}, app = null, sig = '', timer = 0, restarting = false, lastErr = '', fails = 0;
   const gens = () => /sample/.test(P.model || '') ? ['sample'] : P.arch === 'aarch64' ? ['gen2'] : ['gen1'];
   const text = p => {
     const st = p.state;
@@ -25,14 +25,14 @@
     clearTimeout(timer);
     let wait = 15000;
     try {
-      const r = await fetch((P.api || '') + 'api/state', {cache: 'no-store'});
-      S = await r.json(); restarting = restarting && !!(S.busy || S.queued);
+      const r = await fetch((P.api || '') + 'api/state', {cache: 'no-store', signal: AbortSignal.timeout(10000)});
+      S = await r.json(); fails = 0; restarting = restarting && !!(S.busy || S.queued);
       by = {}; for (const p of S.plugins) by[p.id] = p;
       if (S.busy || S.apply || S.downloading || S.ready) wait = 2000;
       const s = S.plugins.map(p => p.id + p.state + p.installed + p.latest).join('|') + S.busy;
       if (s !== sig) { sig = s; if (app) { app.rerender(); } }
       bar();
-    } catch (e) { wait = 3000; bar(true); }   // the MPC went away (restart for an apply): keep trying
+    } catch (e) { wait = 3000; if (++fails >= 4 || restarting) bar(true); }   // one missed answer is normal while the MPC is busy: say nothing until it keeps happening   // the MPC went away (restart for an apply): keep trying
     timer = setTimeout(poll, wait);
   }
   const busy = () => S && (S.busy == 2 || S.busy == 3);
@@ -88,7 +88,10 @@
       ${e && e.sum ? `<p class="pmsum">${esc(e.sum)}</p>` : ''}<p class="by">${ver}</p>
       ${newer && e && e.notes && e.ver === p.latest ? `<details><summary>What's new in ${esc(p.latest)}</summary>${app.notes(e.notes)}</details>` : ''}<div class="btns">${acts}</div></div></article>`;
   };
-  const list = (ps, empty) => ps.length ? ps.map(mine).join('') : `<p class="lead">${empty}</p>`;
+  const grid = () => { try { return localStorage.getItem('pmview') === 'grid'; } catch (e) { return false; } };
+  const views = () => `<div class="pmview" role="group" aria-label="View">${[['list', 'List'], ['grid', 'Grid']].map(v => `<button type="button" data-pmview="${v[0]}" aria-pressed="${(v[0] === 'grid') === grid()}">${v[1]}</button>`).join('')}</div>`;
+  const list = (ps, empty) => ps.length ? views() + `<div class="${grid() ? 'pmgrid' : 'pmlist'}">${ps.map(mine).join('')}</div>` : `<p class="lead">${empty}</p>`;
+  document.addEventListener('click', ev => { const b = ev.target.closest('[data-pmview]'); if (!b) return; try { localStorage.setItem('pmview', b.dataset.pmview); } catch (e) { /* private mode: not kept */ } if (app) app.rerender(); });
   const act = (what, attrs, label, cls, dis) => `<button class="btn ${cls || ''}" type="button" data-pmx="${what}" ${attrs} ${dis ? 'disabled' : ''}>${label}</button>`;
   const PAGES = {
     installed: ['Installed', kind => {
