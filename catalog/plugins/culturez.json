@@ -1,0 +1,22 @@
+{
+  "id": "culturez",
+  "name": "Culturez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Culturez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Scanned-synthesis instrument: every note strikes a living network of masses and springs, and scanners read its shape as a waveform at the pitch you play, so the tone keeps changing. Six scan paths, FM, two filters, a mod matrix, effects, 32 programs and a Mutate button.",
+  "style": "polysynth",
+  "tags": [
+    "physical-modeling",
+    "polyphonic",
+    "pads",
+    "bells",
+    "ambient",
+    "texture",
+    "experimental",
+    "fm"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Culturez/v0.2.0/docs/screenshots/culturez.png"
+}
