@@ -218,7 +218,7 @@ def device_files(out, site=SITE_URL):
     d = os.path.join(out, "device")
     os.makedirs(d, exist_ok=True)
     src = {n: open(os.path.join(HERE, "catalog_proto", n), encoding="utf-8").read() for n in ("index.html", "app.js", "app.css", "device.js", "device.css")}
-    page, n = PROTO_BANNER.subn('<p class="proto"><span id="gen" hidden></span>This MPC\'s page in the catalog\'s layout (preview: it shows what is installed; installing is on the <a href="classic">built-in page</a>).</p>', src["index.html"], count=1)
+    page, n = PROTO_BANNER.subn('<p class="proto"><span id="gen" hidden></span>This MPC\'s page in the catalog\'s layout. <a href="classic">Use the built-in page</a> if something does not work for you.</p>', src["index.html"], count=1)
     if n != 1:
         raise SystemExit("the preview banner was not found in catalog_proto/index.html")
     page = page.replace("<title>Open MPC catalog (preview)</title>", "<title>Plugin Manager</title>")

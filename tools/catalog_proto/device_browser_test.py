@@ -10,7 +10,7 @@ SITE = "https://open-mpc.github.io/"
 shell = open(os.path.join(PM, "src", "web_shell.html")).read()
 ents = [e for e in json.load(open(os.path.join(SITE_DIR, "browse.json")))["entries"] if e["k"] == "effect" and e.get("g2") and e.get("tier") != "experimental" and "mpc-sample" not in e.get("dev", [])][:3]
 ids = [e["id"] for e in ents]
-state = {"version": "2.5.4", "device_api": 1, "arch": "aarch64", "model": "mpc-live-iii", "busy": 0, "apply": "", "downloading": 0, "status": "", "plugins": [
+state = {"queued": 0, "ready": 0, "problem": "", "status_kind": 0, "version": "2.5.4", "device_api": 1, "arch": "aarch64", "model": "mpc-live-iii", "busy": 0, "apply": "", "downloading": 0, "status": "", "plugins": [
     {"id": ids[0], "name": "A", "installed": "1.0.0", "latest": "1.0.0", "state": "installed"},
     {"id": ids[1], "name": "B", "installed": "1.0.0", "latest": "1.2.0", "state": "update"},
     {"id": ids[2], "name": "C", "installed": "", "latest": "1.0.0", "state": "install"}]}
@@ -25,6 +25,26 @@ class H(http.server.BaseHTTPRequestHandler):
         self.wfile.write((body or "").encode())
 
 
+posts = []
+def do_POST(self):
+    p = self.path
+    posts.append((p, self.headers.get("X-PM")))
+    q = {k: v for k, v in (x.split("=", 1) for x in p.split("?", 1)[1].split("&"))} if "?" in p else {}
+    pl = {x["id"]: x for x in state["plugins"]}
+    if p.startswith("/api/queue") and self.headers.get("X-PM") == "1":
+        x = pl[q["id"]]; d = q["do"]
+        if d == "install": x["state"] = "q_install" if x["state"] == "install" else "q_update"
+        elif d == "remove": x["state"] = "q_remove"
+        elif d == "cancel": x["state"] = "install" if not x["installed"] else "installed"
+        state["queued"] = sum(1 for y in state["plugins"] if y["state"].startswith("q_"))
+        code = 200
+    elif p.startswith("/api/apply") and self.headers.get("X-PM") == "1":
+        if state.get("ready"): state.update(ready=0, apply="1\t2\tinstall\t%s\t1.0.0" % ids[2], busy=3)
+        else: state["ready"] = 1
+        code = 200
+    else: code = 403
+    self.send_response(code); self.send_header("Content-Type", "text/plain"); self.end_headers(); self.wfile.write(b"ok\n")
+H.do_POST = do_POST
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = "http://127.0.0.1:%d/" % srv.server_port
@@ -59,15 +79,35 @@ with sync_playwright() as p:
     pg.goto(URL + "next#p-" + ids[1]); pg.wait_for_timeout(1500)
     pg.goto("about:blank"); pg.goto(URL + "next#p-" + ids[1]); pg.wait_for_selector(".pmact", timeout=15000)
     t = pg.inner_text("#view")
-    check("plugin page: update mark and the built-in page link", "Update 1.2.0" in t and "Install on the built-in page" in t and "Send to my MPC" not in t)
+    check("plugin page: update mark with Update and Remove", "Update 1.2.0" in t and pg.locator("[data-pmd=install]").inner_text() == "Update" and pg.locator("[data-pmd=remove]").count() == 1 and "Send to my MPC" not in t)
     check("plugin page: no Follow or Bookmark button", pg.locator("[data-pfollow]:visible,[data-bm]:visible").count() == 0)
     pg.goto("about:blank"); pg.goto(URL + "next#all"); pg.wait_for_selector(".card", timeout=15000)
     marks = []
     for e in ents[:2]:
         pg.fill("#q", e["n"]); pg.wait_for_timeout(700); marks += pg.locator(".card .pmmark").all_inner_texts()
     check("cards: Installed and Update marks", any(m.startswith("Installed") for m in marks) and any(m.startswith("Update") for m in marks), marks)
-    # a state change is picked up without a reload (device.js polls)
-    state["plugins"][2].update(installed="1.0.0", state="installed"); pg.wait_for_timeout(100)
+    # Install, the bar, Apply twice (prepare, then the restart prompt), the step shown while MPC is stopped
+    pg.goto("about:blank"); pg.goto(URL + "next#p-" + ids[2]); pg.wait_for_selector("[data-pmd=install]", timeout=15000)
+    pg.click("[data-pmd=install]"); pg.wait_for_selector("#pmbar:has-text('1 change queued')", timeout=8000)
+    check("Install posts with X-PM and the bar offers Apply", posts[-1] == ("/api/queue?id=%s&do=install" % ids[2], "1") and pg.is_visible("[data-pmd=apply]"), posts)
+    check("the plugin page shows Queued: cancel", pg.wait_for_selector("[data-pmd=cancel]", timeout=8000) is not None)
+    pg.click("[data-pmd=cancel]"); pg.wait_for_selector("[data-pmd=install]", timeout=8000); pg.wait_for_timeout(300)
+    check("Cancel empties the queue and the bar", not pg.is_visible("#pmbar"))
+    pg.click("[data-pmd=install]"); pg.wait_for_selector("[data-pmd=apply]", timeout=8000)
+    pg.click("[data-pmd=apply]"); pg.wait_for_selector("#pmbar:has-text('Restart MPC and apply')", timeout=8000)
+    pg.once("dialog", lambda d: d.accept()); pg.click("[data-pmd=apply]")
+    pg.wait_for_selector("#pmbar:has-text('step 1 of 2')", timeout=8000)
+    check("the apply step shows while MPC is stopped", "Installing" in pg.inner_text("#pmbar") and "Don't switch the MPC off" in pg.inner_text("#pmbar"), pg.inner_text("#pmbar"))
+    state.update(apply="", busy=0, queued=0, ready=0); state["plugins"][2].update(installed="1.0.0", state="installed")
+    pg.wait_for_selector("#pmbar", state="hidden", timeout=8000)
+    # closed source: the warning first; declined queues nothing; accepted adds accept=closed
+    state["plugins"][2].update(installed="", state="install", closed=1)
+    pg.goto("about:blank"); pg.goto(URL + "next#p-" + ids[2]); pg.wait_for_selector("[data-pmd=install]", timeout=15000)
+    n = len(posts); pg.once("dialog", lambda d: d.dismiss()); pg.click("[data-pmd=install]"); pg.wait_for_timeout(500)
+    check("closed source: declining the warning queues nothing", len(posts) == n)
+    pg.once("dialog", lambda d: d.accept()); pg.click("[data-pmd=install]"); pg.wait_for_selector("[data-pmd=cancel]", timeout=8000)
+    check("closed source: accepting sends accept=closed", posts[-1][0].endswith("&accept=closed"), posts[-1])
+    state["plugins"][2].update(closed=0, state="installed", installed="1.0.0"); state["queued"] = 0
     check("no page errors", not errs, errs)
     for label, kw in (("the site is unreachable", {"gone": True}), ("the site speaks another api number", {"api": 2})):
         q = b.new_page(); site_route(q, **kw); q.goto(URL + "next"); q.wait_for_url(URL + "classic", timeout=15000)
