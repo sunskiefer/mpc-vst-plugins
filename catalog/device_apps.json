@@ -219,6 +219,11 @@
             "purpose": "Outgoing only: Get more downloads code that runs as root. Ellic Studio's plug-ins come from an Ed25519-signed list with a SHA-256 for each zip. Schwung modules come over HTTPS from Schwung's catalog and their authors' GitHub releases, with no signature or checksum check"
           }
         ]
+      },
+      "flags_reviewed": {
+        "by": "sd88me",
+        "date": "2026-12-20",
+        "flags": ["root", "kernel_modules", "usb_gadget", "network"]
       }
     }
   ]
