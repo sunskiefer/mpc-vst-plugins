@@ -284,7 +284,7 @@ function tipBtn(url, who) {
 function nav(cur) {
   const n = k => k === 'apps' ? sysList().length : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
   const link = (h, label, extra = '') => `<a href="#${h}"${cur === h ? ' aria-current="page"' : ''}>${label}${extra}</a>`;
-  $('#nav').innerHTML = (PMD ? PMD.nav(link) : '') + '<h2>Browse</h2>' + link('overview', 'Overview') +
+  $('#nav').innerHTML = (PMD ? PMD.nav(link) : '') + (PMD ? '<h2>Discover</h2>' : '<h2>Browse</h2>') + link('overview', 'Overview') +
     link('all', 'All Plugins', `<span class="n">${E.filter(e => fits(e) && e.tier !== 'experimental').length}</span>`) +
     SHELVES.map(s => link('shelf-' + s.id, s.label, s.soon ? '<span class="soon">3.11</span>' : `<span class="n">${n(s.id)}</span>`)).join('') +
     ((D.apps || []).length ? link('companion', 'Companion Apps', `<span class="n">${D.apps.length}</span>`) : '') +
@@ -372,7 +372,7 @@ function overview() {
   const picks = spread(sorted(live.filter(e => e.ft || (score(e) >= 3 && e.dl > 300)), 'rec')).slice(0, 10);
   const trending = spread(sorted(live.filter(e => e.rc || e.rl), 'trend')).slice(0, 10);
   const updated = spread(sorted(live.filter(e => days(e.up) <= 21 && e.up !== e.ad), 'upd')).slice(0, 12);
-  $('#view').innerHTML = `<section class="hero"><div><h1>Free, Community‑Provided Features for MPC Standalone</h1>
+  $('#view').innerHTML = `${PMD ? PMD.home() : ''}<section class="hero"><div><h1>Free, Community‑Provided Features for MPC Standalone</h1>
     <p class="lead">Instruments, effects, MIDI tools and addins for MPC and Force, with sounds, controller scripts and apps next. Every entry is checked by the catalog and installs from the Plugin Manager.</p>
     </div>
 </section>

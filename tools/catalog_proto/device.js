@@ -1,7 +1,7 @@
 /* Device mode for the Plugin Manager's web page (docs: open-mpc/plugin-manager DESIGN.md, "The web page as the catalog site's device mode").
    The Manager's shell sets window.PM_DEVICE = {api, site, model, arch, version} and writes device/page.html, which loads this file before app.js.
    app.js calls window.PMD: mark(e) and action(e) for the cards and plugin pages, nav(link) for the sidebar, attach(app) once the index is loaded.
-   Phase 3 adds the pages of this MPC (#mpc-installed, -updates, -locations, -patches, -settings) and the plugin's own files (ROMs) panel.
+   Manage and Discover: the sidebar's "Manage" group is this MPC (Updates first), "Discover" is the catalog's shelves. Phase 3 adds the pages of this MPC (#mpc-installed, -updates, -locations, -patches, -settings) and the plugin's own files (ROMs) panel.
    Phase 2: Install, Update, Remove and Cancel queue changes through the Manager's own API (POST with X-PM: 1, as the built-in page does); the bar at the
    bottom applies them (MPC restarts) and shows the step while it runs. The built-in page (../classic) stays as the fallback. */
 (() => {
@@ -79,7 +79,12 @@
     (p.state === 'update' ? btn('primary', 'install', p.id, 'Update', busy()) : '') + (p.state === 'installed' || p.state === 'update' ? btn('', 'remove', p.id, 'Remove', busy()) : /^q_/.test(p.state) ? btn('', 'cancel', p.id, 'Queued: cancel', busy()) : ''))).join('') : `<p class="lead">${empty}</p>`;
   const act = (what, attrs, label, cls, dis) => `<button class="btn ${cls || ''}" type="button" data-pmx="${what}" ${attrs} ${dis ? 'disabled' : ''}>${label}</button>`;
   const PAGES = {
-    installed: ['Installed', () => `<h1>Installed</h1><p class="lead">Plugins on this MPC.</p>` + list(S.plugins.filter(p => p.installed || /^q_(remove)/.test(p.state)), 'Nothing installed yet.')],
+    installed: ['Installed', kind => {
+      const KINDS = [['', 'All'], ['instrument', 'Instruments'], ['effect', 'Effects'], ['midi', 'MIDI'], ['addin', 'Addins']];   // sounds and controllers join here when the Manager installs them (DESIGN.md)
+      const mine = S.plugins.filter(p => p.installed || p.state === 'q_remove'), kindOf = p => { const e = app && app.entry(p.id); return e ? e.k : p.kind; };
+      const shown = mine.filter(p => !kind || kindOf(p) === kind);
+      return `<h1>Installed</h1><p class="lead">On this MPC.</p><div class="pmfilter">${KINDS.filter(k => !k[0] || mine.some(p => kindOf(p) === k[0])).map(k => `<a href="#mpc-installed${k[0] ? ':' + k[0] : ''}" aria-current="${(kind || '') === k[0]}">${k[1]} <small>${k[0] ? mine.filter(p => kindOf(p) === k[0]).length : mine.length}</small></a>`).join('')}</div>` + list(shown, 'Nothing installed here.');
+    }],
     updates: ['Updates', () => { const u = S.plugins.filter(p => p.state === 'update' || p.state === 'q_update');
       return `<h1>Updates</h1><p class="lead">${u.length ? `${u.length} plugin${u.length == 1 ? '' : 's'} can be updated.` : 'Everything is up to date.'}</p>` +
         (u.some(p => p.state === 'update') ? `<div class="btns">${act('updateall', '', 'Update all', 'primary', busy())}</div>` : '') + list(u, ''); }],
@@ -222,11 +227,15 @@
     },
     nav(link) {
       const c = counts();
-      return `<h2>This MPC</h2><p class="pmnote">${esc(P.model || 'MPC')} · Manager ${esc(P.version || '')}</p>` +
-        link('mpc-installed', 'Installed', `<span class="n">${c.n}</span>`) + link('mpc-updates', 'Updates', c.up ? `<span class="n up">${c.up}</span>` : '<span class="n">0</span>') +
+      return `<h2>Manage</h2><p class="pmnote">${esc(P.model || 'MPC')} · Manager ${esc(P.version || '')}</p>` +
+        link('mpc-updates', 'Updates', c.up ? `<span class="n up">${c.up}</span>` : '<span class="n">0</span>') + link('mpc-installed', 'Installed', `<span class="n">${c.n}</span>`) +
         link('mpc-locations', 'Locations') + link('mpc-patches', 'Patches') + link('mpc-settings', 'Settings') + '<a href="classic">Built-in page</a>';
     },
-    page(name) { return PAGES[name] && S ? {title: PAGES[name][0], html: PAGES[name][1](), after: PAGES[name][2]} : name in PAGES ? {title: PAGES[name][0], html: '<p class="loading">Waiting for the MPC…</p>'} : null; },
+    home() {   // the top of Overview: what waits on this MPC, so Updates is not out of sight on the Discover side
+      const c = counts();
+      return c.up ? `<a class="pmhome" href="#mpc-updates"><b>${c.up} update${c.up == 1 ? '' : 's'} waiting</b> on this MPC. Review and apply.</a>` : '';
+    },
+    page(name) { const [n0, kind] = name.split(':'); name = n0; return PAGES[name] && S ? {title: PAGES[name][0], html: PAGES[name][1](kind), after: PAGES[name][2]} : name in PAGES ? {title: PAGES[name][0], html: '<p class="loading">Waiting for the MPC…</p>'} : null; },
     report(e) {   // reports are taken only from the site's own pages (the service refuses an MPC's address): link there with the plugin, version and device filled in
       const p = by[e.id]; if (!p || !p.installed) return '<small>Install it to report that it works.</small>';
       const slug = d => String(d || '').toLowerCase().replace(/\+/g, '-plus').replace(/ /g, '-');
