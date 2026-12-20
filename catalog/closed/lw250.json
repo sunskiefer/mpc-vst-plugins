@@ -1,0 +1,21 @@
+{
+  "id": "lw250",
+  "name": "LW250 - 70s Digital Reverb",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "reverb",
+  "tags": [
+    "digital",
+    "vintage",
+    "delay",
+    "chorus"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Late-1970s style digital reverb and effects unit for AKAI MPC with four lever controls and six programs: Reverb, Delay, Phasing, Chorus, Echo and Space.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/44826b97204794fd1a004c3eabdda684ca164d86/media/lw250.jpg",
+  "asset_pattern": "lw250-*-mpc-sdk.zip"
+}
