@@ -73,7 +73,7 @@ Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSE
     plugin is offered only on the devices it has a build for;
   - from a developer with a **track record** (2026-12-20), shown by any one of:
     - 2 or more plugins of theirs in the catalog proper (`catalog/plugins/`, open or source-available), or
-    - a plugin of theirs (open, closed or paid) released publicly, anywhere, 3 months or more before the PR, with a link to it, or
+    - a plugin of theirs (open, closed or paid) released publicly, anywhere, 2 months or more before the PR, with a link to it, or
     - a maintainer vouching for them in the PR.
 
     A developer with none of these may list **one** closed plugin. A second can be added once that one has been listed 60 days
