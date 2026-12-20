@@ -1,0 +1,21 @@
+{
+  "id": "musslin-phantom",
+  "name": "PHANTOM",
+  "author": "MÜSSLIN / RubiKod Records",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://www.musslin.com/laboratoire#phantom",
+  "homepage": "https://www.musslin.com",
+  "summary": "Free kick synthesizer for standalone MPC OS 3.10.1+. Version 1.0.1 offers ten synthesized kick profiles, Ghost mode, dedicated KEY output and W1 peak protection. ARM32/ARM64; creator-tested on MPC OS 3.11. External sidechain routing depends on host setup. Not for MPC Sample.",
+  "style": "drum-machine",
+  "tags": [
+    "kick",
+    "drums",
+    "sidechain",
+    "presets",
+    "house",
+    "techno"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/audiomyweb/rubikod-xtrim/a9c36bc2a5c3836f480479ed8dc9a10f0a932ac2/assets/PHANTOM_v1.0.1_3_Pages.png"
+}
