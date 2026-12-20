@@ -227,6 +227,43 @@
           "pattern": "AXiS-*-android.apk"
         }
       ]
+    },
+    {
+      "id": "pimpcmanager",
+      "title": "πMPC Manager 2",
+      "summary": "Portable Windows app to install, update, back up, restore and uninstall VST2 plugins on standalone MPC and Force over root SSH. Checks ZIP packages and file SHA-256 checksums, displays progress and rolls back failed operations. Installation changes restart MPC; save your project first. Gen2 support is implemented but not hardware-tested.",
+      "author": "Timo",
+      "screenshot": "https://raw.githubusercontent.com/timomacquis/piMPCManager/v2.1.0/docs/screenshot.jpg",
+      "license": "MIT",
+      "repo": "timomacquis/piMPCManager",
+      "release": "https://github.com/timomacquis/piMPCManager/releases/tag/v2.1.0",
+      "version": "2.1.0",
+      "platforms": [
+        "windows"
+      ],
+      "needs": [
+        "Windows 10 or 11 with OpenSSH Client and .NET Framework 4",
+        "Root SSH access to the MPC or Force"
+      ],
+      "tested": {
+        "device": "Akai Force Gen1",
+        "os": "MPC OS 3.10"
+      },
+      "downloads": [
+        {
+          "platform": "windows",
+          "label": "Windows (portable exe)",
+          "url": "https://github.com/timomacquis/piMPCManager/releases/download/v2.1.0/MPCManager2.exe",
+          "sha256": "9490f91018e5401df9637bdded6ea2ec92495026d3c23654f68ba3ce11279792"
+        }
+      ],
+      "assets": [
+        {
+          "platform": "windows",
+          "label": "Windows (portable exe)",
+          "pattern": "MPCManager2.exe"
+        }
+      ]
     }
   ]
 }
