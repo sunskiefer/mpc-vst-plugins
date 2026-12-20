@@ -75,8 +75,20 @@
   /* ---- the pages of this MPC */
   const card = (title, sub, tag, body, acts) => `<article class="pmcard"><header><div><h3>${title}</h3>${sub ? `<div class="by">${sub}</div>` : ''}</div>${tag || ''}</header>${body || ''}<div class="btns">${acts || ''}</div></article>`;
   const nameOf = p => `<a href="#p-${esc(p.id)}">${esc(p.name)}</a>`;
-  const list = (ps, empty) => ps.length ? ps.map(p => card(nameOf(p), 'by ' + esc(p.author), `<span class="pmmark ${(text(p) || [0, ''])[1]}">${esc((text(p) || ['Not installed'])[0])}</span>`, '',
-    (p.state === 'update' ? btn('primary', 'install', p.id, 'Update', busy()) : '') + (p.state === 'installed' || p.state === 'update' ? btn('', 'remove', p.id, 'Remove', busy()) : /^q_/.test(p.state) ? btn('', 'cancel', p.id, 'Queued: cancel', busy()) : ''))).join('') : `<p class="lead">${empty}</p>`;
+  /* One of this MPC's plugins: the catalog's picture and text for it beside what the Manager says is installed. A plugin the catalog does not list has neither. */
+  const mine = p => {
+    const e = app && app.entry(p.id), t = text(p) || ['Not installed', ''];
+    const newer = p.installed && p.latest && p.latest !== p.installed;
+    const ver = (newer ? `${esc(p.installed)} → <b>${esc(p.latest)}</b>` : esc(p.installed || p.latest)) + (e && e.up ? ` · ${newer ? 'released' : 'last release'} ${app.ago(e.up)}` : '');
+    const acts = (p.state === 'update' ? btn('primary', 'install', p.id, 'Update', busy()) : '') +
+      (p.state === 'installed' || p.state === 'update' ? btn('', 'remove', p.id, 'Remove', busy()) : /^q_/.test(p.state) ? btn('', 'cancel', p.id, 'Queued: cancel', busy()) : '') +
+      (p.files && p.installed ? `<a href="#p-${esc(p.id)}">Add or check its files</a>` : '');
+    return `<article class="pmcard pmmine"><a class="pmth" href="#p-${esc(p.id)}" tabindex="-1" aria-hidden="true">${app ? app.thumb(e) : ''}</a><div class="pmbody">
+      <header><div><h3>${nameOf(p)}</h3><div class="by">by ${esc(p.author)}${e ? ' · ' + esc(app.about(e)) : ''}</div></div><span class="pmmark ${t[1]}">${esc(t[0])}</span></header>
+      ${e && e.sum ? `<p class="pmsum">${esc(e.sum)}</p>` : ''}<p class="by">${ver}</p>
+      ${newer && e && e.notes && e.ver === p.latest ? `<details><summary>What's new in ${esc(p.latest)}</summary>${app.notes(e.notes)}</details>` : ''}<div class="btns">${acts}</div></div></article>`;
+  };
+  const list = (ps, empty) => ps.length ? ps.map(mine).join('') : `<p class="lead">${empty}</p>`;
   const act = (what, attrs, label, cls, dis) => `<button class="btn ${cls || ''}" type="button" data-pmx="${what}" ${attrs} ${dis ? 'disabled' : ''}>${label}</button>`;
   const PAGES = {
     installed: ['Installed', kind => {
