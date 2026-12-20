@@ -1,0 +1,20 @@
+{
+  "id": "driftz",
+  "name": "Driftz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Driftz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A stereo memory effect on a shared 44.7 second tape: twelve engines (two and four drifting delay lines, three hall reverbs, three granular scatter modes), Blur, Drift, Drive, suppress-or-compress, high and low cut, Reverse, Erase, Record and Width, with six programs.",
+  "style": "delay",
+  "tags": [
+    "multi-tap",
+    "granular",
+    "reverb",
+    "reverse",
+    "pedal-style",
+    "ambient"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Driftz/v0.1.0/docs/screenshots/driftz.png"
+}
