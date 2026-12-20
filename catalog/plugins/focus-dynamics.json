@@ -1,0 +1,20 @@
+{
+  "id": "focus-dynamics",
+  "name": "FOCUS Dynamics",
+  "author": "FreqHeads",
+  "repo": "cjnolet/focus-dynamics-mpc",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Requires MPC OS 3.10.1 or later. Spectral dynamics with Threshold, Speed and Knee controls, frequency Priority and Tilt, Auto Gain, Quick Match, dry/wet Mix and input/output metering.",
+  "style": "dynamics",
+  "tags": [
+    "spectral",
+    "compressor",
+    "metering",
+    "spectrum"
+  ],
+  "homepage": "https://github.com/cjnolet/focus-dynamics-mpc",
+  "min_os": "3.10.1",
+  "asset_pattern": "FOCUS-Dynamics-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/cjnolet/focus-dynamics-mpc/v1.0.0/docs/images/mpc-1.0.png"
+}
