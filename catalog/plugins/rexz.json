@@ -1,0 +1,22 @@
+{
+  "id": "rexz",
+  "name": "Rexz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Rexz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Polyrhythmic modulator: four tempo-locked sections (vibrato, flanger, chorus or phaser; tremolo; auto-pan; low, high or band-pass filter), each with its own note division and LFO shape so they lock into cross-rhythms. Tap tempo, expression warp, 30 programs and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "tremolo",
+    "panner",
+    "phaser",
+    "flanger",
+    "filter",
+    "tempo-sync",
+    "polyrhythm",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Rexz/v0.1.1/docs/screenshots/rexz.png"
+}
