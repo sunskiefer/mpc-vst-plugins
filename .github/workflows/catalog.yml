@@ -93,13 +93,12 @@ jobs:
       - name: Generate the site
         if: ${{ github.event_name != 'pull_request' }}
         run: python3 tools/catalog_site.py --other-sources   # the Other sources section appears only once catalog/listings/ has a listing (docs/CATALOG_SPEC.md)
-      - name: Build the v2 site (browse index and thumbnails, at /v2/; the current site links to it from ?v2=1)
-        # Optional: a failure here (a screenshot host down, no Pillow) never stops the current site going out.
+      - name: Make the v2 layout the main site (index.html; the previous layout stays at classic.html)
+        # Required: a failure stops the deploy, so a site is never published without its root page. A screenshot host being down only drops thumbnails (a warning).
         if: ${{ github.event_name != 'pull_request' }}
-        continue-on-error: true
         run: |
           pip install --quiet pillow
-          python3 tools/catalog_browse.py
+          python3 tools/catalog_browse.py --main --out catalog/dist/site
       - name: Copy the Install page's downloads into the site (pinned, catalog/downloads.json)
         if: ${{ github.event_name != 'pull_request' }}
         run: python3 tools/site_downloads.py
