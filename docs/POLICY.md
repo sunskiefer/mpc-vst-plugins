@@ -56,6 +56,11 @@ Free plugins whose source is private, listed in Plugin Manager with a clear "Clo
 user accepts a warning each time.
 Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSED_SOURCE.md`.
 
+- **Why we list them (2026-12-20).** A growing group of established developers want to share free plugins without publishing
+  their source, to protect their work. Listing them in the same catalog as open-source plugins helps both: users find everything
+  in one place, and newer developers' plugins sit beside proven ones. As the common plugin types fill up, more of what is new will
+  come from developers who want that protection. We allow it on one condition: the user always knows what they are installing.
+
 - **Why the checks can be lighter.** The catalog's checks exist because plugins run inside MPC and installers run as root. Here
   the user is told plainly, before each install, that nobody outside the developer can read the code, and chooses to take that
   risk. The checks below are the ones that still protect the people who install, the project, or other developers.
@@ -66,6 +71,16 @@ Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSE
     the developer ships no install script and nothing of theirs runs as root outside MPC;
   - built for 32-bit (`file32`: Gen1 MPCs and the Force), 64-bit (`file64`: Gen2) or both. Neither is required on its own, and a
     plugin is offered only on the devices it has a build for;
+  - from a developer with a **track record** (2026-12-20), shown by any one of:
+    - 2 or more plugins of theirs in the catalog proper (`catalog/plugins/`, open or source-available), or
+    - a plugin of theirs (open, closed or paid) released publicly, anywhere, 3 months or more before the PR, with a link to it, or
+    - a maintainer vouching for them in the PR.
+
+    A developer with none of these may list **one** closed plugin. A second can be added once that one has been listed 60 days
+    with no unresolved problem (an open bug issue about it, a yank or a security report), and the rule then no longer applies to
+    them. The aim is to stop an unknown account listing many closed plugins at once, not to keep established developers out;
+    open plugins are not required, since many developers this section is for have none. Entries listed before 2026-12-20 are
+    not affected;
   - submitted by its developer: the PR comes from the owner of the release repo or someone who can write to it, or the owner
     confirms it in that repo. Submitting gives OpenMPC permission to host the files, so nobody else can give it;
   - with a way to report problems: issues enabled on the release repo, or a contact on the entry's `homepage`;
@@ -92,6 +107,9 @@ Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSE
   - installing a closed plugin shows a warning that must be answered (wording in `docs/CLOSED_SOURCE.md`), every time; there
     is no setting to turn it off;
   - the website lists them in the catalog with the same badge and filter, and the same warning before its install steps.
+  - the community signals (likes and Works for me, 2026-12-20) show on closed cards as on any other. They say how other people
+    have found a plugin, not that it is safe: a plugin can work well and still do something it should not. Nothing on the card or
+    the site presents them as a safety check, and the warning is shown whatever the counts are.
 - **Never in `catalog.json`.** These entries go in a separate feed (`catalog-closed.json`) that only a Plugin Manager that shows the
   badge and the warning reads. Every Plugin Manager, installer, desktop app and stick already in use reads `catalog.json` and has no warning to
   show, so it must never see them (the compatibility rule under "Review and merging").

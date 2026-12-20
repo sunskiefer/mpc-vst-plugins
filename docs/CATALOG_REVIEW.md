@@ -184,6 +184,10 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 - **Closed-source entries** (`catalog/closed/`, `CATALOG.md` "Free closed-source plugins"): always. The source and the licence text
   are not reviewed, and there is no `flags_reviewed` step. Check these, then hand over:
   - **Submitter:** the PR author owns the release repo or can write to it, or the owner has confirmed the entry there.
+  - **Track record** (`POLICY.md`, 2026-12-20): the developer has 2 or more entries in `catalog/plugins/`, or the PR links a plugin of
+    theirs released publicly 3 months or more ago, or a maintainer vouches in the PR. If none holds, count their entries in
+    `catalog/closed/`: none yet, the PR may add one; one or more, the oldest has been listed 60 days with no unresolved problem (open
+    bug issue, yank or security report), otherwise request changes. Entries listed before 2026-12-20 are not re-checked.
   - **Contact:** issues are enabled on the release repo, or the entry's `homepage` gives one.
   - **Branding:** no other company's names, logos or wordmarks in the plugin name, maker, skin or screenshot (the same rule as for any entry).
     The pre-check does not read a closed entry: download the SDK zip and look at its skin.
