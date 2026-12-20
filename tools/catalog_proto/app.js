@@ -284,11 +284,11 @@ function tipBtn(url, who) {
 function nav(cur) {
   const n = k => k === 'apps' ? sysList().length : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
   const link = (h, label, extra = '') => `<a href="#${h}"${cur === h ? ' aria-current="page"' : ''}>${label}${extra}</a>`;
-  $('#nav').innerHTML = '<h2>Browse</h2>' + link('overview', 'Overview') +
+  $('#nav').innerHTML = (PMD ? PMD.nav(link) : '') + '<h2>Browse</h2>' + link('overview', 'Overview') +
     link('all', 'All Plugins', `<span class="n">${E.filter(e => fits(e) && e.tier !== 'experimental').length}</span>`) +
     SHELVES.map(s => link('shelf-' + s.id, s.label, s.soon ? '<span class="soon">3.11</span>' : `<span class="n">${n(s.id)}</span>`)).join('') +
     ((D.apps || []).length ? link('companion', 'Companion Apps', `<span class="n">${D.apps.length}</span>`) : '') +
-    (PMD ? PMD.nav(link) : '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size + pfollows().length}</span>`) ) +
+    (PMD ? '' : '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size + pfollows().length}</span>`) ) +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
     '<h2>Guides</h2>' + (D.pages || []).map(g => link('guide-' + g.slug, esc(g.nav))).join('');
   supportPill();
@@ -514,11 +514,11 @@ function plugin(id) {
     <h3>Versions and issues</h3><div id="ghsum"></div><div class="scroll"><table id="vtable"><thead><tr><th>Version</th><th>Released</th><th>Downloads</th><th>Working</th><th>Issues</th></tr></thead><tbody>${e.hist.map(h => `<tr data-v="${esc(h.v)}"><td>${esc(h.v)}</td><td>${esc(h.d || '')}</td><td>${kfmt(h.dl || 0)}</td><td class="wk"></td><td class="is"></td></tr>`).join('')}</tbody></table></div>
   </div><div>
     <div class="btns">${PMD ? '' : `<button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>`}${dlMenu(e)}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button>${followBtn(e.id)}</div>
-    <p class="note">Updates: <b>Follow</b> puts new releases in your personal feed (needs a sign-in), or add <a href="${FEED}${esc(e.id)}.xml">this plugin's own feed</a> to any feed reader, no account.</p>
+    <p class="note signnote">Updates: <b>Follow</b> puts new releases in your personal feed (needs a sign-in), or add <a href="${FEED}${esc(e.id)}.xml">this plugin's own feed</a> to any feed reader, no account.</p>
     <div class="panel"><h4>Evidence</h4><dl class="facts">
       <dt>Tested</dt><dd>${g.map(x => e.vo.includes(x) ? `<b style="color:var(--good)">${deviceLabel[x]} ✓</b>` : `${deviceLabel[x]}: not yet`).join(' · ')}</dd>
       <dt>Works for me</dt><dd>${wfCount(e) ? `<b style="color:var(--good)">${wfCount(e)} ${wfCount(e) === 1 ? 'person' : 'people'}</b> report it working${e.wfv ? `, ${e.wfv} on ${esc(e.ver)}` : ', none yet on ' + esc(e.ver)}` : 'No reports yet'}</dd>
-      <dt>Report</dt><dd><button class="btn" type="button" data-report="${esc(e.id)}">${myReports(e.id).length ? 'Reported ✓' : 'Works for me'}</button> <small style="color:var(--muted)">A community report, not hardware verification.</small></dd>
+      <dt>Report</dt><dd>${PMD ? PMD.report(e) : `<button class="btn" type="button" data-report="${esc(e.id)}">${myReports(e.id).length ? 'Reported ✓' : 'Works for me'}</button>`} <small style="color:var(--muted)">A community report, not hardware verification.</small></dd>
       <dt>Likes</dt><dd><button class="like" type="button" data-like="${esc(e.id)}" aria-pressed="${liked.has(e.id)}">${ICON.heart}<span>${likes(e)}</span></button></dd>
       <dt>Kept up</dt><dd>Updated ${ago(e.up)}, ${e.iss} open issue${e.iss === 1 ? '' : 's'}${e.arch ? ', repo archived' : ''}</dd>
       <dt>CPU</dt><dd>${e.cpu ? ({PASS: 'Light', WARN: 'Medium', FAIL: 'Heavy'})[e.cpu] + ' (bench)' : 'No bench figure yet'}</dd>
@@ -553,7 +553,7 @@ function collection(id) {
   crumbs([['Developers', 'developers'], [c.author, 'dev-' + slug(c.author)], [c.title, 'c-' + id]]);
   const m = sorted(E.filter(e => e.col === id), 'name');
   $('#view').innerHTML = `<div class="head"><div><h1>${esc(c.title)}</h1><p class="lead">${esc(c.summary)}</p></div><div class="btns"><button class="btn primary" type="button" data-install="${esc(id)}">Send all ${m.length} to my MPC</button>${followAllBtn(id)}</div></div>
-    <p class="note">Updates: <b>Follow all</b> follows each of the ${m.length} plugins (needs a sign-in), or add <a href="${FEED}c/${esc(id)}.xml">this collection's feed</a> to any feed reader, no account.</p>
+    <p class="note signnote">Updates: <b>Follow all</b> follows each of the ${m.length} plugins (needs a sign-in), or add <a href="${FEED}c/${esc(id)}.xml">this collection's feed</a> to any feed reader, no account.</p>
     ${['instrument', 'midi', 'effect', 'addin'].map(k => { const x = m.filter(e => e.k === k); return x.length ? `<h3>${SHELVES.find(s => s.id === k).label} <small>${x.length}</small></h3><div class="grid">${x.map(card).join('')}</div>` : ''; }).join('')}`;
 }
 function pack(id) {
@@ -633,7 +633,8 @@ function route() {
     renderGrid();
   }
   else if (h === 'all') renderGrid();
-  else if (h.startsWith('p-')) { plugin(h.slice(2)); if (byId[h.slice(2)]) loadCommunity(byId[h.slice(2)]); }
+  else if (h.startsWith('p-')) { plugin(h.slice(2)); if (byId[h.slice(2)]) loadCommunity(byId[h.slice(2)]); if (PMD && byId[h.slice(2)]) PMD.after(byId[h.slice(2)]); }
+  else if (PMD && h.startsWith('mpc-')) { const pg = PMD.page(h.slice(4)); if (pg) { crumbs([['Overview', 'overview'], [pg.title, h]]); $('#view').innerHTML = pg.html; if (pg.after) pg.after(); } else notFound(); }
   else if (h.startsWith('dev-')) developer(h.slice(4));
   else if (h.startsWith('c-')) collection(h.slice(2));
   else if (h.startsWith('pack-')) pack(h.slice(5));

@@ -10,3 +10,16 @@
 #pmbar[hidden]{display:none}
 #pmbar.err{background:#a02a1f;color:#fff}
 .device #view{padding-bottom:70px}
+.pmcard{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 10px;background:var(--panel,transparent);max-width:760px}
+.pmcard header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pmcard h3{margin:0;font-size:16px}
+.pmcard .btns{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pmcard .btns:empty{display:none}
+#nav .n.up{background:var(--warn,#b45f06);color:#fff;padding:0 7px;border-radius:9px;font-weight:600}
+.pmcard p{font-size:14px;margin:6px 0}
+.pmcard .btns select{font-size:14px;padding:4px}
+#pmfiles{margin-top:24px;max-width:760px}
+.pmfiles{list-style:none;padding:0;margin:6px 0}
+.pmfiles li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}
+#pmfiles .ok{color:var(--ok,#1c7c3a)}#pmfiles .bad{color:#b3261e}
+.device .signnote{display:none}
