@@ -1,0 +1,23 @@
+{
+  "id": "musslin-xtrim",
+  "name": "X'TRIM",
+  "author": "MÜSSLIN / RubiKod Records",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://www.musslin.com/product-xtrim-1-6-0.html",
+  "homepage": "https://www.musslin.com",
+  "summary": "Free synthesizer for standalone MPC OS 3.10.1 or later. Version 1.6.0 includes 612 presets and six native pages (MAIN, FX, OSC, ENV, LFO, GATE), designed for melodic electronic music. ARM32 and ARM64 builds; creator-tested on MPC OS 3.11. Not for MPC Sample.",
+  "style": "polysynth",
+  "tags": [
+    "bass",
+    "lead",
+    "pads",
+    "pluck",
+    "presets",
+    "house",
+    "lfo",
+    "gate"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/audiomyweb/rubikod-xtrim/a9c36bc2a5c3836f480479ed8dc9a10f0a932ac2/assets/XTRIM_v1.6.0_6_Pages.png"
+}
