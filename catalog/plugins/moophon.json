@@ -1,0 +1,22 @@
+{
+  "id": "moophon",
+  "name": "MooPhon",
+  "author": "moo-audio",
+  "repo": "moo-audio/moophon",
+  "kind": "instrument",
+  "style": "mono-bass",
+  "tags": [
+    "analog-modeling",
+    "ladder-filter",
+    "polyphonic",
+    "bass",
+    "lead",
+    "step-sequencer",
+    "tempo-sync",
+    "mpe"
+  ],
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "summary": "Two-oscillator analog-style synth for basses and leads. Two drifting VCOs and one WAVE knob morphing seven oscillator mixes into a self-oscillating 24 dB ladder filter with audio-rate FM. Mono or 6-voice poly, 3 modulators with a 16-step sequencer, 3 FX slots, MPE and 53 presets.",
+  "screenshot": "https://raw.githubusercontent.com/moo-audio/moophon/eec04306ea3bf2f3fd03f7c47588621815a2126e/docs/screenshots/catalog-card.png"
+}

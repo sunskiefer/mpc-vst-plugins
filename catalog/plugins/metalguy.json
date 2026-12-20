@@ -5,8 +5,16 @@
   "repo": "DoctorDisco92/metalguy",
   "kind": "effect",
   "license": "MIT",
-  "summary": "Guitar insert in the style of a Rockman X100: four amp voices through a modeled 4x12 cab, Hi-Z input boost, gate, compressor, octaver with Angry Orange and Super Rodent style distortion modes, Precision Drive style boost, chorus, delay, reverb and strobe tuner. Tried on an MPC Key 37.",
+  "summary": "Guitar insert in the style of a Rockman X100: Dirty (with a Cut switch) and Clean amps with own tone controls and gate, 4x12 cab, Hi-Z boost, plus pedal-style pages for compressor, Boost, octaver, chorus, Time delay and Space reverb (nocturne, plate, spring). Animated character. Tried on an MPC Key 37.",
   "style": "multi-fx",
-  "tags": ["amp-sim", "guitar", "chorus", "compressor", "gate", "tuner", "reverb", "delay"],
-  "screenshot": "https://raw.githubusercontent.com/DoctorDisco92/metalguy/6bf9cbe40e07eed2a15c8bedbb1a735f22fa7cba/docs/screenshot.png"
+  "tags": [
+    "amp-sim",
+    "guitar",
+    "chorus",
+    "compressor",
+    "gate",
+    "reverb",
+    "delay"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/DoctorDisco92/metalguy/6d623a88e8954e5023c3c9931bc75ab5056135b3/docs/screenshot.png"
 }

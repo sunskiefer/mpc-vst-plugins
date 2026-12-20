@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""tools/catalog_browse.py: the v2 site's browse index, offline (a fake fetch, no network)."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import catalog_browse  # noqa: E402
+
+FIX = os.path.join(HERE, "catalog_site", "fixture-catalog.json")
+
+
+class BrowseTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def test_screenshots_are_fetched_once_and_failures_only_warn(self):
+        plugins = [{"id": "a", "screenshot": "https://x/a.png"}, {"id": "b", "screenshot": "https://x/b.png"},
+                   {"id": "c"}, {"id": "d", "screenshot": "http://x/d.png"}]
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            if url.endswith("b.png"):
+                raise OSError("boom")
+            return b"img"
+        cache = os.path.join(self.tmp, "shots")
+        self.assertEqual(catalog_browse.fetch_screenshots(plugins, cache, get), 1)
+        self.assertEqual(sorted(os.listdir(cache)), ["a"])          # no .part left, none for http or missing
+        self.assertEqual(catalog_browse.fetch_screenshots(plugins, cache, get), 0)   # only b is tried again, and fails again
+        self.assertEqual(calls.count("https://x/a.png"), 1)
+        self.assertEqual(calls.count("https://x/b.png"), 2)
+
+    def test_it_writes_the_index_the_page_and_the_sheets(self):
+        out = os.path.join(self.tmp, "v2")
+        catalog_browse.main(["--catalog", FIX, "--out", out, "--cache", os.path.join(self.tmp, "c"), "--no-fetch"])
+        for f in ("index.html", "app.js", "app.css", "browse.json"):
+            self.assertTrue(os.path.exists(os.path.join(out, f)), f)
+        idx = json.load(open(os.path.join(out, "browse.json")))
+        ids = {e["id"] for e in idx["entries"]}
+        cat = json.load(open(FIX))
+        self.assertTrue(ids >= {p["id"] for p in cat["plugins"] if p.get("versions")})
+        self.assertEqual([x["slug"] for x in idx["pages"]][-1], "support")   # the Guides group, in menu order
+        self.assertTrue(idx["support"]["url"].startswith("https://") and idx["support"]["goal"] > 0)   # the Support card
+        self.assertTrue(idx["apps"] and all(a["platforms"] and a["release"].startswith("https://") for a in idx["apps"]))   # Companion Apps
+        self.assertIn("android", idx["platformNames"])
+        self.assertTrue(idx["systems"] and all(x["download"]["sha256"] and x["device"] in ("mpc", "mpc-sample") for x in idx["systems"]))   # the Apps shelf
+        self.assertFalse(idx["counts"])                              # --no-fetch: no community counts
+        self.assertTrue(all(e["t"] == -1 for e in idx["entries"]))   # and no thumbnails
+
+
+class MainSiteTest(unittest.TestCase):
+    """--main: the v2 app takes over the site root and the previous layout moves to classic.html."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def classic(self, body="<head>\n<script>if(/[?&]v2=1\\b/.test(location.search))" + catalog_browse.CLASSIC_REDIRECT + "</script></head><body><p>hi</p></body>"):
+        with open(os.path.join(self.tmp, "index.html"), "w") as f:
+            f.write(body)
+
+    def test_the_old_index_becomes_classic_html_with_a_way_back(self):
+        self.classic()
+        catalog_browse.make_main(self.tmp)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "index.html")))
+        c = open(os.path.join(self.tmp, "classic.html")).read()
+        self.assertIn('location.replace("index.html"+location.hash)', c)   # ?v2=1 now leads to the root
+        self.assertNotIn('"v2/"', c)
+        self.assertIn("Try the new layout", c)
+
+    def test_it_stops_when_the_site_is_not_what_it_expects(self):
+        with self.assertRaises(SystemExit):
+            catalog_browse.make_main(self.tmp)                    # no index.html
+        self.classic("<head></head><body></body>")
+        with self.assertRaises(SystemExit):
+            catalog_browse.make_main(self.tmp)                    # the ?v2=1 line was renamed: fail the build, not the site
+
+    def test_a_full_main_build(self):
+        self.classic()
+        catalog_browse.main(["--main", "--catalog", FIX, "--out", self.tmp, "--cache", os.path.join(self.tmp, "c"), "--no-fetch"])
+        for f in ("index.html", "classic.html", "app.js", "app.css", "browse.json", "v2/index.html", "guides/guide.js"):
+            self.assertTrue(os.path.exists(os.path.join(self.tmp, f)), f)
+        idx = open(os.path.join(self.tmp, "index.html")).read()
+        self.assertIn("classic=1", idx)
+        self.assertIn('id="gen"', idx)                            # app.js writes the catalog date there
+        self.assertNotIn("(preview)", idx)
+        self.assertIn("feed/", open(os.path.join(self.tmp, "app.js")).read())
+        self.assertNotIn("'../feed/'", open(os.path.join(self.tmp, "app.js")).read())
+        self.assertIn('location.replace("../"', open(os.path.join(self.tmp, "v2", "index.html")).read())
+        for g in os.listdir(os.path.join(self.tmp, "guides")):    # guide fragments link to the site's own pages, not ../
+            if g.endswith(".html"):
+                self.assertNotIn('href="../', open(os.path.join(self.tmp, "guides", g)).read(), g)
+
+
+    def test_device_files_carry_the_contract_and_absolute_addresses(self):
+        self.classic()
+        catalog_browse.main(["--main", "--catalog", FIX, "--out", self.tmp, "--cache", os.path.join(self.tmp, "c"), "--no-fetch"])
+        d = os.path.join(self.tmp, "device")
+        man = json.load(open(os.path.join(d, "device.json")))
+        self.assertEqual(man["api"], catalog_browse.DEVICE_API)
+        page = open(os.path.join(d, "page.html")).read()
+        for f in ("app.css", "device.css", "device.js", "app.js"):
+            self.assertIn(catalog_browse.SITE_URL + "device/" + f, page)
+        self.assertLess(page.index("device/device.js"), page.index("device/app.js"))   # PMD exists before app.js reads it
+        self.assertIn('id="gen"', page)
+        self.assertEqual(open(os.path.join(d, "app.js")).read(), open(os.path.join(catalog_browse.HERE, "catalog_proto", "app.js")).read())   # one app, two homes (the root copy only differs in its feed address)
+
+
+class GuideTest(unittest.TestCase):
+    def test_guide_links_stay_inside_the_v2_page(self):
+        slugs = {"install", "faq", "support"}
+        f = lambda h: catalog_browse.guide_links(h, "faq", slugs)
+        self.assertEqual(f('<a href="install.html">x</a>'), '<a href="#guide-install">x</a>')
+        self.assertEqual(f('<a href="install.html#mpc-os-2-x">x</a>'), '<a href="#guide-install:mpc-os-2-x">x</a>')
+        self.assertEqual(f('<a href="#the-web-page">x</a>'), '<a href="#guide-faq:the-web-page">x</a>')
+        self.assertEqual(f('<a href="index.html">x</a>'), '<a href="#overview">x</a>')
+        self.assertEqual(f('<a href="patches.html">x</a>'), '<a href="#patches">x</a>')   # the Device Patches page
+        self.assertEqual(f('<a href="other.html">x</a>'), '<a href="../other.html">x</a>')   # a page v2 has no copy of: the current site's
+        self.assertEqual(f('<a href="https://github.com/x">x</a>'), '<a href="https://github.com/x">x</a>')
+
+    def test_the_guides_are_written_with_their_script_and_images(self):
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out)
+        catalog_browse.build_guides(out, catalog_browse.catalog_site.support_goal())
+        names = set(os.listdir(os.path.join(out, "guides")))
+        self.assertTrue({"support.html", "install.html", "guide.js"} <= names)
+        self.assertIn("supportcard", open(os.path.join(out, "guides", "support.html")).read())   # the goal card replaced {{support-goal}}
+        self.assertNotIn("{{support-goal}}", open(os.path.join(out, "guides", "support.html")).read())
+        js = open(os.path.join(out, "guides", "guide.js")).read()
+        self.assertIn("DriveWrite", js)
+        self.assertNotIn("/*EASY_PIN*/", js)   # the pinned stick was filled in
+        self.assertTrue(os.path.isdir(os.path.join(out, "img")))
+        pids = [x["id"] for x in catalog_browse.device_patches()]
+        self.assertTrue(pids and all("patch-%s.html" % i in names for i in pids))   # one guide per device patch
+        self.assertNotIn("patches.html", names)   # the overview is the v2 page, not a guide fragment
+
+    def test_device_patches_carry_what_the_card_shows(self):
+        for x in catalog_browse.device_patches():
+            self.assertRegex(x["script"]["sha256"], r"^[0-9a-f]{64}$")
+            self.assertTrue(x["modifies"] and x["backup"] and x["os"])
+            self.assertNotIn("UNTESTED", x["summary"])
+
+
+class DownloadTest(unittest.TestCase):
+    def test_the_download_menu_offers_what_the_current_site_does(self):
+        import build
+        v = {"channel": "stable", "yanked": False, "url": "https://x/g1.zip", "vst2": True, "gen2": True,
+             "assets": {"sdk": {"url": "https://x/sdk.zip"}, "aarch64": {"url": "https://x/g2.zip"}}}
+        mains = lambda p: [o["main"] for o in build.download_options(p)]
+        self.assertEqual(mains({"versions": [v]}), ["MPC OS 3.10.1 or later", "Gen1, MPC OS 3.10 or earlier", "Gen2, MPC OS 3.10 or earlier"])
+        self.assertEqual(mains({"versions": [dict(v, gen2_only=True)]}), ["MPC OS 3.10.1 or later", "Gen2, MPC OS 3.10 or earlier"])   # no Gen1 build
+        self.assertEqual(mains({"versions": [dict(v, gen2=False, assets={})], "devices": []}), ["Gen1, MPC OS 3.10 or earlier"])
+        self.assertEqual(mains({"versions": [v], "devices": ["mpc-sample"]}), ["MPC OS 3.10.1 or later", "MPC Sample, MPC OS 3.10 or earlier"])   # a Sample-only plugin has no Gen1 zip
+        self.assertEqual(build.download_options({"versions": [dict(v, yanked=True)]}), [])
+        # the newest stable release, not a beta
+        beta = dict(v, channel="beta", url="https://x/beta.zip")
+        self.assertEqual(build.download_options({"versions": [beta, dict(v, assets={})]})[0]["url"], "https://x/g1.zip")
+
+
+class TipTest(unittest.TestCase):
+    def test_only_the_accepted_tip_jars_reach_the_index(self):
+        import build
+        ok = lambda u: bool(build.TIP_RE.match(u))
+        for u in ("https://ko-fi.com/sd88me", "https://github.com/sponsors/x", "https://www.patreon.com/x", "https://paypal.me/x"):
+            self.assertTrue(ok(u), u)
+        for u in ("http://ko-fi.com/x", "https://evil.example/ko-fi.com/x", "https://ko-fi.com/", "javascript:alert(1)", "https://ko-fi.com.evil.example/x"):
+            self.assertFalse(ok(u), u)
+
+
+if __name__ == "__main__":
+    unittest.main()

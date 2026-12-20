@@ -174,7 +174,7 @@
       "title": "MPC Virtual Controller",
       "summary": "Windows desktop remote for an MPC on your network: embeds the MPC's live touchscreen, lets you click the hardware buttons and drag the Q-Link knobs and data dial, and mirrors pads and button LEDs while the MPC keeps running standalone. 5 panel skins and a widescreen Expander layout; standalone exe (no Python). Requires root SSH and the mpc-addin-remote add-in on the MPC.",
       "author": "Leirrhea",
-      "screenshot": "https://raw.githubusercontent.com/leirrhea/mpc-virtual-controller/v1.0.0/screenshots/controller-wide.png",
+      "screenshot": "https://raw.githubusercontent.com/leirrhea/mpc-virtual-controller/v1.0.0/screenshots/controller-square.png",
       "license": "MIT",
       "repo": "leirrhea/mpc-virtual-controller",
       "release": "https://github.com/leirrhea/mpc-virtual-controller/releases/tag/v1.0.0",
@@ -196,6 +196,35 @@
           "platform": "windows",
           "label": "Windows (x64, zip)",
           "pattern": "MPC-Virtual-Controller-*-win64.zip"
+        }
+      ]
+    },
+    {
+      "id": "axis",
+      "title": "AXiS",
+      "summary": "Android app that turns the phone's movement (tilt, twist, shake, compass) into MIDI for the MPC or Force, with on-screen faders, knobs and pads. Connects over Bluetooth MIDI with nothing installed on the MPC. An optional Wi-Fi receiver for the MPC is on the GitHub release. Closed source.",
+      "author": "L'Cronx",
+      "screenshot": "https://raw.githubusercontent.com/sunskiefer/AXiS/v0.1.15/img/catalog.png",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "repo": "sunskiefer/AXiS",
+      "release": "https://github.com/sunskiefer/AXiS/releases/tag/v0.1.15",
+      "version": "0.1.15",
+      "platforms": [
+        "android"
+      ],
+      "needs": [
+        "An Android phone (the apk is installed by hand, not from a store)",
+        "Bluetooth on the MPC or Force: pair the phone from Preferences > Bluetooth with AXiS open"
+      ],
+      "tested": {
+        "device": "Akai Force",
+        "os": "MPC OS 3.9.1"
+      },
+      "assets": [
+        {
+          "platform": "android",
+          "label": "Android (apk)",
+          "pattern": "AXiS-*-android.apk"
         }
       ]
     }

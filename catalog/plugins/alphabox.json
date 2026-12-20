@@ -1,0 +1,21 @@
+{
+  "id": "alphabox",
+  "name": "AlphaBox",
+  "author": "Frogspasm",
+  "repo": "Frogspasm/AlphaBox",
+  "kind": "instrument",
+  "license": "MIT",
+  "style": "polysynth",
+  "tags": [
+    "virtual-analog",
+    "subtractive",
+    "juno",
+    "pwm",
+    "chorus",
+    "pads",
+    "bass",
+    "sysex-import"
+  ],
+  "summary": "A 6-voice DCO polysynth modelled on a mid-80s classic: waveform variants, PWM, resonant ladder filter, 4-stage envelope, chorus, aftertouch, mono/legato and an original 64-patch bank. Reads Alpha Juno and MKS-50 SysEx. Writes banks to Plugin Banks/AlphaBox on its drive and draws its pages on an undocumented display overlay. MPC OS 3.10.1+.",
+  "screenshot": "https://raw.githubusercontent.com/Frogspasm/AlphaBox/v1.8.0/docs/screenshots/alphabox-dco.png"
+}

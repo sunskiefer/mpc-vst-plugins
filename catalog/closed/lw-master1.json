@@ -1,0 +1,20 @@
+{
+  "id": "lw-master1",
+  "name": "LW-MASTER1",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "mixing",
+  "tags": [
+    "mastering",
+    "limiter",
+    "loudness"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "One-screen mastering plugin for AKAI MPC to preview a finished, loud master of your beat. Tone, Glue, Colour, Width, Loud and Ceiling controls, zero latency.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/44826b97204794fd1a004c3eabdda684ca164d86/media/lw-master1.jpg",
+  "asset_pattern": "lw-master1-*-mpc-sdk.zip"
+}

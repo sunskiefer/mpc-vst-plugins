@@ -1,0 +1,22 @@
+{
+  "id": "sitarz",
+  "name": "Sitarz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Sitarz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "An electric-sitar effect in the style of a polyphonic sitar-emulator pedal: a plucked, buzzing lead voice you can bend with an expression pedal, 13 sympathetic strings tuned to a key and scale, a drone footswitch that freezes them, decay, tanpura drift, ten preset slots, 24 programs and a circuit-bent BENT page.",
+  "style": "pitch-vocal",
+  "tags": [
+    "resonator",
+    "waveguide",
+    "strings",
+    "drone",
+    "freeze",
+    "scales",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Sitarz/v0.2.0/docs/screenshots/sitarz.png"
+}

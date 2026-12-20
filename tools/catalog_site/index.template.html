@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>if(/[?&]v2=1\b/.test(location.search))location.replace("v2/"+location.hash)</script><!-- the v2 site, built by tools/catalog_browse.py -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open MPC - Plugin Catalog</title>
@@ -47,10 +48,10 @@
     <button type="button" role="tab" id="tab-addin" aria-controls="panel-plugins" aria-selected="false" data-tab="addin" tabindex="-1">Addins</button>
     <button type="button" role="tab" id="tab-devapps" aria-controls="panel-devapps" aria-selected="false" data-tab="devapps" tabindex="-1">Apps</button>
     <button type="button" role="tab" id="tab-patches" aria-controls="panel-patches" aria-selected="false" data-tab="patches" tabindex="-1">Device patches</button>
-    <button type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="false" data-tab="apps" tabindex="-1">Desktop apps</button>
+    <button type="button" role="tab" id="tab-apps" aria-controls="panel-apps" aria-selected="false" data-tab="apps" tabindex="-1">Companion apps</button>
     <!--OTHER_TAB-->
   </div>
-  <!-- the device switch: one shared choice, moved into the open section's panel (not Device patches or Desktop apps), remembered in this browser -->
+  <!-- the device switch: one shared choice, moved into the open section's panel (not Device patches or Companion apps), remembered in this browser -->
   <div class="plat" role="group" aria-label="Device" id="plat">
     <span class="plat-l">Device</span>
     <button type="button" data-plat="" aria-pressed="true">MPC / Force <span class="n" id="n-plat"></span></button>
@@ -145,13 +146,13 @@
   </div>
 
   <div role="tabpanel" id="panel-apps" aria-labelledby="tab-apps" hidden>
-    <p class="tabintro">Desktop tools for use alongside a standalone MPC. Not plugins, and the catalog installs none of them: each links to its own release page.</p>
+    <p class="tabintro">Desktop and phone apps for use alongside a standalone MPC. Not plugins, and the catalog installs none of them: each links to its own release page.</p>
     <div class="tools">
       <label class="search">Search<input id="a-q" type="search" placeholder="Name, developer or description"></label>
-      <label>Platform<select id="a-plat"><option value="">All platforms</option><option value="macos">macOS</option><option value="windows">Windows</option><option value="linux">Linux</option></select></label>
+      <label>Platform<select id="a-plat"><option value="">All platforms</option><option value="macos">macOS</option><option value="windows">Windows</option><option value="linux">Linux</option><option value="android">Android</option><option value="ios">iOS</option></select></label>
     </div>
     <div class="grid" id="apps">/*APPS_HTML*/</div>
-    <p class="empty" id="a-empty" hidden>No desktop apps match.</p>
+    <p class="empty" id="a-empty" hidden>No companion apps match.</p>
   </div>
 
   <div role="tabpanel" id="panel-devapps" aria-labelledby="tab-devapps" hidden>
@@ -923,7 +924,7 @@ $("stylechips").addEventListener("click", function (e) {
 });
 $("more-btn").addEventListener("click", function () { var open = $("morebox").hidden; $("morebox").hidden = !open; $("more-btn").setAttribute("aria-expanded", String(open)); });
 
-/* Sections (Plugins, Addins, Apps, Device patches, Desktop apps) on top; inside Plugins, a row of kinds (All, Instruments, MIDI,
+/* Sections (Plugins, Addins, Apps, Device patches, Companion apps) on top; inside Plugins, a row of kinds (All, Instruments, MIDI,
    Effects). Plugins and Addins share the filter bar and grid. state.tab is one value (a kind, or a section) and is part of the URL hash. */
 var TABS = ["all", "instrument", "midi", "effect", "addin", "patches", "apps", "devapps", "other"];
 var SECS = ["plugins", "addin", "devapps", "patches", "apps", "other"], lastKind = "all";
@@ -1348,19 +1349,22 @@ put("pads", h);
   }
 
   /* the Recommended sort adds this to the verification points: people reporting the newest release working (1 each), people who only reported
-     older releases (a quarter), likes (a fifth), and people who reported it working in the last 7 days (2.5 each, at most 6 people) */
+     older releases (a quarter), likes (a fifth), people who reported it working in the last 7 days (2.5 each, at most 6 people) and likes given
+     in the last 7 days (1 each, at most 6) */
   /* people who reported a plugin working on an MPC Sample (the service's "sample" count): evidence for the MPC Sample view */
   window.sampleReports = function (p) { return counts && counts[p.id] && counts[p.id].sample || 0; };
   /* Trending (2026-12-01): "recent" is the service's count of distinct people who reported the plugin working in the last 7 days. Each adds
      TREND_WEIGHT on top of the all-time points, capped at TREND_CAP people, so a plugin with a few fresh reports can pass a long-established one
-     and one burst cannot pin a plugin at the top. A service that does not send "recent" adds nothing. */
-  var TREND_WEIGHT = 2.5, TREND_CAP = 6, LIKE_WEIGHT = 0.2;   /* raised 2026-12-01 from 1.5, 4 and 0.1 */
+     and one burst cannot pin a plugin at the top. A service that does not send "recent" adds nothing. "recent_likes" (2026-12-19) is the likes
+     given in the last 7 days: each adds TREND_LIKE_WEIGHT, capped the same way, so a report (someone ran it) still counts more than a like. */
+  var TREND_WEIGHT = 2.5, TREND_CAP = 6, LIKE_WEIGHT = 0.2, TREND_LIKE_WEIGHT = 1;   /* raised 2026-12-01 from 1.5, 4 and 0.1 */
   window.communityScore = function (p) {
     if (!counts) return 0;
     var one = function (q) {
       var c = counts[q.id]; if (!c) return 0;
-      var nv = newest(q), nw = (nv && c.versions[nv]) || 0, tr = Math.min(Math.max(+c.recent || 0, 0), TREND_CAP);
-      return nw + 0.25 * Math.max(0, c.working - nw) + LIKE_WEIGHT * c.likes + TREND_WEIGHT * tr;
+      var nv = newest(q), nw = (nv && c.versions[nv]) || 0, tr = Math.min(Math.max(+c.recent || 0, 0), TREND_CAP),
+        tl = Math.min(Math.max(+c.recent_likes || 0, 0), TREND_CAP);
+      return nw + 0.25 * Math.max(0, c.working - nw) + LIKE_WEIGHT * c.likes + TREND_WEIGHT * tr + TREND_LIKE_WEIGHT * tl;
     };
     return p.coll ? p.hit.reduce(function (m, q) { return Math.max(m, one(q)); }, 0) : one(p);   /* a collection counts as its best matching plugin */
   };

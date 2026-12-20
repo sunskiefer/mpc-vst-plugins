@@ -43,7 +43,7 @@
    "inserts", "installer", "internet-radio", "jog-wheel", "key-detection", "keyswitch", "kit-builder", "kiwisdr",
    "labyrinth", "layers", "ld-preload", "librarian", "lightweight", "link-audio", "live", "login", "lyrics", "macro",
    "maintenance", "manager", "mcp", "melodic", "melody", "memory", "meow", "metronome", "mic", "micro-loop", "midi",
-   "midi-cc", "midi-file", "midi-learn", "morphing", "mpcpattern", "multi-engine", "multi-out", "multi-voice", "navigation",
+   "midi-cc", "midi-file", "midi-learn", "morphing", "mpcpattern", "mpe", "multi-engine", "multi-out", "multi-voice", "navigation",
    "network", "network-audio", "notes", "nrpn", "octave", "orbit", "osc", "oscillator", "overdub", "oversampled", "p-locks",
    "parallel", "parasites", "patch-bay", "patch-player", "pedalboard", "performance", "performance-mixer", "pink-noise",
    "player", "playlist", "plugin-pages", "polyrhythm", "port", "preload", "preservation", "presets", "probability",

@@ -105,6 +105,14 @@ with sync_playwright() as p:
     check("trending: 3 recent reporters add 7.5", abs(boosted[0] - 7.75) < 1e-9, boosted)
     check("trending: capped at 6 people (15 points) however many", abs(capped[0] - 15.25) < 1e-9, capped)
     check("trending: a plugin with fresh reports passes an older one with more total reports", boosted[0] > boosted[1] > base[0], (base, boosted))
+    # 1c. recent likes (service field "recent_likes", 2026-12-19): 1 each, at most 6, so a fresh report still outweighs a fresh like
+    def like_score(n):
+        sv = Service(); sv.counts["pack-seq"] = {"working": 1, "likes": n, "versions": {}, "recent_likes": n}
+        c2, p2, _, _ = page(b, sv, query="?tab=all")
+        sc = p2.evaluate("() => window.communityScore({id:'pack-seq', versions:[]})"); c2.close(); return sc
+    l3, l50 = like_score(3), like_score(50)
+    check("trending: 3 recent likes add 3 (plus 0.2 each all-time)", abs(l3 - (0.25 + 0.6 + 3)) < 1e-9, l3)
+    check("trending: recent likes capped at 6", abs(l50 - (0.25 + 10 + 6)) < 1e-9, l50)
     # 2. signed out: header button, strip placement, counts, sorts
     svc = Service(); ctx, pg, errs, gh = page(b, svc)
     check("Sign in is a button in the sticky header", pg.locator(".bar #sig-in").is_visible())
