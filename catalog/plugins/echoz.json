@@ -1,0 +1,19 @@
+{
+  "id": "echoz",
+  "name": "Echoz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Echoz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A spread-echo ambience in the style of a compact white pedal, neither delay nor reverb: six bands echo at uneven times, each repeat drifting in pitch and closing its own resonant filter, more the harder you play. Hold to freeze the sound, three voicings, 20 programs and a circuit-bent BENT page.",
+  "style": "delay",
+  "tags": [
+    "ambient",
+    "multi-tap",
+    "freeze",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Echoz/v0.1.0/docs/screenshots/echoz.png"
+}
