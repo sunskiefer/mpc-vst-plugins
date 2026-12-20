@@ -109,7 +109,7 @@ class MainSiteTest(unittest.TestCase):
             self.assertIn(catalog_browse.SITE_URL + "device/" + f, page)
         self.assertLess(page.index("device/device.js"), page.index("device/app.js"))   # PMD exists before app.js reads it
         self.assertIn('id="gen"', page)
-        self.assertEqual(open(os.path.join(d, "app.js")).read(), open(os.path.join(self.tmp, "app.js")).read())   # one app, two homes
+        self.assertEqual(open(os.path.join(d, "app.js")).read(), open(os.path.join(catalog_browse.HERE, "catalog_proto", "app.js")).read())   # one app, two homes (the root copy only differs in its feed address)
 
 
 class GuideTest(unittest.TestCase):
