@@ -350,7 +350,7 @@ plugins in Plugin Manager"; design: `CLOSED_SOURCE.md`). Unlike an Other sources
    enabled there or a contact on your `homepage`. Support expectations: `POLICY.md`, the same section.
    **Track record** (2026-12-20): 2 or more of your plugins in `catalog/plugins/`, or a link in the PR to a plugin of yours released
    publicly 2 months or more ago, or a maintainer vouching for you. Without one, you can list one closed plugin first, and more once
-   it has been listed 60 days with no unresolved problem (`POLICY.md`, the same section).
+   it has been listed 30 days with no unresolved problem (`POLICY.md`, the same section).
 4. Submitting the entry gives OpenMPC permission to host the converted zips on this repo's `sdk-converted` release.
    A free Other sources listing of the same plugin is removed in the same PR.
 

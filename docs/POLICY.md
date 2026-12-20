@@ -76,7 +76,7 @@ Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSE
     - a plugin of theirs (open, closed or paid) released publicly, anywhere, 2 months or more before the PR, with a link to it, or
     - a maintainer vouching for them in the PR.
 
-    A developer with none of these may list **one** closed plugin. A second can be added once that one has been listed 60 days
+    A developer with none of these may list **one** closed plugin. A second can be added once that one has been listed 30 days
     with no unresolved problem (an open bug issue about it, a yank or a security report), and the rule then no longer applies to
     them. The aim is to stop an unknown account listing many closed plugins at once, not to keep established developers out;
     open plugins are not required, since many developers this section is for have none. Entries listed before 2026-12-20 are
