@@ -470,17 +470,17 @@ function grid(title, crumb, head) {
   const pills = [F.kind && !onShelf && ['kind', kindLabel[F.kind]], F.style && ['style', styleOptLabel(F.style)], F.dev && ['dev', F.dev], F.source && ['source', F.source === 'closed' ? 'Closed source' : 'Open source'],
     F.tested && ['tested', F.tested === 'mine' ? 'Tested on ' + devLabel() : 'Tested on any device'], F.q && ['q', '“' + F.q + '”'], ...F.tags.map(t => ['tag:' + t, t])].filter(Boolean);
   $('#view').innerHTML = `${head || `<div class="head"><div><h1>${esc(title)}</h1></div></div>`}
-  <div class="bar">
+  <div class="bar fbar">
     ${dropdown('kind', F.kind ? kindLabel[F.kind] : 'Kind', F.kind, opts('kind', [['', 'All kinds'], ...['instrument', 'effect', 'midi', 'addin'].filter(k => kinds[k]).map(k => [k, kindLabel[k], kinds[k]])], F.kind))}
     ${dropdown('style', F.style ? styleOptLabel(F.style) : 'Style', F.style, opts('style', [['', 'All styles'], ...styleOpts], F.style))}
     ${dropdown('tags', F.tags.length ? 'Tags · ' + F.tags.length : 'Tags', F.tags, tagOpts, true)}
     ${dropdown('dev', F.dev || 'Developer', F.dev, opts('dev', [['', 'All developers'], ...devOpts], F.dev), true)}
     ${dropdown('tested', F.tested ? 'Tested' : 'Quality', F.tested, opts('tested', [['', 'Anything listed'], ['mine', 'Tested on my ' + devLabel()], ['any', 'Tested on any device']], F.tested))}
     ${dropdown('source', F.source ? (F.source === 'closed' ? 'Closed source' : 'Open source') : 'Source', F.source, opts('source', [['', 'Open and closed'], ['open', 'Open source', srcs.open], ['closed', 'Closed source', srcs.closed]], F.source))}
-    <div class="right">${dropdown('sort', 'Sort: ' + SORTS.find(s => s[0] === F.sort)[1], '', opts('sort', SORTS, F.sort))}
+    <div class="right"><button class="ghost ftog" type="button" data-ftog>Filters${pills.length ? ' · ' + pills.length : ''}</button>${dropdown('sort', 'Sort: ' + SORTS.find(s => s[0] === F.sort)[1], '', opts('sort', SORTS, F.sort))}
     <div class="seg" role="group" aria-label="View"><button type="button" data-view="grid" aria-pressed="${F.view === 'grid'}">Grid</button><button type="button" data-view="list" aria-pressed="${F.view === 'list'}">List</button></div></div>
   </div>
-  <div class="bar"><label class="chk"><input type="checkbox" id="spread" ${F.spread ? 'checked' : ''}>Spread developers</label><label class="chk"><input type="checkbox" id="exp" ${F.exp ? 'checked' : ''}>Show experimental</label>
+  <div class="bar fchk"><label class="chk"><input type="checkbox" id="spread" ${F.spread ? 'checked' : ''}>Spread developers</label><label class="chk"><input type="checkbox" id="exp" ${F.exp ? 'checked' : ''}>Show experimental</label>
     <div class="right"><button class="ghost" type="button" id="save">Save this filter</button>${pills.length ? '<button class="ghost" type="button" id="clear">Clear all</button>' : ''}</div></div>
   ${pills.length ? `<div class="pills">${pills.map(([k, l]) => `<button class="pill" type="button" data-rm="${esc(k)}">${esc(l)}</button>`).join('')}</div>` : ''}
   <p class="count">${base.length} plugins${items.length !== base.length ? `, shown as ${items.length} cards (collections fold into one)` : ''}</p>
@@ -544,7 +544,7 @@ function developer(s) {
     ${tipBtn((mine.find(e => e.tip) || {}).tip, name)}<button class="btn${follows.has(name) ? ' primary' : ''}" type="button" data-follow="${esc(name)}">${follows.has(name) ? 'Following' : 'Follow'}</button></div>
     ${cs.length ? `<h3>Collections</h3><div class="grid">${cs.map(c => collCard(c, E.filter(e => e.col === c.id))).join('')}</div>` : ''}
     <div class="head" style="margin-top:28px"><h3 style="margin:0">Plugins <small>${loose.length}</small></h3>
-      <div class="seg" role="group" aria-label="Sort">${DS.map(([v, l]) => `<button type="button" data-devsort="${v}" aria-pressed="${devSort === v}">${l}</button>`).join('')}</div></div>
+      <select class="devsel" data-devsortsel aria-label="Sort">${DS.map(([v, l]) => `<option value="${v}"${devSort === v ? ' selected' : ''}>${l}</option>`).join('')}</select><div class="seg devseg" role="group" aria-label="Sort">${DS.map(([v, l]) => `<button type="button" data-devsort="${v}" aria-pressed="${devSort === v}">${l}</button>`).join('')}</div></div>
     <div class="grid" style="margin-top:14px">${loose.map(card).join('')}</div>`;
 }
 function collection(id) {
@@ -933,6 +933,7 @@ document.addEventListener('click', ev => {
   if (d.devsview) { devsView = d.devsview; developers(); return; }
   if (d.devssort) { devsSort = d.devssort; developers(); return; }
   if (d.aplat !== undefined) { appPlat = d.aplat; const y = scrollY; route(); scrollTo(0, y); return; }
+  if (d.ftog !== undefined) { $('#view').classList.toggle('fopen'); return; }
   if (d.devsort) { devSort = d.devsort; const y = scrollY; route(); scrollTo(0, y); return; }
   if (d.devt) { const on = devices.includes(d.devt); if (on && devices.length === 1) return; devices = on ? devices.filter(x => x !== d.devt) : ['gen1', 'gen2', 'sample'].filter(x => x === d.devt || devices.includes(x)); store.set('devices', devices); syncDev(); const y = scrollY; if (location.hash.startsWith('#all')) renderGrid(); else route(); scrollTo(0, y); return; }
   if (d.install) { t.textContent = 'Sent to the Plugin Manager queue (prototype)'; return; }
@@ -971,6 +972,7 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'spread') { F.spread = ev.target.checked; renderGrid(); }
   if (ev.target.id === 'devf') { devsF = ev.target.value; document.getElementById('devlist').innerHTML = devsRows(); }
   if (ev.target.id === 'exp') { F.exp = ev.target.checked; renderGrid(); }
+  if (ev.target.matches('[data-devsortsel]')) { devSort = ev.target.value; const y = scrollY; route(); scrollTo(0, y); }
 });
 document.addEventListener('input', ev => { if (ev.target.id === 'devq') { devsQ = ev.target.value; document.getElementById('devlist').innerHTML = devsRows(); } });
 let qt;
