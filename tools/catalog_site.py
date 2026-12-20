@@ -95,11 +95,11 @@ def patch_pages(doc, root):
     return pages
 
 
-PLATFORM_NAMES = {"macos": "macOS", "windows": "Windows", "linux": "Linux"}
+PLATFORM_NAMES = {"macos": "macOS", "windows": "Windows", "linux": "Linux", "android": "Android", "ios": "iOS"}
 
 
 def app_cards(doc):
-    """Cards for catalog/apps.json (desktop apps: desktop tools, not plugins). Not installed from the device or the installer app."""
+    """Cards for catalog/apps.json (companion apps: desktop and phone apps, not plugins). Not installed from the device or the installer app."""
     e = lambda x: html_escape(str(x), quote=True)
     cards = []
     for a in doc["apps"]:
@@ -520,7 +520,7 @@ def main():
     ap.add_argument("--catalog", default="catalog/dist/catalog.json")
     ap.add_argument("--out", default="catalog/dist/site")
     ap.add_argument("--pages", default="catalog/pages", help="folder of guide pages (Markdown)")
-    ap.add_argument("--apps", default="catalog/apps.json", help="desktop apps (desktop tools) for the catalog page's Desktop apps tab; <out>/../apps.json (app_resolve.py output) is used instead when it exists")
+    ap.add_argument("--apps", default="catalog/apps.json", help="companion apps (desktop and phone apps) for the catalog page's Companion apps tab; <out>/../apps.json (app_resolve.py output) is used instead when it exists")
     ap.add_argument("--device-apps", default="catalog/device_apps.json", help="alternative OS for the MPC Sample and the standalone MPCs, for the Apps tab; published as device_apps.json if it exists")
     ap.add_argument("--patches", default="catalog/patches.json", help="device patches the installer app may offer (docs/PATCHES.md); published as patches.json if it exists")
     ap.add_argument("--other-sources", action="store_true", help="add the Other sources section to the Catalog page (closed-source and paid listings, from listings.json next to --catalog); off by default")

@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['catalog/**', 'tools/catalog_*.py', 'tools/app_*.py', 'tools/catalog_site/**', 'tools/skin_compat.py', 'tools/skin_roles_2x.json', 'tools/test_skin_compat.py', 'tools/sdk_*.py', 'tools/test_sdk_*.py', 'tools/release.py', 'tools/release/**', 'tools/gen_vst.py', 'tools/test_knob_fx.py']
+    paths: ['catalog/**', 'tools/catalog_*.py', 'tools/app_*.py', 'tools/catalog_site/**', 'tools/catalog_proto/**', 'tools/skin_compat.py', 'tools/skin_roles_2x.json', 'tools/test_skin_compat.py', 'tools/sdk_*.py', 'tools/test_sdk_*.py', 'tools/release.py', 'tools/release/**', 'tools/gen_vst.py', 'tools/test_knob_fx.py']
   pull_request:
-    paths: ['catalog/**', 'tools/catalog_*.py', 'tools/app_*.py', 'tools/catalog_site/**', 'tools/skin_compat.py', 'tools/skin_roles_2x.json', 'tools/test_skin_compat.py', 'tools/sdk_*.py', 'tools/test_sdk_*.py', 'tools/release.py', 'tools/release/**', 'tools/gen_vst.py', 'tools/test_knob_fx.py']
+    paths: ['catalog/**', 'tools/catalog_*.py', 'tools/app_*.py', 'tools/catalog_site/**', 'tools/catalog_proto/**', 'tools/skin_compat.py', 'tools/skin_roles_2x.json', 'tools/test_skin_compat.py', 'tools/sdk_*.py', 'tools/test_sdk_*.py', 'tools/release.py', 'tools/release/**', 'tools/gen_vst.py', 'tools/test_knob_fx.py']
 permissions:
   contents: write   # the sdk-converted release (converted SDK zips); everything else only reads
   issues: write
@@ -32,6 +32,8 @@ jobs:
         run: python3 tools/test_sdk_zip.py && python3 tools/test_sdk_release.py
       - name: Knob FX mapping tests
         run: python3 tools/test_knob_fx.py
+      - name: Catalog v2 site tests
+        run: python3 tools/test_catalog_browse.py
       - name: Site downloads tests
         run: python3 tools/test_site_downloads.py
       - name: Skin compatibility tests
@@ -48,7 +50,7 @@ jobs:
           # Only new entries and entries changed beyond site-only metadata (style, tags, summary): tools/changed_entries.py.
           ids=$(python3 tools/changed_entries.py HEAD^1 HEAD)
           [ -z "$ids" ] || python3 tools/catalog_build.py --require-portable $ids
-      - name: Validate the desktop apps
+      - name: Validate the companion apps
         run: python3 tools/app_check.py
       - name: Validate the alternative OSes
         run: python3 tools/device_apps_check.py
@@ -91,6 +93,12 @@ jobs:
       - name: Generate the site
         if: ${{ github.event_name != 'pull_request' }}
         run: python3 tools/catalog_site.py --other-sources   # the Other sources section appears only once catalog/listings/ has a listing (docs/CATALOG_SPEC.md)
+      - name: Make the v2 layout the main site (index.html; the previous layout stays at classic.html)
+        # Required: a failure stops the deploy, so a site is never published without its root page. A screenshot host being down only drops thumbnails (a warning).
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          pip install --quiet pillow
+          python3 tools/catalog_browse.py --main --out catalog/dist/site
       - name: Copy the Install page's downloads into the site (pinned, catalog/downloads.json)
         if: ${{ github.event_name != 'pull_request' }}
         run: python3 tools/site_downloads.py

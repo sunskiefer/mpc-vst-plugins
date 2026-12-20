@@ -4632,6 +4632,19 @@ class AppResolveTest(unittest.TestCase):
         doc["apps"][0]["screenshot"] = "http://x/shot.png"
         self.assertIn("screenshot must be an https URL", app_check.check(doc)[0][0])
 
+    def test_phone_platforms_and_every_platform_is_named_and_filterable(self):
+        import catalog_site
+        template = open(os.path.join(HERE, "catalog_site", "index.template.html"), encoding="utf-8").read()
+        self.assertEqual(set(catalog_site.PLATFORM_NAMES), app_check.PLATFORMS)
+        for p in app_check.PLATFORMS:
+            self.assertIn('<option value="%s">%s</option>' % (p, catalog_site.PLATFORM_NAMES[p]), template)
+        for p, name in (("android", "Android"), ("ios", "iOS")):
+            doc = self.doc(); doc["apps"][0]["platforms"] = [p]
+            doc["apps"][0]["assets"] = [{"platform": p, "label": name, "pattern": "X-*"}]
+            doc["apps"][0].pop("downloads", None)
+            self.assertEqual(app_check.check(doc)[0], [])
+            self.assertIn('<span class="tag">%s</span>' % name, catalog_site.app_cards(doc))
+
     def test_check_rules(self):
         bad = self.doc(); bad["apps"][0]["assets"][0]["platform"] = "amiga"; del bad["apps"][0]["release"]
         self.assertEqual(len(app_check.check(bad)[0]), 1)

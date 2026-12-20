@@ -281,16 +281,16 @@ zip uses `layout: "addin"`:
   `#p=<id>` hash nor scripts, then sends a browser on to `index.html#p=<id>` by script (not a meta refresh: Facebook's crawler would follow it).
   The catalog page's popup, "Copy link" button and card links point at these pages. Not part of `catalog.json`, `catalog.tsv` or any installer.
 
-## Desktop apps (`catalog/apps.json`)
-Desktop tools that work with a standalone MPC but are not plugins. Not part of `catalog.json`, `catalog.tsv` or any installer: the site
-shows them on its Desktop apps tab, and `apps.json` is published next to `catalog.json`. Checked by `tools/app_check.py` (the site build
+## Companion apps (`catalog/apps.json`)
+Desktop and phone apps that work with a standalone MPC but are not plugins. Not part of `catalog.json`, `catalog.tsv` or any installer: the site
+shows them on its Companion apps tab (named Desktop apps until 2026-12-19), and `apps.json` is published next to `catalog.json`. Checked by `tools/app_check.py` (the site build
 refuses an invalid file). `{"schema": 1, "apps": [...]}`, each app:
 
 | field | |
 |---|---|
 | `id`, `title`, `summary`, `author`, `license`, `repo` | required; `id` is lowercase words joined by hyphens, `repo` is `owner/name` |
 | `release` | required https URL of the release page |
-| `platforms` | required, from `macos`, `windows`, `linux` |
+| `platforms` | required, from `macos`, `windows`, `linux`, `android`, `ios` (`android` and `ios`: a phone or tablet app, 2026-12-19) |
 | `release` | https URL of the release page; optional when `assets` is given (then set from the release) |
 | `assets` | optional rules `{platform, label, pattern}` (`pattern` is an fnmatch over asset names); `tools/app_resolve.py` reads them against the newest stable release (no drafts or prereleases) and fills `downloads`, `version` and `release` |
 | `downloads` | optional list of `{platform, label, url, sha256}`, `platform` one of the app's, `url` https, `sha256` 64 lowercase hex. Written by `app_resolve.py`; when there are no `assets`, or the release can't be read, the pinned list in the file is used |
@@ -310,7 +310,7 @@ resolver, so a new release is a PR. `{"schema": 1, "systems": [...]}`, each syst
 |---|---|
 | `device` | required: `mpc-sample` or `mpc` (the standalone MPCs and Force) |
 | `models` | required for `mpc`, not allowed for `mpc-sample`: the models it runs on, from MPC Live, MPC Live II, MPC Live III, MPC One, MPC One+, MPC One G2, MPC X, MPC X SE, MPC Key 37, MPC Key 61, MPC Key G2, MPC XL, Force |
-| `id`, `title`, `summary`, `author`, `license`, `repo`, `version` | required, as for desktop apps |
+| `id`, `title`, `summary`, `author`, `license`, `repo`, `version` | required, as for companion apps |
 | `release` | required https URL of the release page; `docs` (install/recovery guide) and `screenshot` optional https URLs |
 | `download` | required `{url, sha256}`: the exact release zip |
 | `stock_firmware` | required, non-empty `[{version, binary_hash}]`: the stock versions it starts on and the md5 or sha256 of the stock binary it checks before starting (like `mpc_md5` in `patches.json`) |

@@ -1,0 +1,21 @@
+{
+  "id": "wavechip64",
+  "name": "WaveChip64",
+  "author": "Nuxman",
+  "repo": "Nuxman2000/WaveChip64",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "C64-style 8-bit synth, drum machine and three-voice tracker. Pulse, saw, triangle, noise and mixed waves, ring mod, hard sync, resonant filter, chord arpeggiator and tempo-synced echo. 120 chip drums, 64 tracker patterns, song mode and 35 editable instruments. 77 presets. Tested on the MPC Live III and One+.",
+  "style": "macro-hybrid",
+  "tags": [
+    "chiptune",
+    "sid",
+    "tracker",
+    "arpeggiator",
+    "ring-mod",
+    "drums",
+    "presets"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Nuxman2000/WaveChip64/v2.6.1/images/tracker.png"
+}

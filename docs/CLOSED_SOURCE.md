@@ -75,6 +75,8 @@ client already in use sees exactly what it sees today.
 
 ## Who may submit, and support
 The rules are in `POLICY.md`; the reviewer's checks in `CATALOG_REVIEW.md`. Both are checked by hand: nothing in the build tests them.
+The track-record rule (2026-12-20: a developer new to OpenMPC lists one closed plugin first) and the reasons for listing closed
+plugins at all are in that section too.
 
 ## CPU builds (2026-12-13, offline)
 An entry needs at least one of `file32` and `file64`, and neither in particular. A 64-bit-only release becomes a `gen2_only`
