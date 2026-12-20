@@ -1,0 +1,20 @@
+{
+  "id": "mothz",
+  "name": "Mothz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Mothz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Four stereo granular loopers with independent record, overdub and play, grain size, density, spray, tune and six per-lane effects. Four XY pads scan each loop and set grain size, loops can wait on beats, bars or loop A, and a circuit-bent BENT page adds drift, grain skips and more.",
+  "style": "glitch-performance",
+  "tags": [
+    "granular",
+    "looper",
+    "pitch-shifter",
+    "performance",
+    "stereo",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Mothz/v0.1.0/docs/screenshots/mothz.png"
+}
