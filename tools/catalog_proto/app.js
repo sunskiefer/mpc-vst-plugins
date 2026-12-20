@@ -564,16 +564,39 @@ function pack(id) {
     <p class="note">Example pack picked automatically from the catalog. Real packs would be curated JSON files in the registry.</p><div class="grid" style="margin-top:14px">${p.m.map(card).join('')}</div>`;
 }
 const DEVSORTS = [['n', 'Plugins', 'plugins'], ['dl', 'Downloads', 'downloads'], ['wf', 'Works for me', 'Works for me'], ['lk', 'Likes', 'likes'], ['t', 'Tested', 'tested'], ['ad', 'Newest', ''], ['a', 'Name', '']];
-let devsSort = 'n';
+let devsSort = 'n', devsView = 'cards', devsQ = '', devsF = 'all';
+const DEVFILTERS = [['all', 'Everyone'], ['active', 'Updated in the last 30 days'], ['tested', 'Has device-tested plugins']];
+function devsData() {
+  const [key, , unit] = DEVSORTS.find(x => x[0] === devsSort), q = devsQ.trim().toLowerCase();
+  const list = devs.filter(d => (!q || d.a.toLowerCase().includes(q)) && (devsF === 'all' || (devsF === 'active' ? days(d.up) <= 30 : d.t > 0)))
+    .sort((x, y) => key === 'a' ? x.a.localeCompare(y.a) : key === 'ad' ? y.ad.localeCompare(x.ad) : y[key] - x[key] || y.dl - x.dl);
+  return {key, unit, list};
+}
+function devsRows() {
+  const {key, unit, list} = devsData();
+  if (!list.length) return '<p class="lead">No developer matches.</p>';
+  if (devsView === 'bars') {
+    const max = Math.max(1, ...list.map(d => typeof d[key] === 'number' ? d[key] : 0));
+    const val = d => key === 'ad' ? `<b>${ago(d.ad)}</b>newest plugin` : key === 'a' ? `<b>${d.n}</b>plugins` : `<b>${key === 'dl' ? kfmt(d.dl) : d[key]}</b>${unit}`;
+    return list.map(d => `<a class="devrow" href="#dev-${esc(slug(d.a))}"><div><b>${esc(d.a)}</b><br><small>${d.n} plugins · ${d.t} tested · ${kfmt(d.dl)} downloads · ${d.wf} working · ${d.lk} likes</small></div><div class="barw">${typeof d[key] === 'number' ? `<i style="width:${d[key] / max * 100}%"></i>` : ''}</div><div class="v">${val(d)}</div></a>`).join('');
+  }
+  return `<div class="devgrid">${list.map(d => `<article class="devcard"><a class="dvhead" href="#dev-${esc(slug(d.a))}"><b>${esc(d.a)}</b><small>${d.n} plugin${d.n === 1 ? '' : 's'} · last update ${ago(d.up)}</small></a>
+    <div class="dvthumbs">${d.top.map(e => `<a href="#p-${esc(e.id)}" title="${esc(e.n)}">${thumb(e)}</a>`).join('')}</div>
+    <dl class="dvstats"><div><dt>Downloads</dt><dd>${kfmt(d.dl)}</dd></div><div><dt>Works for me</dt><dd>${d.wf}</dd></div><div><dt>Likes</dt><dd>${d.lk}</dd></div></dl>
+    <div class="dvtest" title="${d.t} of ${d.n} plugins tested on a device by the developer"><span><i style="width:${d.t / d.n * 100}%"></i></span>Tested ${d.t} of ${d.n}</div>
+    <div class="dvfoot"><small>${d.g2 ? 'Gen2 ' + d.g2 : ''}${d.g2 && d.g1 ? ' · ' : ''}${d.g1 ? 'Gen1-only ' + d.g1 : ''}</small><button class="btn${follows.has(d.a) ? ' primary' : ''}" type="button" data-follow="${esc(d.a)}">${follows.has(d.a) ? 'Following' : 'Follow'}</button></div></article>`).join('')}</div>`;
+}
 function developers() {
   crumbs([['Developers', 'developers']]);
-  const [key, , unit] = DEVSORTS.find(x => x[0] === devsSort);
-  const list = devs.slice().sort((x, y) => key === 'a' ? x.a.localeCompare(y.a) : key === 'ad' ? y.ad.localeCompare(x.ad) : y[key] - x[key] || y.dl - x.dl);
-  const max = Math.max(1, ...list.map(d => typeof d[key] === 'number' ? d[key] : 0));
-  const val = d => key === 'ad' ? `<b>${ago(d.ad)}</b>newest plugin` : key === 'a' ? `<b>${d.n}</b>plugins` : `<b>${key === 'dl' ? kfmt(d.dl) : d[key]}</b>${unit}`;
+  const sum = k => devs.reduce((t, d) => t + d[k], 0);
+  const stat = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
   $('#view').innerHTML = `<div class="head"><div><h1>Developers</h1><p class="lead">${devs.length} people and teams publish to the catalog. Follow one to see their new plugins in your feed.</p></div></div>
+    <div class="devtotals">${stat(devs.length, 'developers')}${stat(sum('n'), 'plugins')}${stat(sum('dl') >= 1e6 ? (sum('dl') / 1e6).toFixed(1) + 'M' : kfmt(sum('dl')), 'downloads')}${stat(sum('t'), 'tested on a device')}${stat(sum('wf'), 'Works for me')}${stat(sum('lk'), 'likes')}</div>
+    <div class="devtools"><input id="devq" type="search" placeholder="Find a developer" value="${esc(devsQ)}" aria-label="Find a developer">
+      <select id="devf" aria-label="Show">${DEVFILTERS.map(([v, l]) => `<option value="${v}"${devsF === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <div class="seg" role="group" aria-label="View">${[['cards', 'Cards'], ['bars', 'Compare']].map(([v, l]) => `<button type="button" data-devsview="${v}" aria-pressed="${devsView === v}">${l}</button>`).join('')}</div></div>
     <div class="seg" role="group" aria-label="Sort developers" style="margin:4px 0 12px;display:inline-flex;flex-wrap:wrap">${DEVSORTS.map(([v, l]) => `<button type="button" data-devssort="${v}" aria-pressed="${devsSort === v}">${l}</button>`).join('')}</div>
-    ${list.map(d => `<a class="devrow" href="#dev-${esc(slug(d.a))}"><div><b>${esc(d.a)}</b><br><small>${d.n} plugins · ${d.t} tested · ${kfmt(d.dl)} downloads · ${d.wf} working · ${d.lk} likes</small></div><div class="barw">${typeof d[key] === 'number' ? `<i style="width:${d[key] / max * 100}%"></i>` : ''}</div><div class="v">${val(d)}</div></a>`).join('')}`;
+    <div id="devlist">${devsRows()}</div>`;
 }
 function listPage(title, ids, emptyText) {
   const list = ids.map(i => byId[i]).filter(Boolean);
@@ -907,6 +930,7 @@ document.addEventListener('click', ev => {
   if (d.like) { toggleLike(d.like, t); return; }
   if (d.report) { if (!me) signInDialog(); else reportDialog(byId[d.report]); return; }
   if (d.follow) { follows.has(d.follow) ? follows.delete(d.follow) : follows.add(d.follow); store.set('fd', [...follows]); route(); return; }
+  if (d.devsview) { devsView = d.devsview; developers(); return; }
   if (d.devssort) { devsSort = d.devssort; developers(); return; }
   if (d.aplat !== undefined) { appPlat = d.aplat; const y = scrollY; route(); scrollTo(0, y); return; }
   if (d.devsort) { devSort = d.devsort; const y = scrollY; route(); scrollTo(0, y); return; }
@@ -945,8 +969,10 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('change', ev => {
   if (ev.target.id === 'spread') { F.spread = ev.target.checked; renderGrid(); }
+  if (ev.target.id === 'devf') { devsF = ev.target.value; document.getElementById('devlist').innerHTML = devsRows(); }
   if (ev.target.id === 'exp') { F.exp = ev.target.checked; renderGrid(); }
 });
+document.addEventListener('input', ev => { if (ev.target.id === 'devq') { devsQ = ev.target.value; document.getElementById('devlist').innerHTML = devsRows(); } });
 let qt;
 $('#q').addEventListener('input', ev => {
   clearTimeout(qt);
@@ -967,7 +993,8 @@ fetch(BASE + 'browse.json').then(r => r.json()).then(data => {
   for (const [k, v] of Object.entries(D.styles)) for (const s of v) styleLabel[k + ':' + s.id] = s.label;
   for (const e of E) if (e.k === 'midi') styleLabel['midi:' + e.st] = styleLabel['midi:' + e.st] || styleLabel['instrument:' + e.st] || e.st;
   const m = {};
-  for (const e of E) { const d = m[e.a] ||= {a: e.a, n: 0, t: 0, dl: 0, wf: 0, lk: 0, ad: ''}; d.n++; d.t += e.vo.length ? 1 : 0; d.dl += e.dl; d.wf += e.wf; d.lk += e.lk; if ((e.ad || '') > d.ad) d.ad = e.ad; }
+  for (const e of E) { const d = m[e.a] ||= {a: e.a, n: 0, t: 0, dl: 0, wf: 0, lk: 0, ad: '', up: '', g1: 0, g2: 0, all: []}; d.n++; d.t += e.vo.length ? 1 : 0; d.dl += e.dl; d.wf += e.wf; d.lk += e.lk; if ((e.ad || '') > d.ad) d.ad = e.ad; if ((e.up || '') > d.up) d.up = e.up; e.g2 ? d.g2++ : d.g1++; d.all.push(e); }
+  for (const d of Object.values(m)) { d.top = d.all.filter(e => e.t >= 0).sort((x, y) => score(y) - score(x) || y.dl - x.dl).slice(0, 3); delete d.all; }
   devs = Object.values(m).sort((a, b) => b.n - a.n || b.dl - a.dl);
   syncDev();
   if (PMD) PMD.attach({setDevices(l) { devices = l; syncDev(); }, rerender() { route(); }, entry: id => byId[id], thumb, notes: notesHtml, ago, about: e => (styleLabel[e.k + ':' + e.st] || e.st) + ' · ' + kindLabel[e.k]});
@@ -978,3 +1005,4 @@ fetch(BASE + 'browse.json').then(r => r.json()).then(data => {
   accountInit(boot);
 }).catch(err => { $('#view').innerHTML = '<p class="loading">Could not load the catalog index.</p>'; console.error(err); });
 }
+

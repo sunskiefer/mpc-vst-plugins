@@ -365,3 +365,20 @@ th{color:var(--muted);font-weight:500;font-size:14px}
 .sigt{border-collapse:collapse;margin:8px 0 14px;font-size:14px;width:100%}.sigt caption{text-align:left;font-weight:700;padding:4px 0;color:var(--muted);font-size:13px}.sigt td{padding:5px 12px 5px 0;border-top:1px solid var(--line)}
 #vtable .wk,#vtable .is{white-space:nowrap;font-size:14px}.vi td{background:var(--panel2,var(--panel))}.issues{margin:4px 0;padding-left:18px}.issues li{margin:5px 0}.issues li.closed a{color:var(--muted)}.issues small{color:var(--muted)}
 .scroll{overflow-x:auto;max-width:100%}
+
+/* Developers overview: community totals, cards with a picture strip and the evidence behind each developer */
+.devtotals{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0 0 16px}
+.devtotals div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.devtotals b{display:block;font:700 24px var(--display)}.devtotals span{font-size:13px;color:var(--muted)}
+.devtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.devtools input,.devtools select{font:inherit;min-height:42px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.devtools input{flex:1 1 200px;max-width:320px}
+.devgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.devcard{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.dvhead{text-decoration:none;color:var(--ink)}.dvhead b{display:block;font:700 19px var(--display);overflow-wrap:anywhere}.dvhead small{color:var(--muted)}
+.dvthumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-height:50px}.dvthumbs a{display:block}.dvthumbs .th{border-radius:4px}
+.dvstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0}.dvstats div{text-align:center}
+.dvstats dt{font-size:12px;color:var(--muted)}.dvstats dd{margin:0;font:700 18px var(--display)}
+.dvtest{font-size:13px;color:var(--muted)}.dvtest span{display:block;height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-bottom:4px}.dvtest i{display:block;height:100%;background:var(--good,#1c7c3a)}
+.dvfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}.dvfoot small{color:var(--muted)}
+@media (max-width:700px){.devtotals{grid-template-columns:repeat(3,1fr);gap:8px}.devtotals div{padding:8px 10px}.devtotals b{font-size:20px}.devtotals span{font-size:12px}.devtools input{max-width:none}}
