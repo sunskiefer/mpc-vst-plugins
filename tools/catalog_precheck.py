@@ -777,13 +777,13 @@ def main():
     log = registry_check(a.head) if a.registry_check else ""
     report = render(results, log, nonplugin)
     if a.full:   # the whole report, for the run's job summary (a comment has a size limit)
-        with open(a.full, "w") as f:
+        with open(a.full, "w", encoding="utf-8") as f:
             f.write(report)
     report = fit_comment(report)
     if a.out == "-":
         sys.stdout.write(report)
     else:
-        with open(a.out, "w") as f:
+        with open(a.out, "w", encoding="utf-8") as f:
             f.write(report)
 
 

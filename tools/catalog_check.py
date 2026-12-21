@@ -587,7 +587,7 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
         tpls = template_variants(script, addin)
         if tpls and script in files:
             def rendered(tpl):
-                with open(tpl) as f:
+                with open(tpl, encoding="utf-8") as f:
                     return render_installer(f.read(), sub).encode()
             if not any(rendered(t) == files[script] for t in tpls):
                 warn("%s differs from this repo's current template (older release tool, or modified): review it" % script)

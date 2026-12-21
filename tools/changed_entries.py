@@ -33,7 +33,7 @@ def changed(base, head=None):
     for path in subprocess.run(args, capture_output=True, text=True, check=True).stdout.split():
         if not path.endswith(".json"):
             continue
-        new_raw = _show(head, path) if head else (open(path).read() if os.path.exists(path) else None)
+        new_raw = _show(head, path) if head else (open(path, encoding="utf-8").read() if os.path.exists(path) else None)
         old_raw = _show(base, path)
         try:
             new = json.loads(new_raw) if new_raw is not None else None
