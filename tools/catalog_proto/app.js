@@ -299,8 +299,8 @@ function nav(cur) {
     link('all', 'All Plugins', `<span class="n">${E.filter(e => fits(e) && e.tier !== 'experimental').length}</span>`) +
     SHELVES.map(s => link('shelf-' + s.id, s.label, s.soon ? '<span class="soon">3.11</span>' : `<span class="n">${n(s.id)}</span>`)).join('') +
     ((D.apps || []).length ? link('companion', 'Companion Apps', `<span class="n">${D.apps.length}</span>`) : '') +
-    (PMD ? '' : '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size + pfollows().length}</span>`) ) +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
+    (PMD ? '' : '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size + pfollows().length}</span>`) ) + +
     '<h2>Guides</h2>' + (D.pages || []).map(g => link('guide-' + g.slug, esc(g.nav))).join('');
   supportPill();
 }
@@ -326,25 +326,34 @@ async function guidePage(h) {
   if (el) { for (let n = el; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true; el.scrollIntoView(); }
 }
 
+/* One card for the apps (alternative OS) and the companion apps, built like a plugin card: picture, name, developer, one meta line, a short summary,
+   the buttons, and everything else (flags, facts, checksum) folded under "Details". Works for me and likes will show here when the community service
+   accepts app ids (APP_SIGNALS). */
+const APP_SIGNALS = false;
+function appCard(o) {
+  const det = [o.warn && o.warn.length ? `<div class="chips">${o.warn.map(w => `<span class="tagp warn">${esc(w)}</span>`).join('')}</div>` : '',
+    o.rows && o.rows.length ? `<dl class="facts">${o.rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '', o.sha ? `<p class="sum">sha256 <code>${esc(o.sha)}</code></p>` : ''].filter(Boolean).join('');
+  const flags = o.warn && o.warn.length ? `${o.warn.length} flag${o.warn.length === 1 ? '' : 's'} to read` : '';
+  return `<article class="card appc">${o.shot ? `<a class="th" href="${esc(o.shot)}" aria-label="${esc(o.title)} screenshot"><img src="${esc(o.shot)}" alt="" loading="lazy"></a>` : '<div class="th none"></div>'}
+    <div class="body"><h4 class="nm">${esc(o.title)}</h4><p class="by">by ${esc(o.author)}</p>
+    <p class="meta"><span class="dot" style="background:${o.dot || 'var(--ink)'}"></span>${esc(o.kind)}${o.version ? ' · v' + esc(o.version) : ''}</p>
+    <p class="asum">${esc(o.summary)}</p></div>
+    <div class="ev"><i class="${o.tested ? 'ok' : ''}">${o.tested ? ICON.check + 'Tested ' + esc(o.tested) : 'Not tested'}</i>${flags ? `<i class="warnnote">${esc(flags)}</i>` : ''}${o.lic ? `<i>${esc(o.lic)}</i>` : ''}</div>
+    <div class="abtns">${o.buttons.map((b, i) => `<a class="btn${i ? '' : ' primary'}" href="${esc(b[1])}" rel="noopener">${esc(b[0])}</a>`).join('')}</div>
+    ${det ? `<details class="adet"><summary>Details${flags ? ' and flags' : ''}</summary>${det}</details>` : ''}</article>`;
+}
 let appPlat = '';
 function companion() {
   crumbs([['Overview', 'overview'], ['Companion Apps', 'companion']]);
   const names = D.platformNames || {}, apps = D.apps || [];
   const plats = Object.keys(names).filter(p => apps.some(a => a.platforms.includes(p)));
   const list = apps.filter(a => !appPlat || a.platforms.includes(appPlat));
-  const card = a => {
-    const files = a.downloads.length ? a.downloads : [{label: 'Download from GitHub', url: a.release}];
-    const rows = [a.version ? ['Version', a.version] : null, a.tested ? ['Tested', `${a.tested.device}, ${a.tested.os}`] : null, a.needs ? ['Needs', a.needs.join(', ')] : null].filter(Boolean);
-    return `<article class="acard">${a.screenshot ? `<a class="ashot" href="${esc(a.screenshot)}"><img src="${esc(a.screenshot)}" alt="${esc(a.title)} screenshot" loading="lazy"></a>` : ''}
-      <h3>${esc(a.title)}</h3><p class="by">by ${esc(a.author)}</p>
-      <div class="chips"><span class="tagp">Companion app</span><span class="tagp">${esc(a.license)}</span>${a.platforms.map(p => `<span class="tagp">${esc(names[p] || p)}</span>`).join('')}</div>
-      <p>${esc(a.summary)}</p>
-      ${rows.length ? `<dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
-      <div class="btns">${files.map((f, i) => `<a class="btn${i ? '' : ' primary'}" href="${esc(f.url)}" rel="noopener">${esc(f.label)}</a>`).join('')}<a class="btn" href="${esc(a.release)}" rel="noopener">Release page</a><a class="btn" href="https://github.com/${esc(a.repo)}" rel="noopener">Source</a></div></article>`;
-  };
+  const card = a => appCard({title: a.title, author: a.author, shot: a.screenshot, kind: 'Companion app · ' + a.platforms.map(p => names[p] || p).join(', '), version: a.version, summary: a.summary, lic: a.license,
+    tested: a.tested ? (a.tested.device.length > 26 ? a.tested.device.slice(0, 24) + '…' : a.tested.device) : '', dot: 'var(--accent)', rows: [a.needs ? ['Needs', a.needs.join(', ')] : null, a.tested ? ['Tested', `${a.tested.device}, ${a.tested.os}`] : null].filter(Boolean),
+    buttons: [...(a.downloads.length ? a.downloads : [{label: 'Download from GitHub', url: a.release}]).slice(0, 1).map(f => [f.label, f.url]), ['Release page', a.release]]});
   $('#view').innerHTML = `<div class="head"><div><h1>Companion Apps</h1><p class="lead">Desktop and phone apps for use alongside a standalone MPC. They run on your computer or phone, not on the MPC, and are not installed by the Plugin Manager.</p></div></div>
     <div class="seg" role="group" aria-label="Platform"><button type="button" data-aplat="" aria-pressed="${!appPlat}">All</button>${plats.map(p => `<button type="button" data-aplat="${p}" aria-pressed="${appPlat === p}">${esc(names[p])}</button>`).join('')}</div>
-    <div class="agrid">${list.length ? list.map(card).join('') : '<p class="empty">No companion apps for this platform yet.</p>'}</div>`;
+    <div class="cgrid">${list.length ? list.map(card).join('') : '<p class="empty">No companion apps for this platform yet.</p>'}</div>`;
 }
 /* Device patches (catalog/patches.json): community patches that change the device itself, listed read-only; each has its own guide. They sit at the foot of
    the Addins shelf (both change how MPC behaves), apart from the addin cards and under their own warning: a patch is run by hand, not installed by Plugin Manager. */
@@ -374,24 +383,22 @@ function patches() {
 function overview() {
   crumbs([]);
   const live = E.filter(e => fits(e) && e.tier !== 'experimental');
-  // New this week, grouped by drop: one tile per developer per day.
+  // New this week: one tile per developer for the whole week (a developer's days are not split into two tiles).
   const recent = live.filter(e => days(e.ad) <= 7).sort((a, b) => b.ad.localeCompare(a.ad));
   const drops = [], key = {};
-  for (const e of recent) { const k = e.a + '|' + e.ad; if (!key[k]) { key[k] = {a: e.a, d: e.ad, m: []}; drops.push(key[k]); } key[k].m.push(e); }
+  for (const e of recent) { const k = e.a; if (!key[k]) { key[k] = {a: e.a, d: e.ad, m: []}; drops.push(key[k]); } key[k].m.push(e); }
+  drops.sort((a, b) => b.d.localeCompare(a.d) || b.m.length - a.m.length);
   const dropTile = g => g.m.length === 1 ? card(g.m[0]) :
-    `<a class="drop" href="#dev-${esc(slug(g.a))}"><div class="mosaic">${g.m.slice(0, 4).map(thumb).join('')}</div><div class="body"><h4 class="nm">${esc(g.a)} added ${g.m.length}</h4><p>${esc([...new Set(g.m.map(x => kindLabel[x.k].toLowerCase() + 's'))].join(' and '))}, ${ago(g.d)}</p><p>${esc(g.m.slice(0, 3).map(x => x.n).join(', '))}${g.m.length > 3 ? ' …' : ''}</p></div></a>`;
+    `<a class="drop" href="#dev-${esc(slug(g.a))}"><div class="mosaic">${g.m.slice(0, 4).map(thumb).join('')}</div><div class="body"><h4 class="nm">${esc(g.a)} added ${g.m.length}</h4><p>${esc([...new Set(g.m.map(x => kindLabel[x.k].toLowerCase() + 's'))].join(' and '))}, ${new Set(g.m.map(x => x.ad)).size > 1 ? 'latest ' + ago(g.d) : ago(g.d)}</p><p>${esc(g.m.slice(0, 3).map(x => x.n).join(', '))}${g.m.length > 3 ? ' …' : ''}</p></div></a>`;
   const picks = spread(sorted(live.filter(e => e.ft || (score(e) >= 3 && e.dl > 300)), 'rec')).slice(0, 10);
   const trending = spread(sorted(live.filter(e => e.rc || e.rl), 'trend')).slice(0, 10);
   const updated = spread(sorted(live.filter(e => days(e.up) <= 21 && e.up !== e.ad), 'upd')).slice(0, 12);
-  $('#view').innerHTML = `${PMD ? PMD.home() : ''}<section class="hero"><div><h1>Free, Community‑Provided Features for MPC Standalone</h1>
-    <p class="lead">Instruments, effects, MIDI tools and addins for MPC and Force, with sounds, controller scripts and apps next. Every entry is checked by the catalog and installs from the Plugin Manager.</p>
-    </div>
-</section>
+  $('#view').innerHTML = `${PMD ? PMD.home() : ''}<p class="kicker">Free, community‑provided features for MPC Standalone</p>
     <div class="pads"><a class="spad" href="#all" style="--c:#f1f0ec"><div class="top">${art('sliders')}<span class="c">${live.length}</span></div><div><b>All Plugins</b><p>Every kind in one list, with filters and sorts.</p></div></a>${SHELVES.map(s => shelfTile(s)).join('')}</div>
     ${(D.apps || []).length ? `<p class="strip"><b>Companion Apps</b> Desktop and phone apps that work alongside your MPC. <a href="#companion">See the ${D.apps.length}</a></p>` : ''}
     <h3>Picks <small>Featured, or the best evidence: device tests, Works for me and likes</small><a href="#all">See all</a></h3><div class="rail">${picks.map(card).join('')}</div>
     ${trending.length ? `<h3>Trending <small>Works for me reports and likes from the last 7 days; a report counts more than a like</small></h3><div class="rail">${trending.map(card).join('')}</div>` : ''}
-    <h3>New This Week <small>${recent.length} plugins in ${drops.length} drops; a developer's batch is one tile</small></h3><div class="rail">${drops.map(dropTile).join('')}</div>
+    <h3>New This Week <small>${recent.length} plugins from ${drops.length} developers; each developer is one tile</small></h3><div class="rail">${drops.map(dropTile).join('')}</div>
     <h3>Recently Updated <small>At most two in a row from one developer</small></h3><div class="rail">${updated.map(card).join('')}</div>
     <h3>Starter Packs <small>Example packs, picked automatically for this prototype</small></h3><div class="tiles">${packs().map(p => `<a class="tile" href="#pack-${p.id}"><div class="art">${art(p.art)}</div><div class="cap"><b>${esc(p.title)}</b><span class="c">${p.m.length}</span><p>${esc(p.desc)}</p></div></a>`).join('')}</div>`;
 }
@@ -419,20 +426,16 @@ function appsShelf(s) {
     const warn = [...(x.flags && x.flags.root ? ['Runs as root'] : []), ...(x.flags && x.flags.kernel_modules ? ['Loads kernel modules'] : []), ...(x.flags && x.flags.usb_gadget ? ['Changes the USB gadget'] : []),
       ...((x.flags && x.flags.network) || []).map(n => `Network service on port ${n.port} (${n.auth ? 'with auth' : 'no auth'}): ${n.purpose}`)];
     const t = x.tested;
-    const rows = [['Version', x.version], x.models ? ['Runs on', x.models.join(', ')] : null, ['Stock firmware', (x.stock_firmware || []).map(f => f.version).join(', ')],
+    const rows = [x.models ? ['Runs on', x.models.join(', ')] : null, ['Stock firmware', (x.stock_firmware || []).map(f => f.version).join(', ')],
       t ? ['Tested', `${t.version} by ${t.by} on ${t.device ? t.device + ', ' : ''}stock ${t.firmware}, ${t.date}`] : null, x.boot_skip ? ['Skip at boot', x.boot_skip] : null, x.uninstall ? ['Uninstall', x.uninstall] : null,
       ['Writes outside its folder', x.writes_outside.join(', ') || 'nothing'], x.bundled_plugins ? ['Bundled plugins', x.bundled_plugins.map(b => `${b.id} ${b.version}`).join(', ')] : null,
       warn.length && x.flags_reviewed ? ['Flags reviewed', `${x.flags_reviewed.by}, ${x.flags_reviewed.date}`] : null].filter(Boolean);
-    return `<article class="acard">${x.screenshot ? `<a class="ashot" href="${esc(x.screenshot)}"><img src="${esc(x.screenshot)}" alt="${esc(x.title)} screenshot" loading="lazy"></a>` : ''}
-      <h3>${esc(x.title)}</h3><p class="by">by ${esc(x.author)}</p>
-      <div class="chips"><span class="tagp">${x.device === 'mpc-sample' ? 'MPC Sample OS' : 'Alternative OS'}</span><span class="tagp">${esc(x.license)}</span>${warn.map(w => `<span class="tagp warn">${esc(w)}</span>`).join('')}</div>
-      <p>${esc(x.summary)}</p>
-      <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-      <div class="btns"><a class="btn primary" href="${esc(x.download.url)}" rel="noopener">Download</a>${x.docs ? `<a class="btn" href="${esc(x.docs)}" rel="noopener">Install guide</a>` : ''}<a class="btn" href="${esc(x.release)}" rel="noopener">Release page</a></div>
-      <details class="vers"><summary>Checksum (sha256)</summary><code>${esc(x.download.sha256)}</code></details></article>`;
+    return appCard({title: x.title, author: x.author, shot: x.screenshot, kind: x.device === 'mpc-sample' ? 'MPC Sample OS' : 'Alternative OS', version: x.version, summary: x.summary, lic: x.license,
+      tested: t ? t.device || t.version : '', dot: '#8a6bd6', warn, rows, sha: x.download.sha256,
+      buttons: [['Download', x.download.url], ...(x.docs ? [['Install guide', x.docs]] : []), ['Release page', x.release]]});
   };
   $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Apps that run on the device's own system and take the MPC app's place while they run; restart the MPC and the stock app is back. The catalog installs none of them: each card shows the reviewed flags, what it writes and how to undo it before you download.</p></div></div>
-    <div class="agrid">${list.length ? list.map(card).join('') : `<p class="empty">Nothing for ${devLabel()} yet.</p>`}</div>
+    <div class="cgrid">${list.length ? list.map(card).join('') : `<p class="empty">Nothing for ${devLabel()} yet.</p>`}</div>
     ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}`;
 }
 function shelf(id) {
@@ -521,22 +524,26 @@ function plugin(id) {
     <div class="chips">${e.tg.map(t => `<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <h3>What's New in ${esc(e.ver)} <small>${esc(e.up || '')}, ${ago(e.up)}</small></h3>
     ${notesHtml(e.notes)}
-    <h3>Community</h3><div id="community"><p class="loading">Loading reports…</p></div>
+    <details class="comm"><summary><h3>Community</h3></summary><div id="community"><p class="loading">Loading reports…</p></div></details>
     <h3>Versions and issues</h3><div id="ghsum"></div><div class="scroll"><table id="vtable"><thead><tr><th>Version</th><th>Released</th><th>Downloads</th><th>Working</th><th>Issues</th></tr></thead><tbody>${e.hist.map(h => `<tr data-v="${esc(h.v)}"><td>${esc(h.v)}</td><td>${esc(h.d || '')}</td><td>${kfmt(h.dl || 0)}</td><td class="wk"></td><td class="is"></td></tr>`).join('')}</tbody></table></div>
   </div><div>
-    <div class="btns">${PMD ? '' : `<button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>`}${dlMenu(e)}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button>${followBtn(e.id)}${PMD ? '' : `<button class="btn" type="button" data-share="${esc(e.id)}">Copy link</button>`}</div>
-    <p class="note signnote">Updates: <b>Follow</b> puts new releases in your personal feed (needs a sign-in), or add <a href="${FEED}${esc(e.id)}.xml">this plugin's own feed</a> to any feed reader, no account.</p>
-    <div class="panel"><h4>Evidence</h4><dl class="facts">
-      <dt>Tested</dt><dd>${g.map(x => e.vo.includes(x) ? `<b style="color:var(--good)">${deviceLabel[x]} ✓</b>` : `${deviceLabel[x]}: not yet`).join(' · ')}</dd>
-      <dt>Works for me</dt><dd>${wfCount(e) ? `<b style="color:var(--good)">${wfCount(e)} ${wfCount(e) === 1 ? 'person' : 'people'}</b> report it working${e.wfv ? `, ${e.wfv} on ${esc(e.ver)}` : ', none yet on ' + esc(e.ver)}` : 'No reports yet'}</dd>
-      <dt>Report</dt><dd>${PMD ? PMD.report(e) : `<button class="btn" type="button" data-report="${esc(e.id)}">${myReports(e.id).length ? 'Reported ✓' : 'Works for me'}</button>`} <small style="color:var(--muted)">A community report, not hardware verification.</small></dd>
-      <dt>Likes</dt><dd><button class="like" type="button" data-like="${esc(e.id)}" aria-pressed="${liked.has(e.id)}">${ICON.heart}<span>${likes(e)}</span></button></dd>
+    <div class="acts"><div class="main">${PMD ? '' : `<button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>`}${dlMenu(e)}</div>
+      <div class="sec">${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button>${followBtn(e.id)}${PMD ? '' : `<button class="btn" type="button" data-share="${esc(e.id)}">Copy link</button>`}</div></div>
+    <p class="note signnote">Follow adds new releases to your feed (sign in), or use <a href="${FEED}${esc(e.id)}.xml">this plugin's own feed</a> in any feed reader.</p>
+    <div class="panel ev"><h4>Evidence</h4>
+      <div class="sigs">
+        <div><span class="k">Tested</span><span class="v">${g.map(x => e.vo.includes(x) ? `<b class="ok">${deviceLabel[x]} ✓</b>` : `<span class="no">${deviceLabel[x]}: not yet</span>`).join('')}</span></div>
+        <div><span class="k">Works for me</span><span class="v">${wfCount(e) ? `<b class="ok">${wfCount(e)}</b> ${wfCount(e) === 1 ? 'person' : 'people'}` : '<span class="no">No reports yet</span>'}</span>${wfCount(e) ? `<span class="s">${e.wfv ? e.wfv + ' on ' + esc(e.ver) : 'none yet on ' + esc(e.ver)}</span>` : ''}</div>
+        <div><span class="k">Likes</span><span class="v"><button class="like" type="button" data-like="${esc(e.id)}" aria-pressed="${liked.has(e.id)}">${ICON.heart}<span>${likes(e)}</span></button></span></div>
+      </div>
+      <div class="rep">${PMD ? PMD.report(e) : `<button class="btn" type="button" data-report="${esc(e.id)}">${myReports(e.id).length ? 'Reported ✓' : 'Works for me'}</button>`}<small>A community report, not hardware verification.</small></div>
+      <details class="evmore"><summary>Details</summary><dl class="facts">
       <dt>Kept up</dt><dd>Updated ${ago(e.up)}, ${e.iss} open issue${e.iss === 1 ? '' : 's'}${e.arch ? ', repo archived' : ''}</dd>
       <dt>CPU</dt><dd>${e.cpu ? ({PASS: 'Light', WARN: 'Medium', FAIL: 'Heavy'})[e.cpu] + ' (bench)' : 'No bench figure yet'}</dd>
       <dt>Downloads</dt><dd>${e.dl.toLocaleString()} across all versions</dd>
       <dt>Builds</dt><dd>${e.g2 ? 'Gen1 and Gen2' : g.includes('sample') ? 'MPC Sample' : 'Gen1 only'}${e.min_os ? ', MPC OS ' + esc(e.min_os) + '+' : ''}</dd>
       <dt>Licence</dt><dd>${esc(e.lic)}${e.repo ? ` · <a href="https://github.com/${esc(e.repo)}">source</a>` : ''}</dd>
-    </dl>${miss.length ? `<h4 style="margin-top:16px">To Improve This Listing</h4><ul class="miss">${miss.map(b => `<li>${esc(D.bar[b] || b)}</li>`).join('')}</ul>` : ''}</div>
+    </dl></details>${miss.length ? `<div class="improve"><h5>To improve this listing</h5><ul class="miss">${miss.map(b => `<li>${esc(D.bar[b] || b)}</li>`).join('')}</ul></div>` : ''}</div>
   </div></div>
   ${more.length ? `<h3>More from ${esc(e.a)}<a href="#dev-${esc(slug(e.a))}">All ${E.filter(x => x.a === e.a).length}</a></h3><div class="rail">${more.map(card).join('')}</div>` : ''}
   ${similar.length ? `<h3>Other ${esc(tc(styleLabel[e.k + ':' + e.st] || e.st))} Plugins</h3><div class="rail">${similar.map(card).join('')}</div>` : ''}`;
