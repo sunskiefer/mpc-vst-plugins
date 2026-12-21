@@ -310,7 +310,7 @@ def pull(repo, n, tries=4):
 def summary(lines):
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if path:
-        with open(path, "a") as f:
+        with open(path, "a", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
 
 

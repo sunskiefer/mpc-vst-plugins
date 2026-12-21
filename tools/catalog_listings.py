@@ -93,7 +93,7 @@ def load_listings(path, plugin_ids=()):
     listings, problems, seen = [], [], {}
     for f in sorted(glob.glob(os.path.join(path, "*.json"))):
         try:
-            with open(f) as fh:
+            with open(f, encoding="utf-8") as fh:
                 e = json.load(fh)
         except ValueError as ex:
             problems.append((f, "invalid JSON: %s" % ex))
@@ -121,7 +121,7 @@ def write_listings(listings, out):
         return None
     os.makedirs(out, exist_ok=True)
     dest = os.path.join(out, "listings.json")
-    with open(dest, "w") as fh:
+    with open(dest, "w", encoding="utf-8") as fh:
         json.dump(build_listings(listings), fh, indent=1)
     return dest
 
@@ -135,7 +135,7 @@ def main():
     ids = set()
     for f in glob.glob(os.path.join(a.plugins, "*.json")):
         try:
-            with open(f) as fh:
+            with open(f, encoding="utf-8") as fh:
                 ids.add(json.load(fh).get("id"))
         except (ValueError, AttributeError):
             pass

@@ -63,10 +63,10 @@ DISTRIBUTIONS = ("release", "build-yourself")
 DEVICES = {"mpc-sample": "MPC Sample"}
 # the fixed styles per kind (catalog/styles.json; "midi" is an instrument with role "midi"), 2026-11-23
 STYLES_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "catalog", "styles.json")
-STYLES = {k: [s["id"] for s in v] for k, v in json.load(open(STYLES_FILE))["styles"].items()} if os.path.isfile(STYLES_FILE) else {}
+STYLES = {k: [s["id"] for s in v] for k, v in json.load(open(STYLES_FILE, encoding="utf-8"))["styles"].items()} if os.path.isfile(STYLES_FILE) else {}
 # the tag vocabulary (catalog/tags.json, 2026-12-07): every tag must be in one of its groups; aliases and retired tags are refused
 TAGS_FILE = os.path.join(os.path.dirname(STYLES_FILE), "tags.json")
-TAG_DOC = json.load(open(TAGS_FILE)) if os.path.isfile(TAGS_FILE) else {}
+TAG_DOC = json.load(open(TAGS_FILE, encoding="utf-8")) if os.path.isfile(TAGS_FILE) else {}
 TAG_VOCAB = {t for g in TAG_DOC.get("groups", []) for t in g["tags"]}
 TAG_ALIASES = TAG_DOC.get("aliases", {})
 TAG_RETIRED = set(TAG_DOC.get("retired", []))
@@ -496,7 +496,7 @@ def load_registry(path, check=None):
     entries, problems, ids, repos, comp_ids = [], [], {}, {}, {}
     for f in sorted(glob.glob(os.path.join(path, "*.json"))):
         try:
-            e = json.load(open(f))
+            e = json.load(open(f, encoding="utf-8"))
         except ValueError as ex:
             problems.append((f, "invalid JSON: %s" % ex))
             continue
@@ -563,7 +563,7 @@ def load_collections(path, entries, registry=None):
     cols, problems = {}, []
     for f in sorted(glob.glob(os.path.join(path, "*.json"))):
         try:
-            with open(f) as fh:
+            with open(f, encoding="utf-8") as fh:
                 c = json.load(fh)
         except ValueError as ex:
             problems.append((f, "invalid JSON: %s" % ex))
@@ -647,7 +647,7 @@ def load_added(path):
     if not os.path.exists(path):
         return {}, []
     try:
-        data = json.load(open(path))
+        data = json.load(open(path, encoding="utf-8"))
     except ValueError as err:
         return {}, [(path, "not valid JSON: %s" % err)]
     if not isinstance(data, dict):
@@ -701,7 +701,7 @@ def load_previous(where):
     try:
         if re.match(r"https?://", where):
             return read_json(urllib.request.Request(where, headers={"User-Agent": "mpc-vst-catalog"}))
-        return json.load(open(where))
+        return json.load(open(where, encoding="utf-8"))
     except Exception as ex:
         print("warning: --previous %s not read (%s): a tested.json that can't be read loses its results" % (where, ex), file=sys.stderr)
         return {}
@@ -1614,7 +1614,7 @@ def main():
         print("%d entries, %d closed-source, %d collections, %d listings, %d problems" % (
             len(entries), len(closed), len(collections), len(listings), len(reg_problems)))
         sys.exit(1 if reg_problems else 0)
-    yanked = set(json.load(open(a.yanked))) if os.path.exists(a.yanked) else set()
+    yanked = set(json.load(open(a.yanked, encoding="utf-8"))) if os.path.exists(a.yanked) else set()
     if a.require_portable:
         # The plugins they depend on are built too (not judged), so a dependency isn't "missing" just because only these were built.
         by_id, ids = {e["id"]: e for e in entries}, set(a.require_portable)
@@ -1639,7 +1639,7 @@ def main():
         print("%d entries checked for the portable layout (%d more built for their dependencies), %d problems"
               % (len(a.require_portable), len(sel) - len(a.require_portable) + len(picked), len(bad)))
         sys.exit(1 if bad or reg_problems else 0)
-    confirmed = json.load(open(a.confirmed)) if os.path.exists(a.confirmed) else {}
+    confirmed = json.load(open(a.confirmed, encoding="utf-8")) if os.path.exists(a.confirmed) else {}
     previous = load_previous(a.previous)
     added = added_with_previous(added, previous, entries)
     catalog, problems = build(entries, GitHub(os.environ.get("GITHUB_TOKEN")), a.cache, yanked, a.keep, added=added, collections=collections,
@@ -1653,19 +1653,19 @@ def main():
     problems += cproblems
     breakage += catalog_breakage
     os.makedirs(a.out, exist_ok=True)
-    json.dump(catalog, open(os.path.join(a.out, "catalog.json"), "w"), indent=1)
-    json.dump(closed_catalog, open(os.path.join(a.out, "catalog-closed.json"), "w"), indent=1)
-    json.dump(problems, open(os.path.join(a.out, "problems.json"), "w"), indent=1)
+    json.dump(catalog, open(os.path.join(a.out, "catalog.json"), "w", encoding="utf-8"), indent=1)
+    json.dump(closed_catalog, open(os.path.join(a.out, "catalog-closed.json"), "w", encoding="utf-8"), indent=1)
+    json.dump(problems, open(os.path.join(a.out, "problems.json"), "w", encoding="utf-8"), indent=1)
     catalog_listings.write_listings(listings, a.out)   # its own file: catalog.json never carries a listing
     # converted SDK zips to upload to <SDK_CONVERTED_REPO> release <SDK_CONVERTED_TAG> before the catalog is published (catalog.yml)
-    open(os.path.join(a.out, "sdk-converted.txt"), "w").write("".join(p + "\n" for p in SDK_PENDING))
+    open(os.path.join(a.out, "sdk-converted.txt"), "w", encoding="utf-8").write("".join(p + "\n" for p in SDK_PENDING))
     # repaired zips to upload to the same repo's release REPAIRED_TAG (catalog.yml)
-    open(os.path.join(a.out, "repaired.txt"), "w").write("".join(p + "\n" for p in REPAIRED_PENDING))
+    open(os.path.join(a.out, "repaired.txt"), "w", encoding="utf-8").write("".join(p + "\n" for p in REPAIRED_PENDING))
     flagged = flagged_of(catalog, entries)
-    json.dump(flagged, open(os.path.join(a.out, "flags.json"), "w"), indent=1)
+    json.dump(flagged, open(os.path.join(a.out, "flags.json"), "w", encoding="utf-8"), indent=1)
     overlaps = hook_overlaps_of(catalog["plugins"])
-    json.dump(overlaps, open(os.path.join(a.out, "overlaps.json"), "w"), indent=1)
-    json.dump(breakage, open(os.path.join(a.out, "breakage.json"), "w"), indent=1)
+    json.dump(overlaps, open(os.path.join(a.out, "overlaps.json"), "w", encoding="utf-8"), indent=1)
+    json.dump(breakage, open(os.path.join(a.out, "breakage.json"), "w", encoding="utf-8"), indent=1)
     for b in breakage:
         print("dry run, would drop to Listed: %s %s (%s%s; issues %s)" % (b["id"], b["version"], b["route"],
               ", %d people on %s MPC OS %s" % (b["people"], b["device"], b["os"]) if b["route"] == "reports" else "",

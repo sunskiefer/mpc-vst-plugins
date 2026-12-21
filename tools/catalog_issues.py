@@ -228,7 +228,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     try:
-        with open(a.problems) as f:
+        with open(a.problems, encoding="utf-8") as f:
             problems = json.load(f)
     except (OSError, json.JSONDecodeError) as e:
         print(f"Cannot read {a.problems}: {e}", file=sys.stderr)
@@ -237,7 +237,7 @@ def main():
     owners = {}
     for f in glob.glob(os.path.join(a.registry, "*.json")) + glob.glob(os.path.join(os.path.dirname(os.path.normpath(a.registry)), "closed", "*.json")):
         try:
-            with open(f) as fh:
+            with open(f, encoding="utf-8") as fh:
                 e = json.load(fh)
             owners[e["id"]] = e["repo"].split("/")[0]
         except (OSError, ValueError, KeyError, AttributeError):
@@ -251,13 +251,13 @@ def main():
                                 "--json", "number,title,state,body", "--limit", "1000"))
         to_open, to_close, to_update = plan(problems, listing, owners)
         try:
-            with open(a.flags) as f:
+            with open(a.flags, encoding="utf-8") as f:
                 to_open += plan_flags(json.load(f), listing)
             to_close += close_old_flags(listing)
         except (OSError, json.JSONDecodeError) as e:
             print(f"No flags read from {a.flags}: {e}", file=sys.stderr)
         try:
-            with open(a.overlaps) as f:
+            with open(a.overlaps, encoding="utf-8") as f:
                 to_open += plan_overlaps(json.load(f), listing)
         except (OSError, json.JSONDecodeError) as e:
             print(f"No overlaps read from {a.overlaps}: {e}", file=sys.stderr)
