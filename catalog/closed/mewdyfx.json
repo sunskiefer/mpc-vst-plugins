@@ -1,11 +1,12 @@
 {
   "id": "mewdyfx",
   "name": "MewdyFX",
- "author": "FMooP",
+  "author": "FMooP",
   "repo": "Fmoop/MewdyFX",
   "kind": "effect",
   "style": "multi-fx",
   "summary": "Eight stereo pedals in one insert, with 46 models. Tap to bypass a block, swap the order of drive and delay, or adjust each effect with eight Q-Links. Includes compression, pitch shifting, boost, overdrive, distortion, modulation, delay and reverb, with manual tempo sync and switchable tails.",
+  "homepage": "https://www.instagram.com/fmoop/",
   "tags": [
     "pedalboard",
     "routing",

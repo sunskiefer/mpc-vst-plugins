@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "date": "2026-12-20T00:00:00Z",
+      "title": "A new home for the Open MPC catalog",
+      "text": "A new layout built to help you find plugins that work on your MPC and get to know the people who make them: a Developers page, release notes on each plugin, evidence before you install, faster filters, and follows with feeds.",
+      "body": [
+        "The catalog site has a new layout, built to help you find plugins that work on your MPC and get to know the people who make them.",
+        "**Meet the developers.** The Developers page shows the whole community at a glance. Compare developers on a bar chart by plugins, downloads, Works for me, likes or tested plugins, then click a name to open their page. Switch to Cards for pictures of their plugins, how many they've tested on a device and when they last updated. Search, filter and follow from there. Each developer's own page shows their plugins and collections, with a Tip button.",
+        "**Release notes on the plugin.** Each plugin page leads with the newest release notes in plain language and a \"tested on\" box for your device. Below that are its version history and open issues from GitHub.",
+        "**See the evidence before you install.** Every card shows whether the developer tested it on Gen1, Gen2 or MPC Sample, how heavy it is on the CPU, how many people say it works for them, likes, and when it was last updated. The Gen1 / Gen2 / MPC Sample switch at the top shows only what runs on your MPC.",
+        "**Find things faster.** Filter by kind, style, tags, developer, tested status or source. Sort by Recommended, Trending, Most Works for me, Newest or Shuffle of the day. \"Spread developers\" stops one developer filling the page. Collections such as Airwindows fold into one card. On a phone the filters fold behind one Filters button.",
+        "**Follow and keep.** Follow plugins, collections or developers and get one personal feed that any feed reader can read. Every plugin and collection also has its own RSS link, no account needed. Bookmarks and saved filters stay in your browser. Sign in with Discord, Google or GitHub to like, follow and report \"Works for me\".",
+        "**Also in the new layout:** Companion Apps, Patches and guides, and a dark mode.",
+        "Something not working, or an idea? The old layout is one tap away (\"Use the classic layout\"). Tell us in the [Open MPC Discord](https://discord.gg/sRRysZSgu3) or the [Facebook group](https://www.facebook.com/groups/openmpc)."
+      ]
+    }
+  ]
+}

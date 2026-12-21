@@ -5,7 +5,7 @@
   "repo": "Safian/SynthyBoy",
   "kind": "instrument",
   "license": "AGPL-3.0-or-later",
-  "summary": "Experimental alpha multiwave synthesizer for standalone MPC with live waveform displays, wavetable synthesis, filters, modulation and factory presets. Use in disposable sessions; saved projects may not remain compatible.",
+  "summary": "Experimental alpha for MPC OS 3.10.1+. Blend wavetable, granular and spectral synthesis with samples. Shape sounds with live waveform displays, modulation and effects, or start with 184 presets. Use a new project for this build.",
   "style": "wavetable",
   "tags": [
     "modulation",
@@ -18,5 +18,5 @@
   ],
   "asset_pattern": "*-mpc-armv7.zip",
   "flags_reviewed": ["loads code at runtime", "network", "runs programs"],
-  "screenshot": "https://raw.githubusercontent.com/Safian/SynthyBoy/e368bf589a38ac99ea846ecda2f90f7ee9baeab4/docs/screens/play.jpg"
+  "screenshot": "https://raw.githubusercontent.com/Safian/SynthyBoy/02040dc11237197e966b2d52cf3f42c225376e52/docs/screens/play.jpg"
 }

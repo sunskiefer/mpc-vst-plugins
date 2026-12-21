@@ -686,7 +686,7 @@ function route() {
   else if (h === 'bookmarks') { crumbs([['Bookmarks', 'bookmarks']]); listPage('Bookmarks', [...bookmarks], 'Nothing bookmarked yet. Use the ribbon on any card.'); }
   else if (h === 'following') followingPage();
   else if (h === 'saved') saved();
-  else if (h === 'news') planned('News', 'A static page from markdown in the repo: announcements, plus an automatic monthly “New in the catalog” post. The same text goes to Discord and the weekly email.');
+  else if (h === 'news') newsPage();
   else if (h === 'forum') planned('Forum', 'GitHub Discussions on the open-mpc organisation, one category per shelf, linked from every plugin page. Discord stays the chat.');
   else notFound();
   window.scrollTo(0, 0);
@@ -1011,7 +1011,50 @@ document.addEventListener('keydown', ev => {
   if (ev.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { ev.preventDefault(); $('#q').focus(); }
   if (ev.key === 'Escape' && openMenu) { openMenu = ''; renderGrid(); }
 });
-window.addEventListener('hashchange', () => { if (location.hash === '#all' && (F.q || F.kind || F.dev)) { nav('all'); renderGrid(); return; } if (!location.hash.startsWith('#all')) F = {...F0, view: F.view}; route(); });
+/* ---- News: the Plugin Manager's GitHub releases (what Discord gets too) plus the hand-written items of news.json; a collapsed bar on the main page ---- */
+const FB_URL = 'https://www.facebook.com/groups/openmpc', FB_UNTIL = '2027-02-28';   /* the Facebook group is promoted on the main page until this date */
+let newsItems = null;
+async function loadNews() {
+  if (newsItems) return newsItems;
+  let items = [];
+  try { const j = await (await fetch('news.json', {cache: 'no-cache'})).json(); items = (j.items || []).map(i => ({date: i.date, title: i.title, text: i.text || '', body: i.body || null, url: i.url || ''})); } catch (e) {}
+  try {
+    let rel = null; const k = 'pmNews1';
+    try { const c = JSON.parse(sessionStorage.getItem(k) || 'null'); if (c && Date.now() - c.t < 36e5) rel = c.r; } catch (e) {}
+    if (!rel) { rel = await (await fetch('https://api.github.com/repos/open-mpc/plugin-manager/releases?per_page=12')).json(); try { sessionStorage.setItem(k, JSON.stringify({t: Date.now(), r: rel})); } catch (e) {} }
+    for (const r of rel) {
+      if (r.draft || r.prerelease || !/^plugin-manager-g2-v/.test(r.tag_name)) continue;
+      const body = String(r.body || '').split(/\n+/).map(x => x.replace(/^[#>*\-\s]+/, '').trim()).filter(Boolean)[0] || '';
+      const blurb = /^(what.?s new|changes|release notes?)\b.{0,24}$/i.test(body) ? '' : body;   /* a heading alone says nothing */
+      items.push({date: r.published_at, title: 'Plugin Manager ' + r.tag_name.replace('plugin-manager-g2-v', ''), text: blurb.slice(0, 220), url: r.html_url});
+    }
+  } catch (e) {}
+  newsItems = items.filter(i => i.date && i.title).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return newsItems;
+}
+const mdLite = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');   /* **bold** and [text](https://…) only */
+const newsFull = i => `<li class="full"><h2>${esc(i.title)} <span class="when">${esc(ago(i.date))}</span></h2>${(i.body || [i.text]).map(x => `<p>${mdLite(x)}</p>`).join('')}${i.url ? `<p><a href="${esc(i.url)}" target="_blank" rel="noopener">Open the release</a></p>` : ''}</li>`;
+const newsRow = i => `<li><a ${i.url ? `href="${esc(i.url)}" target="_blank" rel="noopener"` : ''}><b>${esc(i.title)}</b> <span class="when">${esc(ago(i.date))}</span></a>${i.text ? `<p>${esc(i.text)}</p>` : ''}</li>`;
+async function newsBar() {
+  const bar = $('#newsbar'), classic = $('#classicl');
+  if (!bar || !classic) return;                       /* the main site only, not the preview or an MPC's own page */
+  const items = await loadNews(), fb = Date.now() < Date.parse(FB_UNTIL);
+  if (!items.length && !fb) return;
+  const top = items.slice(0, 3);
+  bar.innerHTML = `<details><summary><span class="nl">News</span>${top.length ? `<span class="nh">${top.map(i => esc(i.title)).slice(0, 2).join(' · ')}</span>` : ''}<span class="nc">${items.length || ''}</span></summary>` +
+    `<ul>${top.map(newsRow).join('')}</ul><p class="nf"><a href="#news">All news</a> · <a href="classic.html">Use the classic layout</a></p></details>` +
+    (fb ? `<a class="fbs" href="${FB_URL}" target="_blank" rel="noopener">Open MPC is on Facebook: join the group</a>` : '');
+  newsShow();
+}
+function newsShow() { const bar = $('#newsbar'); if (bar && bar.innerHTML) bar.hidden = (decodeURIComponent(location.hash.slice(1)) || 'overview') !== 'overview'; }   /* the overview page only */
+async function newsPage() {
+  crumbs([['News', '']]);
+  $('#view').innerHTML = '<h1>News</h1><p class="lead">Plugin Manager releases and announcements. Also on <a href="https://discord.gg/sRRysZSgu3">Discord</a> and the <a href="' + FB_URL + '">Facebook group</a>.</p><p class="loading">Loading…</p>';
+  const items = await loadNews();
+  $('#view').querySelector('.loading').outerHTML = items.length ? '<ul class="newslist">' + items.map(newsFull).join('') + '</ul>' : '<div class="empty">No news yet.</div>';
+}
+
+window.addEventListener('hashchange', () => { newsShow();  if (location.hash === '#all' && (F.q || F.kind || F.dev)) { nav('all'); renderGrid(); return; } if (!location.hash.startsWith('#all')) F = {...F0, view: F.view}; route(); });
 addEventListener('claude:export', ev => ev.detail.setRows('#view', filtered().map(e => ({Name: e.n, Developer: e.a, Kind: kindLabel[e.k], Style: styleLabel[e.k + ':' + e.st] || e.st, Tested: e.vo.join(' ') || 'no', Updated: e.up, Downloads: e.dl}))));
 
 fetch(BASE + 'browse.json').then(r => r.json()).then(data => {
@@ -1031,6 +1074,7 @@ fetch(BASE + 'browse.json').then(r => r.json()).then(data => {
   const boot = location.hash.slice(1);
   paintAcct();
   route();
+  newsBar();
   accountInit(boot);
 }).catch(err => { $('#view').innerHTML = '<p class="loading">Could not load the catalog index.</p>'; console.error(err); });
 }

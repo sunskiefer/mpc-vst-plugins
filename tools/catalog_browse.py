@@ -28,7 +28,7 @@ import catalog_md  # noqa: E402
 import catalog_site  # noqa: E402   (support_goal and load_pages: the current site's own reading of catalog/pages)
 
 COUNTS_URL = "https://openmpc-signals.open-mpc.workers.dev/api/counts"
-STATIC = ("index.html", "app.js", "app.css")
+STATIC = ("index.html", "app.js", "app.css", "news.json")
 MAX_SHOT = 8 * 1024 * 1024
 UA = {"User-Agent": "open-mpc-catalog-build"}
 
@@ -243,8 +243,7 @@ def main_files(out):
     for name in STATIC:
         text = open(os.path.join(HERE, "catalog_proto", name), encoding="utf-8").read()
         if name == "index.html":
-            text, n = PROTO_BANNER.subn('<p class="proto">This is the new catalog layout (catalog of <span id="gen"></span>). <a href="classic.html">Use the classic layout</a> if something does not work for you, '
-                                        'and tell us in the <a href="https://discord.gg/sRRysZSgu3">Discord</a>.</p>', text, count=1)
+            text, n = PROTO_BANNER.subn('<p class="proto" hidden>Catalog of <span id="gen"></span>. <a id="classicl" href="classic.html">Use the classic layout</a></p>', text, count=1)
             if n != 1:
                 raise SystemExit("the preview banner was not found in catalog_proto/index.html")
             text = text.replace("<title>Open MPC catalog (preview)</title>", "<title>Open MPC catalog</title>")

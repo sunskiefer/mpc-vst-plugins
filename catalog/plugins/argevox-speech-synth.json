@@ -3,6 +3,7 @@
   "name": "Argevox Speech Synth",
   "author": "Argerax",
   "repo": "ymn27nhnwd-hue/argevox-speech-synth",
+  "asset_pattern": "Argevox-Speech-Synth-*-mpc-armv7.zip",
   "kind": "instrument",
   "license": "LicenseRef-SAM-Unlicensed",
   "source_available": true,
