@@ -1,0 +1,24 @@
+{
+  "id": "chordspace-droner",
+  "name": "ChordSpace Droner",
+  "author": "ChordSpace",
+  "repo": "nuffink/chordspace-droner-mpc",
+  "kind": "instrument",
+  "style": "experimental",
+  "summary": "Drone synth that plays a long, evolving tone by itself. A linear-FM oscillator (FM, Sync or PWM) with wave morph, wavefolding and ring mod feeds a pole-mixing ladder filter that morphs across 42 responses, while four LFOs sweep twelve dials between start and end ranges. Two-page MPC screen, Q-Links. Needs MPC OS 3.10.1 or later.",
+  "tags": [
+    "drone",
+    "ambient",
+    "texture",
+    "fm",
+    "wavefolder",
+    "ring-mod",
+    "ladder-filter",
+    "lfo"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-ChordSpace-Droner",
+  "min_os": "3.10.1",
+  "homepage": "https://chordspace.com/droner.html",
+  "screenshot": "https://raw.githubusercontent.com/nuffink/chordspace-droner-mpc/v1.0.0/droner-mpc-screen.png"
+}
