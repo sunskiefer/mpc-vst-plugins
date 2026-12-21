@@ -1,0 +1,22 @@
+{
+  "id": "randomizer",
+  "name": "Randomizer",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Randomizer",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Generative four-track instrument: press Randomize for a new musical idea. Thirteen engines (subtractive, FM, acid, noise, speech, pluck, supersaw, additive, fold, drum, chip, bell, granular), lines and chords, Euclidean rhythms with seeded melodies, a mod matrix, delay, reverb and a mixer. Keep ideas with the MPC's own preset save.",
+  "style": "groovebox",
+  "tags": [
+    "generative",
+    "random",
+    "sequencer",
+    "euclidean",
+    "mod-matrix",
+    "fm",
+    "acid",
+    "drone"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Randomizer/v0.4.1/docs/screenshots/randomizer.png"
+}
