@@ -1,0 +1,22 @@
+{
+  "id": "sporez",
+  "name": "Sporez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Sporez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Evolving polyphonic synth with twelve branches that grow from a seed: Grow, Atonality and per-branch lengths reshape each note. Adds FM, two filters, reverb and 108 programs; Replant turns a favourite branch into the next seed. An optional local WAV analysis fits a reference note into a program.",
+  "style": "polysynth",
+  "tags": [
+    "fm",
+    "polyphonic",
+    "generative",
+    "multi-filter",
+    "reverb",
+    "pads",
+    "ambient",
+    "experimental"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Sporez/v0.3.0/docs/screenshots/sporez.png"
+}
