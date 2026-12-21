@@ -12,13 +12,13 @@
       "author": "Gigmeister",
       "license": "GPL-3.0-or-later",
       "repo": "simonflore/live-os",
-      "version": "0.4.0",
-      "release": "https://github.com/simonflore/live-os/releases/tag/v0.4.0",
-      "screenshot": "https://raw.githubusercontent.com/simonflore/live-os/v0.4.0/docs/screenshot.png",
-      "docs": "https://github.com/simonflore/live-os/blob/v0.4.0/docs/INSTALL.md",
+      "version": "0.5.0",
+      "release": "https://github.com/simonflore/live-os/releases/tag/v0.5.0",
+      "screenshot": "https://raw.githubusercontent.com/simonflore/live-os/v0.5.0/docs/screenshot.png",
+      "docs": "https://github.com/simonflore/live-os/blob/v0.5.0/docs/INSTALL.md",
       "download": {
-        "url": "https://github.com/simonflore/live-os/releases/download/v0.4.0/live-os-0.4.0-aarch64.tar.gz",
-        "sha256": "be95fb8b78f35686f287cdf692b71087e072475b49daa1abdd59b5cc3124545a"
+        "url": "https://github.com/simonflore/live-os/releases/download/v0.5.0/live-os-0.5.0-aarch64.tar.gz",
+        "sha256": "b7217e73ec4463217305f78c68993ab1715275b85b3bb2e20cd4df05dc1b6428"
       },
       "stock_firmware": [
         {
@@ -31,6 +31,19 @@
         }
       ],
       "tested": [
+        {
+          "by": "simonflore",
+          "date": "2026-12-21",
+          "version": "0.5.0",
+          "firmware": "3.11.0.12",
+          "device": "MPC Key G2",
+          "covered": [
+            "first-boot",
+            "normal-use",
+            "return-to-stock",
+            "uninstall"
+          ]
+        },
         {
           "by": "simonflore",
           "date": "2026-12-16",
@@ -61,13 +74,13 @@
       "footprint": {
         "rootfs_writes": false,
         "without_media": "stock",
-        "uninstall": "REMOVE in the Live OS Launcher or the Live OS Installer. It deletes Live OS, its Basic Keys and Live FX plugins, its tile and its start file; your songs and sounds stay unless you remove everything (Installer, or sh /storage/mpc-live-os/live/uninstall.sh --all)."
+        "uninstall": "REMOVE in the Live OS Launcher or the Live OS Installer. It deletes Live OS, its own plugins (Basic Keys, Live Synth, Live Sampler, Live FX), its tile and its start file; your songs and sounds stay unless you remove everything (Installer, or sh /storage/mpc-live-os/live/uninstall.sh --all)."
       },
       "boot_skip": "It never starts at boot unless you turn on AUTOSTART in the Live OS Launcher. Then hold SHIFT for a second while it starts and the stock app comes back. SHIFT + MENU for 2 seconds returns to the stock app at any time.",
       "user_data": {
         "changes_stock_data": false,
         "writes_outside": [
-          "/storage/VST2 Plugins: its Basic Keys and Live FX plugins, and plugins you install from its store",
+          "/storage/VST2 Plugins: its own plugins (Basic Keys, Live Synth, Live Sampler, Live FX), and plugins you install from its store",
           "/storage/Launchers/live-os: its tile for MPC OS 3.11 Launchers",
           "/run/mpc-live: memory only",
           "/var/volatile/tmp/filmstrips (memory only): clears the stock app's plugin picture cache, about 500 MB of RAM; the stock app rebuilds it",
