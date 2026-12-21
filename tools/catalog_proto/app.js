@@ -178,12 +178,12 @@ function evidence(e, short) {
   return `<div class="ev">${parts.join('')}</div>`;
 }
 
-const bmBtn = id => `<button class="bmk" type="button" data-bm="${esc(id)}" aria-pressed="${bookmarks.has(id)}" aria-label="Bookmark">${bookmarks.has(id) ? ICON.bm : ICON.bmo}</button>`;
+const bmBtn = (id, name) => `<button class="bmk" type="button" data-bm="${esc(id)}" aria-pressed="${bookmarks.has(id)}" aria-label="Bookmark${name ? ' ' + esc(name) : ''}">${bookmarks.has(id) ? ICON.bm : ICON.bmo}</button>`;
 
 function card(e) {
   return `<article class="card">${e.src === 'closed' ? '<span class="badge">Closed source</span>' : e.tier === 'experimental' ? '<span class="badge amber">Experimental</span>' : ''}
   <a href="#p-${esc(e.id)}">${thumb(e)}<div class="body"><h4 class="nm">${esc(e.n)}</h4><p class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</p>
-  <p class="meta"><span class="dot" style="background:${styleColor(e.st)}"></span>${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${kindLabel[e.k]}</p></div>${evidence(e, true)}</a>${bmBtn(e.id)}</article>`;
+  <p class="meta"><span class="dot" style="background:${styleColor(e.st)}"></span>${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${kindLabel[e.k]}</p></div>${evidence(e, true)}</a>${bmBtn(e.id, e.n)}</article>`;
 }
 function collCard(c, members) {
   const lead = members.slice().sort((a, b) => score(b) - score(a) || b.dl - a.dl)[0];
@@ -195,7 +195,7 @@ function collCard(c, members) {
 }
 function row(e) {
   return `<a class="row" href="#p-${esc(e.id)}">${thumb(e)}<div><div class="nm">${esc(e.n)}</div><div class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</div></div>
-  <div class="by hide">${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${kindLabel[e.k]}</div><div class="hide">${evidence(e, true)}</div>${bmBtn(e.id)}</a>`;
+  <div class="by hide">${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${kindLabel[e.k]}</div><div class="hide">${evidence(e, true)}</div>${bmBtn(e.id, e.n)}</a>`;
 }
 
 /* filtering, sorting, author spreading */
@@ -279,7 +279,7 @@ function dlMenu(e) {
 document.addEventListener('click', ev => document.querySelectorAll('details.dlmenu[open]').forEach(d => { if (!d.contains(ev.target)) d.open = false; }));
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') document.querySelectorAll('details.dlmenu[open]').forEach(d => { d.open = false; }); });
 function tipBtn(url, who) {
-  return url ? `<a class="btn tipbtn" href="${esc(url)}" rel="noopener" title="Tip ${esc(who)} (opens their tip page)">☕ Tip</a>` : '';
+  return url ? `<a class="btn tipbtn" href="${esc(url)}" rel="noopener" title="Tip ${esc(who)} (opens their tip page)"><span aria-hidden="true">☕</span> Tip</a>` : '';
 }
 function nav(cur) {
   const n = k => k === 'apps' ? sysList().length : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
@@ -697,7 +697,7 @@ async function sigCall(method, path, body) {
   const t = await r.text(); let data = null; try { data = JSON.parse(t); } catch (e) { /* not JSON */ }
   return {status: r.status, data, token: r.headers.get('set-auth-token')};
 }
-const sigFailed = r => (r.data && r.data.error) || 'Something went wrong; try again later.';
+const sigFailed = r => (r.data && r.data.error) || ('The sign-in service answered with an error (' + r.status + '). Nothing was changed; try again in a minute.');
 let toastTimer = 0;
 function say(t) {
   let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
@@ -735,8 +735,8 @@ function reportDialog(e, pre) {
 const pfollows = () => (me && me.follows) || [];
 const isFollowing = id => pfollows().includes(id);
 const collMembers = cid => E.filter(e => e.col === cid).map(e => e.id);
-const followBtn = id => `<button class="btn" type="button" data-pfollow="${esc(id)}" aria-pressed="${isFollowing(id)}" title="${isFollowing(id) ? 'New releases of this plugin are in your personal feed. Press to stop.' : 'Put new releases of this plugin in your personal feed.'}">${isFollowing(id) ? '🔔 Following' : '🔔 Follow'}</button>`;
-const followAllBtn = cid => { const ids = collMembers(cid), all = ids.length && ids.every(isFollowing); return `<button class="btn" type="button" data-cfollow="${esc(cid)}" aria-pressed="${all}" title="${all ? 'You follow every plugin in this collection. Press to stop following them all.' : 'Follow every plugin in this collection.'}">${all ? '🔔 Following all' : '🔔 Follow all'}</button>`; };
+const followBtn = id => `<button class="btn" type="button" data-pfollow="${esc(id)}" aria-pressed="${isFollowing(id)}" title="${isFollowing(id) ? 'New releases of this plugin are in your personal feed. Press to stop.' : 'Put new releases of this plugin in your personal feed.'}">${isFollowing(id) ? '<span aria-hidden="true">🔔</span> Following' : '<span aria-hidden="true">🔔</span> Follow'}</button>`;
+const followAllBtn = cid => { const ids = collMembers(cid), all = ids.length && ids.every(isFollowing); return `<button class="btn" type="button" data-cfollow="${esc(cid)}" aria-pressed="${all}" title="${all ? 'You follow every plugin in this collection. Press to stop following them all.' : 'Follow every plugin in this collection.'}">${all ? '<span aria-hidden="true">🔔</span> Following all' : '<span aria-hidden="true">🔔</span> Follow all'}</button>`; };
 async function setFollow(id, on) {
   const r = await sigCall(on ? 'POST' : 'DELETE', '/api/follow', {plugin: id});
   if (r.status !== 200) { say(sigFailed(r)); return false; }
