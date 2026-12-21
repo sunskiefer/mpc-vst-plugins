@@ -1,0 +1,23 @@
+{
+  "id": "uebel-gemein",
+  "name": "ÜBEL&GEMEIN",
+  "author": "FMooP",
+  "repo": "Fmoop/UEBEL-GEMEIN",
+  "kind": "instrument",
+  "style": "mono-bass",
+  "summary": "Virtual-analog mono/duo synth with two oscillators, sub and noise, PWM, hard sync, resonant filter, envelopes, LFOs, stereo chorus and tempo-sync arpeggiator. Six control pages, eight Q-Links and 33 factory sounds with category prefixes.",
+  "tags": [
+    "virtual-analog",
+    "subtractive",
+    "monophonic",
+    "duophonic",
+    "bass",
+    "lead",
+    "arpeggiator",
+    "chorus"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/UEBEL-GEMEIN/26ae9118e7376d08effe165607bde24bb79b642d/screenshot.png"
+}
