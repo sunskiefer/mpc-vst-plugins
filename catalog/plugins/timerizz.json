@@ -1,0 +1,6 @@
+{ "id": "timerizz", "name": "Timerizz", "author": "Fuzboxz", "repo": "fuzboxz/timerizz",
+  "kind": "effect", "style": "filter-eq",
+  "tags": ["filter", "feedback", "delay", "ladder-filter", "fm", "lfo", "reverb", "stereo"],
+  "license": "MIT", "source_available": true,
+  "summary": "Stereo filter feedback matrix: twin 24 dB/oct ladder filters with self- and cross-feedback, audio-rate cross-FM, envelope + LFO modulation and 8 delay programs woven into the loops; Tweaks page for SVF/Diode circuits, LP/BP/HP/Notch, drive models, delay character and 2x/4x oversampling.",
+  "screenshot": "https://raw.githubusercontent.com/fuzboxz/timerizz/v1.0.0/docs/preview-TUI-1-FILTER.png" }
