@@ -23,7 +23,8 @@ except ImportError:   # the nightly build goes on without thumbnails (cards then
     Image = None
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TW, TH, COLS, PER = 240, 150, 10, 100   # thumbnail size, sheet columns, thumbs per sheet
+TW, TH, COLS, PER = 320, 200, 10, 100   # thumbnail size, sheet columns, thumbs per sheet (a card is up to 400 CSS px: 240 was visibly soft)
+HERO_W = 960   # the detail page's picture: its own image, as the sheet's thumbnail is too small to fill the page
 
 
 # the tip jars the catalog accepts (docs/CATALOG.md, `tip`): the same list the current site checks
@@ -121,7 +122,18 @@ def main(data, shots, out, extra=None):
             x = (i % COLS) * TW + (TW - im.width) // 2
             y = (i // COLS) * TH + (TH - im.height) // 2
             sheet.paste(im, (x, y))
-        sheet.save(os.path.join(out, 'sheets', 's%d.jpg' % (s // PER)), quality=72, optimize=True)
+        sheet.save(os.path.join(out, 'sheets', 's%d.jpg' % (s // PER)), quality=80, optimize=True)
+
+    # The detail page's picture: one WebP per screenshot, HERO_W wide at most (a few tens of KB each), loaded only when a plugin is opened.
+    if Image is not None:
+        os.makedirs(os.path.join(out, 'shots'), exist_ok=True)
+        for path in thumbs:
+            try:
+                im = Image.open(path).convert('RGB')
+                im.thumbnail((HERO_W, HERO_W * 5 // 8), Image.LANCZOS)
+                im.save(os.path.join(out, 'shots', os.path.basename(path) + '.webp'), 'WEBP', quality=80, method=4)
+            except Exception as ex:   # noqa: BLE001  the sheet still shows the plugin
+                print('warning: detail picture of %s: %s' % (os.path.basename(path), ex), file=sys.stderr)
 
     index = {
         'generated': cat.get('generated'),

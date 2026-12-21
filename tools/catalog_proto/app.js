@@ -121,6 +121,7 @@ const ICON = {
   check: '<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
   down: '<svg viewBox="0 0 16 16"><path d="M8 2v9M4 7.5l4 4 4-4M3 14h10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
   heart: '<svg viewBox="0 0 16 16"><path d="M8 14s-5.5-3.4-5.5-7.2A3 3 0 0 1 8 4.6a3 3 0 0 1 5.5 2.2C13.5 10.6 8 14 8 14z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   bm: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"/></svg>',
   bmo: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 };
@@ -160,7 +161,15 @@ function thumb(e) {
   const T = D.thumb, s = Math.floor(e.t / T.per), i = e.t % T.per;
   const inSheet = Math.min(T.per, (D.entries.filter(x => x.t >= 0).length) - s * T.per);
   const rows = Math.ceil(inSheet / T.cols), c = i % T.cols, r = Math.floor(i / T.cols);
-  return `<div class="th" style="background-image:url(${BASE}sheets/s${s}.jpg);background-size:${T.cols * 100}% ${rows * 100}%;background-position:${c / (T.cols - 1) * 100}% ${rows > 1 ? r / (rows - 1) * 100 : 0}%"></div>`;
+  return `<div class="th" style="background-image:url(${BASE}sheets/s${s}.jpg${PMD ? '' : '?v=' + encodeURIComponent(D.generated || '')});background-size:${T.cols * 100}% ${rows * 100}%;background-position:${c / (T.cols - 1) * 100}% ${rows > 1 ? r / (rows - 1) * 100 : 0}%"></div>`;
+}
+
+// A card's or the detail page's picture: the sheet's small thumbnail at once, the sharp WebP over it as it loads (as the classic page
+// loaded each screenshot). The Manager's page has no such files and keeps the sheet.
+function sharp(e) {
+  const t = thumb(e);
+  if (PMD || !e || e.t < 0) return t;
+  return t.replace('></div>', `><img src="${BASE}shots/${esc(e.id)}.webp?v=${encodeURIComponent(D.generated || '')}" alt="Screenshot of ${esc(e.n)}" loading="lazy" decoding="async" onerror="this.remove()"></div>`);
 }
 
 function evidence(e, short) {
@@ -178,18 +187,20 @@ function evidence(e, short) {
   return `<div class="ev">${parts.join('')}</div>`;
 }
 
+// Share: the plugin's share page, p/<id>.html, carries the preview tags that Telegram, Slack and the like read (a #p- hash cannot).
+const shareBtn = (id, name) => PMD ? '' : `<button class="shr" type="button" data-share="${esc(id)}" aria-label="Copy the link to ${esc(name)}" title="Copy link">${ICON.share}</button>`;
 const bmBtn = (id, name) => `<button class="bmk" type="button" data-bm="${esc(id)}" aria-pressed="${bookmarks.has(id)}" aria-label="Bookmark${name ? ' ' + esc(name) : ''}">${bookmarks.has(id) ? ICON.bm : ICON.bmo}</button>`;
 
 function card(e) {
   return `<article class="card">${e.src === 'closed' ? '<span class="badge">Closed source</span>' : e.tier === 'experimental' ? '<span class="badge amber">Experimental</span>' : ''}
-  <a href="#p-${esc(e.id)}">${thumb(e)}<div class="body"><h4 class="nm">${esc(e.n)}</h4><p class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</p>
-  <p class="meta"><span class="dot" style="background:${styleColor(e.st)}"></span>${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${kindLabel[e.k]}</p></div>${evidence(e, true)}</a>${bmBtn(e.id, e.n)}</article>`;
+  <a href="#p-${esc(e.id)}">${sharp(e)}<div class="body"><h4 class="nm">${esc(e.n)}</h4><p class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</p>
+  <p class="meta"><span class="dot" style="background:${styleColor(e.st)}"></span>${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${kindLabel[e.k]}</p></div>${evidence(e, true)}</a>${shareBtn(e.id, e.n)}${bmBtn(e.id, e.n)}</article>`;
 }
 function collCard(c, members) {
   const lead = members.slice().sort((a, b) => score(b) - score(a) || b.dl - a.dl)[0];
   const dl = members.reduce((s, m) => s + m.dl, 0);
   const wf = members.reduce((s, m) => s + m.wf, 0), lk = members.reduce((s, m) => s + likes(m), 0);
-  return `<article class="card coll stack"><a href="#c-${esc(c.id)}">${thumb(lead)}<div class="body"><h4 class="nm">${esc(c.title)}</h4><p class="by">by ${esc(c.author)}</p>
+  return `<article class="card coll stack"><a href="#c-${esc(c.id)}">${sharp(lead)}<div class="body"><h4 class="nm">${esc(c.title)}</h4><p class="by">by ${esc(c.author)}</p>
   <p class="meta"><span class="dot" style="background:var(--ink)"></span>Collection · ${members.length} of ${c.members.length} plugins</p></div>
   <div class="ev">${lead && lead.vo.length ? `<i class="ok">${ICON.check}Tested members</i>` : '<i>Not tested</i>'}${wf ? `<i class="ok">${wf} working</i>` : ''}${lk ? `<i class="lk">${ICON.heart}${lk}</i>` : ''}<i>Updated ${ago(c.updated)}</i><i>${ICON.down}${kfmt(dl)}</i></div></a></article>`;
 }
@@ -505,7 +516,7 @@ function plugin(id) {
   const similar = spread(sorted(E.filter(x => x.st === e.st && x.k === e.k && x.a !== e.a && fits(x) && x.tier !== 'experimental'), 'rec')).slice(0, 8);
   $('#view').innerHTML = `<div class="detail"><div>
     <h1>${esc(e.n)}</h1><p class="lead">by <a href="#dev-${esc(slug(e.a))}">${esc(e.a)}</a> · ${esc(styleLabel[e.k + ':' + e.st] || e.st)} ${kindLabel[e.k].toLowerCase()}${e.src === 'closed' ? ' · closed source' : ''}${e.col && colls[e.col] ? ` · in <a href="#c-${esc(e.col)}">${esc(colls[e.col].title)}</a>` : ''}</p>
-    <div class="shot">${thumb(e)}</div>
+    <div class="shot">${sharp(e)}</div>
     <p>${esc(e.sum)}</p>
     <div class="chips">${e.tg.map(t => `<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <h3>What's New in ${esc(e.ver)} <small>${esc(e.up || '')}, ${ago(e.up)}</small></h3>
@@ -513,7 +524,7 @@ function plugin(id) {
     <h3>Community</h3><div id="community"><p class="loading">Loading reports…</p></div>
     <h3>Versions and issues</h3><div id="ghsum"></div><div class="scroll"><table id="vtable"><thead><tr><th>Version</th><th>Released</th><th>Downloads</th><th>Working</th><th>Issues</th></tr></thead><tbody>${e.hist.map(h => `<tr data-v="${esc(h.v)}"><td>${esc(h.v)}</td><td>${esc(h.d || '')}</td><td>${kfmt(h.dl || 0)}</td><td class="wk"></td><td class="is"></td></tr>`).join('')}</tbody></table></div>
   </div><div>
-    <div class="btns">${PMD ? '' : `<button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>`}${dlMenu(e)}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button>${followBtn(e.id)}</div>
+    <div class="btns">${PMD ? '' : `<button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>`}${dlMenu(e)}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button>${followBtn(e.id)}${PMD ? '' : `<button class="btn" type="button" data-share="${esc(e.id)}">Copy link</button>`}</div>
     <p class="note signnote">Updates: <b>Follow</b> puts new releases in your personal feed (needs a sign-in), or add <a href="${FEED}${esc(e.id)}.xml">this plugin's own feed</a> to any feed reader, no account.</p>
     <div class="panel"><h4>Evidence</h4><dl class="facts">
       <dt>Tested</dt><dd>${g.map(x => e.vo.includes(x) ? `<b style="color:var(--good)">${deviceLabel[x]} ✓</b>` : `${deviceLabel[x]}: not yet`).join(' · ')}</dd>
@@ -923,6 +934,15 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest('button, a');
   if (!t) { if (openMenu) { openMenu = ''; renderGrid(); } return; }
   const d = t.dataset;
+  if (d.share) {
+    ev.preventDefault();
+    const link = new URL('p/' + encodeURIComponent(d.share) + '.html', location.href).href, was = t.innerHTML, text = t.classList.contains('btn');
+    const done = () => { t.innerHTML = text ? 'Link copied' : ICON.check; setTimeout(() => { t.innerHTML = was; }, 2000); };
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({title: (byId[d.share] || {}).n, url: link}).catch(() => {});
+    else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, () => prompt('Copy this link', link));
+    else prompt('Copy this link', link);
+    return;
+  }
   if (d.bm) { ev.preventDefault(); bookmarks.has(d.bm) ? bookmarks.delete(d.bm) : bookmarks.add(d.bm); store.set('bm', [...bookmarks]);
     const on = bookmarks.has(d.bm);
     for (const b of document.querySelectorAll(`[data-bm="${CSS.escape(d.bm)}"]`)) { b.setAttribute('aria-pressed', on); b.innerHTML = b.classList.contains('bmk') ? (on ? ICON.bm : ICON.bmo) : on ? 'Bookmarked' : 'Bookmark'; }
