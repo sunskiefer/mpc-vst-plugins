@@ -54,6 +54,8 @@ jobs:
         run: python3 tools/app_check.py
       - name: Validate the alternative OSes
         run: python3 tools/device_apps_check.py
+      - name: Validate the controller scripts
+        run: python3 tools/controllers_check.py
       - name: Build the catalog
         if: ${{ github.event_name != 'pull_request' }}
         env:

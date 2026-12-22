@@ -7,7 +7,11 @@ links to a pinned release zip. The rules are the entry requirements agreed in is
 a device report covering first boot, normal use, returning to stock and uninstall; pinned stock firmware; no root filesystem
 writes; a documented way to skip it at boot; stock user data left alone; a pinned release; cleared content and full source;
 bundled catalog plugins pinned; and risky behaviour (root, kernel modules, USB gadget changes, network services) declared and
-reviewed by a maintainer. Usage: device_apps_check.py [device_apps.json] [--plugins catalog/plugins]. Returns (errors, systems) from check()."""
+reviewed by a maintainer. A second kind, `"kind": "tool"`, is a launcher app that runs beside the stock app instead of taking its place (the Plugin
+Manager itself): no stock firmware pin, boot skip or footprint (it replaces nothing), but a device report that covers its first run, normal use
+and uninstall, a pinned release, an `install` block ({"type": "launcher", "folder", "min_os"}: the zip holds that one folder, which the Plugin
+Manager copies into Launchers/ after checking the sha256; nothing else installs from this list), an `uninstall` line, everything it writes
+outside its folder listed, and the same content and reviewed-flags rules. Usage: device_apps_check.py [device_apps.json] [--plugins catalog/plugins]. Returns (errors, systems) from check()."""
 import argparse
 import os
 import re
@@ -20,6 +24,10 @@ DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REPO = re.compile(r"^[\w.-]+/[\w.-]+$")
 LOGIN = re.compile(r"^[A-Za-z0-9](-?[A-Za-z0-9])*$")
 REQUIRED = ("id", "title", "summary", "author", "license", "repo", "release", "version", "boot_skip")
+REQUIRED_TOOL = ("id", "title", "summary", "author", "license", "repo", "release", "version", "uninstall")   # a tool replaces nothing: no boot_skip
+COVERED_TOOL = ("first-run", "normal-use", "uninstall")
+KINDS = ("os", "tool")
+MIN_OS = re.compile(r"^\d+\.\d+(\.\d+)*$")
 COVERED = ("first-boot", "normal-use", "return-to-stock", "uninstall")   # what a device report must have covered
 FLAGS = ("root", "kernel_modules", "usb_gadget")
 DEVICES = ("mpc-sample", "mpc")
@@ -43,7 +51,11 @@ def check(doc, plugins_dir=None):
         err = lambda m, w=w: errors.append("%s: %s" % (w, m))
         if not isinstance(s, dict):
             err("must be an object"); continue
-        for k in REQUIRED:
+        kind = s.get("kind", "os")
+        tool = kind == "tool"
+        if kind not in KINDS:
+            err("kind must be one of %s" % ", ".join(KINDS))
+        for k in (REQUIRED_TOOL if tool else REQUIRED):
             if not s.get(k):
                 err("missing '%s'" % k)
         if s.get("id") and not ID_RE.match(s["id"]):
@@ -67,9 +79,20 @@ def check(doc, plugins_dir=None):
         dl = s.get("download") or {}
         if not str(dl.get("url", "")).startswith("https://") or not SHA256.match(str(dl.get("sha256", ""))):
             err("download needs an https url and a sha256 (64 lowercase hex characters)")
+        # what the Plugin Manager may install (a tool only); an alternative OS is listed, never installed
+        inst = s.get("install")
+        if tool:
+            if not isinstance(inst, dict) or inst.get("type") != "launcher" or not ID_RE.match(str(inst.get("folder", ""))) or not MIN_OS.match(str(inst.get("min_os", ""))):
+                err("install must be {\"type\": \"launcher\", \"folder\": the one folder in the zip, \"min_os\": \"3.11\"}")
+            elif not isinstance(inst.get("conflicts", []), list) or not all(isinstance(c, str) and ID_RE.match(c) for c in inst.get("conflicts", [])):
+                err("install.conflicts must be a list of add-in ids that have to be removed first")
+            if s.get("stock_firmware") or s.get("boot_skip") or s.get("footprint"):
+                err("stock_firmware, boot_skip and footprint are for an alternative OS, not a tool")
+        elif inst is not None:
+            err("install is only for kind \"tool\": an alternative OS is listed, never installed")
         # pinned stock firmware
         fw = s.get("stock_firmware") or []
-        if not fw:
+        if not fw and not tool:
             err("stock_firmware must list the stock versions it starts on, each with the stock binary's hash it checks")
         for j, f in enumerate(fw):
             if not f.get("version") or not HASH.match(str(f.get("binary_hash", ""))):
@@ -84,24 +107,27 @@ def check(doc, plugins_dir=None):
             tw = "tested[%d]" % j
             if not t.get("by") or not DATE.match(str(t.get("date", ""))) or not t.get("version"):
                 err("%s: needs by, date (YYYY-MM-DD) and the version tested" % tw)
-            if t.get("firmware") not in versions:
+            if tool and not t.get("firmware"):
+                err("%s: firmware must say the MPC OS version it was tested on" % tw)
+            elif not tool and t.get("firmware") not in versions:
                 err("%s: firmware must be one of stock_firmware's versions" % tw)
             if s.get("device") == "mpc" and t.get("device") not in models:
                 err("%s: device must be one of the entry's models" % tw)
-            missing = [c for c in COVERED if c not in (t.get("covered") or [])]
+            missing = [c for c in (COVERED_TOOL if tool else COVERED) if c not in (t.get("covered") or [])]
             if missing:
                 err("%s: covered is missing %s" % (tw, ", ".join(missing)))
             current = current or (t.get("version") == s.get("version") and not missing)
         if reports and not current:
             err("no complete device report for version %r (the one listed)" % s.get("version"))
-        # leaves the system alone
+        # leaves the system alone (an alternative OS; a tool replaces nothing and lists what it writes under user_data instead)
         fp = s.get("footprint") or {}
-        if fp.get("rootfs_writes") is not False:
-            err("footprint.rootfs_writes must be false: it runs from the card and RAM and writes nothing to the root filesystem")
-        if fp.get("without_media") != "stock":
-            err("footprint.without_media must be \"stock\": booting without its card or drive gives the stock device")
-        if not fp.get("uninstall"):
-            err("footprint.uninstall must say how to remove it (deleting one folder)")
+        if not tool:
+            if fp.get("rootfs_writes") is not False:
+                err("footprint.rootfs_writes must be false: it runs from the card and RAM and writes nothing to the root filesystem")
+            if fp.get("without_media") != "stock":
+                err("footprint.without_media must be \"stock\": booting without its card or drive gives the stock device")
+            if not fp.get("uninstall"):
+                err("footprint.uninstall must say how to remove it (deleting one folder)")
         # user data
         ud = s.get("user_data") or {}
         if ud.get("changes_stock_data") is not False:

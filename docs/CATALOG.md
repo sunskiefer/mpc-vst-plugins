@@ -316,7 +316,7 @@ the MPC app's place) (`device` `mpc-sample` or `mpc`; fields: CATALOG_SPEC.md "A
 a device report (as `tested.json`), pinned stock firmware (as `mpc_md5` in `patches.json`), a pinned zip and sha256, no root filesystem
 writes and a stock Sample without the card, a way to skip it at boot, stock user data left alone, full source and cleared content
 (principle 6), bundled catalog plugins pinned by hash, and root / kernel modules / USB gadget / network services declared and reviewed by a
-maintainer (`flags_reviewed`, as for plugins), all shown on the card. The catalog installs nothing from this tab. Open: whether entries need
+maintainer (`flags_reviewed`, as for plugins), all shown on the card. The catalog installs nothing from this tab; an entry of kind `tool` (a launcher app that replaces nothing, CATALOG_SPEC.md "Launcher apps") carries an `install` block and is installed by the Plugin Manager, after it checks the sha256 (2026-12-22). Open: whether entries need
 an Experimental tier, and whether bundled plugin hashes should be checked against the plugins' releases at build time (today only the id is).
 
 ### Other sources: link-only listings (2026-11-23, offline: unit tests and headless-browser checks; no listings yet)

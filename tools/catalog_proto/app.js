@@ -54,7 +54,7 @@ const SHELVES = [
   {id: 'midi', label: 'MIDI', art: 'steps', c: '#2fae8f', desc: 'Sequencers, arps and generators that play other tracks.'},
   {id: 'addin', label: 'Addins', art: 'chain', c: '#3b82d6', desc: 'Libraries MPC loads at start that extend MPC OS.'},
   {id: 'sounds', label: 'Sounds', art: 'sample', desc: 'Expansions, patterns, arps and chord progressions.', soon: true},
-  {id: 'controllers', label: 'Controllers', art: 'pads', desc: 'Controller scripts and MIDI Control scenes.', soon: true},
+  {id: 'controllers', label: 'Controllers', art: 'pads', c: '#d6609a', desc: 'Controller scripts for MPC OS 3.11: a .ini and a Lua file, installed by the Plugin Manager.', ctl: true},
   {id: 'apps', label: 'Apps', art: 'screen', c: '#8b6fd6', desc: 'Apps that take the MPC app\u2019s place, started from the Launchers menu.', sys: true}
 ];
 const SOON_STYLES = {
@@ -293,7 +293,7 @@ function tipBtn(url, who) {
   return url ? `<a class="btn tipbtn" href="${esc(url)}" rel="noopener" title="Tip ${esc(who)} (opens their tip page)"><span aria-hidden="true">☕</span> Tip</a>` : '';
 }
 function nav(cur) {
-  const n = k => k === 'apps' ? sysList().length : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
+  const n = k => k === 'apps' ? sysList().length : k === 'controllers' ? ctlList().length : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
   const link = (h, label, extra = '') => `<a href="#${h}"${cur === h ? ' aria-current="page"' : ''}>${label}${extra}</a>`;
   $('#nav').innerHTML = (PMD ? PMD.nav(link) : '') + (PMD ? '<h2>Discover</h2>' : '<h2>Browse</h2>') + link('overview', 'Overview') +
     link('all', 'All Plugins', `<span class="n">${E.filter(e => fits(e) && e.tier !== 'experimental').length}</span>`) +
@@ -403,7 +403,7 @@ function overview() {
     <h3>Starter Packs <small>Example packs, picked automatically for this prototype</small></h3><div class="tiles">${packs().map(p => `<a class="tile" href="#pack-${p.id}"><div class="art">${art(p.art)}</div><div class="cap"><b>${esc(p.title)}</b><span class="c">${p.m.length}</span><p>${esc(p.desc)}</p></div></a>`).join('')}</div>`;
 }
 function shelfTile(s) {
-  const n = s.soon ? 0 : s.sys ? sysList().length : E.filter(e => e.k === s.id && fits(e) && e.tier !== 'experimental').length;
+  const n = s.soon ? 0 : s.sys ? sysList().length : s.ctl ? ctlList().length : E.filter(e => e.k === s.id && fits(e) && e.tier !== 'experimental').length;
   return `<a class="spad${s.soon ? ' off' : ''}" href="#shelf-${s.id}" style="${s.c ? '--c:' + s.c : ''}"><div class="top">${art(s.art)}<span class="c">${s.soon ? '3.11' : n}</span></div><div><b>${s.label}</b><p>${s.desc}</p></div></a>`;
 }
 function packs() {
@@ -420,21 +420,38 @@ function packs() {
 /* Apps: alternative OS (catalog/device_apps.json), apps that run on the device's own system and take the MPC app's place */
 const sysFits = x => x.device === 'mpc-sample' ? devices.includes('sample') : devices.includes('gen1') || devices.includes('gen2');
 const sysList = () => (D.systems || []).filter(sysFits);
+/* Controllers: controller scripts (catalog/controllers.json), a .ini and the Lua it names; MPC OS 3.11 and later, on the standalone MPCs and Force */
+const ctlList = () => devices.includes('gen1') || devices.includes('gen2') ? (D.controllers || []) : [];
+function controllersShelf(s) {
+  const list = ctlList(), hidden = (D.controllers || []).length - list.length;
+  const card = x => {
+    const t = x.tested, i = x.install || {};
+    const rows = [['Works with', (x.works_with || []).join(', ')], ['Needs', `MPC OS ${i.min_os || '3.11'} or later, with UNVERIFIED CONTROLLER SCRIPTS on`],
+      x.models ? ['Made for', x.models.join(', ')] : null, t ? ['Tested', `${t.version} by ${t.by} on ${t.device}, MPC OS ${t.firmware}, with ${t.controller}, ${t.date}`] : null,
+      ['Installs to', `Devices/${i.folder || ''} in MPC Documents (Force Documents on a Force)`], ['Uninstall', 'Remove it in the Plugin Manager, or delete that folder']].filter(Boolean);
+    return appCard({title: x.title, author: x.author, shot: x.screenshot, kind: 'Controller script', version: x.version, summary: x.summary, lic: x.license,
+      tested: t ? t.device || t.version : '', dot: '#d6609a', warn: [], rows, sha: x.download.sha256,
+      buttons: [['Download', x.download.url], ...(x.docs ? [['Guide', x.docs]] : []), ['Release page', x.release]]});
+  };
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Scripts that teach MPC OS 3.11 a MIDI controller: pads, faders and lights mapped to the MPC. Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. A script runs in MPC's sandboxed Lua, with no files, network or programs, but MPC skips it unless UNVERIFIED CONTROLLER SCRIPTS is on.</p></div></div>
+    <div class="cgrid">${list.length ? list.map(card).join('') : `<p class="empty">No controller scripts for ${devLabel()} yet.</p>`}</div>
+    ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}`;
+}
 function appsShelf(s) {
   const all = D.systems || [], list = sysList(), hidden = all.length - list.length;
   const card = x => {
     const warn = [...(x.flags && x.flags.root ? ['Runs as root'] : []), ...(x.flags && x.flags.kernel_modules ? ['Loads kernel modules'] : []), ...(x.flags && x.flags.usb_gadget ? ['Changes the USB gadget'] : []),
       ...((x.flags && x.flags.network) || []).map(n => `Network service on port ${n.port} (${n.auth ? 'with auth' : 'no auth'}): ${n.purpose}`)];
     const t = x.tested;
-    const rows = [x.models ? ['Runs on', x.models.join(', ')] : null, ['Stock firmware', (x.stock_firmware || []).map(f => f.version).join(', ')],
-      t ? ['Tested', `${t.version} by ${t.by} on ${t.device ? t.device + ', ' : ''}stock ${t.firmware}, ${t.date}`] : null, x.boot_skip ? ['Skip at boot', x.boot_skip] : null, x.uninstall ? ['Uninstall', x.uninstall] : null,
+    const rows = [x.models ? ['Runs on', x.models.join(', ')] : null, x.stock_firmware ? ['Stock firmware', x.stock_firmware.map(f => f.version).join(', ')] : x.install ? ['Needs', `MPC OS ${x.install.min_os} or later`] : null,
+      t ? ['Tested', `${t.version} by ${t.by} on ${t.device ? t.device + ', ' : ''}${x.kind === 'tool' ? 'MPC OS' : 'stock'} ${t.firmware}, ${t.date}`] : null, x.boot_skip ? ['Skip at boot', x.boot_skip] : null, x.uninstall ? ['Uninstall', x.uninstall] : null,
       ['Writes outside its folder', x.writes_outside.join(', ') || 'nothing'], x.bundled_plugins ? ['Bundled plugins', x.bundled_plugins.map(b => `${b.id} ${b.version}`).join(', ')] : null,
       warn.length && x.flags_reviewed ? ['Flags reviewed', `${x.flags_reviewed.by}, ${x.flags_reviewed.date}`] : null].filter(Boolean);
-    return appCard({title: x.title, author: x.author, shot: x.screenshot, kind: x.device === 'mpc-sample' ? 'MPC Sample OS' : 'Alternative OS', version: x.version, summary: x.summary, lic: x.license,
+    return appCard({title: x.title, author: x.author, shot: x.screenshot, kind: x.device === 'mpc-sample' ? 'MPC Sample OS' : x.kind === 'tool' ? 'Launcher app' : 'Alternative OS', version: x.version, summary: x.summary, lic: x.license,
       tested: t ? t.device || t.version : '', dot: '#8a6bd6', warn, rows, sha: x.download.sha256,
       buttons: [['Download', x.download.url], ...(x.docs ? [['Install guide', x.docs]] : []), ['Release page', x.release]]});
   };
-  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Apps that run on the device's own system and take the MPC app's place while they run; restart the MPC and the stock app is back. The catalog installs none of them: each card shows the reviewed flags, what it writes and how to undo it before you download.</p></div></div>
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Apps for the device's own system, shown as MPC's launcher tiles. An alternative OS takes the MPC app's place while it runs; restart the MPC and the stock app is back. A launcher app runs beside it. The site installs none of them: each card shows the reviewed flags, what it writes and how to undo it before you download. The Plugin Manager installs the launcher apps (it checks the sha256 first).</p></div></div>
     <div class="cgrid">${list.length ? list.map(card).join('') : `<p class="empty">Nothing for ${devLabel()} yet.</p>`}</div>
     ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}`;
 }
@@ -443,6 +460,7 @@ function shelf(id) {
   if (!s) return overview();
   crumbs([['Overview', 'overview'], [s.label, 'shelf-' + id]]);
   if (s.sys) return appsShelf(s);
+  if (s.ctl) return controllersShelf(s);
   if (s.soon) {
     $('#view').innerHTML = `<h1>${s.label}</h1><p class="lead">${s.desc} MPC OS 3.11 reads these in the formats of Akai's SDK; the catalog will list and install them like plugins. No entries yet.</p>
       <div class="tiles">${SOON_STYLES[id].map(([l, a]) => `<div class="tile off"><div class="art">${art(a)}</div><div class="cap"><b>${tc(l)}</b><span class="c">0</span></div></div>`).join('')}</div>

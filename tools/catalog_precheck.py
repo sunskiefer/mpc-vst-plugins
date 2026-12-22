@@ -764,8 +764,8 @@ def main():
             nonplugin.append("`%s`: a closed-source entry. A maintainer checks its branding and that it qualifies (docs/CATALOG_REVIEW.md)" % path)
         elif path.startswith("catalog/collections/"):
             nonplugin.append("collection `%s` (a new or changed collection is a maintainer decision)" % os.path.basename(path))
-        elif path.startswith("catalog/listings/") or path == "catalog/device_apps.json":
-            nonplugin.append("`%s` (Other sources and Apps entries always go to a maintainer)" % path)
+        elif path.startswith("catalog/listings/") or path in ("catalog/device_apps.json", "catalog/controllers.json"):
+            nonplugin.append("`%s` (Other sources, Apps and Controllers entries always go to a maintainer)" % path)
         elif path == "catalog/tags.json":
             nonplugin.append("`catalog/tags.json`: %s" % vocab_change(read_blob(a.base, path), read_blob(a.head, path)))
         elif os.path.basename(path) in TRUST_FILES and path.startswith("catalog/"):
