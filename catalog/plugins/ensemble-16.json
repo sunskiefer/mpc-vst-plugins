@@ -1,0 +1,22 @@
+{
+  "id": "ensemble-16",
+  "name": "Ensemble 16",
+  "author": "Tronje",
+  "repo": "hagenkaiser/ensemble-16-mpc",
+  "kind": "instrument",
+  "style": "macro-hybrid",
+  "tags": [
+    "additive",
+    "phase-distortion",
+    "wavefolder",
+    "fm",
+    "scales",
+    "drone",
+    "eurorack",
+    "polyphonic"
+  ],
+  "license": "MIT",
+  "summary": "16-oscillator additive, phase-distortion, wavefolding and cross-FM synth inspired by the 4ms Ensemble Oscillator, with 30 scales, Freeze, Drone mode, dual tempo-synced LFOs, LP/HP filters, Fixed MPE and 8 factory presets. MPC OS 3.x only; tested on MPC Live III (Gen2).",
+  "screenshot": "https://raw.githubusercontent.com/hagenkaiser/ensemble-16-mpc/v1.0.0/docs/screenshot.png",
+  "asset_pattern": "Ensemble-16-*-mpc-armv7.zip"
+}
