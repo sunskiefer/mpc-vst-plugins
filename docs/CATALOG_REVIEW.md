@@ -163,6 +163,17 @@ safe to use; `needs-maintainer` and `do-not-merge` PRs are never relabelled.
     entry and version. If the repo has several registry entries, each record needs `"id"`: a record without one counts
     for no entry (`catalog/README.md`, "Report what you tested on"). Check the file, not the PR text (#1041).
 
+## Quality bar and pace
+
+The catalog is open to anyone whose plugin fits the policy. These two rules keep it readable as it grows. They apply to what is submitted, never to who submits it.
+
+**Quality bar (tier 2, with the checklist above).** Hold an entry, with a comment that names what is missing, when:
+- it is a variant of a sibling entry (a preset, a colour or a name apart) and would be better as a bank, a skin option or a collection;
+- it has no "tested on" note (list it as untested rather than refusing it), no pinned screenshot or no plain summary;
+- the same plugin is already listed under another name or developer, or it is a fork or port with the original not credited.
+
+**Pace.** At most 10 new plugins per developer per week go through review. Updates to listed plugins do not count. A developer with more opens an issue first and a maintainer agrees a schedule or a collection card with them. Nothing counts this for you yet: check the developer's open and recently merged pull requests when a batch arrives. If a batch is over the limit, review the first ten, say why the rest wait, and label the pull requests so they are not lost.
+
 ## Hand it to a maintainer
 
 Don't approve, and don't reject either. Comment that you have asked a maintainer, add the `needs-maintainer` label, and

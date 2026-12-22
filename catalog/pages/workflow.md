@@ -255,6 +255,23 @@ Your repo needs an open-source license and a root `LICENSE` file, a one-command 
 ### Keeping it working
 Keep the `uid`, the `.so` name and the catalog id fixed, and follow the [versioning rules](#versions) above. To pull a bad release, open a pull request adding `"<id>@<version>"` to `catalog/yanked.json`. It stays listed as yanked and is never offered as the latest.
 
+### Quality bar
+
+Anyone can list a plugin that fits the policy. To keep the catalog useful as it grows, each entry has to stand on its own:
+
+- **It does something of its own.** A plugin that differs from a sibling by a preset, a colour or a name is a variant, not a new plugin. Put variants inside the one entry (a preset bank or a skin option), or ask the reviewer about a collection.
+- **It is described properly.** A pinned screenshot, a plain summary of what it does, and a note of the device and system version you tested on. An entry with no "tested on" note is listed as untested and shows that way.
+- **No duplicates.** Search the catalog before you open the pull request for the same plugin under another name or developer. If yours is a fork or a port of someone else's work, credit the original in the summary.
+- **A reviewer may ask for changes** before listing. That is a request about the plugin, never about you.
+
+### How many at once
+
+Large drops are welcome, but the reviewers have to be able to check them and the catalog has to stay readable while they land.
+
+- **Up to 10 new plugins per developer per week** go through review. Updates to plugins already listed do not count.
+- **More than that?** Open an issue first. The reviewers will agree a schedule, or a collection card, with you. This is so each one can be checked properly, not to turn anyone away.
+- **Front pages show variety.** New This Week and the default sorts group by developer so no one developer fills a page, and rankings go by evidence (tested, Works for me, likes), not by how many plugins someone has.
+
 ### Rules of the road
 This is community software that runs as root on people's devices. Say what the plugin does, keep the source public, and fix release problems quickly. Maintainers may remove a plugin that is unsafe or misleading.
 
