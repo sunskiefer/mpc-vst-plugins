@@ -1,0 +1,20 @@
+{
+  "id": "lwrb",
+  "name": "LWRB - Bass Enhancer",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "distortion",
+  "tags": [
+    "exciter",
+    "bass",
+    "saturation"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Bass enhancer for AKAI MPC that adds weight and harmonics so low end translates on small speakers.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/aab3f69ec28670cb91fabbf9d91ae7f0ca64aeb6/media/lwrb.jpg",
+  "asset_pattern": "lwrb-*-mpc-sdk.zip"
+}

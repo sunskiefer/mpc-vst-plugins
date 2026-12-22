@@ -1,0 +1,22 @@
+{
+  "id": "lwds",
+  "name": "LWDS - De-Esser",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "de-esser",
+    "sibilance",
+    "vocal",
+    "mixing"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "De-esser for AKAI MPC with modern split-band and wideband modes plus a classic mode.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/aab3f69ec28670cb91fabbf9d91ae7f0ca64aeb6/media/lwds.jpg",
+  "asset_pattern": "lwds-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=0YcG-vkgYLM&t=3900"
+}

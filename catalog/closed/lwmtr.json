@@ -1,0 +1,20 @@
+{
+  "id": "lwmtr",
+  "name": "LWMTR - Loudness Meter + Utility",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "utility",
+  "tags": [
+    "loudness",
+    "metering"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Loudness meter and utility for AKAI MPC to check levels while you mix.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/aab3f69ec28670cb91fabbf9d91ae7f0ca64aeb6/media/lwmtr.jpg",
+  "asset_pattern": "lwmtr-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=C6NFg2Ctd-o&t=13140"
+}

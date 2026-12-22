@@ -1,0 +1,21 @@
+{
+  "id": "lwplx",
+  "name": "LWPLX - British Stack Amp",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "distortion",
+  "tags": [
+    "amp-sim",
+    "guitar",
+    "overdrive"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "British stack guitar amp for AKAI MPC for classic rock crunch and lead tones.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/aab3f69ec28670cb91fabbf9d91ae7f0ca64aeb6/media/lwplx.jpg",
+  "asset_pattern": "lwplx-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=0YcG-vkgYLM&t=10080"
+}

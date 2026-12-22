@@ -1,0 +1,21 @@
+{
+  "id": "lwmb",
+  "name": "LWMB - Multiband Compressor",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "multiband",
+    "compressor",
+    "mastering"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Four-band multiband compressor for AKAI MPC for controlling dynamics per frequency range.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/aab3f69ec28670cb91fabbf9d91ae7f0ca64aeb6/media/lwmb.jpg",
+  "asset_pattern": "lwmb-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=0YcG-vkgYLM&t=1080"
+}

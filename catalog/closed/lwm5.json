@@ -1,0 +1,21 @@
+{
+  "id": "lwm5",
+  "name": "LWM5 - Tube Midrange EQ",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "filter-eq",
+  "tags": [
+    "eq",
+    "tube",
+    "vintage"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Passive tube midrange EQ for AKAI MPC for shaping vocals, guitars and snares.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/aab3f69ec28670cb91fabbf9d91ae7f0ca64aeb6/media/lwm5.jpg",
+  "asset_pattern": "lwm5-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=0YcG-vkgYLM&t=12360"
+}
