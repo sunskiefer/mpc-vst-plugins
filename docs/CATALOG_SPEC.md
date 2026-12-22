@@ -331,7 +331,7 @@ differences, checked by `tools/device_apps_check.py`:
 | field | |
 |---|---|
 | `kind` | `"tool"` |
-| `install` | required: `{"type": "launcher", "folder": "<id>", "min_os": "3.11"}`. `download` is a zip holding exactly that one folder (with its `launcher.json`); the Plugin Manager checks the sha256, then copies the folder into `Launchers/` on the internal drive. Only a tool has `install`: an alternative OS is listed and never installed |
+| `install` | required: `{"type": "launcher", "folder": "<id>", "min_os": "3.11"}`. `download` is a zip holding exactly that one folder (with its `launcher.json`); the Plugin Manager checks the sha256, then copies the folder into `Launchers/` on the internal drive. `install.conflicts` (optional) lists add-in ids that must be removed first: the Plugin Manager refuses to install while `/data/mpc-addins/<id>` exists (an app that replaces an add-in, such as the Plugin Manager's own, would otherwise load two libraries). Only a tool has `install`: an alternative OS is listed and never installed |
 | `uninstall` | required: how to remove it (deleting the folder from `Launchers/`, and anything else it installed) |
 | `stock_firmware`, `boot_skip`, `footprint` | not allowed: they describe taking the stock app's place |
 | `tested` | each report needs `by`, `date`, `version`, `firmware` (the MPC OS version tested, free text) and `device`; at least one for the listed `version` must cover `first-run`, `normal-use` and `uninstall` |

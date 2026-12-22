@@ -4741,6 +4741,11 @@ class AltOsTest(unittest.TestCase):
         self.assertIn("systems[0]: missing 'uninstall'", self.errs(d))
         d = self.tool(); d["systems"][0]["kind"] = "plugin"
         self.assertTrue(any("kind must be" in x for x in self.errs(d)))
+        d = self.tool(); d["systems"][0]["install"]["conflicts"] = ["pm-app"]
+        self.assertEqual(self.errs(d), [])
+        for bad in ("pm-app", ["Bad Id"], [3]):
+            d = self.tool(); d["systems"][0]["install"]["conflicts"] = bad
+            self.assertTrue(any("install.conflicts" in x for x in self.errs(d)), bad)
         # the content, user data and review rules are the same as for an alternative OS
         d = self.tool(); d["systems"][0]["content"]["source_complete"] = False
         self.assertTrue(any("source_complete" in x for x in self.errs(d)))

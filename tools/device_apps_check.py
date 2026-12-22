@@ -84,6 +84,8 @@ def check(doc, plugins_dir=None):
         if tool:
             if not isinstance(inst, dict) or inst.get("type") != "launcher" or not ID_RE.match(str(inst.get("folder", ""))) or not MIN_OS.match(str(inst.get("min_os", ""))):
                 err("install must be {\"type\": \"launcher\", \"folder\": the one folder in the zip, \"min_os\": \"3.11\"}")
+            elif not isinstance(inst.get("conflicts", []), list) or not all(isinstance(c, str) and ID_RE.match(c) for c in inst.get("conflicts", [])):
+                err("install.conflicts must be a list of add-in ids that have to be removed first")
             if s.get("stock_firmware") or s.get("boot_skip") or s.get("footprint"):
                 err("stock_firmware, boot_skip and footprint are for an alternative OS, not a tool")
         elif inst is not None:
