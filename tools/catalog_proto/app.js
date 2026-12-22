@@ -435,7 +435,20 @@ function controllersShelf(s) {
   };
   $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Scripts that teach MPC OS 3.11 a MIDI controller: pads, faders and lights mapped to the MPC. Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. A script runs in MPC's sandboxed Lua, with no files, network or programs, but MPC skips it unless UNVERIFIED CONTROLLER SCRIPTS is on.</p></div></div>
     <div class="cgrid">${list.length ? list.map(card).join('') : `<p class="empty">No controller scripts for ${devLabel()} yet.</p>`}</div>
-    ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}`;
+    ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
+    <section class="doc" id="submit-controller"><h2>Submit your controller script</h2>
+      <p>Written a script for a MIDI controller? Here is how to get it listed. It must be for MPC OS 3.11 or later, unsigned and readable (no <code>checksum</code> line in the <code>.ini</code>).</p>
+      <h3>With a coding agent (the quick way)</h3>
+      <p>If you use an agent such as Claude Code: clone <a href="https://github.com/open-mpc/mpc-vst-plugins">open-mpc/mpc-vst-plugins</a>, open the agent in that folder and tell it: <em>"Add my controller script from &lt;folder or repo&gt; to the catalog, using the catalog-add-entry skill."</em> The skill packages the script, checks it, drafts the catalog entry and the pull request text. You still do the three things only you can: attach the zip to a release in your own repo, test the script on a real MPC running 3.11 or later and say what you tested, and send the pull request. The agent does not invent a device report.</p>
+      <h3>By hand</h3>
+      <ol class="gplan">
+        <li><div><b>Prepare one folder</b> with your <code>.ini</code> (it starts with <code>[info]</code> and has <code>device</code>, <code>script</code> and <code>scriptVersion</code>) and the <code>.lua</code> it names. Names use letters, digits, <code>-</code>, <code>_</code> and <code>+</code> only.</div></li>
+        <li><div><b>Package it:</b> clone <a href="https://github.com/open-mpc/mpc-vst-plugins">open-mpc/mpc-vst-plugins</a> and run <code>python3 tools/package_controller.py YourScript --version 1.0.0</code>. It checks the folder, writes the zip and prints the sha256 and an entry to fill in.</div></li>
+        <li><div><b>Release it:</b> attach the zip to a GitHub release (tag <code>v1.0.0</code>) in your own repo.</div></li>
+        <li><div><b>Test it on a real MPC</b> running 3.11 or later: copy the folder into <code>Devices/</code> in MPC Documents, turn UNVERIFIED CONTROLLER SCRIPTS off and on, plug your controller in, use it, then remove the folder.</div></li>
+        <li><div><b>Add the entry</b> to <code>catalog/controllers.json</code> with your device report (who, when, MPC OS, MPC model, your controller; covering install, normal use and uninstall), run <code>python3 tools/controllers_check.py</code>, and open a pull request. A maintainer reads the zip against the entry and merges it.</div></li>
+      </ol>
+      <p><a class="btn" href="https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/ADDING_TO_THE_CATALOG.md#a-controller-script">Full instructions</a> <a class="btn" href="https://github.com/open-mpc/mpc-controllers">Controller scripting notes</a></p></section>`;
 }
 function appsShelf(s) {
   const all = D.systems || [], list = sysList(), hidden = all.length - list.length;

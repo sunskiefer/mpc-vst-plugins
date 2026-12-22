@@ -4734,6 +4734,11 @@ class ControllersTest(unittest.TestCase):
         e["models"] = ["MPC Software"]
         self.assertTrue(any("models" in x for x in self.errs(self.doc(e))))
 
+    def test_the_site_shelf_tells_a_contributor_how_to_submit(self):
+        js = open(os.path.join(HERE, "catalog_proto", "app.js"), encoding="utf-8").read()
+        for need in ('id="submit-controller"', "package_controller.py", "controllers_check.py", "ADDING_TO_THE_CATALOG.md", "open-mpc/mpc-controllers", "UNVERIFIED CONTROLLER SCRIPTS", "catalog-add-entry", "With a coding agent"):
+            self.assertIn(need, js, need)
+
     def test_it_is_published_prechecked_and_in_the_browse_index(self):
         import catalog_build, catalog_browse
         self.assertIn("controllers.json", catalog_build.CATALOG_FILES)
