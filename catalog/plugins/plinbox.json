@@ -1,0 +1,8 @@
+{
+  "id": "plinbox",
+  "name": "Plinbox",
+  "author": "Doctor Disco",
+  "repo": "DoctorDisco92/plinbox",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Guitar insert effect with five tones: clean, ambient clean, riffing, low-gain lead and high-gain lead. Hi-Z compensation switch, noise gate that follows the note's fade, polyphonic octaver (dry, +1, -1), chorus, tempo-synced delay and shi
