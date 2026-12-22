@@ -5,13 +5,15 @@
   "repo": "freqheads/fatstack-mpc",
   "kind": "effect",
   "license": "MIT",
-  "summary": "Sausage Fattener-like saturation and compression for heavier bass, punchier drums and bolder synths. Build body with Fatness, add bite with Color, then blend and level-match with Mix, Auto Gain and Output.",
+  "summary": "Requires MPC OS 3.10.1+. Sausage Fattener-like saturation and compression for drums, bass and synths, with Fatness and Color controls, oversampling, dry/wet Mix, Auto Gain, Output trim and stereo meters.",
   "style": "distortion",
   "tags": [
     "saturation",
     "compressor",
     "metering",
-    "punch"
+    "punch",
+    "drums",
+    "bass"
   ],
   "homepage": "https://github.com/freqheads/fatstack-mpc",
   "min_os": "3.10.1",
