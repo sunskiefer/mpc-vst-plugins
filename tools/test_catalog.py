@@ -4734,6 +4734,16 @@ class ControllersTest(unittest.TestCase):
         e["models"] = ["MPC Software"]
         self.assertTrue(any("models" in x for x in self.errs(self.doc(e))))
 
+    def test_the_details_are_on_the_workflow_page_and_each_shelf_points_to_them(self):
+        root = os.path.dirname(HERE)
+        js = open(os.path.join(HERE, "catalog_proto", "app.js"), encoding="utf-8").read()
+        for anchor in ("a-controller-script", "a-launcher-app", "an-alternative-os", "a-desktop-tool-not-a-plugin"):
+            self.assertIn("workflow.html#" + anchor, js, anchor)
+        wf = open(os.path.join(root, "catalog", "pages", "workflow.md"), encoding="utf-8").read()
+        for need in ("### A controller script", "### A launcher app", "### An alternative OS", "### A desktop tool, not a plugin?", "package_controller.py", "controllers_check.py",
+                     "device_apps_check.py", "catalog-add-entry", "With an AI agent (recommended)", "UNVERIFIED CONTROLLER SCRIPTS"):
+            self.assertIn(need, wf, need)
+
     def test_it_is_published_prechecked_and_in_the_browse_index(self):
         import catalog_build, catalog_browse
         self.assertIn("controllers.json", catalog_build.CATALOG_FILES)

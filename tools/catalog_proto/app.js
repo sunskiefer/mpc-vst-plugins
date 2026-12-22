@@ -353,7 +353,8 @@ function companion() {
     buttons: [...(a.downloads.length ? a.downloads : [{label: 'Download from GitHub', url: a.release}]).slice(0, 1).map(f => [f.label, f.url]), ['Release page', a.release]]});
   $('#view').innerHTML = `<div class="head"><div><h1>Companion Apps</h1><p class="lead">Desktop and phone apps for use alongside a standalone MPC. They run on your computer or phone, not on the MPC, and are not installed by the Plugin Manager.</p></div></div>
     <div class="seg" role="group" aria-label="Platform"><button type="button" data-aplat="" aria-pressed="${!appPlat}">All</button>${plats.map(p => `<button type="button" data-aplat="${p}" aria-pressed="${appPlat === p}">${esc(names[p])}</button>`).join('')}</div>
-    <div class="cgrid">${list.length ? list.map(card).join('') : '<p class="empty">No companion apps for this platform yet.</p>'}</div>`;
+    <div class="cgrid">${list.length ? list.map(card).join('') : '<p class="empty">No companion apps for this platform yet.</p>'}</div>
+    <p class="note">Made an app for your computer or phone? <a href="workflow.html#a-desktop-tool-not-a-plugin">How to list it</a>.</p>`;
 }
 /* Device patches (catalog/patches.json): community patches that change the device itself, listed read-only; each has its own guide. They sit at the foot of
    the Addins shelf (both change how MPC behaves), apart from the addin cards and under their own warning: a patch is run by hand, not installed by Plugin Manager. */
@@ -435,7 +436,8 @@ function controllersShelf(s) {
   };
   $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Scripts that teach MPC OS 3.11 a MIDI controller: pads, faders and lights mapped to the MPC. Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. A script runs in MPC's sandboxed Lua, with no files, network or programs, but MPC skips it unless UNVERIFIED CONTROLLER SCRIPTS is on.</p></div></div>
     <div class="cgrid">${list.length ? list.map(card).join('') : `<p class="empty">No controller scripts for ${devLabel()} yet.</p>`}</div>
-    ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}`;
+    ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
+    <p class="note" id="submit-controller">Written a controller script? <a href="workflow.html#a-controller-script">How to list it</a>: package it, test it on an MPC running 3.11 or later, and open a pull request. A coding agent can do the checking and drafting for you.</p>`;
 }
 function appsShelf(s) {
   const all = D.systems || [], list = sysList(), hidden = all.length - list.length;
@@ -453,7 +455,8 @@ function appsShelf(s) {
   };
   $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Apps for the device's own system, shown as MPC's launcher tiles. An alternative OS takes the MPC app's place while it runs; restart the MPC and the stock app is back. A launcher app runs beside it. The site installs none of them: each card shows the reviewed flags, what it writes and how to undo it before you download. The Plugin Manager installs the launcher apps (it checks the sha256 first).</p></div></div>
     <div class="cgrid">${list.length ? list.map(card).join('') : `<p class="empty">Nothing for ${devLabel()} yet.</p>`}</div>
-    ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}`;
+    ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
+    <p class="note">Made a launcher app, or an alternative OS? <a href="workflow.html#a-launcher-app">How to list a launcher app</a> (the Plugin Manager installs it) or <a href="workflow.html#an-alternative-os">an alternative OS</a> (listed with its warnings).</p>`;
 }
 function shelf(id) {
   const s = SHELVES.find(x => x.id === id);
