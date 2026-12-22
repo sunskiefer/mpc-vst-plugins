@@ -54,6 +54,57 @@ class BrowseTest(unittest.TestCase):
         self.assertTrue(all(e["t"] == -1 for e in idx["entries"]))   # and no thumbnails
 
 
+class TileTest(unittest.TestCase):
+    """The Plugin Manager's raw tiles (tools/catalog_proto/build.py write_tiles): a format the device draws with no image decoder."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        sys.path.insert(0, os.path.join(HERE, "catalog_proto"))
+        import build as b
+        self.b = b
+        from PIL import Image
+        self.Image = Image
+
+    def decode(self, data):
+        self.assertEqual(data[:4], b"PMT1")
+        w, h = int.from_bytes(data[4:6], "little"), int.from_bytes(data[6:8], "little")
+        self.assertEqual(len(data), 8 + w * h * 2)
+        return w, h, [int.from_bytes(data[8 + 2 * i:10 + 2 * i], "little") for i in range(w * h)]
+
+    def test_a_tile_is_cropped_to_2_to_1_and_holds_the_colours(self):
+        im = self.Image.new("RGB", (400, 400), (255, 0, 0))   # square: the middle 400 x 200 is kept
+        im.paste((0, 0, 255), (0, 0, 400, 100))               # the top quarter is cut away
+        w, h, px = self.decode(self.b.tile_bytes(im, (136, 68)))
+        self.assertEqual((w, h), (136, 68))
+        self.assertEqual(px[0], 0xF800)                       # red, 5 6 5
+        self.assertEqual(px[-1], 0xF800)
+        wide = self.Image.new("RGB", (800, 200), (0, 255, 0))
+        w, h, px = self.decode(self.b.tile_bytes(wide, (224, 112)))
+        self.assertEqual((w, h, px[100]), (224, 112, 0x07E0))  # green
+
+    def test_tiles_and_their_index_are_written_and_named_by_their_bytes(self):
+        shots = os.path.join(self.tmp, "shots")
+        os.makedirs(shots)
+        self.Image.new("RGB", (640, 320), (10, 200, 90)).save(os.path.join(shots, "good"), "PNG")
+        open(os.path.join(shots, "bad"), "wb").write(b"not an image")
+        out = os.path.join(self.tmp, "out")
+        idx = self.b.write_tiles(out, [os.path.join(shots, "good"), os.path.join(shots, "bad")])
+        self.assertEqual(list(idx), ["good"])                  # the unreadable one is left out
+        listing = json.load(open(os.path.join(out, "tiles", "index.json")))
+        self.assertEqual(listing["tiles"], idx)
+        self.assertEqual(listing["small"], [136, 68])
+        hs, hl = idx["good"]
+        self.assertEqual(sorted(os.listdir(os.path.join(out, "tiles"))), sorted(["index.json", "good.s.%s.pmt" % hs, "good.l.%s.pmt" % hl]))
+        small = open(os.path.join(out, "tiles", "good.s.%s.pmt" % hs), "rb").read()
+        self.assertEqual(self.decode(small)[:2], (136, 68))
+        self.assertEqual(self.decode(open(os.path.join(out, "tiles", "good.l.%s.pmt" % hl), "rb").read())[:2], (224, 112))
+        import hashlib
+        self.assertEqual(hashlib.sha256(small).hexdigest()[:12], hs)
+        again = self.b.write_tiles(os.path.join(self.tmp, "out2"), [os.path.join(shots, "good")])
+        self.assertEqual(again, {"good": [hs, hl]})            # the same picture gives the same names
+
+
 class MainSiteTest(unittest.TestCase):
     """--main: the v2 app takes over the site root and the previous layout moves to classic.html."""
 
