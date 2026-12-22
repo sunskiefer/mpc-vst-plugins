@@ -77,7 +77,7 @@ def support_and_pages(catalog):
             sup["yearly"] = {k: y[k] for k in ("span", "goal", "raised", "pct", "left", "show")}
     pages = [{"slug": p["slug"], "nav": p["nav"]} for p in catalog_site.load_pages(os.path.join(os.path.dirname(HERE), "catalog", "pages"))
              if not p.get("hidden")]
-    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "patches": device_patches(), "platformNames": catalog_site.PLATFORM_NAMES}
+    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "controllers": controller_scripts(), "patches": device_patches(), "platformNames": catalog_site.PLATFORM_NAMES}
 
 
 def companion_apps(catalog):
@@ -113,6 +113,23 @@ def device_patches():
                     "restarts": bool(p["restarts_mpc"]), "reversible": bool(p["reversible"]),
                     "script": {"url": p["script"]["url"], "sha256": p["script"]["sha256"]}})
     return out
+
+
+def controller_scripts():
+    """The controller scripts (catalog/controllers.json) for the v2 Controllers shelf: what the card shows, newest device report only."""
+    path = os.path.join(os.path.dirname(HERE), "catalog", "controllers.json")
+    if not os.path.isfile(path):
+        return []
+    keep = ("id", "title", "summary", "author", "license", "repo", "version", "release", "screenshot", "docs", "download", "install", "works_with", "models")
+    out = []
+    for s in json.load(open(path, encoding="utf-8")).get("controllers", []):
+        x = {k: s[k] for k in keep if s.get(k)}
+        t = sorted(s.get("tested") or [], key=lambda r: r.get("date", ""))
+        x["tested"] = t[-1] if t else None
+        if not str(x.get("screenshot", "")).startswith("https://"):
+            x.pop("screenshot", None)
+        out.append(x)
+    return sorted(out, key=lambda x: x["title"].lower())
 
 
 def alternative_os():
