@@ -11,6 +11,7 @@
     "eq",
     "parametric-eq",
     "dynamic-eq",
+    "limiter",
     "analyzer",
     "spectrum",
     "screen-draw",
