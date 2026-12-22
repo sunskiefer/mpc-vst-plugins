@@ -1,0 +1,22 @@
+{
+  "id": "lw-rig",
+  "name": "LW-RIG - NAM Amp & Guitar Production Suite",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "distortion",
+  "tags": [
+    "amp-sim",
+    "nam",
+    "guitar",
+    "cab-ir"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Neural amp modeler and guitar production suite for AKAI MPC. Loads NAM profiles and adds cabinet, pedal and effects stages.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/b3d4a6358444b4501be541d39c2a169b1e33c4e6/media/lw-rig.jpg",
+  "asset_pattern": "lw-rig-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=uoeIS-SnPik&t=2430"
+}
