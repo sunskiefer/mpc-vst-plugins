@@ -426,15 +426,15 @@ function appsShelf(s) {
     const warn = [...(x.flags && x.flags.root ? ['Runs as root'] : []), ...(x.flags && x.flags.kernel_modules ? ['Loads kernel modules'] : []), ...(x.flags && x.flags.usb_gadget ? ['Changes the USB gadget'] : []),
       ...((x.flags && x.flags.network) || []).map(n => `Network service on port ${n.port} (${n.auth ? 'with auth' : 'no auth'}): ${n.purpose}`)];
     const t = x.tested;
-    const rows = [x.models ? ['Runs on', x.models.join(', ')] : null, ['Stock firmware', (x.stock_firmware || []).map(f => f.version).join(', ')],
-      t ? ['Tested', `${t.version} by ${t.by} on ${t.device ? t.device + ', ' : ''}stock ${t.firmware}, ${t.date}`] : null, x.boot_skip ? ['Skip at boot', x.boot_skip] : null, x.uninstall ? ['Uninstall', x.uninstall] : null,
+    const rows = [x.models ? ['Runs on', x.models.join(', ')] : null, x.stock_firmware ? ['Stock firmware', x.stock_firmware.map(f => f.version).join(', ')] : x.install ? ['Needs', `MPC OS ${x.install.min_os} or later`] : null,
+      t ? ['Tested', `${t.version} by ${t.by} on ${t.device ? t.device + ', ' : ''}${x.kind === 'tool' ? 'MPC OS' : 'stock'} ${t.firmware}, ${t.date}`] : null, x.boot_skip ? ['Skip at boot', x.boot_skip] : null, x.uninstall ? ['Uninstall', x.uninstall] : null,
       ['Writes outside its folder', x.writes_outside.join(', ') || 'nothing'], x.bundled_plugins ? ['Bundled plugins', x.bundled_plugins.map(b => `${b.id} ${b.version}`).join(', ')] : null,
       warn.length && x.flags_reviewed ? ['Flags reviewed', `${x.flags_reviewed.by}, ${x.flags_reviewed.date}`] : null].filter(Boolean);
-    return appCard({title: x.title, author: x.author, shot: x.screenshot, kind: x.device === 'mpc-sample' ? 'MPC Sample OS' : 'Alternative OS', version: x.version, summary: x.summary, lic: x.license,
+    return appCard({title: x.title, author: x.author, shot: x.screenshot, kind: x.device === 'mpc-sample' ? 'MPC Sample OS' : x.kind === 'tool' ? 'Launcher app' : 'Alternative OS', version: x.version, summary: x.summary, lic: x.license,
       tested: t ? t.device || t.version : '', dot: '#8a6bd6', warn, rows, sha: x.download.sha256,
       buttons: [['Download', x.download.url], ...(x.docs ? [['Install guide', x.docs]] : []), ['Release page', x.release]]});
   };
-  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Apps that run on the device's own system and take the MPC app's place while they run; restart the MPC and the stock app is back. The catalog installs none of them: each card shows the reviewed flags, what it writes and how to undo it before you download.</p></div></div>
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Apps for the device's own system, shown as MPC's launcher tiles. An alternative OS takes the MPC app's place while it runs; restart the MPC and the stock app is back. A launcher app runs beside it. The site installs none of them: each card shows the reviewed flags, what it writes and how to undo it before you download. The Plugin Manager installs the launcher apps (it checks the sha256 first).</p></div></div>
     <div class="cgrid">${list.length ? list.map(card).join('') : `<p class="empty">Nothing for ${devLabel()} yet.</p>`}</div>
     ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}`;
 }

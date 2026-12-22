@@ -122,13 +122,13 @@ def alternative_os():
     if not os.path.isfile(path):
         return []
     keep = ("id", "device", "models", "title", "summary", "author", "license", "repo", "version", "release", "screenshot", "docs", "download",
-            "stock_firmware", "boot_skip", "flags", "flags_reviewed", "bundled_plugins")
+            "stock_firmware", "boot_skip", "flags", "flags_reviewed", "bundled_plugins", "kind", "install")
     out = []
     for s in json.load(open(path, encoding="utf-8")).get("systems", []):
         x = {k: s[k] for k in keep if s.get(k)}
         t = sorted(s.get("tested") or [], key=lambda r: r.get("date", ""))
         x["tested"] = t[-1] if t else None
-        x["uninstall"] = (s.get("footprint") or {}).get("uninstall", "")
+        x["uninstall"] = (s.get("footprint") or {}).get("uninstall", "") or s.get("uninstall", "")
         x["writes_outside"] = (s.get("user_data") or {}).get("writes_outside") or []
         if not str(x.get("screenshot", "")).startswith("https://"):
             x.pop("screenshot", None)

@@ -323,6 +323,23 @@ resolver, so a new release is a PR. `{"schema": 1, "systems": [...]}`, each syst
 | `flags` | required `{root, kernel_modules, usb_gadget}` (booleans) and `network` (`[{port, auth, purpose}]`, `[]` for none) |
 | `flags_reviewed` | required when any flag is set: `{by, date, flags}`, a maintainer's login and exactly the flags set. Shown on the card with the flags |
 
+### Launcher apps: `"kind": "tool"` (2026-12-22, offline: unit tests of the checker, the build and the card)
+An entry that runs beside the stock app instead of taking its place (the first is the Plugin Manager's own launcher app, MPC OS 3.11 and later),
+set apart from an alternative OS (`"kind": "os"`, the default) because it replaces nothing. Same file, same tab, same pinned release and reviewed flags. The
+differences, checked by `tools/device_apps_check.py`:
+
+| field | |
+|---|---|
+| `kind` | `"tool"` |
+| `install` | required: `{"type": "launcher", "folder": "<id>", "min_os": "3.11"}`. `download` is a zip holding exactly that one folder (with its `launcher.json`); the Plugin Manager checks the sha256, then copies the folder into `Launchers/` on the internal drive. Only a tool has `install`: an alternative OS is listed and never installed |
+| `uninstall` | required: how to remove it (deleting the folder from `Launchers/`, and anything else it installed) |
+| `stock_firmware`, `boot_skip`, `footprint` | not allowed: they describe taking the stock app's place |
+| `tested` | each report needs `by`, `date`, `version`, `firmware` (the MPC OS version tested, free text) and `device`; at least one for the listed `version` must cover `first-run`, `normal-use` and `uninstall` |
+| `user_data`, `content`, `flags`, `flags_reviewed` | as for an alternative OS. A tool that installs anything outside its own folder (a library into the preload, a patch) lists it in `user_data.writes_outside` and sets the matching flags, which a maintainer reviews |
+
+The site draws a tool as a "Launcher app" card (needs MPC OS x or later, tested on MPC OS y). The catalog and the site install nothing; the
+Plugin Manager does, and only an entry with `install`.
+
 ## Other sources (`catalog/listings/<id>.json`) (2026-11-23, offline: unit tests and a headless-browser check)
 Closed-source or paid plugins that their developers host and sell themselves: link-only cards on the site's Other sources section
 (policy: `docs/POLICY.md`, "Other sources"). One file per listing, checked by `tools/catalog_listings.py` (also run by

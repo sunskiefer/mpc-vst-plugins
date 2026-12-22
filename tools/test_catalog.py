@@ -4712,6 +4712,45 @@ class AltOsTest(unittest.TestCase):
         d = self.doc(); del d["systems"][0]["flags"]["usb_gadget"]
         self.assertTrue(any("flags must say" in x for x in self.errs(d)))
 
+    def tool(self):
+        """A launcher tool (the Plugin Manager's own entry has this shape): beside the stock app, installed by the Plugin Manager."""
+        return {"schema": 1, "systems": [{
+            "kind": "tool", "id": "test-tool", "title": "Test Tool", "device": "mpc", "models": ["MPC Live III", "Force"], "summary": "A tool.",
+            "author": "Someone", "license": "MIT", "repo": "o/test-tool", "release": "https://github.com/o/test-tool/releases/tag/v1.0.0", "version": "1.0.0",
+            "download": {"url": "https://github.com/o/test-tool/releases/download/v1.0.0/test-tool.zip", "sha256": self.SHA},
+            "install": {"type": "launcher", "folder": "test-tool", "min_os": "3.11"},
+            "uninstall": "Delete the test-tool folder from Launchers.",
+            "tested": [{"by": "tester", "date": "2026-12-22", "version": "1.0.0", "firmware": "3.11.0.12", "device": "MPC Live III",
+                        "covered": ["first-run", "normal-use", "uninstall"]}],
+            "user_data": {"changes_stock_data": False, "writes_outside": ["/data/mpc-addins/test-tool"]},
+            "content": {"source_complete": True, "third_party_cleared": True, "no_manufacturer_branding": True},
+            "flags": {"root": False, "kernel_modules": False, "usb_gadget": False, "network": []}}]}
+
+    def test_a_tool_replaces_nothing_and_is_installed_by_the_manager(self):
+        self.assertEqual(self.errs(self.tool()), [])
+        d = self.tool(); del d["systems"][0]["install"]
+        self.assertTrue(any("install must be" in x for x in self.errs(d)))
+        for bad in ({"type": "launcher", "folder": "Bad Folder", "min_os": "3.11"}, {"type": "launcher", "folder": "t", "min_os": "newest"}, {"type": "script", "folder": "t", "min_os": "3.11"}):
+            d = self.tool(); d["systems"][0]["install"] = bad
+            self.assertTrue(any("install must be" in x for x in self.errs(d)), bad)
+        d = self.tool(); d["systems"][0]["boot_skip"] = "x"
+        self.assertTrue(any("for an alternative OS" in x for x in self.errs(d)))
+        d = self.tool(); d["systems"][0]["tested"][0]["covered"].remove("first-run")
+        self.assertTrue(any("missing first-run" in x for x in self.errs(d)))
+        d = self.tool(); del d["systems"][0]["uninstall"]
+        self.assertIn("systems[0]: missing 'uninstall'", self.errs(d))
+        d = self.tool(); d["systems"][0]["kind"] = "plugin"
+        self.assertTrue(any("kind must be" in x for x in self.errs(d)))
+        # the content, user data and review rules are the same as for an alternative OS
+        d = self.tool(); d["systems"][0]["content"]["source_complete"] = False
+        self.assertTrue(any("source_complete" in x for x in self.errs(d)))
+        d = self.tool(); d["systems"][0]["flags"]["root"] = True
+        self.assertTrue(any("flags_reviewed" in x for x in self.errs(d)))
+
+    def test_an_alternative_os_is_never_installed(self):
+        d = self.doc(); d["systems"][0]["install"] = {"type": "launcher", "folder": "test-os", "min_os": "3.11"}
+        self.assertTrue(any("never installed" in x for x in self.errs(d)))
+
     def test_bundled_plugins_are_pinned_catalog_entries(self):
         d = self.doc(); d["systems"][0]["bundled_plugins"] = [{"id": "no-such-plugin", "version": "1.0.0", "sha256": self.SHA}]
         self.assertEqual(self.errs(d), [])
