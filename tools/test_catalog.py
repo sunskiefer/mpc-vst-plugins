@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import app_check  # noqa: E402
 import controllers_check  # noqa: E402
+import package_controller  # noqa: E402
 import device_apps_check  # noqa: E402
 import catalog_check  # noqa: E402
 import deps  # noqa: E402
@@ -4739,6 +4740,57 @@ class ControllersTest(unittest.TestCase):
         self.assertEqual(catalog_browse.controller_scripts(), [])   # the file is empty until a release is pinned
         wf = open(os.path.join(os.path.dirname(HERE), ".github", "workflows", "catalog.yml"), encoding="utf-8").read()
         self.assertIn("controllers_check.py", wf)
+
+
+class PackageControllerTest(unittest.TestCase):
+    """tools/package_controller.py: a script folder in, a reproducible zip and a catalog entry out, with the rules the Plugin Manager enforces."""
+
+    def folder(self, ini="[info]\ndevice=Pad One\nmanufacturer=Acme\nscript=pad.lua\nscriptVersion=1.0\n", lua="pad = {}\n", extra=()):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        open(os.path.join(d, "pad.ini"), "w").write(ini)
+        if lua is not None:
+            open(os.path.join(d, "pad.lua"), "w").write(lua)
+        for n in extra:
+            open(os.path.join(d, n), "w").write("x")
+        return d
+
+    def test_a_good_folder_packages_and_its_entry_passes_the_checker_once_filled_in(self):
+        d, out = self.folder(), tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out, True)
+        errs, (path, sha, entry) = package_controller.build(d, "PadOne", "1.0.0", out)
+        self.assertEqual(errs, [])
+        with zipfile.ZipFile(path) as z:
+            self.assertEqual(sorted(z.namelist()), ["PadOne/pad.ini", "PadOne/pad.lua"])
+        self.assertEqual(entry["install"], {"type": "controller", "folder": "PadOne", "script": "pad", "min_os": "3.11"})
+        self.assertEqual(entry["works_with"], ["Pad One"])
+        entry.update(title="Pad One", summary="Pads.", author="a", license="MIT", repo="o/p", release="https://github.com/o/p/releases/tag/v1.0.0")
+        entry["tested"][0].update(by="t", date="2026-12-22", device="MPC Live III")
+        self.assertEqual(controllers_check.check({"schema": 1, "controllers": [entry]})[0], [])
+        errs2, (path2, sha2, _) = package_controller.build(d, "PadOne", "1.0.0", out)
+        self.assertEqual(sha, sha2)   # reproducible
+
+    def test_what_is_refused(self):
+        bad = {
+            "a checksum line": self.folder(ini="[info]\ndevice=X\nscript=pad.lua\nscriptVersion=1.0\nchecksum=" + "ab" * 32 + "\n"),
+            "no script key": self.folder(ini="[info]\ndevice=X\nscriptVersion=1.0\n"),
+            "the lua missing": self.folder(lua=None),
+            "a script in another folder": self.folder(ini="[info]\ndevice=X\nscript=sub/pad.lua\nscriptVersion=1.0\n"),
+            "an upper-case extension": self.folder(ini="[info]\ndevice=X\nscript=pad.LUA\nscriptVersion=1.0\n"),
+            "binary Lua": self.folder(lua="a\0b"),
+            "a space in the script name": None,
+        }
+        for why, d in bad.items():
+            if d:
+                self.assertTrue(package_controller.inspect(d)[0], why)
+        d = self.folder(ini="[info]\ndevice=X\nscript=my pad.lua\nscriptVersion=1.0\n", lua=None)
+        open(os.path.join(d, "my pad.lua"), "w").write("x = 1")
+        self.assertTrue(any("letters, digits" in e for e in package_controller.inspect(d)[0]))
+        d2 = self.folder()
+        os.mkdir(os.path.join(d2, "sub"))
+        self.assertTrue(any("sub-folders" in e for e in package_controller.inspect(d2)[0]))
+        self.assertTrue(package_controller.build(self.folder(), "Bad Name", "1.0.0", tempfile.mkdtemp())[0])
+        self.assertTrue(package_controller.build(self.folder(), "PadOne", "1.0", tempfile.mkdtemp())[0])
 
 
 class AltOsTest(unittest.TestCase):
