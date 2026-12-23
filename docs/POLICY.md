@@ -66,6 +66,8 @@ Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSE
   risk. The checks below are the ones that still protect the people who install, the project, or other developers.
 - **What qualifies:**
   - free to download and use (paid plugins stay links under "Other sources");
+  - original code, or code whose licence allows closed distribution, with any licence notices it requires. No closed binary built
+    from GPL or AGPL code, unless the copyright holder has given permission (2026-12-23);
   - released as an Akai SDK zip (`*-mpc-sdk.zip`, one `<Maker> - VST - <Name>/` folder with a `plugin.json`) on a public GitHub
     repo's releases. The repo may hold no source. OpenMPC converts the zip with its own installer (`tools/sdk_release.py`), so
     the developer ships no install script and nothing of theirs runs as root outside MPC;
