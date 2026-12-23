@@ -68,6 +68,8 @@ client already in use sees exactly what it sees today.
 - Closed entries are shown in the main catalog, not under "Other sources" (that tab stays for paid, link-only listings).
 - A source filter (All, Open, Closed), default All, next to the existing kind filter.
 - The same warning sits above a closed plugin's install steps.
+- On the v2 site (`tools/catalog_proto/`) the badge is the classic page's purple (`#7245c4`) on cards, list rows, the plugin page, Following
+  and the Manager page's Installed and Updates lists (2026-12-23, offline).
 - The card shows the "Closed source" badge and its flags; the install instructions say they need a Plugin Manager that
   lists closed plugins, MPC OS 3.10.1 and External Plugin Support. As built: the grid card has no download button ("How to
   install" opens the plugin's pop-up), the pop-up shows the warning above the 3.10.1 SDK zip, closed plugins are not in the

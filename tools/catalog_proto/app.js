@@ -191,8 +191,11 @@ function evidence(e, short) {
 const shareBtn = (id, name) => PMD ? '' : `<button class="shr" type="button" data-share="${esc(id)}" aria-label="Copy the link to ${esc(name)}" title="Copy link">${ICON.share}</button>`;
 const bmBtn = (id, name) => `<button class="bmk" type="button" data-bm="${esc(id)}" aria-pressed="${bookmarks.has(id)}" aria-label="Bookmark${name ? ' ' + esc(name) : ''}">${bookmarks.has(id) ? ICON.bm : ICON.bmo}</button>`;
 
+// Closed source has its own purple, as on the classic page (.tag.closed): over the picture on a card, `inline` in rows, lists and the detail page.
+const closedBadge = (e, inline) => e && e.src === 'closed' ? `<span class="badge closed${inline ? ' inline' : ''}" title="The code is private: nobody outside the developer can read or rebuild it">Closed source</span>` : '';
+
 function card(e) {
-  return `<article class="card">${e.src === 'closed' ? '<span class="badge">Closed source</span>' : e.tier === 'experimental' ? '<span class="badge amber">Experimental</span>' : ''}
+  return `<article class="card">${e.src === 'closed' ? closedBadge(e) : e.tier === 'experimental' ? '<span class="badge amber">Experimental</span>' : ''}
   <a href="#p-${esc(e.id)}">${sharp(e)}<div class="body"><h4 class="nm">${esc(e.n)}</h4><p class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</p>
   <p class="meta"><span class="dot" style="background:${styleColor(e.st)}"></span>${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${kindLabel[e.k]}</p></div>${evidence(e, true)}</a>${shareBtn(e.id, e.n)}${bmBtn(e.id, e.n)}</article>`;
 }
@@ -205,7 +208,7 @@ function collCard(c, members) {
   <div class="ev">${lead && lead.vo.length ? `<i class="ok">${ICON.check}Tested members</i>` : '<i>Not tested</i>'}${wf ? `<i class="ok">${wf} working</i>` : ''}${lk ? `<i class="lk">${ICON.heart}${lk}</i>` : ''}<i>Updated ${ago(c.updated)}</i><i>${ICON.down}${kfmt(dl)}</i></div></a></article>`;
 }
 function row(e) {
-  return `<a class="row" href="#p-${esc(e.id)}">${thumb(e)}<div><div class="nm">${esc(e.n)}</div><div class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</div></div>
+  return `<a class="row" href="#p-${esc(e.id)}">${thumb(e)}<div><div class="nm">${esc(e.n)}</div><div class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</div>${closedBadge(e, true)}</div>
   <div class="by hide">${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${kindLabel[e.k]}</div><div class="hide">${evidence(e, true)}</div>${bmBtn(e.id, e.n)}</a>`;
 }
 
@@ -539,7 +542,7 @@ function plugin(id) {
   const more = spread(sorted(E.filter(x => x.a === e.a && x.id !== e.id && x.tier !== 'experimental'), 'rec')).slice(0, 8);
   const similar = spread(sorted(E.filter(x => x.st === e.st && x.k === e.k && x.a !== e.a && fits(x) && x.tier !== 'experimental'), 'rec')).slice(0, 8);
   $('#view').innerHTML = `<div class="detail"><div>
-    <h1>${esc(e.n)}</h1><p class="lead">by <a href="#dev-${esc(slug(e.a))}">${esc(e.a)}</a> · ${esc(styleLabel[e.k + ':' + e.st] || e.st)} ${kindLabel[e.k].toLowerCase()}${e.src === 'closed' ? ' · closed source' : ''}${e.col && colls[e.col] ? ` · in <a href="#c-${esc(e.col)}">${esc(colls[e.col].title)}</a>` : ''}</p>
+    <h1>${esc(e.n)}</h1><p class="lead">by <a href="#dev-${esc(slug(e.a))}">${esc(e.a)}</a> · ${esc(styleLabel[e.k + ':' + e.st] || e.st)} ${kindLabel[e.k].toLowerCase()}${e.col && colls[e.col] ? ` · in <a href="#c-${esc(e.col)}">${esc(colls[e.col].title)}</a>` : ''}${e.src === 'closed' ? ' ' + closedBadge(e, true) : ''}</p>
     <div class="shot">${sharp(e)}</div>
     <p>${esc(e.sum)}</p>
     <div class="chips">${e.tg.map(t => `<button type="button" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
@@ -563,7 +566,7 @@ function plugin(id) {
       <dt>CPU</dt><dd>${e.cpu ? ({PASS: 'Light', WARN: 'Medium', FAIL: 'Heavy'})[e.cpu] + ' (bench)' : 'No bench figure yet'}</dd>
       <dt>Downloads</dt><dd>${e.dl.toLocaleString()} across all versions</dd>
       <dt>Builds</dt><dd>${e.g2 ? 'Gen1 and Gen2' : g.includes('sample') ? 'MPC Sample' : 'Gen1 only'}${e.min_os ? ', MPC OS ' + esc(e.min_os) + '+' : ''}</dd>
-      <dt>Licence</dt><dd>${esc(e.lic)}${e.repo ? ` · <a href="https://github.com/${esc(e.repo)}">source</a>` : ''}</dd>
+      <dt>Licence</dt><dd>${esc(e.lic)}${e.repo ? ` · <a href="https://github.com/${esc(e.repo)}${e.src === 'closed' ? '/releases">releases' : '">source'}</a>` : ''}</dd>
     </dl></details>${miss.length ? `<div class="improve"><h5>To improve this listing</h5><ul class="miss">${miss.map(b => `<li>${esc(D.bar[b] || b)}</li>`).join('')}</ul></div>` : ''}</div>
   </div></div>
   ${more.length ? `<h3>More from ${esc(e.a)}<a href="#dev-${esc(slug(e.a))}">All ${E.filter(x => x.a === e.a).length}</a></h3><div class="rail">${more.map(card).join('')}</div>` : ''}
@@ -808,7 +811,7 @@ function followingPage() {
       : '<p>You are not following any plugins yet. Press <b>Follow</b> on a plugin or a collection to put its new releases in your personal feed.</p>';
   $('#view').innerHTML = `<div class="head"><div><h1>Following</h1><p class="lead">Plugins by your account, developers in this browser.</p></div></div>
     <div class="notes feedbox"><h3 style="margin-top:0">My feed</h3>${feed}</div>
-    ${f.length ? `<h3>Plugins you follow <small>${f.length}</small></h3><ul class="mine">${sorted(f.map(id => byId[id]), 'name').map(e => `<li><a href="#p-${esc(e.id)}">${esc(e.n)}</a> <small>by ${esc(e.a)}</small> <button type="button" class="linkbtn" data-pfollow="${esc(e.id)}">Unfollow</button></li>`).join('')}</ul>` : ''}
+    ${f.length ? `<h3>Plugins you follow <small>${f.length}</small></h3><ul class="mine">${sorted(f.map(id => byId[id]), 'name').map(e => `<li><a href="#p-${esc(e.id)}">${esc(e.n)}</a> <small>by ${esc(e.a)}</small> ${closedBadge(e, true)} <button type="button" class="linkbtn" data-pfollow="${esc(e.id)}">Unfollow</button></li>`).join('')}</ul>` : ''}
     <h3>Developers you follow <small>this browser only</small></h3>
     ${devList.length ? `<div class="grid">${devList.map(card).join('')}</div>` : '<div class="empty">Follow a developer from their page to see their releases here.</div>'}`;
 }
@@ -1090,7 +1093,7 @@ fetch(BASE + 'browse.json').then(r => r.json()).then(data => {
   for (const d of Object.values(m)) { d.top = d.all.filter(e => e.t >= 0).sort((x, y) => score(y) - score(x) || y.dl - x.dl).slice(0, 3); delete d.all; }
   devs = Object.values(m).sort((a, b) => b.n - a.n || b.dl - a.dl);
   syncDev();
-  if (PMD) PMD.attach({setDevices(l) { devices = l; syncDev(); }, rerender() { route(); }, entry: id => byId[id], thumb, notes: notesHtml, ago, about: e => (styleLabel[e.k + ':' + e.st] || e.st) + ' · ' + kindLabel[e.k]});
+  if (PMD) PMD.attach({setDevices(l) { devices = l; syncDev(); }, rerender() { route(); }, entry: id => byId[id], thumb, closedBadge, notes: notesHtml, ago, about: e => (styleLabel[e.k + ':' + e.st] || e.st) + ' · ' + kindLabel[e.k]});
   $('#gen').textContent = new Date(today).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
   const boot = location.hash.slice(1);
   paintAcct();
