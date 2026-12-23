@@ -4747,7 +4747,8 @@ class ControllersTest(unittest.TestCase):
     def test_it_is_published_prechecked_and_in_the_browse_index(self):
         import catalog_build, catalog_browse
         self.assertIn("controllers.json", catalog_build.CATALOG_FILES)
-        self.assertEqual(catalog_browse.controller_scripts(), [])   # the file is empty until a release is pinned
+        listed = json.load(open(os.path.join(os.path.dirname(HERE), "catalog", "controllers.json"), encoding="utf-8"))["controllers"]
+        self.assertEqual([s["id"] for s in catalog_browse.controller_scripts()], [s["id"] for s in listed])
         wf = open(os.path.join(os.path.dirname(HERE), ".github", "workflows", "catalog.yml"), encoding="utf-8").read()
         self.assertIn("controllers_check.py", wf)
 
