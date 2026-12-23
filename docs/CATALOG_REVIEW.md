@@ -165,7 +165,7 @@ safe to use; `needs-maintainer` and `do-not-merge` PRs are never relabelled.
 
 ## Quality bar and pace
 
-The catalog is open to anyone whose plugin fits the policy. These two rules keep it readable as it grows. They apply to what is submitted, never to who submits it.
+The catalog is open to anyone whose plugin fits the policy. These two rules keep it readable as it grows, and give every developer's work a chance to be seen. They apply to what is submitted, never to who submits it.
 
 **Quality bar (tier 2, with the checklist above).** Hold an entry, with a comment that names what is missing, when:
 - it is a variant of a sibling entry (a preset, a colour or a name apart) and would be better as a bank, a skin option or a collection;

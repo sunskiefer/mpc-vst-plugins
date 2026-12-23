@@ -266,7 +266,7 @@ Anyone can list a plugin that fits the policy. To keep the catalog useful as it 
 
 ### How many at once
 
-Large drops are welcome, but the reviewers have to be able to check them and the catalog has to stay readable while they land.
+Large drops are welcome, but the reviewers have to be able to check them and the catalog has to stay readable while they land. Large sets are also paced so that one developer's releases don't crowd out everyone else's.
 
 - **Up to 10 new plugins per developer are merged in any 7 days**, oldest pull request first. Open as many as you like: the rest stay open with the `paced` label and are reviewed in turn, so nothing is closed or lost. Updates to plugins already listed, moves of an existing entry (for example from a listing to a closed-source entry) and repo moves do not count.
 - **More than that?** Open an issue first. The reviewers will agree a schedule, or a collection card, with you. This is so each one can be checked properly, not to turn anyone away.
