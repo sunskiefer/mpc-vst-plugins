@@ -3388,3 +3388,12 @@ so it was not taken further.
   refused (they cannot install, and a repair would need a new `install.sh`); the author rebuilds with a current `release.py`.
 - Same build (offline): #1818's repair listed 18 versions of 11 plugins, not the 3 in the report: every plugin with an apostrophe in its
   folder name released since `html.escape()` was added had the problem.
+
+## 2026-12-23: desktop VST3 work found two wrapper bugs (offline only)
+- `wrapper/vst3_abi.h` here has interface IDs and error codes in the Linux layout on Windows too, so a Windows bundle from this repo's
+  `tools/build_vst3.sh` cannot load in a DAW. Fixed in mpc-vst-desktop, where the desktop build lives. Left as it is here because
+  mpc-vst-desktop's `vst3host/` includes this header and swaps the IDs itself.
+- An engine that answers an option parameter as a float ("2.0000", Maze Voice's Route) is read as option 0. `wrapper/vst2_wrap.c`
+  `str_to_norm()` has this on devices; not changed, since it could not be tried on one. Fixed in mpc-vst-desktop's `vst3_wrap.c`.
+- For that repo's SDK adapter: `mpc_engine_float()` in `wrapper/engine.h`; in vst.json a preset's `"program"` and `build.libs_windows`
+  (`tools/gen_vst.py`), and `"adapter": "sdk"` beside `"params"` (`tools/params.py`). Device builds are the same as before.

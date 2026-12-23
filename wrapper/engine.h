@@ -45,6 +45,11 @@ const mpc_engine_t *mpc_engine(void);
  * it out. */
 int mpc_engine_changed(void *inst, char *key, int len) __attribute__((weak));
 
+/* Desktop builds with "defines": {"ENGINE_FLOAT": 1} (adapters/sdk in mpc-vst-desktop): its vst3_wrap.c calls this instead of render()/process(), with 32-bit
+ * float audio (no clipping at full scale); in_lr is NULL for an instrument. With "ENGINE_TEXT": 1 the engine also answers
+ * "<key>_display=<0..1>" (the text of a value it doesn't have now) and "<key>_norm=<text>" (the 0..1 value of typed text). */
+void mpc_engine_float(void *inst, const float *in_lr, float *out_lr, int frames);
+
 /* Optional, MPC Sample only (vst.json "sample_page", wrapper/sample_page.h): draw into the page's free area, the rectangle
  * x, y, w, h of px (0xRRGGBB, row-major, stride pixels a row), below the page's readouts and above its knobs. Called on the
  * page's own thread at its frame rate, while the page is on screen, WITHOUT the engine lock: read state the way a screen

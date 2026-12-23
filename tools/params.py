@@ -32,7 +32,7 @@ def load(path):
 def source(cfg):
     """vst.json -> (params file path relative to it, adapter name or None)"""
     if cfg.get("params"):
-        return cfg["params"], None
+        return cfg["params"], cfg.get("adapter")   # "sdk": mpc-vst-desktop (desktop builds only)
     if cfg.get("module"):
         return cfg["module"], "schwung"
     raise SystemExit('vst.json: needs "params" (or an adapter\'s source, e.g. "module")')

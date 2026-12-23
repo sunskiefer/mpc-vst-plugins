@@ -1,5 +1,9 @@
 # Desktop VST3 build
 
+> The desktop build is developed in [mpc-vst-desktop](https://github.com/open-mpc/mpc-vst-desktop): there the window shows an MPC skin's
+> tabs as one panel, with a preset bar and settings, on Linux and Windows, and plugins made with the MPC Plugin Builder SDK build too
+> (2026-12-23, offline). What follows is the older version in this repo.
+
 Any port built from a `vst.json` with the generic wrapper can also be built as a VST3 plugin for a desktop DAW on Linux,
 from the same engine and parameters. This is for local use beside the device build: MPC OS loads only VST2
 (docs/NOTES.md, "VST3: not supported by MPC OS"), so `tools/build_port.sh` stays the build that goes to a device, and

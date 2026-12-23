@@ -65,7 +65,7 @@ MPC lists every plugin folder in a **`VST2 Plugins`** folder at the root of any 
 - **Pages on the MPC Sample**, whose own UI shows no plugin pages: a page of the plugin's own on the Sample's screen, driven by
   its keys, dial and knobs (`vst.json` `"sample_page"`; needs the mpc-addin-sample-draw-handler addin). On Sample 1.4 an effect
   is a Knob FX with six parameters on the knobs (`"knob_fx"`). [docs/PORTING.md](docs/PORTING.md)
-- **Ports for the desktop**: the same port as a VST3 for local use in a DAW, showing its MPC skin. [docs/DESKTOP_VST3.md](docs/DESKTOP_VST3.md)
+- **Ports for the desktop**: the same port as a VST3 for local use in a DAW, showing its MPC skin. [mpc-vst-desktop](https://github.com/open-mpc/mpc-vst-desktop), [docs/DESKTOP_VST3.md](docs/DESKTOP_VST3.md)
 
 ## The workflow
 
