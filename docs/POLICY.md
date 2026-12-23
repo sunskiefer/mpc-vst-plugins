@@ -90,8 +90,14 @@ Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSE
   - offered only on MPC OS 3.10.1+ with External Plugin Support on, where an install is a folder copy into `VST2 Plugins`.
 - **What a reviewer checks:** one reviewed PR adding `catalog/closed/<id>.json` (not `catalog/plugins/`), as for any entry. The
   reviewer checks **branding** only (no other company's names, logos or wordmarks; the same rule as the catalog proper) and that
-  the entry qualifies. Not checked here: the licence text, the source, whether the code is original, and the reviewed-flags
-  step (`flags_reviewed`).
+  the entry qualifies. Not checked at review (an audit may look at them, see below): the licence text, the source, whether the
+  code is original, and the reviewed-flags step (`flags_reviewed`).
+- **Audits (2026-12-23).** Users can't read the code of a closed plugin, so OpenMPC may audit any listed or submitted one, at any
+  time, to check that it follows this policy. An audit may compare the released files with open-source plugins, look at what the
+  binary imports and run it in a sandbox. Submitting an entry gives permission for this. It is not a full code review or a safety
+  guarantee, and the "Closed source" badge and warning stay. If something needs explaining, the developer is asked in private first
+  and may be asked to show where the code or samples came from. They never have to publish their source. A pending PR can wait for
+  the answer, and a confirmed problem follows "Yanking and delisting" below.
 - **What stays automatic and always applies:**
   - the zip must pass `catalog_check.py` (right CPU type, a loadable binary, a valid `plugin.json`);
   - each version's checksum is recorded and shown, and Plugin Manager refuses a download that does not match;
