@@ -19,5 +19,6 @@
   ],
   "asset_pattern": "*-mpc-armv7.zip",
   "min_os": "3.10.1",
+  "flags_reviewed": ["loads code at runtime", "network", "runs programs"],
   "screenshot": "https://raw.githubusercontent.com/Safian/SynthyBoyEQ/371dfcc8981745d9c93cc31fa80081c1a4fc6b00/platform/MPC/UI/Screens/EQPage/xl-eq.png"
 }
