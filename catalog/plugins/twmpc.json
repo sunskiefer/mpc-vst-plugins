@@ -1,0 +1,7 @@
+{ "id": "twmpc", "name": "TWMPC", "author": "L'Cronx", "repo": "sunskiefer/TWMPC",
+  "kind": "instrument", "style": "drum-machine", "tags": ["granular", "step-sequencer", "generative", "sampler", "stutter", "drums", "touch", "q-links"],
+  "license": "AGPL-3.0-only",
+  "asset_pattern": "TWMPC-[0-9]*-mpc-armv7.zip",
+  "tip": "https://ko-fi.com/lcronx",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/TWMPC/v0.1.1/docs/img/card.png",
+  "summary": "Port of TRAUNWERK 1.0, a granular drum machine: every hit is a cloud of grains. 8 voices x 16 steps with a sandpile that sets off fills, a spore network between voices, feedback compost, kit and groove from any recording, bent time. Own samples from any drive, 82 presets, follows MPC's transport. Installing restarts MPC." }
