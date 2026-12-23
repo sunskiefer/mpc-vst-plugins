@@ -43,7 +43,7 @@
     } catch (e) { /* the MPC may be restarting */ }
     clearTimeout(timer); poll();
   }
-  const CLOSED = 'Closed-source plugins\n\nThe code of these plugins is private: nobody outside the developer can read or rebuild it. OpenMPC checks the file\'s checksum, what it asks the system for and its branding, but not what it does. A plugin runs inside MPC with full access to the device and your projects. Only install plugins from developers you trust.\n\nInstall it?';
+  const CLOSED = 'Closed-source plugins\n\nThe code of these plugins is private: nobody outside the developer can read or rebuild it. OpenMPC checks the file\'s checksum and the plugin\'s branding, and lists the risky system calls it finds, but has not reviewed what the plugin does. A plugin runs inside MPC with full access to the device and your projects. Only install plugins from developers you trust.\n\nInstall it?';
   const q = id => encodeURIComponent(id);
   document.addEventListener('click', ev => {
     const b = ev.target.closest('[data-pmd]'); if (!b) return;

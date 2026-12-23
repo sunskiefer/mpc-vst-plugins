@@ -162,6 +162,7 @@ h2.all{font:700 26px/1.2 var(--display);margin:34px 0 10px;padding-top:24px;bord
 .badge{position:absolute;z-index:1;top:8px;left:8px;background:#45474d;color:#fff;font-size:12px;padding:2px 8px;border-radius:4px;font-weight:500}
 .badge.amber{background:var(--amber);color:#1b1c1f}
 .badge.closed{background:#7245c4}
+.closedwarn{margin:0 0 14px;padding:12px 14px;font-size:14px;line-height:1.45;border-left:3px solid #7245c4;border-radius:0 8px 8px 0;background:color-mix(in srgb,#7245c4 14%,var(--panel))}.closedwarn p{margin:6px 0 0}
 .badge.inline{position:static;display:inline-block;line-height:1.5;white-space:nowrap;vertical-align:middle}
 .bmk{position:absolute;top:5px;right:5px;width:36px;height:36px;border-radius:50%;border:0;background:rgb(27 28 31/.75);color:#fff;display:grid;place-items:center;cursor:pointer}
 .bmk[aria-pressed=true]{background:var(--accent)}

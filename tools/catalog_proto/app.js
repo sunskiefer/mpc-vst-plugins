@@ -183,6 +183,7 @@ function evidence(e, short) {
   if (!short && e.iss) parts.push(`<i title="Open issues on GitHub">${e.iss} open issue${e.iss > 1 ? 's' : ''}</i>`);
   if (e.cpu) parts.push(`<i class="${e.cpu === 'FAIL' ? 'warn' : ''}" title="CPU bench">CPU ${({PASS: 'light', WARN: 'medium', FAIL: 'heavy'})[e.cpu]}</i>`);
   if (e.bm.includes('screenshot') || e.bm.includes('skin')) parts.push('<i class="warn">Incomplete</i>');
+  for (const f of flagNames(e)) parts.push(`<i class="warn" title="Found in the binary by the release check; not reviewed">${esc(f)}</i>`);
   parts.push(`<i title="Downloads, all versions">${ICON.down}${kfmt(e.dl)}</i>`);
   return `<div class="ev">${parts.join('')}</div>`;
 }
@@ -193,6 +194,11 @@ const bmBtn = (id, name) => `<button class="bmk" type="button" data-bm="${esc(id
 
 // Closed source has its own purple, as on the classic page (.tag.closed): over the picture on a card, `inline` in rows, lists and the detail page.
 const closedBadge = (e, inline) => e && e.src === 'closed' ? `<span class="badge closed${inline ? ' inline' : ''}" title="The code is private: nobody outside the developer can read or rebuild it">Closed source</span>` : '';
+// The same words as docs/CLOSED_SOURCE.md, the classic page and device.js (tools/test_catalog_browse.py compares them).
+const CLOSED_WARNING = 'The code of these plugins is private: nobody outside the developer can read or rebuild it. OpenMPC checks the file\'s checksum and the plugin\'s branding, and lists the risky system calls it finds, but has not reviewed what the plugin does. A plugin runs inside MPC with full access to the device and your projects. Only install plugins from developers you trust.';
+const FLAG_LABELS = {'network': 'Uses the network', 'runs programs': 'Runs programs', 'changes the system': 'Changes the system', 'loads code at runtime': 'Loads code at runtime'};
+const flagNames = e => (e.fl || []).map(f => FLAG_LABELS[f] || f);
+const closedWarn = e => e.src !== 'closed' ? '' : `<div class="closedwarn" role="note"><strong>Closed-source plugins</strong><p>${esc(CLOSED_WARNING)}</p>${e.fl && e.fl.length ? `<p><b>Found in this one, not reviewed:</b> ${esc(flagNames(e).join(', '))}.</p>` : ''}${PMD ? '' : '<p>Needs MPC OS 3.10.1 or later with External Plugin Support on.</p>'}</div>`;
 
 function card(e) {
   return `<article class="card">${e.src === 'closed' ? closedBadge(e) : e.tier === 'experimental' ? '<span class="badge amber">Experimental</span>' : ''}
@@ -286,6 +292,7 @@ function supportPill() {   // the chip beside Support on the current site's menu
 function dlMenu(e) {
   if (PMD) return PMD.action(e);   // on an MPC: this MPC's Install / Update / Remove, not downloads
   const o = e.dl_opts || [];
+  if (!o.length && e.src === 'closed') return e.repo ? `<a class="btn" href="https://github.com/${esc(e.repo)}/releases">Releases</a>` : '';   // no older-OS zip for these
   if (!o.length) return e.url ? `<a class="btn" href="${esc(e.url)}">Download zip</a>` : '';
   if (o.length === 1) return `<a class="btn" href="${esc(o[0].url)}" title="${esc(o[0].tip || '')}">Download zip</a>`;
   return `<details class="dlmenu"><summary class="btn">Download</summary><div class="dlpop">${o.map(x => `<a href="${esc(x.url)}" title="${esc(x.tip || '')}"><b>${esc(x.main)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</a>`).join('')}</div></details>`;
@@ -551,7 +558,7 @@ function plugin(id) {
     <details class="comm"><summary><h3>Community</h3></summary><div id="community"><p class="loading">Loading reports…</p></div></details>
     <h3>Versions and issues</h3><div id="ghsum"></div><div class="scroll"><table id="vtable"><thead><tr><th>Version</th><th>Released</th><th>Downloads</th><th>Working</th><th>Issues</th></tr></thead><tbody>${e.hist.map(h => `<tr data-v="${esc(h.v)}"><td>${esc(h.v)}</td><td>${esc(h.d || '')}</td><td>${kfmt(h.dl || 0)}</td><td class="wk"></td><td class="is"></td></tr>`).join('')}</tbody></table></div>
   </div><div>
-    <div class="acts"><div class="main">${PMD ? '' : `<button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>`}${dlMenu(e)}</div>
+    ${closedWarn(e)}<div class="acts"><div class="main">${PMD ? '' : `<button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>`}${dlMenu(e)}</div>
       <div class="sec">${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button>${followBtn(e.id)}${PMD ? '' : `<button class="btn" type="button" data-share="${esc(e.id)}">Copy link</button>`}</div></div>
     <p class="note signnote">Follow adds new releases to your feed (sign in), or use <a href="${FEED}${esc(e.id)}.xml">this plugin's own feed</a> in any feed reader.</p>
     <div class="panel ev"><h4>Evidence</h4>
