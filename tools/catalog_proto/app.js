@@ -198,7 +198,7 @@ const closedBadge = (e, inline) => e && e.src === 'closed' ? `<span class="badge
 const CLOSED_WARNING = 'The code of these plugins is private: nobody outside the developer can read or rebuild it. OpenMPC checks the file\'s checksum and the plugin\'s branding, and lists the risky system calls it finds, but has not reviewed what the plugin does. A plugin runs inside MPC with full access to the device and your projects. Only install plugins from developers you trust.';
 const FLAG_LABELS = {'network': 'Uses the network', 'runs programs': 'Runs programs', 'changes the system': 'Changes the system', 'loads code at runtime': 'Loads code at runtime'};
 const flagNames = e => (e.fl || []).map(f => FLAG_LABELS[f] || f);
-const closedWarn = e => e.src !== 'closed' ? '' : `<div class="closedwarn" role="note"><strong>Closed-source plugins</strong><p>${esc(CLOSED_WARNING)}</p>${e.fl && e.fl.length ? `<p><b>Found in this one, not reviewed:</b> ${esc(flagNames(e).join(', '))}.</p>` : ''}${PMD ? '' : '<p>Needs MPC OS 3.10.1 or later with External Plugin Support on.</p>'}</div>`;
+const closedWarn = e => e.src !== 'closed' ? '' : `<details class="closedwarn"><summary>Private code, not reviewed. Only install from developers you trust.${e.fl && e.fl.length ? ` <b>${esc(flagNames(e).join(', '))}.</b>` : ''} <u>More</u></summary><p>${esc(CLOSED_WARNING)}</p>${PMD ? '' : '<p>Needs MPC OS 3.10.1 or later with External Plugin Support on.</p>'}</details>`;
 
 function card(e) {
   return `<article class="card">${e.src === 'closed' ? closedBadge(e) : e.tier === 'experimental' ? '<span class="badge amber">Experimental</span>' : ''}

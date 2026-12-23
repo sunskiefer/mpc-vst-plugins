@@ -73,8 +73,8 @@ client already in use sees exactly what it sees today.
 - A source filter (All, Open, Closed), default All, next to the existing kind filter.
 - The same warning sits above a closed plugin's install steps.
 - On the v2 site (`tools/catalog_proto/`) the badge is the classic page's purple (`#7245c4`) on cards, list rows, the plugin page, Following
-  and the Manager page's Installed and Updates lists (2026-12-23, offline). The plugin page shows the warning above its buttons with
-  what installing needs and any flags (cards show the flags too), and offers only the 3.10.1 SDK zip, or the releases page without one.
+  and the Manager page's Installed and Updates lists (2026-12-23, offline). The plugin page shows a short
+  notice above its buttons, with any flags (cards show them too); "More" opens the full warning and what installing needs. It offers only the 3.10.1 SDK zip, or the releases page without one.
 - The card shows the "Closed source" badge and its flags; the install instructions say they need a Plugin Manager that
   lists closed plugins, MPC OS 3.10.1 and External Plugin Support. As built: the grid card has no download button ("How to
   install" opens the plugin's pop-up), the pop-up shows the warning above the 3.10.1 SDK zip, closed plugins are not in the
