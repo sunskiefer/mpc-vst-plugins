@@ -1,0 +1,51 @@
+{
+ "schema": 1,
+ "controllers": [
+  {
+   "id": "launch-control-xl-3",
+   "title": "Launch Control XL 3 for MPC",
+   "summary": "Mixer control for a Novation Launch Control XL 3: volume, pan and sends 1-4 for 8 tracks at a time, with exclusive solo, mute, record arm, track select and transport. A second mode turns the knobs into Q-Links, and the buttons can act as the MPC's step sequencer buttons.",
+   "author": "Mattilyn Mattroe",
+   "license": "MIT",
+   "repo": "matroe/Launch-Control-XL-3-MPC-script",
+   "release": "https://github.com/matroe/Launch-Control-XL-3-MPC-script/releases/tag/V1.1",
+   "version": "1.1.0",
+   "works_with": [
+    "Launch Control XL 3"
+   ],
+   "download": {
+    "url": "https://github.com/matroe/Launch-Control-XL-3-MPC-script/releases/download/V1.1/LaunchControlXL3-1.1.0.zip",
+    "sha256": "7ac2f0739fb97ad297bfb4d9b7f0a46a56107ab3523c8b3440c8e8eedc5a7e91"
+   },
+   "install": {
+    "type": "controller",
+    "folder": "LaunchControlXL3",
+    "script": "launchControlXL3",
+    "min_os": "3.11"
+   },
+   "tested": [
+    {
+     "by": "matroe",
+     "date": "2026-12-23",
+     "version": "1.1.0",
+     "firmware": "3.11.0",
+     "device": "MPC Live III",
+     "controller": "Launch Control XL 3 (firmware 1.2.1563.1282)",
+     "covered": [
+      "install",
+      "normal-use",
+      "uninstall"
+     ]
+    }
+   ],
+   "content": {
+    "source_complete": true,
+    "no_manufacturer_branding": true
+   },
+   "docs": "https://github.com/matroe/Launch-Control-XL-3-MPC-script#readme",
+   "models": [
+    "MPC Live III"
+   ]
+  }
+ ]
+}

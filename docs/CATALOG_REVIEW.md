@@ -179,10 +179,14 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   The strings are exactly the keys of `RISKY_CALLS` in `tools/catalog_check.py` (spelled and cased as here, no others are accepted):
   `"network"`, `"runs programs"`, `"loads code at runtime"`, `"changes the system"`. List every category the pre-check names, e.g.
   `"flags_reviewed": ["network", "runs programs"]`. `tools/test_catalog.py` checks the pre-check's line against `catalog_check.py`.
+- **Controller script entries** (`catalog/controllers.json`): always a maintainer, one entry at a time. Download the zip and check it against the
+  entry: the sha256, one folder, a `.ini` with `device`, `script` and `scriptVersion` and no `checksum`, the `.lua` it names, the `script` name in
+  `install` matches and is not taken, the Lua is readable source (not obfuscated), no manufacturer artwork, and the device report is real.
 - **Alternative OS entries** (`catalog/device_apps.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
 - **Closed-source entries** (`catalog/closed/`, `CATALOG.md` "Free closed-source plugins"): always. The source and the licence text
-  are not reviewed, and there is no `flags_reviewed` step. Check these, then hand over:
+  are not reviewed, and there is no `flags_reviewed` step. An audit is separate from this review (`POLICY.md`, "Audits"). Check
+  these, then hand over:
   - **Submitter:** the PR author owns the release repo or can write to it, or the owner has confirmed the entry there.
   - **Track record** (`POLICY.md`, 2026-12-20): the developer has 2 or more entries in `catalog/plugins/`, or the PR links a plugin of
     theirs released publicly 2 months or more ago, or a maintainer vouches in the PR. If none holds, count their entries in

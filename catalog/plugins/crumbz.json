@@ -1,0 +1,13 @@
+{
+  "id": "crumbz",
+  "name": "Crumbz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Crumbz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "8-bit converter box: drive, a clock from 30 kHz to 250 Hz, eight keys that mute or flip each bit, and a multimode filter. Adds wave shapers, 8-bit delay and pitch, an 8-step filter sequencer, vibrato, touch filter, tube stage, 33 programs and a BENT page.",
+  "style": "distortion",
+  "tags": ["bitcrusher", "step-sequencer", "filter", "pitch-shifter", "lo-fi", "digital", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Crumbz/v0.1.0/docs/screenshots/crumbz.png"
+}

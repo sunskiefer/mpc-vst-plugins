@@ -1,0 +1,12 @@
+{
+  "id": "plinbox",
+  "name": "Plinbox",
+  "author": "Doctor Disco",
+  "repo": "DoctorDisco92/plinbox",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Guitar insert effect with five tones: clean, ambient clean, riffing, low-gain lead and high-gain lead. High-gain amp head with two channels, boost pedal, single-coil hum canceller and note-following gate, polyphonic octaver, chorus, lo-fi radio, tempo-synced delay and shimmer reverb.",
+  "style": "multi-fx",
+  "tags": ["guitar", "amp-sim", "gate", "octave", "chorus", "delay", "reverb", "shimmer"],
+  "screenshot": "https://raw.githubusercontent.com/DoctorDisco92/plinbox/v1.2.0/docs/tones.png"
+}

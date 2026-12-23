@@ -15,6 +15,8 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import app_check  # noqa: E402
+import controllers_check  # noqa: E402
+import package_controller  # noqa: E402
 import device_apps_check  # noqa: E402
 import catalog_check  # noqa: E402
 import deps  # noqa: E402
@@ -4652,6 +4654,156 @@ class AppResolveTest(unittest.TestCase):
         self.assertIn("needs 'release'", app_check.check(no_source)[0][0])
 
 
+class ControllersTest(unittest.TestCase):
+    """tools/controllers_check.py: controller scripts (catalog/controllers.json) that the Plugin Manager installs into Devices/."""
+
+    SHA = "ab" * 32
+
+    def entry(self, i="fx-pad", script="fxpad"):
+        return {"id": i, "title": "FX Pad", "summary": "Clip launching on the FX Pad.", "author": "Someone", "license": "MIT", "repo": "o/fx-pad",
+                "release": "https://github.com/o/fx-pad/releases/tag/v1.0.0", "version": "1.0.0", "works_with": ["FX Pad"],
+                "download": {"url": "https://github.com/o/fx-pad/releases/download/v1.0.0/fx-pad.zip", "sha256": self.SHA},
+                "install": {"type": "controller", "folder": "FXPad", "script": script, "min_os": "3.11"},
+                "tested": [{"by": "tester", "date": "2026-12-20", "version": "1.0.0", "firmware": "3.11.0.12", "device": "MPC Live III",
+                            "controller": "FX Pad (firmware 1.2)", "covered": ["install", "normal-use", "uninstall"]}],
+                "content": {"source_complete": True, "no_manufacturer_branding": True}}
+
+    def doc(self, *e):
+        return {"schema": 1, "controllers": list(e) or [self.entry()]}
+
+    def errs(self, doc):
+        return controllers_check.check(doc)[0]
+
+    def test_repo_file_and_valid_entry(self):
+        root = os.path.dirname(HERE)
+        self.assertEqual(controllers_check.check(json.load(open(os.path.join(root, "catalog", "controllers.json"))))[0], [])
+        self.assertEqual(self.errs(self.doc()), [])
+
+    def test_the_file_must_be_the_right_shape(self):
+        for bad in ({}, {"schema": 2, "controllers": []}, {"schema": 1}, []):
+            self.assertTrue(self.errs(bad), bad)
+
+    def test_required_pinned_and_https(self):
+        for k in ("title", "summary", "author", "license", "repo", "release", "version", "works_with"):
+            e = self.entry(); del e[k]
+            self.assertTrue(any("missing '%s'" % k in x for x in self.errs(self.doc(e))), k)
+        e = self.entry(); e["download"]["url"] = "http://x/y.zip"
+        self.assertTrue(any("download" in x for x in self.errs(self.doc(e))))
+        e = self.entry(); e["download"]["sha256"] = "AB" * 32
+        self.assertTrue(any("download" in x for x in self.errs(self.doc(e))))
+        e = self.entry(); e["works_with"] = []
+        self.assertTrue(any("works_with" in x for x in self.errs(self.doc(e))))
+
+    def test_install_block_names_plain_folder_and_script(self):
+        for bad in ({"type": "launcher"}, {"folder": "a b"}, {"folder": "../x"}, {"script": "x'y"}, {"min_os": "three"}, {"folder": ""}):
+            e = self.entry(); e["install"].update(bad)
+            self.assertTrue(any("install must be" in x for x in self.errs(self.doc(e))), bad)
+        e = self.entry(); del e["install"]
+        self.assertTrue(any("install must be" in x for x in self.errs(self.doc(e))))
+
+    def test_a_script_name_is_used_once_and_so_is_an_id_and_a_folder(self):
+        a, b = self.entry("fx-one", "same"), self.entry("fx-two", "same")
+        self.assertTrue(any("loads only one script" in x for x in self.errs(self.doc(a, b))))
+        c = self.entry("fx-one", "one"); d = self.entry("fx-two", "two")
+        self.assertTrue(any("folder 'FXPad'" in x for x in self.errs(self.doc(c, d))))
+        d["install"]["folder"] = "Other"
+        self.assertEqual(self.errs(self.doc(c, d)), [])
+        self.assertTrue(any("duplicate id" in x for x in self.errs(self.doc(c, self.entry("fx-one", "three")))))
+
+    def test_a_real_device_report_for_this_version_is_needed(self):
+        e = self.entry(); e["tested"] = []
+        self.assertTrue(any("tested needs" in x for x in self.errs(self.doc(e))))
+        e = self.entry(); e["tested"][0]["version"] = "0.9.0"
+        self.assertTrue(any("no complete device report" in x for x in self.errs(self.doc(e))))
+        e = self.entry(); e["tested"][0]["covered"] = ["install"]
+        self.assertTrue(any("covered is missing" in x for x in self.errs(self.doc(e))))
+        for k, v in (("firmware", "latest"), ("device", "A Toaster"), ("controller", "")):
+            e = self.entry(); e["tested"][0][k] = v
+            self.assertTrue(any("tested[0]" in x for x in self.errs(self.doc(e))), k)
+
+    def test_content_claims(self):
+        for k in ("source_complete", "no_manufacturer_branding"):
+            e = self.entry(); e["content"][k] = False
+            self.assertTrue(any("content.%s" % k in x for x in self.errs(self.doc(e))), k)
+        e = self.entry(); e["install"]["checksum"] = "ab" * 32
+        self.assertTrue(any("checksum" in x for x in self.errs(self.doc(e))))
+
+    def test_models_when_given_are_standalone_models(self):
+        e = self.entry(); e["models"] = ["MPC Live III", "Force"]
+        self.assertEqual(self.errs(self.doc(e)), [])
+        e["models"] = ["MPC Software"]
+        self.assertTrue(any("models" in x for x in self.errs(self.doc(e))))
+
+    def test_the_details_are_on_the_workflow_page_and_each_shelf_points_to_them(self):
+        root = os.path.dirname(HERE)
+        js = open(os.path.join(HERE, "catalog_proto", "app.js"), encoding="utf-8").read()
+        for anchor in ("a-controller-script", "a-launcher-app", "an-alternative-os", "a-desktop-tool-not-a-plugin"):
+            self.assertIn("workflow.html#" + anchor, js, anchor)
+        wf = open(os.path.join(root, "catalog", "pages", "workflow.md"), encoding="utf-8").read()
+        for need in ("### A controller script", "### A launcher app", "### An alternative OS", "### A desktop tool, not a plugin?", "package_controller.py", "controllers_check.py",
+                     "device_apps_check.py", "catalog-add-entry", "With an AI agent (recommended)", "UNVERIFIED CONTROLLER SCRIPTS"):
+            self.assertIn(need, wf, need)
+
+    def test_it_is_published_prechecked_and_in_the_browse_index(self):
+        import catalog_build, catalog_browse
+        self.assertIn("controllers.json", catalog_build.CATALOG_FILES)
+        listed = json.load(open(os.path.join(os.path.dirname(HERE), "catalog", "controllers.json"), encoding="utf-8"))["controllers"]
+        self.assertEqual([s["id"] for s in catalog_browse.controller_scripts()], [s["id"] for s in listed])
+        wf = open(os.path.join(os.path.dirname(HERE), ".github", "workflows", "catalog.yml"), encoding="utf-8").read()
+        self.assertIn("controllers_check.py", wf)
+
+
+class PackageControllerTest(unittest.TestCase):
+    """tools/package_controller.py: a script folder in, a reproducible zip and a catalog entry out, with the rules the Plugin Manager enforces."""
+
+    def folder(self, ini="[info]\ndevice=Pad One\nmanufacturer=Acme\nscript=pad.lua\nscriptVersion=1.0\n", lua="pad = {}\n", extra=()):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        open(os.path.join(d, "pad.ini"), "w").write(ini)
+        if lua is not None:
+            open(os.path.join(d, "pad.lua"), "w").write(lua)
+        for n in extra:
+            open(os.path.join(d, n), "w").write("x")
+        return d
+
+    def test_a_good_folder_packages_and_its_entry_passes_the_checker_once_filled_in(self):
+        d, out = self.folder(), tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out, True)
+        errs, (path, sha, entry) = package_controller.build(d, "PadOne", "1.0.0", out)
+        self.assertEqual(errs, [])
+        with zipfile.ZipFile(path) as z:
+            self.assertEqual(sorted(z.namelist()), ["PadOne/pad.ini", "PadOne/pad.lua"])
+        self.assertEqual(entry["install"], {"type": "controller", "folder": "PadOne", "script": "pad", "min_os": "3.11"})
+        self.assertEqual(entry["works_with"], ["Pad One"])
+        entry.update(title="Pad One", summary="Pads.", author="a", license="MIT", repo="o/p", release="https://github.com/o/p/releases/tag/v1.0.0")
+        entry["tested"][0].update(by="t", date="2026-12-22", device="MPC Live III")
+        self.assertEqual(controllers_check.check({"schema": 1, "controllers": [entry]})[0], [])
+        errs2, (path2, sha2, _) = package_controller.build(d, "PadOne", "1.0.0", out)
+        self.assertEqual(sha, sha2)   # reproducible
+
+    def test_what_is_refused(self):
+        bad = {
+            "a checksum line": self.folder(ini="[info]\ndevice=X\nscript=pad.lua\nscriptVersion=1.0\nchecksum=" + "ab" * 32 + "\n"),
+            "no script key": self.folder(ini="[info]\ndevice=X\nscriptVersion=1.0\n"),
+            "the lua missing": self.folder(lua=None),
+            "a script in another folder": self.folder(ini="[info]\ndevice=X\nscript=sub/pad.lua\nscriptVersion=1.0\n"),
+            "an upper-case extension": self.folder(ini="[info]\ndevice=X\nscript=pad.LUA\nscriptVersion=1.0\n"),
+            "binary Lua": self.folder(lua="a\0b"),
+            "a space in the script name": None,
+        }
+        for why, d in bad.items():
+            if d:
+                self.assertTrue(package_controller.inspect(d)[0], why)
+        d = self.folder(ini="[info]\ndevice=X\nscript=my pad.lua\nscriptVersion=1.0\n", lua=None)
+        open(os.path.join(d, "my pad.lua"), "w").write("x = 1")
+        self.assertTrue(any("letters, digits" in e for e in package_controller.inspect(d)[0]))
+        d2 = self.folder()
+        os.mkdir(os.path.join(d2, "sub"))
+        self.assertTrue(any("sub-folders" in e for e in package_controller.inspect(d2)[0]))
+        self.assertTrue(package_controller.build(self.folder(), "Bad Name", "1.0.0", tempfile.mkdtemp())[0])
+        self.assertTrue(package_controller.build(self.folder(), "PadOne", "1.0", tempfile.mkdtemp())[0])
+
+
 class AltOsTest(unittest.TestCase):
     """tools/device_apps_check.py and the Apps tab (MPC Sample OS / Apps): entry requirements agreed in issue #958."""
 
@@ -4711,6 +4863,50 @@ class AltOsTest(unittest.TestCase):
         self.assertEqual(self.errs(d), [])
         d = self.doc(); del d["systems"][0]["flags"]["usb_gadget"]
         self.assertTrue(any("flags must say" in x for x in self.errs(d)))
+
+    def tool(self):
+        """A launcher tool (the Plugin Manager's own entry has this shape): beside the stock app, installed by the Plugin Manager."""
+        return {"schema": 1, "systems": [{
+            "kind": "tool", "id": "test-tool", "title": "Test Tool", "device": "mpc", "models": ["MPC Live III", "Force"], "summary": "A tool.",
+            "author": "Someone", "license": "MIT", "repo": "o/test-tool", "release": "https://github.com/o/test-tool/releases/tag/v1.0.0", "version": "1.0.0",
+            "download": {"url": "https://github.com/o/test-tool/releases/download/v1.0.0/test-tool.zip", "sha256": self.SHA},
+            "install": {"type": "launcher", "folder": "test-tool", "min_os": "3.11"},
+            "uninstall": "Delete the test-tool folder from Launchers.",
+            "tested": [{"by": "tester", "date": "2026-12-22", "version": "1.0.0", "firmware": "3.11.0.12", "device": "MPC Live III",
+                        "covered": ["first-run", "normal-use", "uninstall"]}],
+            "user_data": {"changes_stock_data": False, "writes_outside": ["/data/mpc-addins/test-tool"]},
+            "content": {"source_complete": True, "third_party_cleared": True, "no_manufacturer_branding": True},
+            "flags": {"root": False, "kernel_modules": False, "usb_gadget": False, "network": []}}]}
+
+    def test_a_tool_replaces_nothing_and_is_installed_by_the_manager(self):
+        self.assertEqual(self.errs(self.tool()), [])
+        d = self.tool(); del d["systems"][0]["install"]
+        self.assertTrue(any("install must be" in x for x in self.errs(d)))
+        for bad in ({"type": "launcher", "folder": "Bad Folder", "min_os": "3.11"}, {"type": "launcher", "folder": "t", "min_os": "newest"}, {"type": "script", "folder": "t", "min_os": "3.11"}):
+            d = self.tool(); d["systems"][0]["install"] = bad
+            self.assertTrue(any("install must be" in x for x in self.errs(d)), bad)
+        d = self.tool(); d["systems"][0]["boot_skip"] = "x"
+        self.assertTrue(any("for an alternative OS" in x for x in self.errs(d)))
+        d = self.tool(); d["systems"][0]["tested"][0]["covered"].remove("first-run")
+        self.assertTrue(any("missing first-run" in x for x in self.errs(d)))
+        d = self.tool(); del d["systems"][0]["uninstall"]
+        self.assertIn("systems[0]: missing 'uninstall'", self.errs(d))
+        d = self.tool(); d["systems"][0]["kind"] = "plugin"
+        self.assertTrue(any("kind must be" in x for x in self.errs(d)))
+        d = self.tool(); d["systems"][0]["install"]["conflicts"] = ["pm-app"]
+        self.assertEqual(self.errs(d), [])
+        for bad in ("pm-app", ["Bad Id"], [3]):
+            d = self.tool(); d["systems"][0]["install"]["conflicts"] = bad
+            self.assertTrue(any("install.conflicts" in x for x in self.errs(d)), bad)
+        # the content, user data and review rules are the same as for an alternative OS
+        d = self.tool(); d["systems"][0]["content"]["source_complete"] = False
+        self.assertTrue(any("source_complete" in x for x in self.errs(d)))
+        d = self.tool(); d["systems"][0]["flags"]["root"] = True
+        self.assertTrue(any("flags_reviewed" in x for x in self.errs(d)))
+
+    def test_an_alternative_os_is_never_installed(self):
+        d = self.doc(); d["systems"][0]["install"] = {"type": "launcher", "folder": "test-os", "min_os": "3.11"}
+        self.assertTrue(any("never installed" in x for x in self.errs(d)))
 
     def test_bundled_plugins_are_pinned_catalog_entries(self):
         d = self.doc(); d["systems"][0]["bundled_plugins"] = [{"id": "no-such-plugin", "version": "1.0.0", "sha256": self.SHA}]

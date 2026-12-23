@@ -5,16 +5,18 @@
   "repo": "freqheads/fatstack-mpc",
   "kind": "effect",
   "license": "MIT",
-  "summary": "Requires MPC OS 3.10.1+. Sausage Fattener-style stereo saturation, peak compression and tone shaping, with oversampling, Auto Gain, dry/wet Mix and stereo meters.",
+  "summary": "Requires MPC OS 3.10.1+. Sausage Fattener-like saturation and compression for drums, bass and synths, with Fatness and Color controls, oversampling, dry/wet Mix, Auto Gain, Output trim and stereo meters.",
   "style": "distortion",
   "tags": [
     "saturation",
     "compressor",
     "metering",
-    "punch"
+    "punch",
+    "drums",
+    "bass"
   ],
   "homepage": "https://github.com/freqheads/fatstack-mpc",
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/freqheads/fatstack-mpc/fatstack-mpc-v1.2.0/mpc-skin/skin-preview.png",
+  "screenshot": "https://raw.githubusercontent.com/freqheads/fatstack-mpc/fatstack-mpc-v1.3.0/mpc-skin/skin-preview.png",
   "asset_pattern": "Fatstack-*-mpc-armv7.zip"
 }

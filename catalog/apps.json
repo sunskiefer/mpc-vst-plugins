@@ -202,24 +202,24 @@
     {
       "id": "force-virtual-controller",
       "title": "Force Virtual Controller",
-      "summary": "Windows desktop remote for an Akai Force or Force 2 on your network: the Force's whole top panel with its live screen in the middle. Click or touch every button, pad, Q-Link, the data dial and the crossfader (multitouch, pads held while the finger is down); lights, pad colours and Q-Link displays come back from the Force. Full machine, Expander, Big screen and All buttons views; standalone exe that copies its add-in to /tmp on the Force and stops it on exit. Force version of Leirrhea's MPC Virtual Controller, using a modified copy of jacob-sabella's mpc-addin-remote.",
+      "summary": "Windows desktop remote for an Akai Force or Force 2 on your network: the Force's whole top panel with its live screen in the middle. Click or touch every button, pad, Q-Link, the data dial and the crossfader (multitouch, pads held while the finger is down); lights, pad colours and Q-Link displays come back from the Force. Full machine, Expander, Big screen and All buttons views; plays the Force's sound on the PC and records an MP4 with it (ffmpeg included). Works on a stock Force with no other add-in: it asks first, installs its own add-in once with the Open MPC add-in installer (MPC restarts one time) and can remove it from Settings. Force version of Leirrhea's MPC Virtual Controller, using a modified copy of jacob-sabella's mpc-addin-remote.",
       "author": "L'Cronx",
-      "screenshot": "https://raw.githubusercontent.com/sunskiefer/mpc-virtual-controller/force-v0.1.24/screenshots/force-full-machine.png",
+      "screenshot": "https://raw.githubusercontent.com/sunskiefer/mpc-virtual-controller/force-v1.0.4/screenshots/force-full-machine.png",
       "license": "MIT",
       "repo": "sunskiefer/mpc-virtual-controller",
-      "release": "https://github.com/sunskiefer/mpc-virtual-controller/releases/tag/force-v0.1.24",
-      "version": "0.1.24",
+      "release": "https://github.com/sunskiefer/mpc-virtual-controller/releases/tag/force-v1.0.4",
+      "version": "1.0.4",
       "platforms": [
         "windows"
       ],
       "needs": [
         "Windows 10/11 x64 with OpenSSH ssh.exe and scp.exe in PATH",
-        "Root SSH on the Force with key login (for example MockbaMod on MPC OS 3.9.1)",
-        "For the fast screen picture: Akai's Remote Screen on the Force and its password"
+        "Root SSH on the Force with key login",
+        "For the fast screen picture and sound: Akai's Remote Screen on the Force (with Share Audio) and its password"
       ],
       "tested": {
         "device": "Akai Force and Force 2",
-        "os": "MPC OS 3.9.1 (MockbaMod) and MPC OS 3.11 Gen2"
+        "os": "MPC OS 3.11 (stock Force, 1.0.4), MPC OS 3.9.1 with MockbaMod (0.1.4) and MPC OS 3.11 Gen2 (0.1.24)"
       },
       "assets": [
         {

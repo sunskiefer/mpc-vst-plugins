@@ -3,7 +3,7 @@ title: Release workflow
 nav: Workflow
 tile: false
 order: 30
-summary: The path from a working build to a tested, checksummed release, and how to get it listed in the catalog.
+summary: The path from a working build to a tested, checksummed release, and how to get it listed in the catalog: plugins, controller scripts, launcher apps and alternative OSes.
 ---
 
 Develop on your PC, test on the device once, and let a workflow package the zip people install. The order matters because the device is somebody's live setup.
@@ -260,6 +260,65 @@ This is community software that runs as root on people's devices. Say what the p
 
 ### A desktop tool, not a plugin?
 A tool that runs on the user's computer next to an MPC (not a plugin, nothing installed on the device by the catalog) is listed on the **Companion apps** tab: add an entry to `catalog/apps.json` with your repo and, per platform, a pattern for the release asset: the nightly build then fills in the links, version and checksums from your newest stable release. See `catalog/README.md`.
+
+## List other things in the catalog
+Plugins are not the only thing the catalog lists. Controller scripts, launcher apps and alternative OSes have their own pages on the site and their own file in the catalog repo. Each has the same two routes: an agent that does the checking and drafting, or the steps by hand. The rules and every field are in [docs/ADDING_TO_THE_CATALOG.md](https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/ADDING_TO_THE_CATALOG.md) and [docs/CATALOG_SPEC.md](https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/CATALOG_SPEC.md).
+
+These three kinds are pinned by hand: the entry holds the release zip's address and sha256, so a new release is a pull request and a maintainer reads each one. The device test and the pull request are yours on either route. An agent never invents a device report.
+
+### A controller script
+A script that teaches MPC OS **3.11 or later** a MIDI controller: a `.ini` and the Lua file it names, installed by the Plugin Manager into `Devices/` in MPC Documents. Only unsigned, readable scripts are listed: no `checksum` line in the `.ini` (MPC runs it when UNVERIFIED CONTROLLER SCRIPTS is on), and the Lua is the source people can read. A script runs in MPC's sandboxed Lua, with no files, network or programs.
+
+**With an AI agent (recommended).** Clone [mpc-vst-plugins](https://github.com/open-mpc/mpc-vst-plugins), open the agent in that folder and paste:
+
+```
+I want to list my MPC controller script in the Open MPC catalog.
+
+My script folder or repo: <path or you/your-script-repo>
+Version: <1.0.0>
+The controller it is for: <name>
+
+Use the catalog-add-entry skill (.claude/skills/catalog-add-entry/SKILL.md) and
+docs/ADDING_TO_THE_CATALOG.md, section "A controller script". Do this, in order,
+and stop to ask me before you push, tag, release or open a pull request:
+
+1. Check my folder: one .ini ([info] with device, script and scriptVersion, no
+   checksum line) and the .lua it names, plain file names, no sub-folders.
+   Tell me what is wrong; do not guess.
+2. Package it with tools/package_controller.py --version <version> and show me
+   the output and the zip's SHA-256.
+3. Tell me to attach the zip to a GitHub release (tag v<version>) in my repo.
+   Do not make the release unless I ask you to.
+4. Tell me exactly how to test it on my MPC (MPC OS 3.11 or later: copy the
+   folder into Devices/, turn UNVERIFIED CONTROLLER SCRIPTS off and on, use the
+   controller, remove the folder) and wait for my results. Write the "tested"
+   report only from what I tell you. Never invent one.
+5. Write the entry in catalog/controllers.json (plain words, no manufacturer
+   logos), run tools/controllers_check.py and the unit tests, show me the diff,
+   and when I say so, fork, push and open one pull request with only that entry.
+```
+
+**By hand.**
+1. Put your `.ini` and `.lua` in one folder. The `.ini` starts with `[info]` and has `device`, `script` (the `.lua` file name) and `scriptVersion`, and no `checksum`. File names use letters, digits, `-`, `_` and `+`.
+2. In a clone of mpc-vst-plugins run `python3 tools/package_controller.py YourScript --version 1.0.0`. It checks the folder, writes the zip and prints the sha256 and an entry skeleton.
+3. Attach the zip to a GitHub release (tag `v1.0.0`) in your repo.
+4. Test it on a real MPC on 3.11 or later: copy the folder into `Devices/` in MPC Documents (`Force Documents` on a Force), turn UNVERIFIED CONTROLLER SCRIPTS off and on, plug the controller in and use it, then remove the folder.
+5. Add the entry to `catalog/controllers.json`: title, one-line summary, author, licence, repo, release page, version, `works_with` (the controllers, as the `.ini` names them), the zip's `download` url and sha256, `install` (`{"type": "controller", "folder", "script", "min_os": "3.11"}`), and a `tested` report: who, when, the version, the MPC OS and model, the controller, and that you covered `install`, `normal-use` and `uninstall`.
+6. Run `python3 tools/controllers_check.py` and `cd tools && python3 -m unittest test_catalog`, then open a pull request.
+
+### A launcher app
+An app MPC OS **3.11 or later** starts from the Launchers page of the Mode menu: a folder with `launcher.json` and your program. The Plugin Manager installs it into `Launchers/` on the internal drive. The entry goes in `catalog/device_apps.json` with `"kind": "tool"`.
+
+**With an AI agent (recommended).** Same start: clone mpc-vst-plugins, open the agent in it and paste the controller prompt above with these changes: say "launcher app" for "controller script"; in step 1 check that the zip's one folder holds `launcher.json` (`name`, `file32`, `file64`) and the program, and that anything the app installs outside its folder has an `uninstall.sh` in the folder that undoes it; in step 2 the entry is a `kind: "tool"` system in `catalog/device_apps.json` (`install` with `type: "launcher"`, `folder` and `min_os`, an `uninstall` line, `user_data.writes_outside`, `flags` for root or a network service) and the check is `tools/device_apps_check.py`. Never let it set `flags_reviewed`: a maintainer does.
+
+**By hand.**
+1. Build a release zip with exactly one folder, named like `install.folder`, with `launcher.json` at its top. Add an `uninstall.sh` there if the app installs anything outside the folder. If it replaces a catalog add-in, list that add-in's id in `install.conflicts` so the Manager refuses to install both.
+2. Attach the zip to a GitHub release and note its sha256 (`sha256sum file.zip`).
+3. Test on a real MPC on 3.11 or later: install from the zip, run the app from the Launchers page, remove it. The report covers `first-run`, `normal-use` and `uninstall`.
+4. Add the entry (the fields are in `CATALOG_SPEC.md`, "Launcher apps: kind tool"), run `python3 tools/device_apps_check.py`, and open a pull request.
+
+### An alternative OS
+A standalone system that takes the stock MPC app's place at boot. It is listed with its reviewed warnings and a download link; the Plugin Manager does not install it. The entry goes in `catalog/device_apps.json` without a `kind`, and it has the strictest rules: the stock firmware versions it starts on (with the stock binary's hash), nothing written to the root filesystem, a documented way to skip it at boot, stock user data left alone, and every risky behaviour (root, kernel modules, USB gadget changes, network services) declared and reviewed by a maintainer. Read `CATALOG_SPEC.md`, "Alternative OS", first; an agent follows the same prompt with those rules. Open a pull request and expect a maintainer to read the zip against the entry.
 
 ## After the release
 The catalog finds new releases by itself every night, so there is nothing to submit. A failed release is explained in an issue on the [catalog repository](https://github.com/open-mpc/mpc-vst-plugins/issues) (see [What happens next](#3-what-happens-next)).

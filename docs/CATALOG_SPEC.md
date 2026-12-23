@@ -299,6 +299,27 @@ refuses an invalid file). `{"schema": 1, "apps": [...]}`, each app:
 
 `tools/app_resolve.py` runs in the Catalog build workflow (nightly, on pushes to `main` touching the catalog, and by hand) and writes `catalog/dist/apps.json`, which `catalog_site.py` prefers over `catalog/apps.json`. The sha256 is the asset's GitHub `digest`, else its line in a `SHA256SUMS` asset of the same release; an asset with neither is left out and reported. A failed read keeps the pinned `downloads`, so a bad night does not blank a card. A new release therefore appears on the next build, with no PR to this repo.
 
+## Controller scripts (`catalog/controllers.json`) (2026-12-22, offline: unit tests; no site tab yet)
+MIDI controller scripts for the standalone MPCs and Force on MPC OS 3.11 and later (Akai's scripting interface: a `.ini` file and the sandboxed
+Lua script it names). A section of its own, not plugins and not the Apps shelf: `{"schema": 1, "controllers": [...]}`, published next to
+`catalog.json`, checked by `tools/controllers_check.py` (CI), pinned by hand like the Apps shelf (a new release is a PR, so a maintainer sees each).
+
+| field | |
+|---|---|
+| `id`, `title`, `summary`, `author`, `license`, `repo`, `release`, `version` | required, as for the Apps shelf |
+| `works_with` | required: the controllers it is for, named as its `.ini` `device` line names them (the Manager shows them and matches them to a connected port) |
+| `download` | required: `{url (https), sha256}` of the release zip, which holds one folder |
+| `install` | required: `{"type": "controller", "folder": <the one folder in the zip>, "script": <the .lua name without .lua>, "min_os": "3.11"}`. The Manager copies the folder to `Devices/<folder>/` in `MPC Documents` (`Force Documents` on a Force) on the internal drive. `script` is unique across the list because MPC loads only one script of a base name |
+| `tested` | required: a report from a real device for the listed version: `by`, `date`, `version`, `firmware` (the MPC OS), `device` (the MPC model), `controller` (the hardware used) and `covered` with `install`, `normal-use` and `uninstall` |
+| `content` | `source_complete` and `no_manufacturer_branding` true |
+| `screenshot`, `docs`, `models` | optional (`models`: the standalone models it was made for) |
+
+The zip must hold exactly one folder with a `.ini` whose `[info]` has `device`, `script` and `scriptVersion`, and the `.lua` it names, and no
+`checksum` line (that is for Akai's official scripts). The Manager checks the file names before it unpacks anything, as for launcher apps. A script
+runs in MPC's sandboxed Lua (`base`, `string`, `table`, `math`: no files, network or programs), so there are no risk flags. **What the person must know:**
+MPC skips a script without a valid checksum unless the **UNVERIFIED CONTROLLER SCRIPTS** enhancement is on, and rescans only at start or when
+that enhancement is turned off and on; the Manager says both after an install. Uninstall deletes the folder.
+
 ## Alternative OS (`catalog/device_apps.json`) (2026-11-22, offline: unit tests and a headless-browser check of the tab)
 Standalone apps that replace the stock MPC app at boot, for the MPC Sample (issue #958) or for the standalone MPCs and Force. Not plugins,
 not part of `catalog.json`, `catalog.tsv` or any installer. The site shows them on one tab that follows the device switch: **Apps**
@@ -322,6 +343,23 @@ resolver, so a new release is a PR. `{"schema": 1, "systems": [...]}`, each syst
 | `bundled_plugins` | optional `[{id, version, sha256}]`: catalog plugins it ships, unchanged upstream release zips pinned by hash; `id` must exist in `catalog/plugins/` |
 | `flags` | required `{root, kernel_modules, usb_gadget}` (booleans) and `network` (`[{port, auth, purpose}]`, `[]` for none) |
 | `flags_reviewed` | required when any flag is set: `{by, date, flags}`, a maintainer's login and exactly the flags set. Shown on the card with the flags |
+
+### Launcher apps: `"kind": "tool"` (2026-12-22, offline: unit tests of the checker, the build and the card)
+An entry that runs beside the stock app instead of taking its place (the first is the Plugin Manager's own launcher app, MPC OS 3.11 and later),
+set apart from an alternative OS (`"kind": "os"`, the default) because it replaces nothing. Same file, same tab, same pinned release and reviewed flags. The
+differences, checked by `tools/device_apps_check.py`:
+
+| field | |
+|---|---|
+| `kind` | `"tool"` |
+| `install` | required: `{"type": "launcher", "folder": "<id>", "min_os": "3.11"}`. `download` is a zip holding exactly that one folder (with its `launcher.json`); the Plugin Manager checks the sha256, then copies the folder into `Launchers/` on the internal drive. `install.conflicts` (optional) lists add-in ids that must be removed first: the Plugin Manager refuses to install while `/data/mpc-addins/<id>` exists (an app that replaces an add-in, such as the Plugin Manager's own, would otherwise load two libraries). Only a tool has `install`: an alternative OS is listed and never installed |
+| `uninstall` | required: how to remove it (deleting the folder from `Launchers/`, and anything else it installed) |
+| `stock_firmware`, `boot_skip`, `footprint` | not allowed: they describe taking the stock app's place |
+| `tested` | each report needs `by`, `date`, `version`, `firmware` (the MPC OS version tested, free text) and `device`; at least one for the listed `version` must cover `first-run`, `normal-use` and `uninstall` |
+| `user_data`, `content`, `flags`, `flags_reviewed` | as for an alternative OS. A tool that installs anything outside its own folder (a library into the preload, a patch) lists it in `user_data.writes_outside` and sets the matching flags, which a maintainer reviews |
+
+The site draws a tool as a "Launcher app" card (needs MPC OS x or later, tested on MPC OS y). The catalog and the site install nothing; the
+Plugin Manager does, and only an entry with `install`.
 
 ## Other sources (`catalog/listings/<id>.json`) (2026-11-23, offline: unit tests and a headless-browser check)
 Closed-source or paid plugins that their developers host and sell themselves: link-only cards on the site's Other sources section

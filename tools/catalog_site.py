@@ -129,7 +129,7 @@ FLAG_NAMES = {"root": "Runs as root", "kernel_modules": "Loads kernel modules", 
 
 def device_apps_cards(doc):
     """Cards for catalog/device_apps.json (alternative OS for the MPC Sample or the standalone MPCs; data-device lets the page show the ones
-    for the device switch). The catalog installs none of them; each card
+    for the device switch). The site installs none of them (the Plugin Manager installs a launcher app, kind "tool"); each card
     shows the device report, the stock firmware it starts on and every maintainer-reviewed flag before the download."""
     e = lambda x: html_escape(str(x), quote=True)
     cards = []
@@ -142,10 +142,10 @@ def device_apps_cards(doc):
         t = sorted(s["tested"], key=lambda r: r["date"])[-1]
         rows = [("Version", e(s["version"])),
                 ("Runs on", e(", ".join(s["models"]))) if s.get("models") else None,
-                ("Stock firmware", e(", ".join(x["version"] for x in s["stock_firmware"]))),
-                ("Tested", e("%s by %s on %sstock %s, %s" % (t["version"], t["by"], t["device"] + ", " if t.get("device") else "", t["firmware"], t["date"]))),
-                ("Skip at boot", e(s["boot_skip"])),
-                ("Uninstall", e(s["footprint"]["uninstall"])),
+                ("Stock firmware", e(", ".join(x["version"] for x in s["stock_firmware"]))) if s.get("stock_firmware") else ("Needs", "MPC OS %s or later" % e(s["install"]["min_os"])) if s.get("install") else None,
+                ("Tested", e("%s by %s on %s%s %s, %s" % (t["version"], t["by"], t["device"] + ", " if t.get("device") else "", "MPC OS" if s.get("kind") == "tool" else "stock", t["firmware"], t["date"]))),
+                ("Skip at boot", e(s["boot_skip"])) if s.get("boot_skip") else None,
+                ("Uninstall", e((s.get("footprint") or {}).get("uninstall") or s.get("uninstall", ""))),
                 ("Writes outside its folder", e(", ".join(s["user_data"].get("writes_outside") or []) or "nothing")),
                 ("Bundled plugins", e(", ".join("%s %s" % (b["id"], b["version"]) for b in s.get("bundled_plugins") or []))) if s.get("bundled_plugins") else None,
                 ("Flags reviewed", e("%s, %s" % (s["flags_reviewed"]["by"], s["flags_reviewed"]["date"]))) if warn else None,

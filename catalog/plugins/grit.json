@@ -16,6 +16,6 @@
     "vinyl"
   ],
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Grit/grit-v0.3.3/docs/screenshots/grit.png",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Grit/grit-v0.5.0/docs/screenshots/grit.png",
   "asset_pattern": "Grit-[0-9]*-mpc-armv7.zip"
 }
