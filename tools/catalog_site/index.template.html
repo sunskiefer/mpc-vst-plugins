@@ -190,7 +190,7 @@ function isBY(p) { return p.distribution === "build-yourself"; }
 /* Free closed-source plugins (catalog-closed.json, merged into the page by catalog_site.py; docs/CLOSED_SOURCE.md): badged on every card,
    warned about above the install steps, and left out of the install command, which reads catalog.json only. */
 function isClosed(p) { return p.source === "closed"; }
-var CLOSED_WARNING = "The code of these plugins is private: nobody outside the developer can read or rebuild it. OpenMPC checks the file\u2019s checksum, what it asks the system for and its branding, but not what it does. A plugin runs inside MPC with full access to the device and your projects. Only install plugins from developers you trust.";
+var CLOSED_WARNING = "The code of these plugins is private: nobody outside the developer can read or rebuild it. OpenMPC checks the file\u2019s checksum and the plugin\u2019s branding, and lists the risky system calls it finds, but has not reviewed what the plugin does. A plugin runs inside MPC with full access to the device and your projects. Only install plugins from developers you trust.";
 var FLAG_LABELS = { "network": "Uses the network", "runs programs": "Runs programs", "changes the system": "Changes the system", "loads code at runtime": "Loads code at runtime" };
 function closedBadge() { return '<span class="tag closed" title="The code is private: nobody outside the developer can read or rebuild it">Closed source</span>'; }
 var BYID = {}; P.forEach(function (p) { BYID[p.id] = p; });

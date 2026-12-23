@@ -52,9 +52,13 @@ client already in use sees exactly what it sees today.
 
   > **Closed-source plugins**
   > The code of these plugins is private: nobody outside the developer can read or rebuild it. OpenMPC checks the file's
-  > checksum, what it asks the system for and its branding, but not what it does. A plugin runs inside MPC with full access
-  > to the device and your projects. Only install plugins from developers you trust.
+  > checksum and the plugin's branding, and lists the risky system calls it finds, but has not reviewed what the plugin does.
+  > A plugin runs inside MPC with full access to the device and your projects. Only install plugins from developers you trust.
   > [ INSTALL ]  [ CANCEL ]
+
+  Reworded 2026-12-23 to match `POLICY.md`: the risky calls are shown, not reviewed (it said OpenMPC checks "what it asks the
+  system for"). Both websites and the Manager's web page (`device.js`) carry this text, and `tools/test_catalog_browse.py` keeps
+  them the same; Plugin Manager's own screen prompt lives in `open-mpc/plugin-manager` and has to be changed there.
 
 - **Feed.** The catalog fetch also reads `catalog-closed.json` (beside `CATALOG_URL`, with the same fallback) and marks those
   packages `closed`. An installed one is also recognised by its `mpc-plugin.json` (`"source": "closed"`).
@@ -68,6 +72,9 @@ client already in use sees exactly what it sees today.
 - Closed entries are shown in the main catalog, not under "Other sources" (that tab stays for paid, link-only listings).
 - A source filter (All, Open, Closed), default All, next to the existing kind filter.
 - The same warning sits above a closed plugin's install steps.
+- On the v2 site (`tools/catalog_proto/`) the badge is the classic page's purple (`#7245c4`) on cards, list rows, the plugin page, Following
+  and the Manager page's Installed and Updates lists (2026-12-23, offline). The plugin page shows a short
+  notice above its buttons, with any flags (cards show them too); "More" opens the full warning and what installing needs. It offers only the 3.10.1 SDK zip, or the releases page without one.
 - The card shows the "Closed source" badge and its flags; the install instructions say they need a Plugin Manager that
   lists closed plugins, MPC OS 3.10.1 and External Plugin Support. As built: the grid card has no download button ("How to
   install" opens the plugin's pop-up), the pop-up shows the warning above the 3.10.1 SDK zip, closed plugins are not in the

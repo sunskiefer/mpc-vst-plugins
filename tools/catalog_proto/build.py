@@ -47,11 +47,14 @@ def download_options(p):
     devs = ['MPC Sample' for d in p.get('devices') or [] if d == 'mpc-sample']
     assets = v.get('assets') or {}
     gen1_only = p.get('source') == 'closed' and not v.get('gen2') and not v.get('gen2_only')
+    closed = p.get('source') == 'closed'   # offered on MPC OS 3.10.1 or later only (docs/POLICY.md)
     opts = []
     if v.get('vst2') and assets.get('sdk'):
         opts.append({'url': assets['sdk']['url'], 'main': 'MPC OS 3.10.1 or later',
                      'sub': 'Gen2 MPCs only (Live III, One G2, Key G2, XL)' if v.get('gen2_only') else 'Gen1 MPCs and the Force only' if gen1_only else 'All MPCs',
                      'tip': 'Unzip and copy the folder into VST2 Plugins on a drive, then restart MPC. Not needed with the Plugin Manager.'})
+    if closed:
+        return opts
     if not v.get('gen2_only') and not devs and v.get('url'):
         opts.append({'url': v['url'], 'main': 'Gen1, MPC OS 3.10 or earlier', 'sub': 'Live, Live II, One, X, Key 61/37, Force',
                      'tip': 'MPC Live/One/X/Key and Force (32-bit ARM)'})
@@ -152,6 +155,8 @@ def main(data, shots, out, extra=None):
                          for x in p['versions'][:6]],
                 't': ti,
             })
+            if src == 'closed' and v.get('flags'):   # risky calls found in the binary: shown, not reviewed (docs/POLICY.md)
+                entries[-1]['fl'] = v['flags']
 
     # Sprite sheets: thumbnails letterboxed on the MPC screen's near-black.
     if Image is None:

@@ -43,7 +43,7 @@
     } catch (e) { /* the MPC may be restarting */ }
     clearTimeout(timer); poll();
   }
-  const CLOSED = 'Closed-source plugins\n\nThe code of these plugins is private: nobody outside the developer can read or rebuild it. OpenMPC checks the file\'s checksum, what it asks the system for and its branding, but not what it does. A plugin runs inside MPC with full access to the device and your projects. Only install plugins from developers you trust.\n\nInstall it?';
+  const CLOSED = 'Closed-source plugins\n\nThe code of these plugins is private: nobody outside the developer can read or rebuild it. OpenMPC checks the file\'s checksum and the plugin\'s branding, and lists the risky system calls it finds, but has not reviewed what the plugin does. A plugin runs inside MPC with full access to the device and your projects. Only install plugins from developers you trust.\n\nInstall it?';
   const q = id => encodeURIComponent(id);
   document.addEventListener('click', ev => {
     const b = ev.target.closest('[data-pmd]'); if (!b) return;
@@ -84,7 +84,7 @@
       (p.state === 'installed' || p.state === 'update' ? btn('', 'remove', p.id, 'Remove', busy()) : /^q_/.test(p.state) ? btn('', 'cancel', p.id, 'Queued: cancel', busy()) : '') +
       (p.files && p.installed ? `<a href="#p-${esc(p.id)}">Add or check its files</a>` : '');
     return `<article class="pmcard pmmine"><a class="pmth" href="#p-${esc(p.id)}" tabindex="-1" aria-hidden="true">${app ? app.thumb(e) : ''}</a><div class="pmbody">
-      <header><div><h3>${nameOf(p)}</h3><div class="by">by ${esc(p.author)}${e ? ' · ' + esc(app.about(e)) : ''}</div></div><span class="pmmark ${t[1]}">${esc(t[0])}</span></header>
+      <header><div><h3>${nameOf(p)}</h3><div class="by">by ${esc(p.author)}${e ? ' · ' + esc(app.about(e)) : ''}</div>${app ? app.closedBadge(e, true) : ''}</div><span class="pmmark ${t[1]}">${esc(t[0])}</span></header>
       ${e && e.sum ? `<p class="pmsum">${esc(e.sum)}</p>` : ''}<p class="by">${ver}</p>
       ${newer && e && e.notes && e.ver === p.latest ? `<details><summary>What's new in ${esc(p.latest)}</summary>${app.notes(e.notes)}</details>` : ''}<div class="btns">${acts}</div></div></article>`;
   };

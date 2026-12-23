@@ -159,8 +159,11 @@ h2.all{font:700 26px/1.2 var(--display);margin:34px 0 10px;padding-top:24px;bord
 .like{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:2px 4px;margin:-2px -4px;border-radius:6px;cursor:pointer;color:var(--like);font-size:13px}
 .like[aria-pressed=true] svg path{fill:currentColor}
 .ev svg{width:13px;height:13px}
-.badge{position:absolute;top:8px;left:8px;background:#45474d;color:#fff;font-size:12px;padding:2px 8px;border-radius:4px;font-weight:500}
+.badge{position:absolute;z-index:1;top:8px;left:8px;background:#45474d;color:#fff;font-size:12px;padding:2px 8px;border-radius:4px;font-weight:500}
 .badge.amber{background:var(--amber);color:#1b1c1f}
+.badge.closed{background:#7245c4}
+.closedwarn{margin:0 0 12px;padding:6px 10px;font-size:13px;line-height:1.4;border-left:3px solid #7245c4;border-radius:0 6px 6px 0;background:color-mix(in srgb,#7245c4 10%,var(--panel))}.closedwarn summary{cursor:pointer;list-style:none}.closedwarn summary::-webkit-details-marker{display:none}.closedwarn[open] u{display:none}.closedwarn p{margin:6px 0 0;color:var(--muted)}
+.badge.inline{position:static;display:inline-block;line-height:1.5;white-space:nowrap;vertical-align:middle}
 .bmk{position:absolute;top:5px;right:5px;width:36px;height:36px;border-radius:50%;border:0;background:rgb(27 28 31/.75);color:#fff;display:grid;place-items:center;cursor:pointer}
 .bmk[aria-pressed=true]{background:var(--accent)}
 .shr{position:absolute;top:5px;right:47px;width:36px;height:36px;border-radius:50%;border:0;background:rgb(27 28 31/.75);color:#fff;display:grid;place-items:center;cursor:pointer}.shr svg{width:18px;height:18px}

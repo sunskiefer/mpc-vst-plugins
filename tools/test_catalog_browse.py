@@ -213,6 +213,36 @@ class DownloadTest(unittest.TestCase):
         beta = dict(v, channel="beta", url="https://x/beta.zip")
         self.assertEqual(build.download_options({"versions": [beta, dict(v, assets={})]})[0]["url"], "https://x/g1.zip")
 
+    def test_a_closed_plugin_offers_only_the_3_10_1_zip(self):
+        import build
+        v = {"channel": "stable", "url": "https://x/g1.zip", "vst2": True, "gen2": True,
+             "assets": {"sdk": {"url": "https://x/sdk.zip"}, "aarch64": {"url": "https://x/g2.zip"}}}
+        self.assertEqual([o["url"] for o in build.download_options({"source": "closed", "versions": [v]})], ["https://x/sdk.zip"])
+        self.assertEqual(build.download_options({"source": "closed", "versions": [dict(v, assets={})]}), [])
+
+
+class ClosedTest(unittest.TestCase):
+    def test_the_warning_reads_the_same_everywhere(self):
+        def text(path):
+            s = open(os.path.join(HERE, *path.split("/")), encoding="utf-8").read()
+            s = s.replace("\\u2019", "'").replace("\\'", "'").replace("\n  > ", " ")
+            i = s.index("The code of these plugins is private")
+            end = "developers you trust."
+            return s[i:s.index(end, i) + len(end)]
+        doc = text("../docs/CLOSED_SOURCE.md")
+        for f in ("catalog_proto/app.js", "catalog_proto/device.js", "catalog_site/index.template.html"):
+            self.assertEqual(text(f), doc, f)
+
+    def test_the_flags_reach_the_index(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        shutil.copy(FIX, os.path.join(tmp, "catalog.json"))
+        shutil.copy(os.path.join(HERE, "catalog_site", "fixture-closed.json"), os.path.join(tmp, "catalog-closed.json"))
+        out = os.path.join(tmp, "v2")
+        catalog_browse.main(["--catalog", os.path.join(tmp, "catalog.json"), "--out", out, "--cache", os.path.join(tmp, "c"), "--no-fetch"])
+        e = next(x for x in json.load(open(os.path.join(out, "browse.json")))["entries"] if x["id"] == "shut-synth")
+        self.assertEqual((e["src"], e["fl"]), ("closed", ["network", "runs programs"]))
+
 
 class TipTest(unittest.TestCase):
     def test_only_the_accepted_tip_jars_reach_the_index(self):
