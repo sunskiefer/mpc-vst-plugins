@@ -33,7 +33,9 @@ jobs:
       - name: Knob FX mapping tests
         run: python3 tools/test_knob_fx.py
       - name: Catalog v2 site tests
-        run: python3 tools/test_catalog_browse.py
+        run: |
+          pip install --quiet pillow
+          python3 tools/test_catalog_browse.py
       - name: Site downloads tests
         run: python3 tools/test_site_downloads.py
       - name: Skin compatibility tests
