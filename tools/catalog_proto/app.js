@@ -55,7 +55,7 @@ const SHELVES = [
   {id: 'addin', label: 'Addins', art: 'chain', c: '#3b82d6', desc: 'Libraries MPC loads at start that extend MPC OS.'},
   {id: 'apps', label: 'Apps', art: 'screen', c: '#8b6fd6', desc: 'Apps that take the MPC app\u2019s place, started from the Launchers menu.', sys: true},
   {id: 'sounds', label: 'Sounds', art: 'sample', desc: 'Expansions, patterns, arps and chord progressions.', soon: true},
-  {id: 'controllers', label: 'Controllers', art: 'pads', c: '#d6609a', desc: 'Controller scripts for MPC OS 3.11: a .ini and a Lua file, installed by the Plugin Manager.', ctl: true}
+  {id: 'controllers', label: 'Controllers', art: 'pads', c: '#d6609a', desc: 'Controller scripts for MPC OS 3.11 and later, in Lua. Some come with a helper, and say so.', ctl: true}
 ];
 const SOON_STYLES = {
   sounds: [['Drum kits', 'pads'], ['Loops', 'sample'], ['Patterns', 'steps'], ['Arp patterns', 'stairs'], ['Chord progressions', 'keys'], ['Plugin presets', 'knobs']],
@@ -487,20 +487,27 @@ function packs() {
 /* Apps: alternative OS (catalog/device_apps.json), apps that run on the device's own system and take the MPC app's place */
 const sysFits = x => x.device === 'mpc-sample' ? devices.includes('sample') : devices.includes('gen1') || devices.includes('gen2');
 const sysList = () => (D.systems || []).filter(sysFits);
-/* Controllers: controller scripts (catalog/controllers.json), a .ini and the Lua it names; MPC OS 3.11 and later, on the standalone MPCs and Force */
-const ctlList = () => devices.includes('gen1') || devices.includes('gen2') ? (D.controllers || []) : [];
+/* Controllers: controller scripts, a .ini and the Lua it names; MPC OS 3.11 and later, on the standalone MPCs and Force. Lua only
+   (catalog/controllers.json), or with a helper (catalog/devices/): x.native is then 'library' or 'program', and x.builds has a zip per CPU */
+const ctlArch = {gen1: 'armv7', gen2: 'aarch64'}, ctlArchName = {armv7: 'Gen1 and Force', aarch64: 'Gen2'};
+const ctlFits = x => ['gen1', 'gen2'].some(d => devices.includes(d) && (!x.builds || x.builds[ctlArch[d]]));
+const ctlList = () => (D.controllers || []).filter(ctlFits);
+const ctlKind = x => 'Controller script · ' + ({library: 'includes a native library', program: 'runs a program as root'}[x.native] || 'Lua only');
+const ctlWarn = x => !x.native ? [] : [x.native === 'program' ? 'Runs a program as root' : 'Loads a native library into MPC, which runs as root',
+  ...(x.flags || []).filter(f => f !== 'runs programs').map(f => FLAG_LABELS[f] || f)];
 function controllersShelf(s) {
   const list = ctlList(), hidden = (D.controllers || []).length - list.length;
   const card = x => {
-    const t = x.tested, i = x.install || {};
-    const rows = [['Works with', (x.works_with || []).join(', ')], ['Needs', `MPC OS ${i.min_os || '3.11'} or later, with UNVERIFIED CONTROLLER SCRIPTS on`],
-      x.models ? ['Made for', x.models.join(', ')] : null, t ? ['Tested', `${t.version} by ${t.by} on ${t.device}, MPC OS ${t.firmware}, with ${t.controller}, ${t.date}`] : null,
-      ['Installs to', `Devices/${i.folder || ''} in MPC Documents (Force Documents on a Force)`], ['Uninstall', 'Remove it in the Plugin Manager, or delete that folder']].filter(Boolean);
-    return appCard({id: x.id, title: x.title, author: x.author, shot: x.screenshot, kind: 'Controller script', version: x.version, summary: x.summary, lic: x.license,
-      tested: t ? t.device || t.version : '', dot: '#d6609a', warn: [], rows, sha: x.download.sha256,
-      buttons: [['Download', x.download.url], ...(x.docs ? [['Guide', x.docs]] : []), ['Release page', x.release]]});
+    const t = x.tested, i = x.install || {}, zips = ['gen1', 'gen2'].filter(d => devices.includes(d) && x.builds && x.builds[ctlArch[d]]).map(d => [ctlArch[d], x.builds[ctlArch[d]]]);   // only for My Devices
+    const rows = [x.works_with ? ['Works with', x.works_with.join(', ')] : null, ['Needs', `MPC OS ${i.min_os || '3.11'} or later, with UNVERIFIED CONTROLLER SCRIPTS on`],
+      x.models ? ['Made for', x.models.join(', ')] : null, t ? ['Tested', `${t.version || x.version}${t.by ? ' by ' + t.by : ''} on ${t.device}, MPC OS ${t.firmware}${t.controller ? ', with ' + t.controller : ''}, ${t.date}`] : null,
+      ['Installs to', `Devices/${i.folder || ''} in MPC Documents (Force Documents on a Force)`], x.native ? ['Install', 'By hand for now: copy that folder from the zip and restart MPC, or run install.sh over SSH'] : null,
+      ['Uninstall', x.native ? 'Delete that folder and restart MPC, or run its uninstall.sh' : 'Remove it in the Plugin Manager, or delete that folder']].filter(Boolean);
+    return appCard({id: x.id, title: x.title, author: x.author, shot: x.screenshot, kind: ctlKind(x), version: x.version, summary: x.summary, lic: x.license,
+      tested: t ? t.device || t.version : '', dot: '#d6609a', warn: ctlWarn(x), rows, sha: x.builds ? zips.map(([a, f]) => `${f.sha256} (${ctlArchName[a]})`).join(' ') : x.download.sha256,
+      buttons: [...(x.builds ? zips.map(([a, f]) => [`Download for ${ctlArchName[a]}`, f.url]) : [['Download', x.download.url]]), ...(x.docs ? [['Guide', x.docs]] : []), ['Release page', x.release]]});
   };
-  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Scripts that teach MPC OS 3.11 a MIDI controller: pads, faders and lights mapped to the MPC. Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. A script runs in MPC's sandboxed Lua, with no files, network or programs, but MPC skips it unless UNVERIFIED CONTROLLER SCRIPTS is on.</p></div></div>
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Scripts that teach MPC OS 3.11 a MIDI controller: pads, faders and lights mapped to the MPC. Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on. A <b>Lua only</b> script runs in MPC's sandbox, with no files, network or programs. One that <b>includes a native library</b> or <b>runs a program</b> is not limited by it: that code runs as root, so read its flags first. Those are installed by hand for now.</p></div></div>
     <div class="cgrid">${list.length ? list.map(card).join('') : `<p class="empty">No controller scripts for ${devLabel()} yet.</p>`}</div>
     ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
     <p class="note" id="submit-controller">Written a controller script? <a href="workflow.html#a-controller-script">How to list it</a>: package it, test it on an MPC running 3.11 or later, and open a pull request. A coding agent can do the checking and drafting for you.</p>`;

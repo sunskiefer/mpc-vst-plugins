@@ -68,6 +68,13 @@ def inspect(folder):
     for f in files:
         if os.path.isdir(os.path.join(folder, f)):
             errs.append("%s: sub-folders are not packaged (keep the script and its .ini in one folder)" % f)
+    for f in files:   # "Lua only" on the card has to be true
+        p = os.path.join(folder, f)
+        data = open(p, "rb").read() if os.path.isfile(p) else b""
+        if data[:4] == b"\x7fELF":
+            errs.append("%s is a program or library: package a script with a helper with tools/release_devices.py (docs/ADDINS.md)" % f)
+        elif f.endswith(".lua") and b"loadlib" in data:
+            errs.append("%s uses package.loadlib: package a script with a helper with tools/release_devices.py (docs/ADDINS.md)" % f)
     if script and script in files:
         src = open(os.path.join(folder, script), "rb").read()
         if not_lua_source(src):

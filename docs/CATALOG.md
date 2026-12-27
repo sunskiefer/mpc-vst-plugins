@@ -365,11 +365,13 @@ as for any entry. The binary's risky calls are recorded as each version's `flags
 A new version needs a new release tag: a converted zip is made once per SDK zip and never replaced.
 
 ### Controller scripts with a program: `catalog/devices/` (2026-12-26, offline: unit tests)
-A controller script that starts a program is an addin with a layout of its own, `"devices"`: one folder in MPC's `Devices` folder, no `LD_PRELOAD`, and an
-installer that restarts MPC (`ADDINS.md`, "Controller scripts with a program"; fields in `CATALOG_SPEC.md`, "Devices addins"). The entries sit in
+A controller script that starts a program or loads a native library is an addin with a layout of its own, `"devices"`: one folder in MPC's `Devices` folder, no `LD_PRELOAD`, and an
+installer that restarts MPC (`ADDINS.md`, "Controller scripts with a program"; fields in `CATALOG_SPEC.md`, "Controller scripts with a helper"). The entries sit in
 `catalog/devices/` and the build writes them to `catalog-devices.json`, never to `catalog.json`: clients released before this would install the zip as a
 preloaded library. Each release is checked, hashed and yanked like any other. Folder and script names live in the entry as well as the zip, so a
-clash with a controller script shows in the PR check. Next: Plugin Manager, the desktop app and the website's cards.
+clash with a controller script shows in the PR check. The website lists them on the Controllers page with the Lua-only scripts (2026-12-27, offline: unit
+tests and headless Chromium): `catalog_browse.py` reads `catalog-devices.json`, and each card says "Lua only", "includes a native library" or "runs a program
+as root". Next: Plugin Manager and the desktop app.
 
 ### Fixed styles (2026-11-23, offline: unit tests, the registry check and the site browser tests)
 The site's style chips only help if styles split the catalog: before this, 89 of 153 instruments said `synth` and effects used 28
