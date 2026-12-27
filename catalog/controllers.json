@@ -95,8 +95,8 @@
   },
   {
    "id": "steplock",
-   "title": "Step Lock (experimental, Live III + Force)",
-   "summary": "Experimental, for the MPC Live III and Akai Force only. Elektron-style parameter locks: hold a step, turn a Q-Link, and that value is locked to the step until the next note or lock. It works, with limits: plugin tracks only, the first page of steps only (16 on the Live III, 32 on the Force), and not in the Force's Lanes mode. Loads a small native helper library (source included) to read which parameters a plugin has.",
+   "title": "Step Lock (Live III + Force)",
+   "summary": "Elektron-style parameter locks for the MPC Live III and Akai Force: hold a step, turn a Q-Link, and that value is locked to the step until the next note or lock. For those two models only. Still experimental: it works on plugin tracks only, on the first page of steps only (16 on the Live III, 32 on the Force), and not in the Force's Lanes mode. Loads a small native helper library (source included) to read which parameters a plugin has.",
    "author": "sd88me",
    "license": "MIT",
    "repo": "sd88me/mpc-paramater-locks",
