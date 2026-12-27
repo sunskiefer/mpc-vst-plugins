@@ -1,0 +1,14 @@
+{
+  "id": "anginotron",
+  "name": "Anginotron",
+  "author": "yourmind music",
+  "repo": "johnphotoholic/Anginotron-for-MPC-3.x",
+  "kind": "instrument",
+  "style": "physical-modeling",
+  "tags": ["guitar", "bass", "drums", "scales", "generative", "step-sequencer", "multi-out", "polyrhythm"],
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "asset_pattern": "Anginotron-[0-9]*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/johnphotoholic/Anginotron-for-MPC-3.x/v1.3.3/docs/screenshots/play.png",
+  "summary": "Quarter-tone band in one instrument: lead guitar, bass and drums on the pads, all synthesised. Step sequencers for drums and bass, 13 meters from 4/4 to 17/4, and a generator that plays looping riffs in time with the MPC. Three animated triangle musicians play along on the screen. MPC OS 3.10.1 or later. Tested on an MPC XL."
+}
