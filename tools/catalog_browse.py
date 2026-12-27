@@ -18,6 +18,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,12 +28,14 @@ import build as browse_build  # noqa: E402
 import app_counts  # noqa: E402
 import catalog_check  # noqa: E402
 import catalog_listings  # noqa: E402
+import catalog_build  # noqa: E402   (transient(): which errors are worth another try)
 import catalog_md  # noqa: E402
 import catalog_site  # noqa: E402   (support_goal and load_pages: the current site's own reading of catalog/pages)
 
 COUNTS_URL = "https://openmpc-signals.open-mpc.workers.dev/api/counts"
 STATIC = ("index.html", "app.js", "app.css", "news.json")
 MAX_SHOT = 8 * 1024 * 1024
+SHOT_DELAYS = (2, 10, 30)   # seconds between tries of one screenshot (tests set it to zeros)
 UA = {"User-Agent": "open-mpc-catalog-build"}
 
 
@@ -46,24 +49,42 @@ def fetch(url, limit=MAX_SHOT, timeout=20):
 
 
 def fetch_screenshots(plugins, cache, get=fetch):
-    """Download every https screenshot not already in cache (file name = plugin id). -> number fetched; failures warn."""
+    """Download every https screenshot the cache does not hold (file name = plugin id; <id>.url names where it came from, so a new
+    address is fetched again). A server error or timeout is retried (SHOT_DELAYS): raw.githubusercontent.com answers 503 when it is
+    busy (#2163). A failed download warns and keeps the older picture. -> number fetched."""
     os.makedirs(cache, exist_ok=True)
+
+    def held(pid, url):
+        try:
+            with open(os.path.join(cache, pid + ".url"), encoding="utf-8") as f:
+                return f.read() == url and os.path.exists(os.path.join(cache, pid))
+        except OSError:
+            return False
     todo = [(p["id"], p["screenshot"]) for p in plugins
-            if str(p.get("screenshot", "")).startswith("https://") and not os.path.exists(os.path.join(cache, p["id"]))]
+            if str(p.get("screenshot", "")).startswith("https://") and not held(p["id"], p["screenshot"])]
 
     def one(item):
         pid, url = item
         try:
-            data = get(url)
+            for delay in SHOT_DELAYS + (None,):
+                try:
+                    data = get(url)
+                    break
+                except Exception as ex:   # noqa: BLE001
+                    if delay is None or not catalog_build.transient(ex):
+                        raise
+                    time.sleep(delay)
             tmp = os.path.join(cache, pid + ".part")
             with open(tmp, "wb") as f:
                 f.write(data)
             os.replace(tmp, os.path.join(cache, pid))
+            with open(os.path.join(cache, pid + ".url"), "w", encoding="utf-8") as f:
+                f.write(url)
             return 1
         except Exception as ex:   # noqa: BLE001  one bad image never stops the build
             print("warning: screenshot of %s: %s" % (pid, ex), file=sys.stderr)
             return 0
-    with concurrent.futures.ThreadPoolExecutor(8) as ex:
+    with concurrent.futures.ThreadPoolExecutor(4) as ex:
         return sum(ex.map(one, todo))
 
 

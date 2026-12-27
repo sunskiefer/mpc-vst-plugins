@@ -6,6 +6,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+import urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -31,10 +32,28 @@ class BrowseTest(unittest.TestCase):
             return b"img"
         cache = os.path.join(self.tmp, "shots")
         self.assertEqual(catalog_browse.fetch_screenshots(plugins, cache, get), 1)
-        self.assertEqual(sorted(os.listdir(cache)), ["a"])          # no .part left, none for http or missing
+        self.assertEqual(sorted(os.listdir(cache)), ["a", "a.url"])   # no .part left, none for http or missing
         self.assertEqual(catalog_browse.fetch_screenshots(plugins, cache, get), 0)   # only b is tried again, and fails again
         self.assertEqual(calls.count("https://x/a.png"), 1)
         self.assertEqual(calls.count("https://x/b.png"), 2)
+
+    def test_a_busy_server_is_retried_and_a_new_address_is_fetched_again(self):
+        catalog_browse.SHOT_DELAYS, old = (0, 0, 0), catalog_browse.SHOT_DELAYS
+        self.addCleanup(setattr, catalog_browse, "SHOT_DELAYS", old)
+        answers = [urllib.error.URLError("503"), b"one"]
+
+        def get(url):
+            a = answers.pop(0)
+            if isinstance(a, Exception):
+                raise a
+            return a
+        cache = os.path.join(self.tmp, "shots")
+        self.assertEqual(catalog_browse.fetch_screenshots([{"id": "a", "screenshot": "https://x/v1.png"}], cache, get), 1)
+        answers = [urllib.error.URLError("down")] * 4   # the new address fails every try: the older picture stays
+        self.assertEqual(catalog_browse.fetch_screenshots([{"id": "a", "screenshot": "https://x/v2.png"}], cache, get), 0)
+        self.assertEqual((answers, open(os.path.join(cache, "a"), "rb").read()), ([], b"one"))
+        answers = [b"two"]
+        self.assertEqual(catalog_browse.fetch_screenshots([{"id": "a", "screenshot": "https://x/v2.png"}], cache, get), 1)
 
     def test_it_writes_the_index_the_page_and_the_sheets(self):
         out = os.path.join(self.tmp, "v2")
