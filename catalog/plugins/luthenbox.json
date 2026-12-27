@@ -1,0 +1,13 @@
+{
+  "id": "luthenbox",
+  "name": "LuthenBox",
+  "author": "DLKRaw",
+  "repo": "WizKalifaQ/luthen-box-mpc",
+  "kind": "instrument",
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "summary": "Generative ambient synth with a clocked sequencer, macro oscillator, modal resonator and sub, with 25 presets.",
+  "style": "experimental",
+  "tags": ["ambient", "drone", "generative", "cinematic"],
+  "screenshot": "https://raw.githubusercontent.com/WizKalifaQ/luthen-box-mpc/8f8ed207f83cd475b9535eeaf563a54c5c09ca87/LuthenBox_Cover.png"
+}
