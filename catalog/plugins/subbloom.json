@@ -1,13 +1,17 @@
 {
-  "id": "subbloom",
-  "name": "SubBloom",
-  "author": "DLKRaw",
-  "repo": "WizKalifaQ/SubBloom-MPC",
-  "kind": "effect",
-  "license": "MIT",
-  "min_os": "3.10.1",
-  "summary": "Octave subharmonic generator: tracks the bass and adds phase-locked subs one or two octaves down, with a live dual-waveform oscilloscope.",
-  "style": "pitch-vocal",
-  "tags": ["bass", "octave", "analyzer"],
-  "screenshot": "https://raw.githubusercontent.com/WizKalifaQ/SubBloom-MPC/a286701/image1.jpg"
+    "id":  "subbloom",
+    "name":  "SubBloom",
+    "author":  "DLKRaw",
+    "repo":  "WizKalifaQ/SubBloom-MPC",
+    "kind":  "effect",
+    "license":  "MIT",
+    "min_os":  "3.10.1",
+    "summary":  "Octave subharmonic generator: tracks the bass and adds phase-locked subs one or two octaves down, with a live dual-waveform oscilloscope.",
+    "style":  "pitch-vocal",
+    "tags":  [
+                 "bass",
+                 "octave",
+                 "analyzer"
+             ],
+    "screenshot":  "https://raw.githubusercontent.com/WizKalifaQ/SubBloom-MPC/51de176d0b2c9547ff984e5fcc941e42b115cc39/image1.jpg"
 }
