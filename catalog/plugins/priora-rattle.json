@@ -1,0 +1,19 @@
+{
+  "id": "priora-rattle",
+  "name": "Priora Rattle",
+  "author": "CustomLab",
+  "repo": "artemkosiachenko-cell/customlab-priora-rattle",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo MPC effect for a closed-car listening perspective, with a low-passed cabin tone, bass-driven body rattle and gated alarm accents.",
+  "style": "multi-fx",
+  "tags": [
+    "audio-input",
+    "bass",
+    "filter",
+    "lo-fi",
+    "noise",
+    "sfx"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/artemkosiachenko-cell/customlab-priora-rattle/v1.0.3/screenshots/MPC-Live-II-Priora-Rattle.png"
+}
