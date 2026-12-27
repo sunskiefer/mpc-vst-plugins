@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "catalog_proto"))
 import re  # noqa: E402
 import build as browse_build  # noqa: E402
+import app_counts  # noqa: E402
 import catalog_listings  # noqa: E402
 import catalog_md  # noqa: E402
 import catalog_site  # noqa: E402   (support_goal and load_pages: the current site's own reading of catalog/pages)
@@ -65,7 +66,19 @@ def fetch_screenshots(plugins, cache, get=fetch):
         return sum(ex.map(one, todo))
 
 
-def support_and_pages(catalog):
+def with_signals(items, catalog, community=None):
+    """Apps and controller scripts with what a plugin card also shows: downloads (app_counts.json beside the built catalog, when
+    app_counts.py wrote it), and the community service's likes (lk) and Works for me (wf)."""
+    downloads = app_counts.load(os.path.join(os.path.dirname(os.path.abspath(catalog)), "app_counts.json"))
+    for x in items:
+        c = (community or {}).get(x["id"]) or {}
+        x["lk"], x["wf"] = c.get("likes", 0), c.get("working", 0)
+        if x["id"] in downloads:
+            x["dl"] = downloads[x["id"]]
+    return items
+
+
+def support_and_pages(catalog, community=None):
     """The v2 sidebar's Support card and Guides group: the funding goal from catalog/pages/support.json (None when the file is
     deleted, which hides the card) and the guide pages that have a menu entry, in menu order."""
     goal = catalog_site.support_goal()
@@ -78,7 +91,7 @@ def support_and_pages(catalog):
             sup["yearly"] = {k: y[k] for k in ("span", "goal", "raised", "pct", "left", "show")}
     pages = [{"slug": p["slug"], "nav": p["nav"]} for p in catalog_site.load_pages(os.path.join(os.path.dirname(HERE), "catalog", "pages"))
              if not p.get("hidden")]
-    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "controllers": controller_scripts(), "patches": device_patches(), "platformNames": catalog_site.PLATFORM_NAMES, "listings": other_sources(catalog)}
+    return {"support": sup, "pages": pages, "apps": with_signals(companion_apps(catalog), catalog, community), "systems": with_signals(alternative_os(), catalog, community), "controllers": with_signals(controller_scripts(), catalog, community), "patches": device_patches(), "platformNames": catalog_site.PLATFORM_NAMES, "listings": other_sources(catalog)}
 
 
 def other_sources(catalog):
@@ -326,7 +339,9 @@ def main(argv=None):
         else:
             shutil.rmtree(a.out, ignore_errors=True)
             os.makedirs(a.out)
-        browse_build.main(data, a.cache, a.out, support_and_pages(a.catalog))
+        counts_file = os.path.join(data, "counts.json")
+        community = json.load(open(counts_file)).get("counts") if os.path.exists(counts_file) else None
+        browse_build.main(data, a.cache, a.out, support_and_pages(a.catalog, community))
         if a.main:
             main_files(a.out)
         else:

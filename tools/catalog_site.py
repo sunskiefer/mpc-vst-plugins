@@ -24,6 +24,7 @@ RIGHTS = "Plugin list data from OpenMPC (https://open-mpc.github.io), licensed C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import app_counts  # noqa: E402
 import catalog_listings  # noqa: E402
 import catalog_md  # noqa: E402
 import site_listings  # noqa: E402
@@ -125,6 +126,16 @@ def app_cards(doc):
 
 
 FLAG_NAMES = {"root": "Runs as root", "kernel_modules": "Loads kernel modules", "usb_gadget": "Changes the USB gadget"}
+
+
+def publish_with_counts(src, doc, key, downloads, dst):
+    """The list as the Plugin Manager reads it: the file as it is, or with each entry's download count where there are counts."""
+    if not downloads:
+        shutil.copy(src, dst)
+        return
+    out = dict(doc, **{key: [dict(x, downloads=downloads[x["id"]]) if x.get("id") in downloads else x for x in doc.get(key, [])]})
+    with open(dst, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2)
 
 
 def device_apps_cards(doc):
@@ -613,10 +624,11 @@ def main():
         shutil.copy(dpath, os.path.join(a.out, "catalog-devices.json"))
     if apps_doc is not None:
         shutil.copy(a.apps, os.path.join(a.out, "apps.json"))
+    downloads = app_counts.load(os.path.join(os.path.dirname(os.path.abspath(a.out)), "app_counts.json"))   # beside apps.json, when app_counts.py ran
     if fw_doc is not None:
-        shutil.copy(a.device_apps, os.path.join(a.out, "device_apps.json"))
+        publish_with_counts(a.device_apps, fw_doc, "systems", downloads, os.path.join(a.out, "device_apps.json"))
     if ctl_doc is not None:
-        shutil.copy(a.controllers, os.path.join(a.out, "controllers.json"))
+        publish_with_counts(a.controllers, ctl_doc, "controllers", downloads, os.path.join(a.out, "controllers.json"))
     if patches_doc is not None:
         shutil.copy(a.patches, os.path.join(a.out, "patches.json"))
     if listings_doc is not None:
