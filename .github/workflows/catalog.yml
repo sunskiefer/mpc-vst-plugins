@@ -35,6 +35,13 @@ jobs:
           path: catalog/.cache/results
           key: catalog-checks-${{ steps.week.outputs.n }}-${{ github.run_id }}
           restore-keys: catalog-checks-${{ steps.week.outputs.n }}-
+      # the screenshots of earlier builds, so a build downloads only new or changed ones (#2163)
+      - uses: actions/cache@v4
+        if: ${{ github.event_name != 'pull_request' }}
+        with:
+          path: catalog/dist/shots
+          key: catalog-shots-${{ github.run_id }}
+          restore-keys: catalog-shots-
       - name: BusyBox, the shell and tools the device has (the installer tests use it when it is there)
         run: sudo apt-get install -y busybox-static
       - name: Tests
