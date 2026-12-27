@@ -32,17 +32,28 @@ from package_controller import SKIP  # noqa: E402
 
 INSTALL_MD = """# {name} {version}
 
-{about}An add-in for MPC OS standalone devices: controller scripts and the programs they start. MPC loads the scripts at its start and they start the
-programs, which run as root: {programs}.
+{about}A controller script with a helper, for MPC OS standalone devices. MPC loads the script when it starts, and the script starts or loads the
+helper, which runs as root, as MPC does: {programs}.
 
 ## Requirements
 
 - {device}
 - MPC OS {min_os} or later, with the **UNVERIFIED CONTROLLER SCRIPTS** enhancement on.
-- **Root shell access** (SSH) to the device. Stock MPC OS doesn't offer this; you need a modded unit.
-{requires}- Installing add-ins this way is unofficial: back up first, use at your own risk.
+{requires}- Installing scripts this way is unofficial: back up first, use at your own risk.
 
-## Install
+## Install by hand
+
+Works on a stock device.
+
+1. Unzip, and copy only the inner folder, `{folder}/`, into `MPC Documents/Devices/` on the device's drive (`Force Documents/Devices/` on a Force).
+   Replace the old one when you update.
+2. Restart the device.
+
+To uninstall, delete that folder and restart. The installer below won't touch a folder you copied by hand: delete it first if you change over.
+
+## Install over SSH
+
+Needs root shell access, which stock MPC OS doesn't offer.
 
 1. Unzip, then copy the whole folder to the device, e.g. `scp -r {top} root@<device-ip>:/tmp/`
 2. Run it: `ssh -t root@<device-ip> sh /tmp/{top}/install.sh`
@@ -53,7 +64,7 @@ and `-n` leaves the restart to you.
 
 Run a newer version's installer to update. If you changed a script, your copy is kept beside the new one, as `<script>.lua.edited-<version>`.
 
-## Uninstall
+### Uninstall
 
 Run `uninstall.sh` in the installed folder, or in this one: `ssh -t root@<device-ip> sh /tmp/{top}/uninstall.sh`. It deletes the files the installer
 put there, and the folder if nothing else is in it, and restarts MPC.

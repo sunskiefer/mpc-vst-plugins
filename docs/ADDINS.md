@@ -326,7 +326,7 @@ the three installer files next to the build output) and run its `install.sh`.
 
 MPC OS 3.11 reads controller scripts from the `Devices` folder in `MPC Documents`. A script that only needs its `.ini` and `.lua` is a controller
 script (`ADDING_TO_THE_CATALOG.md`). One that also starts a program or loads a native library, to draw on a controller's screen for example, is a
-**devices addin**: `kind: "addin"`, `layout: "devices"`. It adds nothing to `LD_PRELOAD` and changes no service. Its programs run as root,
+**controller script with a helper**: `kind: "addin"`, `layout: "devices"`. It adds nothing to `LD_PRELOAD` and changes no service. Its programs run as root,
 because MPC does.
 
 ### Rules
@@ -335,7 +335,7 @@ because MPC does.
   they read. The folder and script names never change once released, and no other catalog entry may use them (MPC loads one script of each name).
 - Every program and library (ELF) is dynamically linked against glibc, so the calls it makes can be read, and is for one CPU per zip.
 - The source of every program is public, with the script that builds it.
-- The card says that it runs a program as root, that it needs MPC's **UNVERIFIED CONTROLLER SCRIPTS** enhancement, and the MPC OS versions it was
+- The card says that it runs a program as root or loads a native library, that it needs MPC's **UNVERIFIED CONTROLLER SCRIPTS** enhancement, and the MPC OS versions it was
   tested on.
 - A program must stop when MPC stops, and leave nothing behind outside its folder.
 
@@ -370,12 +370,13 @@ The packager runs the checker, so a zip it writes passes `catalog_check.py`.
 
 1. Test it on a device: install, use, update and uninstall. The PR's device report covers all four.
 2. Publish the zip as a release of the add-in's own repo.
-3. Add `catalog/devices/<id>.json` (fields: `CATALOG_SPEC.md`, "Devices addins"). The build writes these entries to `catalog-devices.json`, never to
+3. Add `catalog/devices/<id>.json` (fields: `CATALOG_SPEC.md`, "Controller scripts with a helper"). The build writes these entries to `catalog-devices.json`, never to
    `catalog.json`, so a client that doesn't know the layout doesn't see them.
 4. **Gen2:** a release may carry an aarch64 zip from the start. It is listed once the entry has `"builds": ["armv7", "aarch64"]`, which a maintainer
    adds after an install, update and uninstall on a Gen2 device.
 
-Plugin Manager, the desktop app and the website's cards don't show devices addins yet.
+The website shows them on the **Controllers** page, with the Lua-only scripts, labelled "includes a native library" or "runs a program as root" and with
+their flags. Plugin Manager and the desktop app don't show them yet, so people install them by hand (`INSTALL.md` in the zip has the steps).
 
 ## Tests
 

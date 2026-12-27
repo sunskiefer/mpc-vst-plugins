@@ -281,7 +281,7 @@ zip uses `layout: "addin"`:
   `#p=<id>` hash nor scripts, then sends a browser on to `index.html#p=<id>` by script (not a meta refresh: Facebook's crawler would follow it).
   The catalog page's popup, "Copy link" button and card links point at these pages. Not part of `catalog.json`, `catalog.tsv` or any installer.
 
-## Devices addins (`catalog/devices/<id>.json` and `catalog-devices.json`) (2026-12-26, offline: unit tests)
+## Controller scripts with a helper (`catalog/devices/<id>.json` and `catalog-devices.json`) (2026-12-26, offline: unit tests)
 Controller scripts with the programs they start, in one folder of MPC's `Devices` folder (`docs/ADDINS.md`, "Controller scripts with a program"),
 released with `tools/release_devices.py`. Schema 1 is unchanged; the zip uses `layout: "devices"`:
 
@@ -308,11 +308,12 @@ released with `tools/release_devices.py`. Schema 1 is unchanged; the zip uses `l
 
   Not allowed: `source`, `depends`, `conflicts`, `collection`, `devices`, `role`, build-yourself fields. The id, repo, folder and script names must
   be free: `catalog_build.py --check-registry` compares them with `catalog/plugins/`, `catalog/closed/`, `catalog/controllers.json` and the other
-  devices addins (folder and script names in upper or lower case).
+  scripts with a helper (folder and script names in upper or lower case).
 - **`catalog-devices.json`** sits beside `catalog.json` and has the same shape as `catalog-closed.json`. Each item also has `layout`, `folder`, `scripts` and
   `min_os`. Checksums, `flags_reviewed`, `tested.json`, `yanked.json`, `added.json` and the failing-release issue work as for a plugin. `catalog.json`,
   `catalog.tsv` and `feed.xml` never carry these addins. A client reads the file only if it installs with the zip's own `install.sh`; it must not
-  treat the zip as a preloaded addin.
+  treat the zip as a preloaded addin. It should list them with the controller scripts, say which ones start a program (`flags` has `runs programs`, or
+  `native` in the manifest names a file that isn't a `.so`) or load a library, and ask before it installs one.
 
 ## Companion apps (`catalog/apps.json`)
 Desktop and phone apps that work with a standalone MPC but are not plugins. Not part of `catalog.json`, `catalog.tsv` or any installer: the site
@@ -350,7 +351,7 @@ Lua script it names). A section of its own, not plugins and not the Apps shelf: 
 The zip must hold exactly one folder with a `.ini` whose `[info]` has `device`, `script` and `scriptVersion`, and the `.lua` it names, and no
 `checksum` line (that is for Akai's official scripts). The Manager checks the file names before it unpacks anything, as for launcher apps. A script
 runs in MPC's sandboxed Lua (`base`, `string`, `table`, `math`: no files, network or programs), so there are no risk flags. One that loads a native library
-(`package.loadlib`) belongs in `catalog/devices/` ("Devices addins"). **What the person must know:**
+(`package.loadlib`) belongs in `catalog/devices/` ("Controller scripts with a helper"). **What the person must know:**
 MPC skips a script without a valid checksum unless the **UNVERIFIED CONTROLLER SCRIPTS** enhancement is on, and rescans only at start or when
 that enhancement is turned off and on; the Manager says both after an install. Uninstall deletes the folder.
 

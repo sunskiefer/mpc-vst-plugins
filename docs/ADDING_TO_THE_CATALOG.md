@@ -12,7 +12,7 @@ unseen, and `flags_reviewed` is only ever set by a maintainer).
 | A free closed-source plugin | `catalog/closed/<id>.json` | `tools/catalog_check.py` | yes |
 | A **launcher app** (runs from MPC's Launchers menu, MPC OS 3.11+) | `catalog/device_apps.json`, `kind: "tool"` | `tools/device_apps_check.py` | yes |
 | A **controller script** (a `.ini` and a Lua file, MPC OS 3.11+) | `catalog/controllers.json` | `tools/controllers_check.py` | yes |
-| A controller script **with a program or native library** (MPC OS 3.11+) | `catalog/devices/<id>.json`, `kind: "addin"`, `layout: "devices"` | `tools/catalog_build.py --require-portable <id>` | not yet |
+| A controller script **with a helper**: a program or native library (MPC OS 3.11+) | `catalog/devices/<id>.json`, `kind: "addin"`, `layout: "devices"` | `tools/catalog_build.py --require-portable <id>` | not yet: installed by hand |
 | An alternative OS (takes the stock MPC app's place at boot) | `catalog/device_apps.json` | `tools/device_apps_check.py` | no: listed only |
 | A companion app (desktop or phone app) | `catalog/apps.json` | `tools/app_check.py` | no: listed only |
 
@@ -49,11 +49,11 @@ workflow (or send them the zip and the steps above) before the catalog entry goe
 
 ## A controller script with a program
 
-For a script that starts a program or loads a native library. The rules, the packager and the installer are in `ADDINS.md`, "Controller scripts with a program".
+For a script that starts a program or loads a native library. It is shown on the Controllers page with the others, with a label that says so. The rules, the packager and the installer are in `ADDINS.md`, "Controller scripts with a program".
 
 1. **Package it:** `python3 tools/release_devices.py --dir build/Pad-One --id pad-one --name "Pad One" --version 1.0.0 --repo you/pad-one --license MIT -o dist`.
-2. **Test the zip on a device:** install, use, update and uninstall it, and note the MPC OS version and the model.
-3. **Publish it** as a release `v1.0.0` in the add-in's own repo, with the source of every program and the script that builds it.
+2. **Test the zip on a device:** install, use, update and uninstall it, by hand and with `install.sh`, and note the MPC OS version and the model.
+3. **Publish it** as a release `v1.0.0` (not a pre-release: those aren't shown) in the script's own repo, with the source of every program and the script that builds it.
 4. **Add the entry**, `catalog/devices/pad-one.json`:
    ```json
    { "id": "pad-one", "name": "Pad One", "author": "You", "repo": "you/pad-one", "kind": "addin", "layout": "devices", "license": "MIT",

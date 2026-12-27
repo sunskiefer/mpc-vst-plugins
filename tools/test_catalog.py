@@ -2269,7 +2269,7 @@ class DevicesTest(Base):
             for f in catalog_check.DEVICES_SCRIPTS:
                 self.assertEqual(zf.read("Pad-One-1.0.0/" + f), open(os.path.join(HERE, "release", "devices", f), "rb").read())
             self.assertEqual(zf.getinfo("Pad-One-1.0.0/Pad-One/padhelper").external_attr >> 16 & 0o777, 0o755)
-            self.assertIn(b"run as root: `padhelper`", zf.read("Pad-One-1.0.0/INSTALL.md"))
+            self.assertIn(b"runs as root, as MPC does: `padhelper`", zf.read("Pad-One-1.0.0/INSTALL.md"))
         before = open(z, "rb").read()
         self.pack(about="A pad.")
         self.assertEqual(open(z, "rb").read(), before)   # the same files give the same zip
@@ -2408,6 +2408,45 @@ class DevicesTest(Base):
         self.assertEqual([f for f in self.out("flags.json") if f["id"] == "pad-one"], [])   # flags_reviewed names them
         self.assertEqual(self.both(entry={k: v for k, v in self.ENTRY.items() if k != "flags_reviewed"}, zips={50: self.pack()}), 0)
         self.assertEqual([f["id"] for f in self.out("flags.json")], ["pad-one"])
+
+    def cards(self):
+        import catalog_browse
+        return [c for c in catalog_browse.controller_scripts(os.path.join(self.tmp, "dist-main", "catalog.json")) if c.get("native")]
+
+    def test_the_controllers_page_lists_it_with_a_label(self):
+        import catalog_browse
+        zips = {50: self.pack(), 51: self.pack(arm64=True)}
+        assets = (("Pad-One-1.0.0-mpc-armv7.zip", 50), ("Pad-One-1.0.0-mpc-aarch64.zip", 51))
+        self.assertEqual(self.both(zips=zips, assets=assets, entry=dict(self.ENTRY, builds=["armv7", "aarch64"])), 0)
+        c, = self.cards()
+        self.assertEqual((c["id"], c["native"], c["flags"], sorted(c["builds"])), ("pad-one", "program", ["network", "runs programs"], ["aarch64", "armv7"]))
+        self.assertEqual(c["install"], {"folder": "Pad-One", "min_os": "3.11"})
+        v = self.feed()["versions"][0]
+        self.assertEqual(c["builds"]["armv7"]["sha256"], v["sha256"])
+        self.assertNotEqual(c["builds"]["armv7"]["sha256"], c["builds"]["aarch64"]["sha256"])
+        # beside the Lua-only ones, which carry no label data
+        every = catalog_browse.controller_scripts(os.path.join(self.tmp, "dist-main", "catalog.json"))
+        self.assertEqual(len(every), len(catalog_browse.controller_scripts()) + 1)
+        js = open(os.path.join(HERE, "catalog_proto", "app.js"), encoding="utf-8").read()
+        for label in ("Lua only", "includes a native library", "runs a program as root"):
+            self.assertIn(label, js)
+
+    def test_a_library_is_not_called_a_program_and_an_unreleased_entry_is_not_shown(self):
+        import catalog_browse
+        d = os.path.join(self.tmp, "dist-main")
+        os.makedirs(d, exist_ok=True)
+
+        def card(native, flags, latest="1.0.0"):
+            v = {"version": "1.0.0", "flags": flags, "manifest": {"native": native}, "assets": {"armv7": {"url": "https://x/a.zip", "size": 1, "sha256": "0" * 64}}}
+            p = {k: self.ENTRY[k] for k in ("id", "name", "author", "repo", "license", "summary", "folder", "min_os")}
+            json.dump({"schema": 1, "plugins": [dict(p, latest=latest, versions=[v])]}, open(os.path.join(d, "catalog-devices.json"), "w"))
+            return [c["native"] for c in self.cards()]
+        self.assertEqual(card(["libpad.so"], {}), ["library"])
+        self.assertEqual(card(["libpad.so"], {"libpad.so": {"runs programs": ["fork"]}}), ["program"])   # a library can start one
+        self.assertEqual(card(["padhelper"], {}), ["program"])
+        self.assertEqual(card(["libpad.so"], {}, latest=None), [])
+        os.remove(os.path.join(d, "catalog-devices.json"))
+        self.assertEqual(self.cards(), [])
 
     def test_yanking(self):
         cat = self.write([self.OPEN], [self.ENTRY])
@@ -5155,6 +5194,14 @@ class PackageControllerTest(unittest.TestCase):
         for n in extra:
             open(os.path.join(d, n), "w").write("x")
         return d
+
+    def test_a_script_with_a_helper_is_sent_to_the_other_packager(self):
+        import package_controller
+        for name, data in (("libpad.so", b"\x7fELF\x01"), ("extra.lua", b'package.loadlib("x", "*")\n')):
+            d = self.folder()
+            self.assertEqual(package_controller.inspect(d)[0], [])
+            open(os.path.join(d, name), "wb").write(data)
+            self.assertTrue(any("release_devices.py" in e for e in package_controller.inspect(d)[0]), name)
 
     def test_a_good_folder_packages_and_its_entry_passes_the_checker_once_filled_in(self):
         d, out = self.folder(), tempfile.mkdtemp()
