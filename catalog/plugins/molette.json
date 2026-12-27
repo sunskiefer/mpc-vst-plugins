@@ -1,0 +1,13 @@
+{
+  "id": "molette",
+  "name": "Molette",
+  "author": "White Ritual",
+  "repo": "Supraheadstudio/molette",
+  "kind": "instrument",
+  "style": "dj-players",
+  "license": "MIT",
+  "summary": "Click-wheel music player for the MP3, FLAC, WAV, AIFF and Ogg files on your drives: library, cover view, search, EQ, visuals and 32 pad effects. Keeps its index and favourites in a Molette folder at the top of the drive. Lights the pads while music plays (can be turned off). MPC OS 3.x only. One song by the author's band is included.",
+  "tags": ["player", "playlist", "favourites", "file-browser", "jog-wheel", "visualizer", "performance", "multi-fx"],
+  "homepage": "https://www.whiteritual.fr/links/",
+  "screenshot": "https://raw.githubusercontent.com/Supraheadstudio/molette/1d71eb420168fa092920de9ab8cf0175ca18b4a6/docs/play.png"
+}
