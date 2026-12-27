@@ -422,11 +422,11 @@
       "author": "Underdog",
       "license": "MIT",
       "repo": "onlydee90s/splash-lab",
-      "version": "0.2.5",
-      "release": "https://github.com/onlydee90s/splash-lab/releases/tag/v0.2.5",
+      "version": "0.3.0",
+      "release": "https://github.com/onlydee90s/splash-lab/releases/tag/v0.3.0",
       "download": {
-        "url": "https://github.com/onlydee90s/splash-lab/releases/download/v0.2.5/underdog-splash-lab-launcher-0.2.5.zip",
-        "sha256": "138b6e70d9d3fb4b07dc7e1828fdba66868ce4dc7384a673d7c521c5fcf7a991"
+        "url": "https://github.com/onlydee90s/splash-lab/releases/download/v0.3.0/underdog-splash-lab-launcher-0.3.0.zip",
+        "sha256": "2c6c0f1049f4a2c40720b5424fda12c2bca3f60e58980adb2ddee060952099a0"
       },
       "install": {
         "type": "launcher",
