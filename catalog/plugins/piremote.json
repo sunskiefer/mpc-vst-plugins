@@ -7,7 +7,7 @@
   "style": "control",
   "tags": ["remote", "transport", "navigation", "windows"],
   "license": "MIT",
-  "summary": "Compact Windows transport and physical-button navigation companion for the official Remote Screen, on Force OS 3.10.1. Independent addin; localhost only, reached through an SSH tunnel. Windows app requires WSL Ubuntu and SSH key access.",
+  "summary": "Compact Windows transport and physical-button navigation companion for the official Remote Screen, on Force OS 3.10.1. Independent addin; localhost only, reached through an SSH tunnel. The Windows app uses the built-in OpenSSH Client.",
   "homepage": "https://github.com/timomacquis/piRemote-Force",
   "screenshot": "https://raw.githubusercontent.com/timomacquis/piRemote-Force/main/docs/piremote-panel.jpg"
 }
