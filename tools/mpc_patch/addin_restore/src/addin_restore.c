@@ -5,9 +5,11 @@
  * reboot empties, and the root is read-only on Gen2, so this is the one hook that survives a reboot without a stick or SSH.
  *
  * It brings back, once per boot (guard: /run/addin-restore-done):
- *  1. Addins: every /data/mpc-addins/<name>/<first *.so> that MPC's LD_PRELOAD lacks goes into
+ *  1. Addins: the library of every /data/mpc-addins/<name>/ that MPC's LD_PRELOAD lacks goes into
  *     /run/systemd/system/acvs.service.d/90-mpc-addins.conf (MPC's current LD_PRELOAD first, then the missing ones, ':'
- *     between). Same behaviour as the 1.1.0 library, whose source was not published; rewritten from what it does.
+ *     between). Same behaviour as the 1.1.0 library, whose source was not published; rewritten from what it does. Since
+ *     1.3.1 the library is the one ADDIN_SO in the folder's addin.manifest names; the first *.so in the folder (all that
+ *     1.3.0 looked at) only when there is no such file.
  *  2. Since 1.2.0, the 16-pad drum layout patch on Gen2: that patch runs a patched copy of MPC (/data/mpc-drumpad/MPC)
  *     through a /run drop-in, 94-mpc-drumpad.conf. When the copy is installed and the drop-in is gone, the patch's own
  *     saved script runs `reapply`, which writes the drop-in only if the copy was made from the MPC this system runs (after
@@ -93,7 +95,62 @@ static void ld_preload(char *out, size_t n) {
     fclose(f);
 }
 
-/* /data/mpc-addins/<name>/<first *.so>, for up to MAX_ADDINS names that do not start with a dot. Paths are device paths. */
+/* <key><file> from <dir>/addin.manifest, key with its '=' ("ADDIN_SO="). Read as text, in the forms install.sh accepts: quotes and
+ * a comment after the value are allowed. Only a plain file name: letters, digits, '.', '_', '-', not starting with '.'.
+ * 1 when there is a valid one in out. */
+static int manifest_file(const char *dir, const char *key, char *out, size_t n) {
+    char m[700];
+    snprintf(m, sizeof m, "%s/" MANIFEST, dir);
+    FILE *f = fopen(m, "r");
+    if (!f) return 0;
+    char line[512];
+    int found = 0;
+    while (!found && fgets(line, sizeof line, f)) {
+        if (strncmp(line, key, strlen(key))) continue;
+        char *v = line + strlen(key);
+        const char *stop = *v == '"' ? "\"" : *v == '\'' ? "'" : NULL;   /* the closing quote */
+        if (stop) v++;
+        size_t l = strcspn(v, stop ? stop : " \t\r\n");
+        char *rest = v + l;
+        if (stop && !*rest++) break;   /* no closing quote */
+        size_t gap = strspn(rest, " \t\r\n");
+        if (rest[gap] && !(gap && rest[gap] == '#')) break;   /* more than a comment after the value */
+        if (!l || l >= n || v[0] == '.') break;
+        int ok = 1;
+        for (size_t i = 0; i < l; i++) {
+            char c = v[i];
+            if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-')) ok = 0;
+        }
+        if (ok) { memcpy(out, v, l); out[l] = 0; found = 1; }
+        break;
+    }
+    fclose(f);
+    return found;
+}
+
+static int is_so(const char *name) { size_t l = strlen(name); return l > 3 && !strcmp(name + l - 3, ".so"); }
+
+/* The library to preload from an addin's folder (as seen here): the one its manifest names, when that file is there. Otherwise the
+ * first *.so readdir gives, whose order on ext4 differs from one drive to the next. 1 when there is one in out. */
+static int addin_so(const char *dir, char *out, size_t n) {
+    if (manifest_file(dir, "ADDIN_SO=", out, n) && is_so(out)) {
+        char p[900];
+        struct stat st;
+        snprintf(p, sizeof p, "%s/%s", dir, out);
+        if (stat(p, &st) == 0 && S_ISREG(st.st_mode)) return 1;
+        logmsg("ADDIN_SO missing: %s", p);
+    }
+    DIR *s = opendir(dir);
+    if (!s) return 0;
+    int found = 0;
+    struct dirent *f;
+    while (!found && (f = readdir(s)))
+        if (is_so(f->d_name)) { int w = snprintf(out, n, "%s", f->d_name); found = w > 0 && (size_t)w < n; }
+    closedir(s);
+    return found;
+}
+
+/* /data/mpc-addins/<name>/<its library>, for up to MAX_ADDINS names that do not start with a dot. Paths are device paths. */
 static int find_addins(char list[][640]) {
     char d[300];
     path(d, sizeof d, ADDINS);
@@ -103,20 +160,11 @@ static int find_addins(char list[][640]) {
     struct dirent *e;
     while (n < MAX_ADDINS && (e = readdir(top))) {
         if (e->d_name[0] == '.') continue;
-        char sub[600];
+        char sub[600], so[256];
         snprintf(sub, sizeof sub, "%s/%s", d, e->d_name);
-        DIR *s = opendir(sub);
-        if (!s) continue;
-        struct dirent *f;
-        while ((f = readdir(s))) {
-            size_t l = strlen(f->d_name);
-            if (l > 3 && !strcmp(f->d_name + l - 3, ".so")) {
-                int w = snprintf(list[n], 640, ADDINS "/%s/%s", e->d_name, f->d_name);
-                if (w > 0 && w < 640) n++;   /* a path that does not fit would be a wrong path in LD_PRELOAD: skipped */
-                break;
-            }
-        }
-        closedir(s);
+        if (!addin_so(sub, so, sizeof so)) continue;
+        int w = snprintf(list[n], 640, ADDINS "/%s/%s", e->d_name, so);
+        if (w > 0 && w < 640) n++;   /* a path that does not fit would be a wrong path in LD_PRELOAD: skipped */
     }
     closedir(top);
     return n;
@@ -181,34 +229,6 @@ static int drumpad_reapply(void) {
     return ok;
 }
 
-/* ADDIN_BOOT=<file> from <dir>/addin.manifest (quotes allowed). Only a plain file name: letters, digits, '.', '_', '-',
- * not starting with '.'. 1 when there is a valid one in out. */
-static int boot_hook_name(const char *dir, char *out, size_t n) {
-    char m[700];
-    snprintf(m, sizeof m, "%s/" MANIFEST, dir);
-    FILE *f = fopen(m, "r");
-    if (!f) return 0;
-    char line[512];
-    int found = 0;
-    while (!found && fgets(line, sizeof line, f)) {
-        if (strncmp(line, "ADDIN_BOOT=", 11)) continue;
-        char *v = line + 11;
-        size_t l = strcspn(v, "\r\n");
-        v[l] = 0;
-        if (l >= 2 && (v[0] == '"' || v[0] == '\'') && v[l - 1] == v[0]) { v[l - 1] = 0; v++; l -= 2; }
-        if (!l || l >= n || v[0] == '.') break;
-        int ok = 1;
-        for (size_t i = 0; i < l; i++) {
-            char c = v[i];
-            if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-')) ok = 0;
-        }
-        if (ok) { memcpy(out, v, l + 1); found = 1; }
-        break;
-    }
-    fclose(f);
-    return found;
-}
-
 /* The addins that have a boot hook whose file exists. Paths are as seen here (under root in tests). */
 static int find_boot_hooks(char list[][700]) {
     char d[300];
@@ -221,7 +241,7 @@ static int find_boot_hooks(char list[][700]) {
         if (e->d_name[0] == '.') continue;
         char sub[600], name[128];
         snprintf(sub, sizeof sub, "%s/%s", d, e->d_name);
-        if (!boot_hook_name(sub, name, sizeof name)) continue;
+        if (!manifest_file(sub, "ADDIN_BOOT=", name, sizeof name)) continue;
         int w = snprintf(list[n], 700, "%s/%s", sub, name);
         if (w <= 0 || w >= 700) continue;
         if (access(list[n], R_OK) != 0) { logmsg("boot hook missing: %s", list[n]); continue; }
@@ -279,7 +299,7 @@ __attribute__((visibility("default"))) int addin_restore_check(void *L) {
     (void)r;
     root[0] = 0;
 #endif
-    logmsg("checking addins (1.3.0)", NULL);
+    logmsg("checking addins (1.3.1)", NULL);
     if (exists(GUARD)) { logmsg("guard file exists, already ran this boot", NULL); return 0; }
     time_t t0 = time(NULL);
     int addins = restore_addins();

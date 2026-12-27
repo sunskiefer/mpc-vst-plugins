@@ -3404,3 +3404,16 @@ so it was not taken further.
   `str_to_norm()` has this on devices; not changed, since it could not be tried on one. Fixed in mpc-vst-desktop's `vst3_wrap.c`.
 - For that repo's SDK adapter: `mpc_engine_float()` in `wrapper/engine.h`; in vst.json a preset's `"program"` and `build.libs_windows`
   (`tools/gen_vst.py`), and `"adapter": "sdk"` beside `"params"` (`tools/params.py`). Device builds are the same as before.
+
+## 2026-12-24: Addin Restore could preload the wrong `.so` of an addin (device, Live III, MPC OS 3.11.0; fixed in 1.3.1)
+- Up to 1.3.0 Addin Restore preloaded the first `*.so` that `readdir` gave in `/data/mpc-addins/<name>/`. On ext4 that order comes from a hash
+  seeded per filesystem, so an addin with two `.so` files could come back after a reboot with the wrong one on some units and be fine on others.
+- Seen with MPC Sidekick, which shipped `panel.so` (its `ADDIN_SO`) and `bridge.so` (loaded by its controller script). On a Live III with a
+  copy of the bridge whose name sorts first, 1.3.0 wrote the bridge into `LD_PRELOAD` and the addin never started. Probably also what a
+  user saw on an MPC One G2 (jhirn/mpc-sidekick#1; not confirmed on that unit).
+- Fix (1.3.1): the file `ADDIN_SO` in `addin.manifest` names, when it is there; otherwise the first `*.so`, as before. `ADDIN_BOOT` is read by
+  the same code, so a comment after its value now works too.
+- Checked on that Live III, same setup for both: a throwaway addin with `other.so` and `right.so` (the folder lists `other.so` first,
+  `ADDIN_SO=right.so`), the `/run` drop-in and guard removed, MPC restarted. Installed 1.3.0: MPC loaded `other.so`. Installed 1.3.1: MPC
+  loaded `right.so` (both read from the drop-in and `/proc/<pid>/maps`). The same addin after a real power-off
+  with 1.3.1 installed: `right.so` again. **Not yet:** the armv7 build on a device.

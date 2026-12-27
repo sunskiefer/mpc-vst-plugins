@@ -27,7 +27,7 @@ for arch in aarch64 armv7l; do
   sh $S install --confirmed | grep -q "Already installed" || fail "$arch: second install"
   echo "older library" > "$D/addin_restore.so"
   sh $S status | grep -qx "STATE state=old-patch supported=1" || fail "$arch: older not seen"
-  sh $S install --confirmed | grep -q "is replaced by 1.3.0" || fail "$arch: update"
+  sh $S install --confirmed | grep -q "is replaced by 1.3.1" || fail "$arch: update"
   sh $S status | grep -qx "STATE state=patched supported=1" || fail "$arch: not patched after update"
   sh $S uninstall --confirmed | grep -qx "STATE state=stock supported=1" || fail "$arch: uninstall"
   [ ! -d "$D" ] || fail "$arch: folder left"

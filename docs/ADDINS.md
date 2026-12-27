@@ -268,7 +268,8 @@ ADDIN_REMOVE=""                       # optional: one of ADDIN_FILES, run by uni
 ```
 
 `ADDIN_VERSION` is added by `tools/release_addin.py`. File names are plain names (no `/`, no leading `.`) and may not
-be the installer's own. An addin finds its settings file in its own folder (the `.so`'s folder, through
+be the installer's own. Only `ADDIN_SO` is preloaded; a second `.so` goes in `ADDIN_FILES` (after a reboot, Addin Restore before 1.3.1
+could preload that one instead). An addin finds its settings file in its own folder (the `.so`'s folder, through
 `/proc/self/maps`, as `wrapper/plugin_dir.h` does for plugins).
 
 ## Releasing

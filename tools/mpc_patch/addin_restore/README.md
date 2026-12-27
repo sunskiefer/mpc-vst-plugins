@@ -36,6 +36,11 @@ Once per boot, the library runs `sh <file> boot` from the addin's folder, with a
 folder is accepted (letters, digits, `.`, `_`, `-`; not starting with `.`). A hook should return quickly and start anything long-lived with
 `systemd-run`, since processes started from inside MPC end when MPC restarts.
 
+**Since 1.3.1, the library the manifest names.** An addin's folder can hold more than one `.so`. The library to preload is the one
+`ADDIN_SO` in its `addin.manifest` names, as at install. Up to 1.3.0 it was the first `.so` the folder listing gave, and that order
+differs from one drive to the next (ext4), so an addin with two could load the wrong one after a reboot. That is still the
+fallback when there is no manifest, or `ADDIN_SO` is not a plain `.so` file name in the folder.
+
 ## Updating
 
 Install over an older version replaces it in place (`status` says `old-patch` until then). The device script (`.lua`) and its signed
@@ -90,9 +95,9 @@ All files are on the persistent content drive. They survive reboots and firmware
 `src/addin_restore.c` is the library (1.2.0 rewrote the unpublished 1.1.0 library from what it does: same guard, same drop-in, same
 order of `LD_PRELOAD`, same 8 s restart). `build.sh` cross-compiles it with Zig (`python3 -m pip install ziglang==0.13.0`) for aarch64 and
 armv7 against glibc 2.31, checks that the libraries need nothing but libc, and regenerates `addin-restore-patch.sh` from
-`script.template.sh`. Tests: `build.sh test` (12 cases of the library under ASan/UBSan, on the host) and `test_script.sh` (the script's
-status, install, update of 1.2.0 and uninstall, in Docker, for both CPUs). Since 2026-12-05 the committed script is 1.3.0 (until
-then it was still the 1.2.0 build, so no device got boot hooks from it).
+`script.template.sh`. Tests: `build.sh test` (29 cases of the library under ASan/UBSan, on the host) and `test_script.sh` (the script's
+status, install, update of 1.2.0 and uninstall, in Docker, for both CPUs). The committed script was still the
+1.2.0 build until 2026-12-05, so no device got boot hooks from it before then.
 
 ## Uninstall
 

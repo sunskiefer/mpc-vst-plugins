@@ -90,5 +90,40 @@ check "boot hook starting with a dot: not run" '[ ! -e hook-a ] && [ "$(cat run/
 fresh; hook a hook.sh yes; echo ok > "$R/run/addin-restore-done"; run
 check "guard present: boot hook not run again" '[ ! -e hook-a ]'
 
+two() {   # addin "a" with two libraries; $1: the ADDIN_SO line of its manifest ("" for no manifest)
+    fresh; addin a bridge.so; addin a panel.so
+    [ -z "$1" ] || printf 'ADDIN_ID=a\n%s\n' "$1" > "$R/data/mpc-addins/a/addin.manifest"
+    run
+}
+loads() { echo "grep -qxE 'Environment=LD_PRELOAD=/data/mpc-addins/a/$1' \$CONF"; }
+
+# readdir gives one of the two first, so one of the first two cases names the other one
+two 'ADDIN_SO=panel.so'
+check "two libraries, ADDIN_SO=panel.so: that one" "$(loads 'panel\.so')"
+
+two 'ADDIN_SO=bridge.so'
+check "two libraries, ADDIN_SO=bridge.so: that one" "$(loads 'bridge\.so')"
+
+two 'ADDIN_SO=panel.so          # preloaded into MPC'
+check "ADDIN_SO=panel.so with a comment after it, as in docs/ADDINS.md" "$(loads 'panel\.so')"
+
+two 'ADDIN_SO="bridge.so"   # preloaded into MPC'
+check "ADDIN_SO=\"bridge.so\" in quotes, with a comment" "$(loads 'bridge\.so')"
+
+two ''
+check "two libraries, no manifest: one of them, as before" "$(loads '(bridge|panel)\.so')"
+
+two 'ADDIN_SO=gone.so'
+check "ADDIN_SO names a missing file: one that is there, and a log line" "$(loads '(bridge|panel)\.so') && grep -q 'ADDIN_SO missing: .*/a/gone.so' tmp/addin-restore.log"
+
+for v in ../b/b.so helper '"a.so' ''; do
+    fresh; addin a a.so; addin a helper; addin b b.so; env_preload "/data/mpc-addins/b/b.so"
+    printf 'ADDIN_SO=%s\n' "$v" > "$R/data/mpc-addins/a/addin.manifest"; run
+    check "ADDIN_SO=$v is not a plain .so name: the folder's .so" 'grep -qx "Environment=LD_PRELOAD=/data/mpc-addins/b/b.so:/data/mpc-addins/a/a.so" $CONF'
+done
+
+fresh; hook a 'hook.sh   # starts the helper' yes; env_preload "/data/mpc-addins/a/a.so"; run
+check "boot hook name with a comment after it" '[ -e hook-a ]'
+
 echo "$((n - fails))/$n passed"
 [ "$fails" = 0 ]
