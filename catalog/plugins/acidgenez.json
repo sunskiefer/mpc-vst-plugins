@@ -1,0 +1,19 @@
+{
+  "id": "acidgenez",
+  "name": "AcidGenez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/AcidGenez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Acid bass synthesizer: eight 16-step patterns, breeding two of them into new ones, three playheads with their own length, speed and direction, four filter circuits, filter FM, a reversible erosion control and a circuit-bent page.",
+  "style": "mono-bass",
+  "tags": [
+    "acid",
+    "bass",
+    "step-sequencer",
+    "generative",
+    "monophonic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/AcidGenez/v0.3.1/docs/screenshots/acidgenez.png"
+}
