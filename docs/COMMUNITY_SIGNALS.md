@@ -39,6 +39,11 @@ are from searches on 2026-11-04, not tested. Items marked **DECIDE** are the mai
 - Where it lives (**DECIDE**): `tools/community_signals/` in this repo (one place, shared CI) or a separate repo (clean licence and
   secrets boundary). Recommendation: a subfolder here, with secrets only in Cloudflare, never in the repo.
 
+**Apps and controller scripts (2026-12-27, offline tests only).** Likes and reports also take the ids in `device_apps.json`, `apps.json` and
+`controllers.json`, each at its one current version; they share the plugins' tables and `/api/counts`, so an id must not be used twice across
+those lists and the catalog (a plugin keeps a shared one). Following stays for plugins: the personal feed is built from plugin releases. The
+cards have no page of their own, so a report is withdrawn from the report dialog (all of that person's reports of the entry).
+
 ## Data model (D1, SQLite)
 ```sql
 CREATE TABLE users (id TEXT PRIMARY KEY, provider TEXT NOT NULL, provider_id TEXT NOT NULL,

@@ -97,6 +97,17 @@ class TileTest(unittest.TestCase):
         w, h, px = self.decode(self.b.tile_bytes(wide, (224, 112)))
         self.assertEqual((w, h, px[100]), (224, 112, 0x07E0))  # green
 
+    def test_apps_and_controller_scripts_get_tiles_but_no_sheet_cell(self):
+        data, shots, out = (os.path.join(self.tmp, d) for d in ("data", "shots", "site"))
+        os.makedirs(data)
+        os.makedirs(shots)
+        json.dump({"plugins": []}, open(os.path.join(data, "catalog.json"), "w"))
+        json.dump({"plugins": []}, open(os.path.join(data, "catalog-closed.json"), "w"))
+        self.b.Image.new("RGB", (640, 400), (200, 0, 0)).save(os.path.join(shots, "an-app"), "PNG")
+        self.b.main(data, shots, out, {"systems": [{"id": "an-app"}], "controllers": [{"id": "no-picture"}]})
+        self.assertEqual(list(json.load(open(os.path.join(out, "tiles", "index.json")))["tiles"]), ["an-app"])
+        self.assertFalse(os.path.exists(os.path.join(out, "sheets", "s0.jpg")))
+
     def test_tiles_and_their_index_are_written_and_named_by_their_bytes(self):
         shots = os.path.join(self.tmp, "shots")
         os.makedirs(shots)
