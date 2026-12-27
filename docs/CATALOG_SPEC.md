@@ -281,6 +281,39 @@ zip uses `layout: "addin"`:
   `#p=<id>` hash nor scripts, then sends a browser on to `index.html#p=<id>` by script (not a meta refresh: Facebook's crawler would follow it).
   The catalog page's popup, "Copy link" button and card links point at these pages. Not part of `catalog.json`, `catalog.tsv` or any installer.
 
+## Devices addins (`catalog/devices/<id>.json` and `catalog-devices.json`) (2026-12-26, offline: unit tests)
+Controller scripts with the programs they start, in one folder of MPC's `Devices` folder (`docs/ADDINS.md`, "Controller scripts with a program"),
+released with `tools/release_devices.py`. Schema 1 is unchanged; the zip uses `layout: "devices"`:
+
+- **Zip:** `<folder>-<X.Y.Z>-mpc-armv7.zip` or `-mpc-aarch64.zip`, one top folder holding exactly `mpc-plugin.json`, `install.sh`, `uninstall.sh`,
+  `devices-lib.sh` (from `tools/release/devices`), `INSTALL.md`, `SHA256SUMS` and `<folder>/`, which has no sub-folders and no links.
+- **`mpc-plugin.json`:** `schema`, `id`, `name`, `version`, `param_compat`, `kind: "addin"`, `layout: "devices"`, `folder`, `scripts` (the `.lua` names
+  without `.lua`), `native` (every ELF file), `files` (everything in the folder), `arch`, `max_glibc` (the highest of the native files), `min_os`
+  (`3.11`), `about`, `requires`, `source_repo`, `license`. Not allowed: `so`, `conf`, `depends`, `conflicts`. One key per line, because `install.sh`
+  reads it with `sed`.
+- **Validator:** the rules that apply to every zip, plus: the three lists match the folder; each `.lua` is readable source and is named by one `.ini`
+  that has `device`, `script` and `scriptVersion` and no `checksum`; every ELF file is for `arch` and dynamically linked; file names are plain, not
+  the installer's own, and differ in more than upper and lower case; no compiled Lua. A `#!` script counts as "runs programs", since its calls can't
+  be read from a symbol table, and a program that only loads code at runtime is flagged too. A changed installer is a warning.
+- **Registry entry:** the fields of an addin entry, plus:
+
+| field | rules |
+|---|---|
+| `layout` | `"devices"`; refused in `catalog/plugins/` |
+| `min_os` | `"3.11"` |
+| `folder` | the folder in `Devices`; a release that installs another is refused |
+| `scripts` | the script names; a release with one that is not listed is refused |
+| `builds` | optional: `["armv7"]` (the default) or `["armv7", "aarch64"]`. An aarch64 zip on a release is listed only with the second |
+| `asset_pattern` | optional; ends in `-mpc-armv7.zip` |
+
+  Not allowed: `source`, `depends`, `conflicts`, `collection`, `devices`, `role`, build-yourself fields. The id, repo, folder and script names must
+  be free: `catalog_build.py --check-registry` compares them with `catalog/plugins/`, `catalog/closed/`, `catalog/controllers.json` and the other
+  devices addins (folder and script names in upper or lower case).
+- **`catalog-devices.json`** sits beside `catalog.json` and has the same shape as `catalog-closed.json`. Each item also has `layout`, `folder`, `scripts` and
+  `min_os`. Checksums, `flags_reviewed`, `tested.json`, `yanked.json`, `added.json` and the failing-release issue work as for a plugin. `catalog.json`,
+  `catalog.tsv` and `feed.xml` never carry these addins. A client reads the file only if it installs with the zip's own `install.sh`; it must not
+  treat the zip as a preloaded addin.
+
 ## Companion apps (`catalog/apps.json`)
 Desktop and phone apps that work with a standalone MPC but are not plugins. Not part of `catalog.json`, `catalog.tsv` or any installer: the site
 shows them on its Companion apps tab (named Desktop apps until 2026-12-19), and `apps.json` is published next to `catalog.json`. Checked by `tools/app_check.py` (the site build
@@ -316,7 +349,8 @@ Lua script it names). A section of its own, not plugins and not the Apps shelf: 
 
 The zip must hold exactly one folder with a `.ini` whose `[info]` has `device`, `script` and `scriptVersion`, and the `.lua` it names, and no
 `checksum` line (that is for Akai's official scripts). The Manager checks the file names before it unpacks anything, as for launcher apps. A script
-runs in MPC's sandboxed Lua (`base`, `string`, `table`, `math`: no files, network or programs), so there are no risk flags. **What the person must know:**
+runs in MPC's sandboxed Lua (`base`, `string`, `table`, `math`: no files, network or programs), so there are no risk flags. One that loads a native library
+(`package.loadlib`) belongs in `catalog/devices/` ("Devices addins"). **What the person must know:**
 MPC skips a script without a valid checksum unless the **UNVERIFIED CONTROLLER SCRIPTS** enhancement is on, and rescans only at start or when
 that enhancement is turned off and on; the Manager says both after an install. Uninstall deletes the folder.
 

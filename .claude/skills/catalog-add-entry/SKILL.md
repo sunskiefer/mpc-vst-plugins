@@ -12,6 +12,8 @@ disagree, the docs win: say so.
 - Controller script (`.ini` + `.lua`) → `catalog/controllers.json`, package with `python3 tools/package_controller.py <folder> --version X.Y.Z --out dist`.
 - Launcher app (`launcher.json` folder) → `catalog/device_apps.json` with `"kind": "tool"`.
 - Alternative OS → `catalog/device_apps.json`, no `kind`; listed only.
+- Controller script with a program or native library → `catalog/devices/<id>.json`, package with `python3 tools/release_devices.py` (`docs/ADDINS.md`,
+  "Controller scripts with a program").
 - Plugin / add-in / closed-source / companion app → the older paths named at the end of the doc.
 
 ## Steps for a community project (for example a script from `open-mpc/mpc-controllers`)

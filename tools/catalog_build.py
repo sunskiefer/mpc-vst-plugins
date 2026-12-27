@@ -28,6 +28,8 @@ Closed-source entries (catalog/closed/<id>.json, docs/CLOSED_SOURCE.md) are free
 an Akai SDK zip, which is converted with our own installer, and go to <out>/catalog-closed.json, never to catalog.json: clients
 that read only catalog.json have no badge or warning to show. Several closed entries may share one release repo, each picking its
 own SDK zip with asset_pattern ("vocoder-fx-*-mpc-sdk.zip").
+Devices addins (catalog/devices/<id>.json, docs/ADDINS.md: controller scripts with the programs they start) go to <out>/catalog-devices.json,
+never to catalog.json: clients that read only catalog.json would install them as an LD_PRELOAD addin.
 
 Standard library only. See docs/CATALOG.md and docs/CATALOG_SPEC.md.
 """
@@ -52,6 +54,7 @@ import catalog_check  # noqa: E402
 import sdk_release  # noqa: E402
 import deps  # noqa: E402
 import catalog_listings  # noqa: E402
+import package_controller  # noqa: E402
 
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 REPO = re.compile(r"[\w.-]+/[\w.-]+")
@@ -138,13 +141,43 @@ CLOSED_NOT = ("source_available", "flags_reviewed", "depends", "conflicts", "col
 CLOSED_LICENSE = re.compile(r"LicenseRef-[A-Za-z0-9.-]+")
 
 
+# An entry of catalog/devices/: an addin of layout "devices". "folder" and "scripts" are here as well as in the zip, so that a clash with
+# another entry or with catalog/controllers.json shows without a download; a release that has others is refused. "builds" says which
+# builds are listed: a Gen2 zip on a release is left out until a maintainer has seen a report from a Gen2 device and adds aarch64.
+DEVICES_NOT = ("source", "depends", "conflicts", "collection", "devices", "role") + BUILD_YOURSELF_FIELDS
+DEVICES_BUILDS = (["armv7"], ["armv7", "aarch64"])
+
+
+def check_devices_entry(e, fname=None):
+    """Problems with one devices addin entry (catalog/devices/<id>.json): the rules of check_entry, and these."""
+    p = check_entry(e, fname, devices_layout=True)
+    if e.get("layout") != "devices" or e.get("kind") != "addin":
+        p.append("an entry in catalog/devices/ needs \"kind\": \"addin\" and \"layout\": \"devices\"")
+    if "min_os" not in e:
+        p.append("a devices addin needs \"min_os\": \"%s\"" % catalog_check.DEVICES_MIN_OS[0])
+    if e.get("distribution", "release") != "release":
+        p.append("a devices addin is a release, not %s" % e["distribution"])
+    p += ["%s does not apply to a devices addin" % k for k in DEVICES_NOT if k in e]
+    plain = lambda v: isinstance(v, str) and bool(package_controller.PLAIN.fullmatch(v))
+    if not plain(e.get("folder")):
+        p.append("folder must be the folder it installs in Devices (letters, digits, - _ +)")
+    s = e.get("scripts")
+    if not isinstance(s, list) or not s or not all(plain(x) for x in s) or len({x.lower() for x in s}) != len(s):
+        p.append("scripts must list the names of its .lua files, without .lua")
+    if not str(e.get("asset_pattern", "-mpc-armv7.zip")).endswith("-mpc-armv7.zip"):
+        p.append("asset_pattern names the armv7 zip, so it ends in -mpc-armv7.zip; the aarch64 zip beside it is found by the same name")
+    if "builds" in e and e["builds"] not in DEVICES_BUILDS:
+        p.append("builds must be [\"armv7\"] (the default) or [\"armv7\", \"aarch64\"]")
+    return p
+
+
 def check_closed_entry(e, fname=None):
     """Problems with one closed-source entry (catalog/closed/<id>.json): the rules of check_entry, with no SPDX or source rule and
     these instead (docs/CLOSED_SOURCE.md)."""
     return check_entry(e, fname, closed=True)
 
 
-def check_entry(e, fname=None, closed=False):
+def check_entry(e, fname=None, closed=False, devices_layout=False):
     """Problems with one registry entry (a list of strings)."""
     p = []
     for k in ("id", "name", "author", "repo", "kind", "license", "summary"):
@@ -186,6 +219,8 @@ def check_entry(e, fname=None, closed=False):
             return p
     elif "source" in e:
         p.append("\"source\" is only for catalog/closed/: a closed-source plugin's entry goes there, not in catalog/plugins/")
+    elif "layout" in e and not devices_layout:
+        p.append("\"layout\" is only for catalog/devices/: a devices addin's entry goes there, not in catalog/plugins/")
     elif not is_open_license(e["license"]) and e.get("source_available") is not True:
         p.append("license %r is not on the open-source list: set \"source_available\": true if the source is public "
                  "but the license limits use (shown as a badge), see docs/CATALOG.md" % e["license"])
@@ -217,8 +252,10 @@ def check_entry(e, fname=None, closed=False):
         p.append("devices must list the only devices it is for, from: %s (leave it out for every MPC)" % ", ".join(DEVICES))
     if "min_os" in e:
         sample_only = e.get("devices") == ["mpc-sample"]
-        ok = MIN_OS_SAMPLE if sample_only else MIN_OS
-        if e["min_os"] not in ok:
+        ok = catalog_check.DEVICES_MIN_OS if devices_layout else MIN_OS_SAMPLE if sample_only else MIN_OS
+        if e["min_os"] not in ok and devices_layout:
+            p.append("a devices addin's min_os must be one of %s" % ", ".join(ok))
+        elif e["min_os"] not in ok:
             p.append("min_os must be one of %s%s (leave it out to support every %s the build runs on)" % (
                 ", ".join(ok), " for an entry limited to the MPC Sample (its firmware, not MPC OS)" if sample_only else "",
                 "firmware" if sample_only else "MPC OS"))
@@ -492,6 +529,38 @@ def load_closed(path, entries):
     return out, problems
 
 
+def load_devices(path, entries, controllers=None):
+    """-> (devices addin entries, problems [(file, message)]) from catalog/devices/*.json. entries: those of catalog/plugins and
+    catalog/closed, whose ids and repos are taken. controllers: the path of catalog/controllers.json. A folder or a script name (upper or
+    lower case) that a controller script or another devices addin uses is refused: they all go into MPC's Devices folder, and MPC loads one
+    script of each name."""
+    taken_ids = {e["id"] for e in entries} | {c["id"] for e in entries for c in e.get("components", [])}
+    taken_repos = {e["repo"].lower() for e in entries}
+    folders, scripts = {}, {}
+    if controllers and os.path.isfile(controllers):
+        for c in json.load(open(controllers, encoding="utf-8")).get("controllers", []):
+            taken_ids.add(c.get("id"))
+            inst = c.get("install") or {}
+            folders[str(inst.get("folder")).lower()] = scripts[str(inst.get("script")).lower()] = "%s in controllers.json" % c.get("id")
+    found, problems = load_registry(path, check_devices_entry)
+    out = []
+    for e in found:
+        f, errs = os.path.join(path, e["id"] + ".json"), []
+        if e["id"] in taken_ids:
+            errs.append("id is already used by another entry")
+        if e["repo"].lower() in taken_repos:
+            errs.append("repo already listed in catalog/plugins/ or catalog/closed/: a devices addin needs a release repo of its own")
+        if e["folder"].lower() in folders:
+            errs.append("folder %r is also the one of %s" % (e["folder"], folders[e["folder"].lower()]))
+        errs += ["script %r is also in %s: MPC loads only one script of a name" % (s, scripts[s.lower()]) for s in e["scripts"] if s.lower() in scripts]
+        problems += [(f, x) for x in errs]
+        if not errs:
+            folders[e["folder"].lower()] = e["id"]
+            scripts.update({s.lower(): e["id"] for s in e["scripts"]})
+            out.append(e)
+    return out, problems
+
+
 def load_registry(path, check=None):
     entries, problems, ids, repos, comp_ids = [], [], {}, {}, {}
     for f in sorted(glob.glob(os.path.join(path, "*.json"))):
@@ -719,8 +788,9 @@ def load_previous(where):
 def added_with_previous(added, previous, entries, today=None):
     """catalog/added.json, completed from the published catalog (2026-12-07): an entry without a line keeps the date the published
     catalog gave it, and an entry the published catalog does not list yet joins today. So the join date needs no maintainer step; a line
-    in added.json still wins. Without a readable --previous nothing is added (derive() falls back to the oldest release)."""
-    if not (previous or {}).get("plugins"):
+    in added.json still wins. Without a readable --previous nothing is added (derive() falls back to the oldest release); a published
+    feed that is still empty counts as read, so its first entry joins today."""
+    if not isinstance((previous or {}).get("plugins"), list):
         return dict(added or {})
     today = today or datetime.date.today().isoformat()
     old = {p.get("id"): p.get("added") or "" for p in previous["plugins"]}
@@ -965,7 +1035,7 @@ def fetch(src, asset, dest):
 # checked by the same code: the key holds the contents of CHECK_FILES. CATALOG_FULL=1 checks everything again.
 # What decides a check's result, under tools/: this file, catalog_check.py with what it imports and reads, and the installer templates.
 # The rest of tools/ (the website, the PR checks, tests) leaves the kept results alone. test_catalog.py checks the imports are all here.
-CHECK_FILES = ("catalog_build.py", "catalog_check.py", "deps.py", "release", "skin_compat.py", "skin_roles_2x.json", "user_files.py")
+CHECK_FILES = ("catalog_build.py", "catalog_check.py", "deps.py", "package_controller.py", "release", "skin_compat.py", "skin_roles_2x.json", "user_files.py")
 _TOOLS_HASH = []
 
 
@@ -1125,6 +1195,7 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
     for e in entries:
         versions = []
         closed = e.get("source") == "closed"
+        devices = e.get("layout") == "devices"
         build_yourself = e.get("distribution", "release") == "build-yourself"
         releases = []
         all_time = 0   # every published release asset ever, whether or not it is listed (invalid, yanked or past --keep)
@@ -1236,6 +1307,10 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             if not errors and (rec["manifest"]["kind"] == "addin") != (e["kind"] == "addin"):
                 errors = ["the release is a%s but the registry entry's kind is %s" % (
                     "n addin" if rec["manifest"]["kind"] == "addin" else " plugin", e["kind"])]
+            if not errors:
+                errors = devices_mismatch(e, rec["manifest"])
+            if not errors and devices and rec["manifest"]["arch"] != "armv7":
+                errors = ["%s is arch %s: a devices addin's main zip is the armv7 one" % (asset["name"], rec["manifest"]["arch"])]
             if errors:
                 failed.append(({"id": e["id"], "tag": tag, "error": "; ".join(errors)}, pub))
                 continue
@@ -1248,7 +1323,7 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             if gen2_only:   # the one zip IS the Gen2 build: url/sha256/size stay it (schema-1 readers), gen2_only tells the clients not to offer it on Gen1
                 rec["gen2"] = True
                 rec["gen2_only"] = True
-            pat64 = want.replace("armv7", "aarch64")
+            pat64 = want.replace("armv7", "aarch64") if not devices or "aarch64" in e.get("builds", ()) else want
             # a pattern with no "armv7" in it has no aarch64 sibling (it would match the armv7 zip again)
             a64 = [x for x in rel.get("assets", []) if fnmatch.fnmatch(x["name"], pat64)] if pat64 != want and not gen2_only else []
             if len(a64) == 1:
@@ -1266,6 +1341,7 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                     if not err64 and (rec64["manifest"]["arch"] != "aarch64" or rec64["version"] != rec["version"]
                                       or rec64["manifest"].get("uid") != rec["manifest"].get("uid")):
                         err64 = ["aarch64 zip is not arch aarch64 with the same version and uid as the armv7 zip"]
+                    err64 = err64 or devices_mismatch(e, rec64["manifest"])
                 except Exception as ex:
                     err64 = ["download/validate failed: %s" % ex]
                 if err64:
@@ -1337,6 +1413,8 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
         item = {k: e[k] for k in ("id", "name", "author", "repo", "kind", "license", "summary") }
         if closed:
             item["source"] = "closed"
+        if devices:
+            item.update({k: e[k] for k in ("layout", "folder", "scripts")})
         for k in ("screenshot", "homepage", "style", "role", "devices", "youtube", "tip", "min_os"):
             if e.get(k):
                 item[k] = e[k]
@@ -1403,6 +1481,22 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             if p.get("collection") and p["id"] not in listed:
                 del p["collection"]
     return catalog, problems
+
+
+def devices_mismatch(e, m):
+    """Why a release (its manifest m) doesn't fit its entry's layout, folder and scripts: a list, empty when it does."""
+    if (m.get("layout") == "devices") != (e.get("layout") == "devices"):
+        return ["the release's layout is %s: %s" % (m.get("layout"), "its entry belongs in catalog/devices/" if m.get("layout") == "devices"
+                                                    else "an entry in catalog/devices/ takes a zip made by tools/release_devices.py")]
+    if m.get("layout") != "devices":
+        return []
+    out = []
+    if m["folder"] != e["folder"]:
+        out.append("the release installs the folder %r, the registry entry says %r: an update would leave the old folder behind" % (m["folder"], e["folder"]))
+    extra = [s for s in m["scripts"] if s not in e["scripts"]]
+    if extra:
+        out.append("the registry entry doesn't list the script %s: add it to \"scripts\", so a clash with another entry is found" % ", ".join(extra))
+    return out
 
 
 def derive(item, e, added=None):
@@ -1550,9 +1644,9 @@ def drop_clashes(closed_catalog, open_catalog, entries, problems, added=None):
             derive(p, by_id[p["id"]], added)
 
 
-def closed_previous(where):
-    """The published catalog-closed.json next to the published catalog.json (--previous), or None."""
-    return re.sub(r"catalog\.json$", "catalog-closed.json", where) if where and where.endswith("catalog.json") else None
+def feed_previous(where, feed):
+    """The published feed (catalog-closed.json, catalog-devices.json) next to the published catalog.json (--previous), or None."""
+    return re.sub(r"catalog\.json$", feed, where) if where and where.endswith("catalog.json") else None
 
 
 def vst2_folder(zpath):
@@ -1670,6 +1764,7 @@ def main():
     ap.add_argument("--added", default="catalog/added.json")
     ap.add_argument("--confirmed", default="catalog/confirmed.json", help="{\"<id>@<version>\": \"why\"}: breakage a catalog maintainer reproduced")
     ap.add_argument("--closed", default=None, help="closed-source entries (default: closed/ next to --registry); written to catalog-closed.json, never to catalog.json")
+    ap.add_argument("--devices", default=None, help="devices addin entries (default: devices/ next to --registry); written to catalog-devices.json, never to catalog.json")
     ap.add_argument("--collections", default=None, help="collection files (default: collections/ next to --registry)")
     ap.add_argument("--listings", default=None, help="Other sources listings (default: listings/ next to --registry); written to listings.json, never to catalog.json")
     ap.add_argument("--keep", type=int, default=10)
@@ -1683,7 +1778,10 @@ def main():
     closed_dir = a.closed or os.path.join(os.path.dirname(os.path.normpath(a.registry)), "closed")
     closed, closed_problems = load_closed(closed_dir, entries)
     reg_problems += closed_problems
-    all_ids = {e["id"] for e in entries + closed}
+    cat_dir = os.path.dirname(os.path.normpath(a.registry))
+    devices, devices_problems = load_devices(a.devices or os.path.join(cat_dir, "devices"), entries + closed, os.path.join(cat_dir, "controllers.json"))
+    reg_problems += devices_problems
+    all_ids = {e["id"] for e in entries + closed + devices}
     added, added_problems = load_added(a.added)
     coll_dir = a.collections or os.path.join(os.path.dirname(os.path.normpath(a.registry)), "collections")
     collections, coll_problems = load_collections(coll_dir, entries, a.registry)
@@ -1698,8 +1796,8 @@ def main():
     for f, m in reg_problems:
         print("error: %s: %s" % (f, m), file=sys.stderr)
     if a.check_registry:
-        print("%d entries, %d closed-source, %d collections, %d listings, %d problems" % (
-            len(entries), len(closed), len(collections), len(listings), len(reg_problems)))
+        print("%d entries, %d closed-source, %d devices addins, %d collections, %d listings, %d problems" % (
+            len(entries), len(closed), len(devices), len(collections), len(listings), len(reg_problems)))
         sys.exit(1 if reg_problems else 0)
     yanked = set(json.load(open(a.yanked, encoding="utf-8"))) if os.path.exists(a.yanked) else set()
     if a.require_portable:
@@ -1720,11 +1818,15 @@ def main():
             drop_clashes(ccat, catalog, picked, cproblems, added)
             cproblems += [{"id": p["id"], "tag": None, "error": "no release could be listed"} for p in ccat["plugins"] if not p["versions"]]
             problems += cproblems
+        dpicked = [e for e in devices if e["id"] in a.require_portable]
+        if dpicked:   # a new or changed devices addin: its release must pass the same checks
+            dcat, dproblems = build(dpicked, GitHub(os.environ.get("GITHUB_TOKEN")), a.cache, yanked, a.keep, added=added, all_entries=devices)
+            problems += dproblems + [{"id": p["id"], "tag": None, "error": "no release could be listed"} for p in dcat["plugins"] if not p["versions"]]
         bad = [p for p in problems if not p.get("superseded") and p["id"] in a.require_portable]
         for p in bad:
             print("error: %(id)s %(tag)s: %(error)s" % p, file=sys.stderr)
         print("%d entries checked for the portable layout (%d more built for their dependencies), %d problems"
-              % (len(a.require_portable), len(sel) - len(a.require_portable) + len(picked), len(bad)))
+              % (len(a.require_portable), len(sel) - len(a.require_portable) + len(picked) + len(dpicked), len(bad)))
         sys.exit(1 if bad or reg_problems else 0)
     confirmed = json.load(open(a.confirmed, encoding="utf-8")) if os.path.exists(a.confirmed) else {}
     previous = load_previous(a.previous)
@@ -1733,22 +1835,29 @@ def main():
                               confirmed=confirmed, previous=previous)
     breakage = list(catalog_breakage)
     # closed-source entries: a second build into their own feed, which only clients with the badge and the warning read
-    cprevious = load_previous(closed_previous(a.previous)) if closed else {}
+    cprevious = load_previous(feed_previous(a.previous, "catalog-closed.json")) if closed else {}
     closed_catalog, cproblems = build(closed, GitHub(os.environ.get("GITHUB_TOKEN")), a.cache, yanked, a.keep,
                                       added=added_with_previous(added, cprevious, closed), confirmed=confirmed, previous=cprevious)
     drop_clashes(closed_catalog, catalog, closed, cproblems, added)
     problems += cproblems
     breakage += catalog_breakage
+    # devices addins: their own feed too, which only clients that can install the layout read
+    dprevious = load_previous(feed_previous(a.previous, "catalog-devices.json")) if devices else {}
+    devices_catalog, dproblems = build(devices, GitHub(os.environ.get("GITHUB_TOKEN")), a.cache, yanked, a.keep,
+                                       added=added_with_previous(added, dprevious, devices), confirmed=confirmed, previous=dprevious)
+    problems += dproblems
+    breakage += catalog_breakage
     os.makedirs(a.out, exist_ok=True)
     json.dump(catalog, open(os.path.join(a.out, "catalog.json"), "w", encoding="utf-8"), indent=1)
     json.dump(closed_catalog, open(os.path.join(a.out, "catalog-closed.json"), "w", encoding="utf-8"), indent=1)
+    json.dump(devices_catalog, open(os.path.join(a.out, "catalog-devices.json"), "w", encoding="utf-8"), indent=1)
     json.dump(problems, open(os.path.join(a.out, "problems.json"), "w", encoding="utf-8"), indent=1)
     catalog_listings.write_listings(listings, a.out)   # its own file: catalog.json never carries a listing
     # converted SDK zips to upload to <SDK_CONVERTED_REPO> release <SDK_CONVERTED_TAG> before the catalog is published (catalog.yml)
     open(os.path.join(a.out, "sdk-converted.txt"), "w", encoding="utf-8").write("".join(p + "\n" for p in SDK_PENDING))
     # repaired zips to upload to the same repo's release REPAIRED_TAG (catalog.yml)
     open(os.path.join(a.out, "repaired.txt"), "w", encoding="utf-8").write("".join(p + "\n" for p in REPAIRED_PENDING))
-    flagged = flagged_of(catalog, entries)
+    flagged = flagged_of(catalog, entries) + flagged_of(devices_catalog, devices)
     json.dump(flagged, open(os.path.join(a.out, "flags.json"), "w", encoding="utf-8"), indent=1)
     overlaps = hook_overlaps_of(catalog["plugins"])
     json.dump(overlaps, open(os.path.join(a.out, "overlaps.json"), "w", encoding="utf-8"), indent=1)
@@ -1774,6 +1883,7 @@ def main():
     print("%d plugins, %d collections, %d versions, %d problems" % (len(catalog["plugins"]), len(catalog.get("collections", [])),
           sum(len(p["versions"]) for p in catalog["plugins"]), len(problems)))
     print("%d closed-source plugins (catalog-closed.json)" % len(closed_catalog["plugins"]))
+    print("%d devices addins (catalog-devices.json)" % len(devices_catalog["plugins"]))
     sys.exit(1 if reg_problems else 0)
 
 

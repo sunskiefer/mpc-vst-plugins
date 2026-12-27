@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a release zip made by tools/release.py (or, for an addin, tools/release_addin.py) against the catalog spec
+"""Validate a release zip made by tools/release.py (or, for an addin, tools/release_addin.py or tools/release_devices.py) against the catalog spec
 (docs/CATALOG_SPEC.md). Zips of the old layout (payload/, no "layout" field) are still accepted so the catalog can list earlier releases.
 
   tools/catalog_check.py dist/Name-1.2.0-mpc-armv7.zip [--catalog] [--json] [--expect-id ID] [--expect-repo O/N] [--require-portable]
@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 import skin_compat  # noqa: E402
 from user_files import user_files_problems  # noqa: E402
 import deps  # noqa: E402
+import package_controller  # noqa: E402
 
 MAX_GLIBC_GEN2 = (2, 39)   # aarch64 (Gen2) runs MPC OS 3.x only, which has glibc 2.39, so there is no 2.x ceiling to respect
 MAX_GLIBC = (2, 36)   # the newest glibc a catalog plugin may need: MPC OS 3.x and the Force have 2.39, the catalog toolchain (arm32v7/gcc:12) is 2.36.
@@ -35,6 +36,13 @@ ADDIN_KEYS = ("ADDIN_ID", "ADDIN_NAME", "ADDIN_SO", "ADDIN_CONF", "ADDIN_FILES",
 ADDIN_WEB_PATH = re.compile(r"/(?:(?!\.\.?/)[A-Za-z0-9._~-]+/)+")
 ADDIN_SCRIPTS = ("install.sh", "uninstall.sh", "addin-lib.sh")
 ADDIN_FILE = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*")
+# An addin of layout "devices": controller scripts and the programs they start, one folder in MPC's Devices folder (docs/ADDINS.md)
+DEVICES_SCRIPTS = ("install.sh", "uninstall.sh", "devices-lib.sh")
+DEVICES_MIN_OS = ("3.11",)   # the first MPC OS that reads controller scripts
+DEVICES_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*")   # what install.sh and uninstall.sh read from SHA256SUMS
+DEVICES_OWN = ("mpc-plugin.json", "SHA256SUMS", "INSTALL.md") + DEVICES_SCRIPTS   # the installer puts some of these in the folder
+# the values install.sh reads from mpc-plugin.json with sed, which must read what a JSON parser reads
+DEVICES_READ = ("id", "name", "version", "layout", "folder", "arch", "min_os")
 
 
 ARCHES = ("armv7", "aarch64")   # armv7 = Gen1 MPC and Force (32-bit); aarch64 = Gen2 MPC (RK3588, 64-bit; docs/GEN2.md)
@@ -80,7 +88,11 @@ def max_glibc(path):
     (never from a string search: a library may carry a version name as data without needing it). None if it needs
     none, or the file is not ELF."""
     with open(path, "rb") as f:
-        d = f.read()
+        return max_glibc_of(f.read())
+
+
+def max_glibc_of(d):
+    """max_glibc() for an ELF file's bytes."""
     if d[:4] != b"\x7fELF":
         return None
     bits64, little = d[4] == 2, d[5] == 1
@@ -188,12 +200,12 @@ def passes_calls_on(d):
     return bool(imp & {"dlsym", "dlvsym"}) and not ("dlopen" in imp and b"libasound.so" in d)
 
 
-def risky_calls(d):
-    """{category: [names]} for the RISKY_CALLS an ELF file imports. Empty when runtime code loading is the only one."""
+def risky_calls(d, loading_alone=False):
+    """{category: [names]} for the RISKY_CALLS an ELF file imports. Empty when runtime code loading is the only one, unless loading_alone."""
     imp = imported_symbols(d)
     r = {c: sorted(imp.intersection(names)) for c, names in RISKY_CALLS.items() if imp.intersection(names)}
     # dlopen alone is too common (toolchains and runtimes import it) to mean anything; it is kept next to other calls
-    return {} if set(r) == {"loads code at runtime"} else r
+    return {} if set(r) == {"loads code at runtime"} and not loading_alone else r
 
 
 def parse_addin_manifest(text):
@@ -236,6 +248,75 @@ def addin_manifest_problems(am):
     return out
 
 
+def newest_glibc(elfs):
+    """The newest glibc any of these ELF files (their bytes) needs, or None."""
+    return max(filter(None, map(max_glibc_of, elfs)), key=lambda v: tuple(map(int, v.split("."))), default=None)
+
+
+def devices_problems(m, files):
+    """Problems of a zip of layout "devices", beyond what every zip is checked for. m: its manifest, files: {path in the zip: bytes}."""
+    folder, out = m.get("folder"), []
+    if not isinstance(folder, str) or not package_controller.PLAIN.fullmatch(folder):
+        return ["folder %r must use letters, digits, - _ + only" % folder]
+    base = folder + "/"
+    lists = {k: m.get(k) for k in ("scripts", "native", "files")}
+    for k, v in lists.items():
+        if not isinstance(v, list) or not v or not all(isinstance(x, str) for x in v) or len(set(v)) != len(v):
+            return ["%s must be a list of different names, with at least one" % k]
+    here = {f[len(base):]: d for f, d in files.items() if f.startswith(base)}
+    for f in sorted(set(files) - {base + f for f in here} - set(DEVICES_OWN)):
+        out.append("unexpected file %s (a devices package is the installer, mpc-plugin.json, INSTALL.md and the folder %s)" % (f, folder))
+    if set(lists["files"]) != set(here):
+        out.append("files does not list what is in %s: %s" % (folder, ", ".join(sorted(set(lists["files"]) ^ set(here)))))
+    own = {f.lower() for f in DEVICES_OWN}
+    for f in sorted(here):
+        if not DEVICES_FILE.fullmatch(f) or f.lower() in own or f.lower().endswith((".new", ".")) or ".edited-" in f:
+            out.append("bad file name %r: letters, digits, . _ + - only, no sub-folders, and none of the installer's own names" % f)
+    if len({f.lower() for f in here}) != len(here):   # a FAT or exFAT card holds only one of them
+        out.append("two files in %s have names that differ only in upper and lower case" % folder)
+    out += ["%s: write the extension in lower case" % f for f in sorted(here) if f.lower().endswith((".ini", ".lua")) and not f.endswith((".ini", ".lua"))]
+    # the scripts: each .lua is named by one .ini, and is source
+    inis, named = sorted(f for f in here if f.endswith(".ini")), []
+    for f in inis:
+        errs, _, script = package_controller.ini_problems(f, here[f], here, strict=True)
+        out += errs
+        if script:
+            named.append(script)
+    luas = sorted(f for f in here if f.lower().endswith(".lua"))
+    if sorted(named) != luas:
+        out.append("each .lua needs one .ini that names it: the .ini files name %s, the folder has %s" % (", ".join(sorted(named)) or "none", ", ".join(luas) or "none"))
+    if sorted(x + ".lua" for x in lists["scripts"]) != luas:
+        out.append("scripts must be the names of the .lua files without .lua: %s" % ", ".join(f[:-4] for f in luas))
+    for f in luas:
+        if not package_controller.PLAIN.fullmatch(f[:-4]):
+            out.append("the script name %r must use letters, digits, - _ + only" % f[:-4])
+        if package_controller.not_lua_source(here[f]):
+            out.append("%s does not look like Lua source (binary or over 2 MB)" % f)
+    out += ["%s is compiled Lua: ship the source" % f for f, d in sorted(here.items()) if d[:4] == b"\x1bLua"]
+    # the programs: every ELF file, for this CPU, and dynamically linked, so that the calls it makes can be read (risky_calls)
+    elfs = {f: d for f, d in here.items() if d[:4] == b"\x7fELF"}
+    if set(lists["native"]) != set(elfs):
+        out.append("native must list every ELF file: %s" % (", ".join(sorted(set(lists["native"]) ^ set(elfs)))))
+    for f, d in sorted(elfs.items()):
+        if not arch_ok(d, m.get("arch")):
+            out.append("%s is not a %s file (manifest arch %s)" % (f, "64-bit ARM" if m.get("arch") == "aarch64" else "32-bit ARM", m.get("arch")))
+        elif max_glibc_of(d) is None or not imported_symbols(d):
+            out.append("%s is statically linked, or its symbol table is gone: link it dynamically against glibc, so the calls it makes can be checked" % f)
+    if m.get("max_glibc") != newest_glibc(elfs.values()):
+        out.append("max_glibc is %r, the programs need %r" % (m.get("max_glibc"), newest_glibc(elfs.values())))
+    if m.get("min_os") not in DEVICES_MIN_OS:
+        out.append("min_os must be %s" % " or ".join(DEVICES_MIN_OS))
+    out += ["%s does not apply to a devices addin" % k for k in ("so", "conf", "user_data", "user_files", "depends", "conflicts") if k in m]
+    # install.sh reads these with sed, one "key": "value" per line
+    text = files["mpc-plugin.json"].decode(errors="replace")
+    for k in DEVICES_READ:
+        got = re.findall(r'(?m)^  "%s": "([^"\\\n]*)",?$' % k, text)
+        if got != [m.get(k)]:
+            out.append("the installer cannot read %s from mpc-plugin.json: write it with tools/release_devices.py" % k)
+    problem = device_text_problems("mpc-plugin.json", files["mpc-plugin.json"])
+    return out + ([problem] if problem else [])
+
+
 PREVIOUS_TEMPLATES = os.path.join(HERE, "release", "previous")   # retired installer templates a maintainer still accepts (docs/RELEASING.md)
 
 
@@ -252,10 +333,9 @@ def render_installer(text, sub):
     return "\n".join(out)
 
 
-def template_variants(script, addin=False):
+def template_variants(script, sub=""):
     """Paths of the templates a release's installer script may match: this repo's current one first, then the same script in each
-    tools/release/previous/<date>/ (addin scripts in .../addin/). Missing files are skipped; an empty list means no template to compare."""
-    sub = "addin" if addin else ""
+    tools/release/previous/<date>/ (sub: "addin" or "devices" for those layouts' scripts). Missing files are skipped; an empty list means no template to compare."""
     out = [os.path.join(HERE, "release", sub, script)]
     if os.path.isdir(PREVIOUS_TEMPLATES):
         out += [os.path.join(PREVIOUS_TEMPLATES, d, sub, script) for d in sorted(os.listdir(PREVIOUS_TEMPLATES))]
@@ -320,7 +400,7 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
 
     # The device's sh, awk and sha256sum stop at a CR and read a BOM as part of the first line: a released
     # plugin_list.awk shipped with CRLF once and the device's awk stopped at its first line of code (docs/RELEASING.md).
-    for f in ("install.sh", "uninstall.sh", "plugin_list.awk", "SHA256SUMS", "MODES"):
+    for f in ("install.sh", "uninstall.sh", "devices-lib.sh", "plugin_list.awk", "SHA256SUMS", "MODES"):
         if f in files:
             problem = device_text_problems(f, files[f])
             if problem:
@@ -346,20 +426,22 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
         (err if require_portable else warn)("old layout (payload/, installs the .so to /sdcard/vst, no \"layout\" field): "
                                             "re-release with the current tools/release.py (docs/RELEASING.md)")
     addin = m.get("layout") == "addin"   # a library MPC preloads (tools/release_addin.py), not a plugin
-    needs = (("addin.manifest",) + ADDIN_SCRIPTS if addin else ("install.sh", "uninstall.sh", "plugin_list.awk")) + ("INSTALL.md", "SHA256SUMS")
+    devices = m.get("layout") == "devices"   # controller scripts with the programs they start (tools/release_devices.py)
+    needs = (("addin.manifest",) + ADDIN_SCRIPTS if addin else DEVICES_SCRIPTS if devices else
+             ("install.sh", "uninstall.sh", "plugin_list.awk")) + ("INSTALL.md", "SHA256SUMS")
     for need in needs + (("plugin.xml",) if legacy else ()):
         if need not in files:
             err("missing " + need)
     if legacy and "plugin.xml" not in files:
         return errors, warnings, None
-    if not legacy and m.get("layout") not in ("portable", "addin"):
+    if not legacy and m.get("layout") not in ("portable", "addin", "devices"):
         err("unknown layout %r" % m.get("layout"))
         return errors, warnings, None
 
     if m.get("schema") != 1:
         err("unsupported manifest schema %r" % m.get("schema"))
-    keys = ("id", "name", "version", "kind", "so", "arch", "param_compat")
-    for k in keys + (() if addin else ("uid", "skin")) + (("so_dir",) if legacy else () if addin else ("folder",)):
+    keys = ("id", "name", "version", "kind", "arch", "param_compat") + (() if devices else ("so",))
+    for k in keys + (() if addin or devices else ("uid", "skin")) + (("so_dir",) if legacy else () if addin else ("folder",)):
         if m.get(k) in (None, ""):
             err("manifest missing " + k)
     if errors:
@@ -370,9 +452,9 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
         err("version %r is not X.Y.Z" % m["version"])
     elif m["param_compat"] != int(m["version"].split(".")[0]):
         err("param_compat must equal the major version")
-    if addin and m["kind"] != "addin":
+    if (addin or devices) and m["kind"] != "addin":
         err("an addin's kind must be addin")
-    elif not addin and m["kind"] not in ("instrument", "effect"):
+    elif not (addin or devices) and m["kind"] not in ("instrument", "effect"):
         err("kind must be instrument or effect")
     if m["arch"] not in ARCHES:
         err("arch is %s, catalog takes %s" % (m["arch"], " or ".join(ARCHES)))
@@ -381,7 +463,7 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
         limit = MAX_GLIBC_GEN2 if m["arch"] == "aarch64" else MAX_GLIBC
         if need > limit:
             err("needs GLIBC %s, limit is %d.%d (MPC OS 3.x has 2.39)" % (m["max_glibc"], *limit))
-        elif need > skin_compat.MAX_GLIBC_2X and m["arch"] == "armv7":
+        elif need > skin_compat.MAX_GLIBC_2X and m["arch"] == "armv7" and not devices:   # which needs MPC OS 3.11 anyway
             warn("needs GLIBC %s: listed as MPC OS 3.x only (MPC OS 2.x has about 2.32; build with arm32v7/gcc:11-bullseye to reach it)" % m["max_glibc"])
     else:
         warn("max_glibc not recorded")
@@ -484,6 +566,15 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
         if m.get("user_data") not in ([conf] if conf else [], None):
             err("an addin's user_data is its settings file only")
 
+    elif devices:
+        for n in links:
+            err("a devices package has no links: %s" % n)
+        for n in names:   # install.sh takes a folder in there for damage
+            if n.endswith("/") and n not in (top + "/", "%s/%s/" % (top, m.get("folder"))):
+                err("a devices package has no sub-folders: %s" % n)
+        for problem in devices_problems(m, files):
+            err(problem)
+
     else:
         # the plugin folder: skin, the .so, extras and a plugin-meta.xml using %payload-path%
         expect = "portable/" + m["skin"]
@@ -579,12 +670,13 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
             err("SHA256SUMS lists a missing file: " + f)
 
     # installer: regenerate from the current template and compare (releases of the old layout were made by older templates)
-    sub = {"@NAME@": m["name"], "@SO_NAME@": m["so"], "@SKIN@": m.get("skin", ""),
+    so = m.get("so") or ""   # a devices addin has none
+    sub = {"@NAME@": m["name"], "@SO_NAME@": so, "@SKIN@": m.get("skin", ""),
            "@EXTRAS@": " ".join("'%s'" % e for e in m.get("extras", [])), "@VERSION@": m["version"],
-           "@UID@": str(m.get("uid", "")), "@LEGACY_SO@": "/sdcard/vst/" + posixpath.basename(m["so"]), "@USER_DATA@": " ".join(m.get("user_data", [])),
+           "@UID@": str(m.get("uid", "")), "@LEGACY_SO@": "/sdcard/vst/" + posixpath.basename(so), "@USER_DATA@": " ".join(m.get("user_data", [])),
            "@RETIRE@": ":".join(m.get("retire", [])), "@ID@": str(m.get("id", "")), "@MIN_OS@": str(m.get("min_os", ""))}
-    for script in ([] if legacy else list(ADDIN_SCRIPTS) if addin else ["install.sh", "uninstall.sh"]):
-        tpls = template_variants(script, addin)
+    for script in ([] if legacy else ADDIN_SCRIPTS if addin else DEVICES_SCRIPTS if devices else ("install.sh", "uninstall.sh")):
+        tpls = template_variants(script, "addin" if addin else "devices" if devices else "")
         if tpls and script in files:
             def rendered(tpl):
                 with open(tpl, encoding="utf-8") as f:
@@ -598,7 +690,7 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
     # Which MPC OS generations it works on, from its library and its skin (docs/OS2_SKINS.md). Computed here, never taken on trust: a
     # manifest's os_compat may only narrow it (a developer holding a plugin back), and a claim of 2.x that the check cannot confirm is an error.
     os_gens, os_why = None, []
-    if not addin:
+    if not addin and not devices:
         sbase = ("payload/Synths/%s/" % m["skin"]) if legacy else (m["folder"] + "/")
         try:
             tui = json.loads(files["%sPlugin Skins/TUI.json" % sbase]) if "%sPlugin Skins/TUI.json" % sbase in files else None
@@ -621,7 +713,9 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
     defer = (not legacy) and b"DEFER=" in files.get("install.sh", b"")
     flags = {}
     for name, data in sorted(files.items()):
-        r = risky_calls(data)
+        r = risky_calls(data, loading_alone=devices)   # what it loads runs as root, and could make any call
+        if devices and data[:2] == b"#!" and name not in DEVICES_SCRIPTS:   # its calls can't be read from a symbol table: a person reads it
+            r = {"runs programs": ["#! script"]}
         if r:
             flags[name] = r
             warn("%s calls %s: flagged for manual review (the author can explain why)" % (

@@ -22,6 +22,33 @@ PLAIN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_+-]*$")
 SKIP = {".git", ".DS_Store", "__pycache__"}
 
 
+def ini_problems(name, data, files, strict=False):
+    """-> (problems, [info] section, script file name) of one .ini (its bytes) in a folder holding files.
+    strict: a repeated section or key is a problem too."""
+    errs, cp = [], configparser.RawConfigParser(strict=strict)
+    cp.optionxform = str   # MPC keys are case-sensitive
+    try:
+        cp.read_string(data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n"))
+    except (configparser.Error, UnicodeDecodeError) as e:
+        return ["%s: cannot be read as an .ini (%s)" % (name, e)], {}, ""
+    sec = dict(cp.items("info")) if cp.has_section("info") else {}
+    for k in ("device", "script", "scriptVersion"):
+        if not str(sec.get(k, "")).strip():
+            errs.append("%s: [info] needs %s" % (name, k))
+    if "checksum" in sec:
+        errs.append("%s: remove the checksum line: it is for Akai's official scripts, and a wrong one makes MPC skip the script" % name)
+    script = str(sec.get("script", "")).strip()
+    if script and (not script.endswith(".lua") or "/" in script or "\\" in script):
+        errs.append("%s: script must be a .lua file name in the same folder (lower-case extension)" % name)
+    elif script and script not in files:
+        errs.append("%s names %s, which is not in the folder" % (name, script))
+    return errs, sec, script
+
+
+def not_lua_source(data):
+    return len(data) > 2_000_000 or b"\0" in data
+
+
 def inspect(folder):
     """The problems with a controller script folder (a list; empty means it can be packaged) and what was found."""
     errs, info = [], {}
@@ -31,23 +58,10 @@ def inspect(folder):
     inis = [f for f in files if f.endswith(".ini")]
     if len(inis) != 1:
         return ["the folder must hold exactly one .ini file (it has %d)" % len(inis)], info
-    cp = configparser.RawConfigParser(strict=False)
-    cp.optionxform = str   # MPC keys are case-sensitive
-    try:
-        cp.read_string(open(os.path.join(folder, inis[0]), encoding="utf-8-sig").read().replace("\r\n", "\n"))
-    except (configparser.Error, UnicodeDecodeError) as e:
-        return ["%s: cannot be read as an .ini (%s)" % (inis[0], e)], info
-    sec = dict(cp.items("info")) if cp.has_section("info") else {}
-    for k in ("device", "script", "scriptVersion"):
-        if not str(sec.get(k, "")).strip():
-            errs.append("%s: [info] needs %s" % (inis[0], k))
-    if "checksum" in sec:
-        errs.append("%s: remove the checksum line: it is for Akai's official scripts, and a wrong one makes MPC skip the script" % inis[0])
-    script = str(sec.get("script", "")).strip()
-    if script and (not script.endswith(".lua") or "/" in script or "\\" in script):
-        errs.append("%s: script must be a .lua file name in the same folder (lower-case extension)" % inis[0])
-    elif script and script not in files:
-        errs.append("%s names %s, which is not in the folder" % (inis[0], script))
+    ini_errs, sec, script = ini_problems(inis[0], open(os.path.join(folder, inis[0]), "rb").read(), files)
+    if ini_errs and "cannot be read" in ini_errs[0]:
+        return ini_errs, info
+    errs += ini_errs
     base = script[:-4] if script.endswith(".lua") else ""
     if base and not PLAIN.match(base):
         errs.append("the script name %r must use letters, digits, - _ + only (the Plugin Manager puts it in paths)" % base)
@@ -56,7 +70,7 @@ def inspect(folder):
             errs.append("%s: sub-folders are not packaged (keep the script and its .ini in one folder)" % f)
     if script and script in files:
         src = open(os.path.join(folder, script), "rb").read()
-        if len(src) > 2_000_000 or b"\0" in src:
+        if not_lua_source(src):
             errs.append("%s does not look like Lua source (binary or over 2 MB): the catalog lists readable source only" % script)
     info = {"ini": inis[0], "device": str(sec.get("device", "")).strip(), "manufacturer": str(sec.get("manufacturer", "")).strip(),
             "script": base, "scriptVersion": str(sec.get("scriptVersion", "")).strip(), "files": files}

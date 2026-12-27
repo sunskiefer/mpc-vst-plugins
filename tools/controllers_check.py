@@ -3,7 +3,7 @@
 it names), shown on the catalog page's Controllers tab and installed by the Plugin Manager into `Devices/` inside `MPC Documents` (`Force Documents`
 on a Force) on the internal drive, where MPC scans for them at start and when scripts are reloaded. Not plugins and not part of `catalog.json`.
 Pinned by hand like the Apps shelf: a release zip with its sha256, so a new release is a PR. A script runs in MPC's sandboxed Lua (base, string,
-table, math only: no files, no network, no programs), so there are no risk flags; what a person has to know is that MPC skips a script that has no
+table, math only: no files, no network, no programs), so there are no risk flags (one that loads a native library belongs in catalog/devices/); what a person has to know is that MPC skips a script that has no
 valid checksum unless the UNVERIFIED CONTROLLER SCRIPTS enhancement is on, which the card and the Manager say.
 {"schema": 1, "controllers": [...]}, each entry: id, title, summary, author, license, repo, release (https), version, `works_with` (the controllers it
 is for, as named in its .ini `device` line), `download` {url (https), sha256}, `install` {"type": "controller", "folder": the one folder in the zip,

@@ -120,6 +120,7 @@ Not everything is a plugin. Two more kinds of community work are in the catalog 
 
 - **Addins** are libraries MPC loads at start-up (`LD_PRELOAD`), installed to `/data/mpc-addins/` by one shared, collision-safe
   installer and released with `tools/release_addin.py`. Rules and examples: [docs/ADDINS.md](docs/ADDINS.md).
+  Controller scripts that start a program are addins too, installed to MPC's `Devices` folder and released with `tools/release_devices.py`.
 - **Device patches** change the device rather than add files: the 16-pad drum layout, drive exec, auto exec, button remap and addin
   restore. Each is a standalone script with `status` / `install` / `uninstall`, a backup and a typed confirmation, and none ever
   applies by default. Run them by hand or from the installer app's Advanced step; they also have a **Device patches** tab and guide

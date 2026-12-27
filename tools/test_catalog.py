@@ -65,6 +65,25 @@ def fake_so(path, machine=40, glibc=b"GLIBC_2.30", elf_class=1, imports=(), expo
     open(path, "wb").write(bytes(ehdr) + strtab + verneed + dynstr + dynsym + shdrs)
 
 
+def fake_so64(path, imports=("socket",), glibc=b"GLIBC_2.34", machine=183):
+    """fake_so() with 64-bit tables, for what reads the symbols of an aarch64 file."""
+    le = lambda v, n: v.to_bytes(n, "little")
+    strtab = b"\0libc.so.6\0" + glibc + b"\0"
+    verneed = le(1, 2) + le(1, 2) + le(1, 4) + le(16, 4) + le(0, 4) + le(0, 4) + le(0, 2) + le(2, 2) + le(11, 4) + le(0, 4)
+    dynstr, dynsym = b"\0", bytes(24)
+    for name in imports:
+        dynsym += le(len(dynstr), 4) + bytes([0x12, 0]) + le(0, 2) + bytes(16)
+        dynstr += name.encode() + b"\0"
+    body, shdrs = b"", bytes(64)
+    for sh_type, data, link in ((3, strtab, 0), (0x6FFFFFFE, verneed, 1), (3, dynstr, 0), (11, dynsym, 3)):
+        shdrs += le(0, 4) + le(sh_type, 4) + bytes(16) + le(64 + len(body), 8) + le(len(data), 8) + le(link, 4) + bytes(20)
+        body += data
+    ehdr = bytearray(64)
+    ehdr[:7] = b"\x7fELF\x02\x01\x01"
+    ehdr[16:18], ehdr[18:20], ehdr[40:48], ehdr[58:60], ehdr[60:62] = le(3, 2), le(machine, 2), le(64 + len(body), 8), le(64, 2), le(5, 2)
+    open(path, "wb").write(bytes(ehdr) + body + shdrs)
+
+
 class Base(unittest.TestCase):
     MANUFACTURER = "Acme"   # the entry's manufacturer, so the skin folder is "<MANUFACTURER> - VST - Test Synth"
 
@@ -2197,6 +2216,270 @@ class ClosedSourceTest(Base):
         cat = self.write([], self.PAIR)
         # only shut-fx is under review: the newest release is the Sender's, which is not a failure of the FX
         self.assertEqual(self.main(cat, "--require-portable", "shut-fx", releases=releases, zips={40: zfx, 41: zsend}), 0)
+
+
+class DevicesTest(Base):
+    """Devices addins (docs/ADDINS.md, "Controller scripts with a program"): tools/release_devices.py, the checker's rules, catalog/devices/ and
+    catalog-devices.json. The installer itself: tools/test_devices.sh."""
+    OPEN = BuildTest.ENTRY
+    ENTRY = {"id": "pad-one", "name": "Pad One", "author": "C", "repo": "cee/pad-one", "kind": "addin", "layout": "devices", "license": "MIT",
+             "min_os": "3.11", "folder": "Pad-One", "scripts": ["padOne"], "summary": "s", "style": "control", "tags": ["remote", "network"],
+             "flags_reviewed": ["network", "runs programs"]}
+    rel, main, out = BuildTest.rel, ClosedSourceTest.main, ClosedSourceTest.out
+    rezip = AddinTest.rezip
+    FLAGS = {"Pad-One/padhelper": {"network": ["socket"], "runs programs": ["fork"]}}
+    INI = b"[info]\ndevice=Pad One\nscript=padOne.lua\nscriptVersion=1.0\n"
+
+    def pack(self, version="1.0.0", files=None, folder="Pad-One", ok=True, arm64=False, **opts):
+        """tools/release_devices.py on a small addin; files: {name: bytes, or None to leave it out}. -> the zip, or its error text."""
+        d = os.path.join(self.tmp, "src", folder)
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
+        if arm64:
+            fake_so64(os.path.join(d, "padhelper"), imports=("fork", "socket"))
+        else:
+            fake_so(os.path.join(d, "padhelper"), glibc=b"GLIBC_2.34", imports=("fork", "socket"))
+        for n, data in {"padOne.lua": b"-- a script\n", "padOne.ini": self.INI, "LICENSE": b"MIT\n", **(files or {})}.items():
+            if data is not None:
+                open(os.path.join(d, n), "wb").write(data)
+        o = {"id": "pad-one", "name": "Pad One", "repo": "cee/pad-one", "license": "MIT", **opts}
+        r = subprocess.run([sys.executable, os.path.join(HERE, "release_devices.py"), "--dir", d, "--version", version, "-o", os.path.join(self.tmp, "dist")]
+                           + [x for k, v in o.items() for x in ("--" + k.replace("_", "-"), v)], capture_output=True, text=True)
+        self.assertEqual(r.returncode == 0, ok, r.stderr)
+        return os.path.join(self.tmp, "dist", "%s-%s-mpc-%s.zip" % (folder, version, "aarch64" if arm64 else "armv7")) if ok else r.stderr
+
+    def check(self, z):
+        return catalog_check.check(z, catalog=True, expect_id="pad-one", expect_repo="cee/pad-one")
+
+    def test_a_package(self):
+        z = self.pack(about="A pad.")
+        errors, warnings, rec = self.check(z)
+        self.assertEqual(errors, [])
+        self.assertEqual(rec["flags"], self.FLAGS)
+        self.assertTrue(all("flagged for manual review" in w for w in warnings), warnings)
+        self.assertTrue(rec["defer"])
+        m = rec["manifest"]
+        self.assertEqual({k: m[k] for k in ("kind", "layout", "folder", "scripts", "native", "files", "arch", "max_glibc", "min_os")},
+                         {"kind": "addin", "layout": "devices", "folder": "Pad-One", "scripts": ["padOne"], "native": ["padhelper"],
+                          "files": ["LICENSE", "padOne.ini", "padOne.lua", "padhelper"], "arch": "armv7", "max_glibc": "2.34", "min_os": "3.11"})
+        for k in ("so", "conf", "uid", "skin"):
+            self.assertNotIn(k, m)
+        with zipfile.ZipFile(z) as zf:
+            self.assertEqual({n.split("/")[0] for n in zf.namelist()}, {"Pad-One-1.0.0"})
+            for f in catalog_check.DEVICES_SCRIPTS:
+                self.assertEqual(zf.read("Pad-One-1.0.0/" + f), open(os.path.join(HERE, "release", "devices", f), "rb").read())
+            self.assertEqual(zf.getinfo("Pad-One-1.0.0/Pad-One/padhelper").external_attr >> 16 & 0o777, 0o755)
+            self.assertIn(b"run as root: `padhelper`", zf.read("Pad-One-1.0.0/INSTALL.md"))
+        before = open(z, "rb").read()
+        self.pack(about="A pad.")
+        self.assertEqual(open(z, "rb").read(), before)   # the same files give the same zip
+
+    def test_a_script_program_is_flagged(self):
+        z = self.pack(files={"start": b"#!/bin/sh\nreboot\n"})
+        errors, warnings, rec = self.check(z)
+        self.assertEqual((errors, rec["flags"]["Pad-One/start"]), ([], {"runs programs": ["#! script"]}))
+        self.assertTrue(any("Pad-One/start" in w for w in warnings), warnings)
+        loader = os.path.join(self.tmp, "loader")
+        fake_so(loader, imports=("dlopen", "dlsym"))   # what it loads runs as root, so loading code is enough here
+        errors, _, rec = self.check(self.pack(files={"loader": open(loader, "rb").read()}))
+        self.assertEqual((errors, list(rec["flags"]["Pad-One/loader"])), ([], ["loads code at runtime"]))
+
+    def test_an_aarch64_package(self):
+        errors, _, rec = self.check(self.pack(arm64=True))
+        self.assertEqual((errors, rec["manifest"]["arch"], rec["flags"]), ([], "aarch64", self.FLAGS))
+
+    def test_the_packager_refuses(self):
+        x86, static = os.path.join(self.tmp, "x86"), os.path.join(self.tmp, "static")
+        fake_so(x86, machine=62, imports=("fork",))
+        fake_so(static)
+        read = lambda p: open(p, "rb").read()
+        for files, expect in (({"padhelper": None}, "package_controller.py"), ({"padOne.ini": None}, "each .lua needs one .ini"),
+                              ({"two.lua": b"x"}, "each .lua needs one .ini"), ({"padOne.ini": self.INI + b"checksum=1\n"}, "remove the checksum"),
+                              ({"padOne.ini": self.INI.replace(b"padOne.lua", b"other.lua")}, "not in the folder"),
+                              ({"padOne.lua": b"\x1bLua\0"}, "Lua source"), ({"old": read(x86)}, "old is not a 32-bit ARM file"),
+                              ({"old": read(static)}, "old is statically linked"), ({"a b.txt": b"x"}, "bad file name"),
+                              ({"install.sh": b"x"}, "bad file name"), ({"x.new": b"x"}, "bad file name"), ({"x.": b"x"}, "bad file name"), ({"pad.lua.edited-1.0.0": b"x"}, "bad file name"),
+                              ({"Uninstall.sh": b"x"}, "bad file name"), ({"core.luac": b"\x1bLuaS"}, "compiled Lua"),
+                              ({"extra.INI": b"x"}, "extension in lower case"), ({"padOne.ini": self.INI + b"script=padOne.lua\n"}, "cannot be read as an .ini")):
+            files = dict(files)
+            if files.get("padhelper", 1) is None:
+                files["padhelper"] = b"#!/bin/sh\n"
+            self.assertIn(expect, self.pack(files=files, ok=False), files)
+        self.assertIn("folder", self.pack(folder="Pad One", ok=False))   # letters, digits, - _ +
+        self.assertIn("cannot read name", self.pack(name='Pad "One"', ok=False))
+        self.assertIn("X.Y.Z", self.pack(version="1.0", ok=False))
+
+    def test_tampering_is_caught(self):
+        z = self.pack()
+        man = lambda **kw: (lambda d: d.__setitem__("mpc-plugin.json", (json.dumps({**json.loads(d["mpc-plugin.json"]), **kw}, indent=2) + "\n").encode()))
+        for what, fn, expect in (
+                ("a program native leaves out", man(native=["LICENSE"]), "native must list every ELF file"),
+                ("a script not listed", man(scripts=["other"]), "scripts must be the names"),
+                ("a file not listed", man(files=["padOne.lua"]), "files does not list"),
+                ("another folder", man(folder="Other"), "unexpected file"),
+                ("a folder that leaves Devices", man(folder="../x"), "folder"),
+                ("an older MPC OS", man(min_os="3.10.1"), "min_os must be 3.11"),
+                ("a lower glibc", man(max_glibc="2.30"), "max_glibc is '2.30'"),
+                ("a preloaded library", man(so="padhelper"), "so does not apply"),
+                ("another addin it needs", man(depends=["x"]), "depends does not apply"),
+                ("a plugin's kind", man(kind="effect"), "kind must be addin"),
+                ("a manifest on one line", lambda d: d.__setitem__("mpc-plugin.json", json.dumps(json.loads(d["mpc-plugin.json"])).encode()), "the installer cannot read"),
+                ("a second id further down", lambda d: d.__setitem__("mpc-plugin.json", d["mpc-plugin.json"].replace(b'  "id"', b'  "id": "x",\n  "id"')), "the installer cannot read id"),
+                ("Windows line endings", lambda d: d.__setitem__("mpc-plugin.json", d["mpc-plugin.json"].replace(b"\n", b"\r\n")), "mpc-plugin.json"),
+                ("a file beside the folder", lambda d: d.__setitem__("payload.sh", b"x"), "unexpected file payload.sh"),
+                ("a sub-folder", lambda d: d.__setitem__("Pad-One/x/y.lua", b"x"), "bad file name"),
+                ("an empty sub-folder", lambda d: d.__setitem__("Pad-One/sub/", b""), "no sub-folders"),
+                ("names that differ in case", lambda d: d.__setitem__("Pad-One/license", b"x"), "only in upper and lower case"),
+                ("no installer library", lambda d: d.pop("devices-lib.sh"), "missing devices-lib.sh")):
+            errors = self.check(self.rezip(z, fn))[0]
+            self.assertTrue(any(expect in e for e in errors), "%s: %s" % (what, errors))
+        errors, warnings, _ = self.check(self.rezip(z, lambda d: d.__setitem__("install.sh", d["install.sh"] + b"# changed\n")))
+        self.assertEqual(errors, [])
+        self.assertTrue(any("install.sh differs" in w for w in warnings), warnings)
+
+    def test_entry_rules(self):
+        check = catalog_build.check_devices_entry
+        self.assertEqual(check(self.ENTRY), [])
+        self.assertEqual(check(dict(self.ENTRY, builds=["armv7", "aarch64"], asset_pattern="Pad-One-*-mpc-armv7.zip")), [])
+        for change in ({"kind": "effect"}, {"layout": "addin"}, {"min_os": "3.10.1"}, {"min_os": "3.9"}, {"folder": "Pad One"}, {"folder": "../x"}, {"folder": "Pad-One\n"}, {"folder": 1},
+                       {"scripts": []}, {"scripts": ["a/b"]}, {"scripts": "padOne"}, {"scripts": ["a", "A"]}, {"builds": ["aarch64"]}, {"builds": "armv7"},
+                       {"license": "LicenseRef-Freeware"}, {"source": "closed"}, {"depends": ["x"]}, {"conflicts": ["x"]}, {"collection": "c"},
+                       {"devices": ["mpc-sample"]}, {"distribution": "build-yourself"},
+                       {"asset_pattern": "*-mpc-aarch64.zip"}, {"asset_pattern": "Pad-One-*.zip"}):
+            self.assertTrue(check(dict(self.ENTRY, **change)), change)
+        for missing in ("layout", "min_os", "folder", "scripts"):
+            self.assertTrue(check({k: v for k, v in self.ENTRY.items() if k != missing}), missing)
+        self.assertTrue(catalog_build.check_entry(self.ENTRY))   # not in catalog/plugins
+
+    CONTROLLERS = {"schema": 1, "controllers": [{"id": "nano", "install": {"folder": "Nano", "script": "nanoKontrol"}}]}
+
+    def write(self, entries, devices, closed=()):
+        cat = os.path.join(self.tmp, "catalog")
+        shutil.rmtree(cat, ignore_errors=True)
+        for d, es in (("plugins", entries), ("devices", devices), ("closed", closed)):
+            os.makedirs(os.path.join(cat, d))
+            for e in es:
+                json.dump(e, open(os.path.join(cat, d, e["id"] + ".json"), "w"))
+        json.dump(self.CONTROLLERS, open(os.path.join(cat, "controllers.json"), "w"))
+        return cat
+
+    def test_what_another_entry_uses_is_refused(self):
+        two = dict(self.ENTRY, id="pad-two", name="Pad Two", repo="cee/pad-two", folder="Pad-Two", scripts=["padTwo"])
+        load = lambda: catalog_build.load_devices(os.path.join(self.tmp, "catalog", "devices"), [self.OPEN], os.path.join(self.tmp, "catalog", "controllers.json"))
+        self.write([self.OPEN], [self.ENTRY, two])
+        self.assertEqual((len(load()[0]), load()[1]), (2, []))
+        for change, expect in (({"scripts": ["padTwo", "padone"]}, "script 'padone' is also in pad-one"), ({"folder": "PAD-ONE"}, "is also the one of pad-one"),
+                               ({"scripts": ["NanoKontrol"]}, "nano in controllers.json"), ({"folder": "nano"}, "nano in controllers.json"),
+                               ({"repo": "Acme/Test-Synth"}, "repo already listed"), ({"id": "test-synth"}, "id is already used"), ({"id": "nano"}, "id is already used")):
+            cat = self.write([self.OPEN], [self.ENTRY, dict(two, **change)])
+            self.assertEqual(self.main(cat, "--check-registry"), 1, change)
+            self.assertTrue(any(expect in m for _, m in load()[1]), (change, load()[1]))
+        # and a controller script added later that takes a listed addin's name
+        cat = self.write([self.OPEN], [self.ENTRY])
+        self.assertEqual(self.main(cat, "--check-registry"), 0)
+        c = {"schema": 1, "controllers": [{"id": "new", "install": {"folder": "New", "script": "padOne"}}]}
+        json.dump(c, open(os.path.join(cat, "controllers.json"), "w"))
+        self.assertEqual(self.main(cat, "--check-registry"), 1)
+
+    def both(self, *args, entry=None, zips=None, assets=(("Pad-One-1.0.0-mpc-armv7.zip", 50),), write=True):
+        """catalog_build.main() over the open plugin and one devices addin."""
+        cat = self.write([self.OPEN], [entry or self.ENTRY]) if write else os.path.join(self.tmp, "catalog")
+        rel = {"tag_name": "v1.0.0", "prerelease": False, "draft": False, "published_at": "2026-12-26T00:00:00Z", "body": "notes",
+               "assets": [{"id": i, "name": n, "browser_download_url": "https://x/" + n, "download_count": 1} for n, i in assets]}
+        shutil.rmtree(os.path.join(self.tmp, "cache-main"), ignore_errors=True)
+        return self.main(cat, *args, releases={"acme/test-synth": [self.rel("v1.0.0", 1)], "cee/pad-one": [rel]},
+                         zips={1: self.build("1.0.0"), **(zips or {})})
+
+    def feed(self):
+        return self.out("catalog-devices.json")["plugins"][0]
+
+    def test_builds_into_catalog_devices_json_and_never_into_catalog_json(self):
+        self.assertEqual(self.both(zips={50: self.pack()}), 0)
+        opened, devices = self.out("catalog.json"), self.out("catalog-devices.json")
+        self.assertEqual([p["id"] for p in opened["plugins"]], ["test-synth"])
+        for trace in ("pad-one", "padOne", "devices-lib"):
+            self.assertNotIn(trace, json.dumps(opened))
+        self.assertEqual(sorted(devices), sorted(self.out("catalog-closed.json")))   # the shape of the other feeds
+        p = self.feed()
+        self.assertEqual({k: p[k] for k in ("id", "kind", "layout", "folder", "scripts", "min_os", "latest")},
+                         {"id": "pad-one", "kind": "addin", "layout": "devices", "folder": "Pad-One", "scripts": ["padOne"], "min_os": "3.11", "latest": "1.0.0"})
+        v, = p["versions"]
+        self.assertEqual((v["flags"], len(v["sha256"]), v["yanked"], sorted(v["assets"])), (self.FLAGS, 64, False, ["armv7"]))
+        self.assertEqual([f for f in self.out("flags.json") if f["id"] == "pad-one"], [])   # flags_reviewed names them
+        self.assertEqual(self.both(entry={k: v for k, v in self.ENTRY.items() if k != "flags_reviewed"}, zips={50: self.pack()}), 0)
+        self.assertEqual([f["id"] for f in self.out("flags.json")], ["pad-one"])
+
+    def test_yanking(self):
+        cat = self.write([self.OPEN], [self.ENTRY])
+        json.dump(["pad-one@1.0.0"], open(os.path.join(cat, "yanked.json"), "w"))
+        self.assertEqual(self.main(cat, "--check-registry"), 0)
+        self.assertEqual(self.both(zips={50: self.pack()}, write=False), 0)
+        self.assertEqual((self.feed()["versions"][0]["yanked"], self.feed()["latest"]), (True, None))
+
+    def test_the_gen2_build_is_listed_only_when_the_entry_says_so(self):
+        zips = {50: self.pack(), 51: self.pack(arm64=True)}
+        assets = (("Pad-One-1.0.0-mpc-armv7.zip", 50), ("Pad-One-1.0.0-mpc-aarch64.zip", 51))
+        self.assertEqual(self.both(zips=zips, assets=assets), 0)
+        v = self.feed()["versions"][0]
+        self.assertEqual((sorted(v["assets"]), bool(v.get("gen2"))), (["armv7"], False))
+        self.assertEqual(self.both(zips=zips, assets=assets, entry=dict(self.ENTRY, builds=["armv7", "aarch64"])), 0)
+        v = self.feed()["versions"][0]
+        self.assertEqual((sorted(v["assets"]), v["gen2"]), (["aarch64", "armv7"], True))
+        # a Gen2 build on its own is not enough, nor is one under the armv7 zip's name
+        for a in (assets[1:], (("Pad-One-1.0.0-mpc-armv7.zip", 51),)):
+            self.both(zips=zips, assets=a)
+            self.assertEqual(self.feed()["versions"], [], a)
+
+    def test_a_release_that_does_not_fit_its_entry_is_refused(self):
+        for change, expect in (({"folder": "Pad-Uno"}, "installs the folder 'Pad-One'"), ({"scripts": ["padUno"]}, "doesn't list the script padOne")):
+            self.both(entry=dict(self.ENTRY, **change), zips={50: self.pack()})
+            self.assertEqual(self.feed()["versions"], [])
+            self.assertTrue(any(expect in p["error"] for p in self.out("problems.json")), self.out("problems.json"))
+        # and an entry of catalog/plugins never lists one: clients that read catalog.json would install it as a preloaded library
+        plain = {k: v for k, v in self.ENTRY.items() if k not in ("layout", "folder", "scripts", "min_os")}
+        self.assertEqual(catalog_build.check_entry(plain), [])
+        gh = FakeGitHub({"cee/pad-one": [self.rel("v1.0.0", 50)]}, {50: self.pack()})
+        cat, problems = catalog_build.build([plain], gh, os.path.join(self.tmp, "c1"), set())
+        self.assertEqual(cat["plugins"][0]["versions"], [])
+        self.assertIn("belongs in catalog/devices/", problems[0]["error"])
+
+    def test_pr_check_builds_a_new_devices_entry(self):
+        args = ("--require-portable", "pad-one")
+        self.assertEqual(self.both(*args, zips={50: self.pack()}), 0)
+        self.assertEqual(self.both(*args, entry=dict(self.ENTRY, folder="Pad-Uno"), zips={50: self.pack()}), 1)
+        self.assertEqual(self.both(*args, assets=()), 1)
+
+    def test_the_site_and_the_mirror_publish_the_feed_only(self):
+        import contextlib
+        import io
+        from unittest import mock
+        import catalog_mirror
+        import catalog_site
+        self.assertEqual(self.both(zips={50: self.pack()}), 0)
+        dist, site, mirrored = (os.path.join(self.tmp, n) for n in ("dist-main", "site", "mirror"))
+        argv = ["catalog_site.py", "--catalog", os.path.join(dist, "catalog.json"), "--out", site]
+
+        def run():
+            with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                catalog_site.main()
+        run()
+        read = lambda f: open(os.path.join(site, f), encoding="utf-8").read()
+        for f in ("catalog.json", "catalog.tsv", "feed.xml", "index.html"):
+            self.assertNotIn("pad-one", read(f), f)
+        self.assertIn("pad-one", read("catalog-devices.json"))
+        catalog_mirror.mirror(site, mirrored, "https://example.invalid/")
+        self.assertTrue(os.path.isfile(os.path.join(mirrored, "catalog-devices.json")))
+        # an entry of another layout must not get there
+        f = os.path.join(dist, "catalog-devices.json")
+        doc = json.load(open(f))
+        doc["plugins"][0]["layout"] = "addin"
+        json.dump(doc, open(f, "w"))
+        self.assertRaises(SystemExit, run)
+
+    def test_installer_shell_tests(self):
+        """tools/test_devices.sh: the installer against scratch content drives."""
+        r = subprocess.run(["bash", os.path.join(HERE, "test_devices.sh")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-2000:])
 
 
 class CollectionTest(Base):
@@ -5169,6 +5452,7 @@ class AddedDateTest(unittest.TestCase):
         got = catalog_build.added_with_previous({"listed": "2026-09-01"}, prev, es, today="2026-12-07")
         self.assertEqual(got, {"listed": "2026-09-01", "old": "2026-10-01", "new": "2026-12-07"})
         self.assertEqual(catalog_build.added_with_previous({"a": "x"}, {}, es, today="t"), {"a": "x"})   # no previous: nothing invented
+        self.assertEqual(catalog_build.added_with_previous({}, {"plugins": []}, es[:1], today="t"), {es[0]["id"]: "t"})   # an empty feed's first entry
 
 
 class TagVocabularyTest(unittest.TestCase):

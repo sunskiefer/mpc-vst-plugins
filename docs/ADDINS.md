@@ -6,6 +6,9 @@ server, the MPC as a USB audio interface, a rolling recorder that saves the last
 one zip each, and installed by the same tools: the zip's own `install.sh`, `tools/mpc-store.sh` on the device, or the
 desktop app (`tools/desktop`).
 
+Controller scripts that come with a program use a layout and an installer of their own: "Controller scripts with a program" below. The rest of
+this page is about the `LD_PRELOAD` kind.
+
 Each addin lives in `/data/mpc-addins/<id>/`: on these devices the root filesystem is read-only and nearly full, and
 `/data` is not.
 
@@ -319,8 +322,68 @@ that is already published is refused.
 Addin repos are named `mpc-addin-<name>`. For a quick test without a release, unzip the package from step 2 (or copy
 the three installer files next to the build output) and run its `install.sh`.
 
+## Controller scripts with a program (`layout: "devices"`) (2026-12-26, offline: unit tests and `tools/test_devices.sh`)
+
+MPC OS 3.11 reads controller scripts from the `Devices` folder in `MPC Documents`. A script that only needs its `.ini` and `.lua` is a controller
+script (`ADDING_TO_THE_CATALOG.md`). One that also starts a program or loads a native library, to draw on a controller's screen for example, is a
+**devices addin**: `kind: "addin"`, `layout: "devices"`. It adds nothing to `LD_PRELOAD` and changes no service. Its programs run as root,
+because MPC does.
+
+### Rules
+
+- Everything goes into one folder, `Devices/<folder>/`, with no sub-folders: the `.lua` scripts, one `.ini` for each, the programs, and any other file
+  they read. The folder and script names never change once released, and no other catalog entry may use them (MPC loads one script of each name).
+- Every program and library (ELF) is dynamically linked against glibc, so the calls it makes can be read, and is for one CPU per zip.
+- The source of every program is public, with the script that builds it.
+- The card says that it runs a program as root, that it needs MPC's **UNVERIFIED CONTROLLER SCRIPTS** enhancement, and the MPC OS versions it was
+  tested on.
+- A program must stop when MPC stops, and leave nothing behind outside its folder.
+
+### Package it
+
+```sh
+tools/release_devices.py --dir build/Pad-One --id pad-one --name "Pad One" --version 1.0.0 --repo owner/pad-one --license MIT \
+    --about "One line." -o dist
+```
+`--dir` holds exactly what goes into `Devices/Pad-One/`. The zip, `Pad-One-1.0.0-mpc-armv7.zip` (or `-mpc-aarch64.zip`), holds that folder,
+`install.sh`, `uninstall.sh` and `devices-lib.sh` (`tools/release/devices/`, identical in every release), `INSTALL.md`, `mpc-plugin.json` and `SHA256SUMS`.
+The packager runs the checker, so a zip it writes passes `catalog_check.py`.
+
+### What the installer does
+
+`sh install.sh [-y] [-n] [-t <Devices folder>]`
+
+- **Where:** `Devices` in `MPC Documents`, or `Force Documents` on a Force, on the first of `/nvme`, `/sdcard`, `/data/UserData` and `/storage` that has
+  one. This is Addin Restore's order. If a drive has both folders, the installer stops and asks for `-t`.
+- **Before it writes:** it checks the CPU, the MPC OS version, the checksums, the free space, that no other folder in `Devices` has a script of the same
+  name, and that a folder already in its place is its own or holds none of its files. It shows the full path and the programs that run as root, and asks. A `noexec` drive gets
+  a warning.
+- **Installing and updating:** it copies every file as `<file>.new`, renames them, and removes the files the last version had and this one doesn't. An
+  install, update or uninstall that was cut short can be run again. The folder also gets `mpc-plugin.json`, `devices-lib.sh`, `uninstall.sh`, and a `SHA256SUMS` that lists the add-in's own files.
+- **Your edits:** a script you changed is kept as `<script>.lua.edited-<version>`, a name MPC does not load, and the installer says so. It compares
+  each file with the installed `SHA256SUMS`.
+- **Uninstalling:** `uninstall.sh`, in the installed folder or the release, deletes the files that list names and its own, then the folder if it is
+  empty. Files you added and the copies an update kept stay. A script you edited since goes with the add-in, and `uninstall.sh` names it before it asks.
+- **MPC restarts** after an install, an update and an uninstall. `-n` leaves that to the caller (`DEFER=1`, as for other addins).
+
+### Release it
+
+1. Test it on a device: install, use, update and uninstall. The PR's device report covers all four.
+2. Publish the zip as a release of the add-in's own repo.
+3. Add `catalog/devices/<id>.json` (fields: `CATALOG_SPEC.md`, "Devices addins"). The build writes these entries to `catalog-devices.json`, never to
+   `catalog.json`, so a client that doesn't know the layout doesn't see them.
+4. **Gen2:** a release may carry an aarch64 zip from the start. It is listed once the entry has `"builds": ["armv7", "aarch64"]`, which a maintainer
+   adds after an install, update and uninstall on a Gen2 device.
+
+Plugin Manager, the desktop app and the website's cards don't show devices addins yet.
+
 ## Tests
 
+- `tools/test_devices.sh` (run by `tools/test_catalog.py`, `DevicesTest`): the devices installer against scratch content drives: a first install, the same
+  version again, an update with edited, dropped and new files, a downgrade, uninstalling from the folder and from the release, each drive and
+  content folder, `-t`, every refusal (another folder with the script, a folder it did not make, a link, an older MPC OS, damaged or extra
+  files, a full drive), a `noexec` drive, a copy that fails, links at the staging names, and installs, updates and uninstalls stopped at each step. `BUSYBOX=/path/to/busybox` runs it
+  with the device's shell and tools (the default when `busybox` is on the PATH).
 - `tools/test_addin.sh` (run by `tools/test_catalog.py`): the installer against scratch systemd trees with two
   addins side by side: appending to a list, idempotency, settings kept, one uninstall leaving the other, the quoted
   form, the shared drop-in, the winning drop-in, `inmusic-mpc`, a read-only unit and a firmware update changing its

@@ -12,6 +12,7 @@ unseen, and `flags_reviewed` is only ever set by a maintainer).
 | A free closed-source plugin | `catalog/closed/<id>.json` | `tools/catalog_check.py` | yes |
 | A **launcher app** (runs from MPC's Launchers menu, MPC OS 3.11+) | `catalog/device_apps.json`, `kind: "tool"` | `tools/device_apps_check.py` | yes |
 | A **controller script** (a `.ini` and a Lua file, MPC OS 3.11+) | `catalog/controllers.json` | `tools/controllers_check.py` | yes |
+| A controller script **with a program or native library** (MPC OS 3.11+) | `catalog/devices/<id>.json`, `kind: "addin"`, `layout: "devices"` | `tools/catalog_build.py --require-portable <id>` | not yet |
 | An alternative OS (takes the stock MPC app's place at boot) | `catalog/device_apps.json` | `tools/device_apps_check.py` | no: listed only |
 | A companion app (desktop or phone app) | `catalog/apps.json` | `tools/app_check.py` | no: listed only |
 
@@ -39,12 +40,29 @@ MIDI ports and the Lua script, and the `.lua` itself (Akai's SDK, `midi-controll
    manufacturer logos or artwork; naming the controller is fine), optionally `screenshot`, `docs`, `models`.
 6. **Check:** `python3 tools/controllers_check.py`, then the unit tests.
 
-A script runs in MPC's sandboxed Lua (`base`, `string`, `table`, `math`: no files, network or programs), so an entry has no risk flags. The reviewer reads the
-Lua, checks the zip against the entry (sha256, one folder, `.ini` fields, no `checksum`, the `script` name matches) and that the device report is real.
+A script runs in MPC's sandboxed Lua (`base`, `string`, `table`, `math`: no files, network or programs), so an entry has no risk flags. One that loads a
+native library with `package.loadlib` goes in `catalog/devices/` instead (next section). The reviewer reads the Lua, checks the zip against the entry (sha256, one folder, `.ini` fields, no `checksum`, the `script` name matches) and that the device report is real.
 
 Scripts that already exist in the community (see the `open-mpc/mpc-controllers` list) are packaged the same way: the author's repo stays the source, the
 catalog entry points at a release of it. If the author has no release in this layout, open a PR to their repo that adds the folder layout and a release
 workflow (or send them the zip and the steps above) before the catalog entry goes in.
+
+## A controller script with a program
+
+For a script that starts a program or loads a native library. The rules, the packager and the installer are in `ADDINS.md`, "Controller scripts with a program".
+
+1. **Package it:** `python3 tools/release_devices.py --dir build/Pad-One --id pad-one --name "Pad One" --version 1.0.0 --repo you/pad-one --license MIT -o dist`.
+2. **Test the zip on a device:** install, use, update and uninstall it, and note the MPC OS version and the model.
+3. **Publish it** as a release `v1.0.0` in the add-in's own repo, with the source of every program and the script that builds it.
+4. **Add the entry**, `catalog/devices/pad-one.json`:
+   ```json
+   { "id": "pad-one", "name": "Pad One", "author": "You", "repo": "you/pad-one", "kind": "addin", "layout": "devices", "license": "MIT",
+     "min_os": "3.11", "folder": "Pad-One", "scripts": ["padOne"], "style": "control", "tags": ["remote", "network"],
+     "summary": "What it does. Runs a program as root. Needs MPC's UNVERIFIED CONTROLLER SCRIPTS enhancement. Tested on MPC OS 3.11." }
+   ```
+5. **Check it:** `python3 tools/catalog_build.py --check-registry`, then `--require-portable pad-one` once the release is public.
+
+A maintainer reads the source, the calls the checker found and the device report, and sets `flags_reviewed`.
 
 ## A launcher app
 

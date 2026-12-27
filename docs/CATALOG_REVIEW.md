@@ -192,6 +192,10 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   The strings are exactly the keys of `RISKY_CALLS` in `tools/catalog_check.py` (spelled and cased as here, no others are accepted):
   `"network"`, `"runs programs"`, `"loads code at runtime"`, `"changes the system"`. List every category the pre-check names, e.g.
   `"flags_reviewed": ["network", "runs programs"]`. `tools/test_catalog.py` checks the pre-check's line against `catalog_check.py`.
+- **Devices addins** (`catalog/devices/<id>.json`, controller scripts whose programs run as root): always a maintainer. Read the source of every program and
+  its build script, compare the calls the checker found with what the add-in says it does, check that the programs stop with MPC and write nothing
+  outside their folder, that the `summary` says it runs a program as root, needs the UNVERIFIED CONTROLLER SCRIPTS enhancement and names the MPC
+  OS versions tested, and that the device report covers install, update and uninstall. `"aarch64"` goes into `builds` after such a report from a Gen2 device.
 - **Controller script entries** (`catalog/controllers.json`): always a maintainer, one entry at a time. Download the zip and check it against the
   entry: the sha256, one folder, a `.ini` with `device`, `script` and `scriptVersion` and no `checksum`, the `.lua` it names, the `script` name in
   `install` matches and is not taken, the Lua is readable source (not obfuscated), no manufacturer artwork, and the device report is real.
