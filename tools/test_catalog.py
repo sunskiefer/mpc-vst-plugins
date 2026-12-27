@@ -5113,15 +5113,30 @@ class ControllersTest(unittest.TestCase):
             self.assertTrue(self.errs(bad), bad)
 
     def test_required_pinned_and_https(self):
-        for k in ("title", "summary", "author", "license", "repo", "release", "version", "works_with"):
+        for k in ("title", "summary", "author", "license", "repo", "release", "version"):
             e = self.entry(); del e[k]
             self.assertTrue(any("missing '%s'" % k in x for x in self.errs(self.doc(e))), k)
+        e = self.entry(); del e["works_with"]
+        self.assertTrue(any("missing 'works_with'" in x for x in self.errs(self.doc(e))))
         e = self.entry(); e["download"]["url"] = "http://x/y.zip"
         self.assertTrue(any("download" in x for x in self.errs(self.doc(e))))
         e = self.entry(); e["download"]["sha256"] = "AB" * 32
         self.assertTrue(any("download" in x for x in self.errs(self.doc(e))))
         e = self.entry(); e["works_with"] = []
         self.assertTrue(any("works_with" in x for x in self.errs(self.doc(e))))
+
+    def test_kind_script_is_a_lua_script_without_a_controller(self):
+        """kind script: a Lua-only device script that is not a MIDI controller mapping: no works_with, no controller in the device report."""
+        e = self.entry(); e["kind"] = "script"; del e["works_with"]; del e["tested"][0]["controller"]
+        self.assertEqual(self.errs(self.doc(e)), [])
+        e = self.entry(); e["kind"] = "script"; del e["works_with"]; del e["tested"][0]["controller"]; e["works_with"] = ["MPC"]
+        self.assertEqual(self.errs(self.doc(e)), [])          # optional, when it names the .ini device line
+        e = self.entry(); e["kind"] = "script"; del e["works_with"]; del e["tested"][0]["controller"]; e["works_with"] = []
+        self.assertTrue(any("works_with" in x for x in self.errs(self.doc(e))))
+        e = self.entry(); e["kind"] = "addin"
+        self.assertTrue(any("kind must be one of" in x for x in self.errs(self.doc(e))))
+        e = self.entry(); del e["works_with"]
+        self.assertTrue(any("missing 'works_with'" in x for x in self.errs(self.doc(e))))   # default kind is controller
 
     def test_install_block_names_plain_folder_and_script(self):
         for bad in ({"type": "launcher"}, {"folder": "a b"}, {"folder": "../x"}, {"script": "x'y"}, {"min_os": "three"}, {"folder": ""}):
@@ -5217,6 +5232,22 @@ class PackageControllerTest(unittest.TestCase):
         self.assertEqual(controllers_check.check({"schema": 1, "controllers": [entry]})[0], [])
         errs2, (path2, sha2, _) = package_controller.build(d, "PadOne", "1.0.0", out)
         self.assertEqual(sha, sha2)   # reproducible
+
+    def test_a_script_kind_entry_has_no_controller_to_name(self):
+        """--kind script: a Lua-only device script that is not a MIDI controller mapping (e.g. a track workflow macro)."""
+        d, out = self.folder(), tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out, True)
+        errs, (path, sha, entry) = package_controller.build(d, "DupeTrack", "1.0.0", out, kind="script")
+        self.assertEqual(errs, [])
+        self.assertEqual(entry["kind"], "script")
+        self.assertNotIn("works_with", entry)
+        self.assertNotIn("controller", entry["tested"][0])
+        self.assertEqual(entry["install"], {"type": "controller", "folder": "DupeTrack", "script": "pad", "min_os": "3.11"})
+        entry.update(title="DupeTrack", summary="Duplicate a track with its MIDI.", author="a", license="MIT", repo="o/p",
+                     release="https://github.com/o/p/releases/tag/v1.0.0")
+        entry["tested"][0].update(by="t", date="2026-12-27", device="MPC One+")
+        self.assertEqual(controllers_check.check({"schema": 1, "controllers": [entry]})[0], [])
+        self.assertTrue(package_controller.build(d, "PadOne", "1.0.0", out, kind="tool")[0])
 
     def test_what_is_refused(self):
         bad = {

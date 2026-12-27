@@ -492,7 +492,7 @@ const sysList = () => (D.systems || []).filter(sysFits);
 const ctlArch = {gen1: 'armv7', gen2: 'aarch64'}, ctlArchName = {armv7: 'Gen1 and Force', aarch64: 'Gen2'};
 const ctlFits = x => ['gen1', 'gen2'].some(d => devices.includes(d) && (!x.builds || x.builds[ctlArch[d]]));
 const ctlList = () => (D.controllers || []).filter(ctlFits);
-const ctlKind = x => 'Controller script · ' + ({library: 'includes a native library', program: 'runs a program as root'}[x.native] || 'Lua only');
+const ctlKind = x => (x.kind === 'script' ? 'MPC script · ' : 'Controller script · ') + ({library: 'includes a native library', program: 'runs a program as root'}[x.native] || 'Lua only');
 const ctlWarn = x => !x.native ? [] : [x.native === 'program' ? 'Runs a program as root' : 'Loads a native library into MPC, which runs as root',
   ...(x.flags || []).filter(f => f !== 'runs programs').map(f => FLAG_LABELS[f] || f)];
 function controllersShelf(s) {
@@ -507,7 +507,7 @@ function controllersShelf(s) {
       tested: t ? t.device || t.version : '', dot: '#d6609a', warn: ctlWarn(x), rows, sha: x.builds ? zips.map(([a, f]) => `${f.sha256} (${ctlArchName[a]})`).join(' ') : x.download.sha256,
       buttons: [...(x.builds ? zips.map(([a, f]) => [`Download for ${ctlArchName[a]}`, f.url]) : [['Download', x.download.url]]), ...(x.docs ? [['Guide', x.docs]] : []), ['Release page', x.release]]});
   };
-  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Scripts that teach MPC OS 3.11 a MIDI controller: pads, faders and lights mapped to the MPC. Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on. A <b>Lua only</b> script runs in MPC's sandbox, with no files, network or programs. One that <b>includes a native library</b> or <b>runs a program</b> is not limited by it: that code runs as root, so read its flags first. Those are installed by hand for now.</p></div></div>
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Scripts for MPC OS 3.11: controller mappings (pads, faders and lights mapped to the MPC) and MPC scripts (kind script: a workflow or utility that works on the project, with no controller). Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on. A <b>Lua only</b> script runs in MPC's sandbox, with no files, network or programs. One that <b>includes a native library</b> or <b>runs a program</b> is not limited by it: that code runs as root, so read its flags first. Those are installed by hand for now.</p></div></div>
     <div class="cgrid">${list.length ? list.map(card).join('') : `<p class="empty">No controller scripts for ${devLabel()} yet.</p>`}</div>
     ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
     <p class="note" id="submit-controller">Written a controller script? <a href="workflow.html#a-controller-script">How to list it</a>: package it, test it on an MPC running 3.11 or later, and open a pull request. A coding agent can do the checking and drafting for you.</p>`;

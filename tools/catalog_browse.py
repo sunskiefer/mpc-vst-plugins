@@ -196,7 +196,7 @@ def controller_scripts(catalog=None):
     helpers = scripts_with_helper(catalog) if catalog else []
     if not os.path.isfile(path):
         return helpers
-    keep = ("id", "title", "summary", "author", "license", "repo", "version", "release", "screenshot", "docs", "download", "install", "works_with", "models")
+    keep = ("id", "title", "summary", "author", "license", "repo", "version", "release", "screenshot", "docs", "download", "install", "works_with", "models", "kind")
     out = []
     for s in json.load(open(path, encoding="utf-8")).get("controllers", []):
         x = {k: s[k] for k in keep if s.get(k)}

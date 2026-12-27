@@ -9,7 +9,13 @@ valid checksum unless the UNVERIFIED CONTROLLER SCRIPTS enhancement is on, which
 is for, as named in its .ini `device` line), `download` {url (https), sha256}, `install` {"type": "controller", "folder": the one folder in the zip,
 "min_os": "3.11", "script": the .lua base name (MPC refuses a second script of the same base name)}, `tested` (a report from a real device that covers
 install, normal-use and uninstall, for this version, with the MPC OS and the model and the hardware used), `content` (source_complete and
-no_manufacturer_branding true) and optionally `screenshot`, `docs`, `models`. Usage: controllers_check.py [controllers.json]. Returns (errors, entries)."""
+no_manufacturer_branding true) and optionally `screenshot`, `docs`, `models`.
+
+`kind` is optional: "controller" (default) is a script that gives MPC a MIDI controller (pads, faders, lights), as above; "script" is a
+Lua-only device script that is not a MIDI controller mapping (a workflow or utility script that works inside a project, e.g. a command
+run from MPC's own buttons or on a track change). A "script" entry needs no `works_with` and its `tested` report needs no `controller`;
+everything else (zip layout, `install` block, one script name, device report, content claims) is the same. Usage: controllers_check.py
+[controllers.json]. Returns (errors, entries)."""
 import argparse
 import os
 import re
@@ -21,7 +27,8 @@ DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REPO = re.compile(r"^[\w.-]+/[\w.-]+$")
 MIN_OS = re.compile(r"^\d+\.\d+(\.\d+)*$")
 FOLDER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_+-]*$")   # the folder and the script name go into paths and shell words: plain characters only
-REQUIRED = ("id", "title", "summary", "author", "license", "repo", "release", "version", "works_with")
+KINDS = ("controller", "script")   # "controller": maps a MIDI controller; "script": a Lua-only device script that is not a controller mapping
+REQUIRED = ("id", "title", "summary", "author", "license", "repo", "release", "version")
 COVERED = ("install", "normal-use", "uninstall")
 MODELS = ("MPC Live", "MPC Live II", "MPC Live III", "MPC One", "MPC One+", "MPC One G2", "MPC X", "MPC X SE", "MPC Key 37", "MPC Key 61",
           "MPC Key G2", "MPC XL", "Force")
@@ -45,9 +52,17 @@ def check(doc):
         if s.get("id") in seen:
             err("duplicate id %r" % s["id"])
         seen.add(s.get("id"))
+        kind = s.get("kind", "controller")
+        if kind not in KINDS:
+            err("kind must be one of %s (default controller)" % ", ".join(KINDS))
         ww = s.get("works_with")
-        if ww is not None and (not isinstance(ww, list) or not ww or not all(isinstance(x, str) and x.strip() for x in ww)):
-            err("works_with must list the controllers it is for, as named in its .ini device line")
+        if kind == "controller":
+            if ww is None:
+                err("missing 'works_with': the controllers it is for, as named in its .ini device line (a script that is not a MIDI controller mapping sets \"kind\": \"script\")")
+            elif not isinstance(ww, list) or not ww or not all(isinstance(x, str) and x.strip() for x in ww):
+                err("works_with must list the controllers it is for, as named in its .ini device line")
+        elif ww is not None and (not isinstance(ww, list) or not ww or not all(isinstance(x, str) and x.strip() for x in ww)):
+            err("works_with, when given, must list controllers or devices as named in the .ini device line")
         if s.get("repo") and not REPO.match(s["repo"]):
             err("repo must be owner/name")
         for k in ("release", "screenshot", "docs"):
@@ -82,8 +97,8 @@ def check(doc):
                 err("%s: firmware must be the MPC OS version it was tested on (3.11.0.12)" % tw)
             if t.get("device") not in MODELS:
                 err("%s: device must be the MPC model, one of: %s" % (tw, ", ".join(MODELS)))
-            if not t.get("controller"):
-                err("%s: controller must name the hardware it was tested with" % tw)
+            if kind != "script" and not t.get("controller"):
+                err("%s: controller must name the hardware it was tested with (kind \"script\" entries need no controller)" % tw)
             missing = [c for c in COVERED if c not in (t.get("covered") or [])]
             if missing:
                 err("%s: covered is missing %s" % (tw, ", ".join(missing)))

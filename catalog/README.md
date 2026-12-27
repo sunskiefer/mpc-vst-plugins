@@ -128,7 +128,8 @@ another addin also replaces and either of you doesn't pass the call on (no `dlsy
 
 **A controller script that starts a program** goes in `catalog/devices/<id>.json` instead, with `"layout": "devices"`. Package it with
 `tools/release_devices.py`: docs/ADDINS.md, "Controller scripts with a program". A script without a program goes in `catalog/controllers.json`
-(docs/ADDING_TO_THE_CATALOG.md).
+(docs/ADDING_TO_THE_CATALOG.md); a Lua-only script that is not a MIDI controller mapping (a workflow or utility device script) uses the same file
+with `"kind": "script"` and `tools/package_controller.py --kind script`.
 
 ## Alternative OS
 An app that replaces the stock MPC app at boot is listed from `catalog/device_apps.json` on the site's Apps tab: **MPC Sample OS** under

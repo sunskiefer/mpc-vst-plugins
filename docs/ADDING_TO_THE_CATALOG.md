@@ -12,6 +12,7 @@ unseen, and `flags_reviewed` is only ever set by a maintainer).
 | A free closed-source plugin | `catalog/closed/<id>.json` | `tools/catalog_check.py` | yes |
 | A **launcher app** (runs from MPC's Launchers menu, MPC OS 3.11+) | `catalog/device_apps.json`, `kind: "tool"` | `tools/device_apps_check.py` | yes |
 | A **controller script** (a `.ini` and a Lua file, MPC OS 3.11+) | `catalog/controllers.json` | `tools/controllers_check.py` | yes |
+| A **device script**: a Lua script that is not a MIDI controller mapping (a workflow or utility script, MPC OS 3.11+) | `catalog/controllers.json`, `kind: "script"` | `tools/controllers_check.py` | yes |
 | A controller script **with a helper**: a program or native library (MPC OS 3.11+) | `catalog/devices/<id>.json`, `kind: "addin"`, `layout: "devices"` | `tools/catalog_build.py --require-portable <id>` | not yet: installed by hand |
 | An alternative OS (takes the stock MPC app's place at boot) | `catalog/device_apps.json` | `tools/device_apps_check.py` | no: listed only |
 | A companion app (desktop or phone app) | `catalog/apps.json` | `tools/app_check.py` | no: listed only |
@@ -42,6 +43,16 @@ MIDI ports and the Lua script, and the `.lua` itself (Akai's SDK, `midi-controll
 
 A script runs in MPC's sandboxed Lua (`base`, `string`, `table`, `math`: no files, network or programs), so an entry has no risk flags. One that loads a
 native library with `package.loadlib` goes in `catalog/devices/` instead (next section). The reviewer reads the Lua, checks the zip against the entry (sha256, one folder, `.ini` fields, no `checksum`, the `script` name matches) and that the device report is real.
+
+### A script that is not a MIDI controller (`kind: "script"`)
+
+A Lua-only script that works inside a project rather than mapping a MIDI controller (a workflow or utility script: for example one that runs when MPC duplicates a track and copies its MIDI) is listed in the same file with the same zip layout, `install` block and review. Set `"kind": "script"` in the entry and package it with `--kind script`:
+
+```
+python3 tools/package_controller.py path/to/MyScript --version 1.0.0 --kind script --out dist
+```
+
+Its skeleton has no `works_with` and no `controller` in `tested` (kind `"controller"` is the default, and needs both). Leave `works_with` out unless the script is for a named port or device, and test it on a real MPC the same way: the device report still covers `install`, `normal-use` and `uninstall`. In the `summary`, say what it does rather than calling it a controller.
 
 Scripts that already exist in the community (see the `open-mpc/mpc-controllers` list) are packaged the same way: the author's repo stays the source, the
 catalog entry points at a release of it. If the author has no release in this layout, open a PR to their repo that adds the folder layout and a release

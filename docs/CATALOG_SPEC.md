@@ -334,24 +334,27 @@ refuses an invalid file). `{"schema": 1, "apps": [...]}`, each app:
 `tools/app_resolve.py` runs in the Catalog build workflow (nightly, on pushes to `main` touching the catalog, and by hand) and writes `catalog/dist/apps.json`, which `catalog_site.py` prefers over `catalog/apps.json`. The sha256 is the asset's GitHub `digest`, else its line in a `SHA256SUMS` asset of the same release; an asset with neither is left out and reported. A failed read keeps the pinned `downloads`, so a bad night does not blank a card. A new release therefore appears on the next build, with no PR to this repo.
 
 ## Controller scripts (`catalog/controllers.json`) (2026-12-22, offline: unit tests; no site tab yet)
-MIDI controller scripts for the standalone MPCs and Force on MPC OS 3.11 and later (Akai's scripting interface: a `.ini` file and the sandboxed
+MIDI controller scripts, and Lua scripts that are not MIDI controller mappings, for the standalone MPCs and Force on MPC OS 3.11 and later (Akai's scripting interface: a `.ini` file and the sandboxed
 Lua script it names). A section of its own, not plugins and not the Apps shelf: `{"schema": 1, "controllers": [...]}`, published next to
 `catalog.json`, checked by `tools/controllers_check.py` (CI), pinned by hand like the Apps shelf (a new release is a PR, so a maintainer sees each).
 
 | field | |
 |---|---|
 | `id`, `title`, `summary`, `author`, `license`, `repo`, `release`, `version` | required, as for the Apps shelf |
-| `works_with` | required: the controllers it is for, named as its `.ini` `device` line names them (the Manager shows them and matches them to a connected port) |
+| `kind` | optional: `"controller"` (default) gives MPC a MIDI controller; `"script"` is a Lua-only device script that is not a MIDI controller mapping (a workflow or utility script that works inside a project, with no controller hardware) and needs no `works_with` and no `controller` in its `tested` reports. Everything else (zip, `install`, `tested`, `content`) is the same; the packager takes `--kind script` |
+| `works_with` | required for `kind: "controller"`: the controllers it is for, named as its `.ini` `device` line names them (the Manager shows them and matches them to a connected port). Optional for `kind: "script"` (e.g. the `device` line of a script that adds a port); when given, a non-empty list of strings |
 | `download` | required: `{url (https), sha256}` of the release zip, which holds one folder |
 | `install` | required: `{"type": "controller", "folder": <the one folder in the zip>, "script": <the .lua name without .lua>, "min_os": "3.11"}`. The Manager copies the folder to `Devices/<folder>/` in `MPC Documents` (`Force Documents` on a Force) on the internal drive. `script` is unique across the list because MPC loads only one script of a base name |
-| `tested` | required: a report from a real device for the listed version: `by`, `date`, `version`, `firmware` (the MPC OS), `device` (the MPC model), `controller` (the hardware used) and `covered` with `install`, `normal-use` and `uninstall` |
+| `tested` | required: a report from a real device for the listed version: `by`, `date`, `version`, `firmware` (the MPC OS), `device` (the MPC model), `controller` (the hardware used; `kind: "script"` entries may leave it out) and `covered` with `install`, `normal-use` and `uninstall` |
 | `content` | `source_complete` and `no_manufacturer_branding` true |
 | `screenshot`, `docs`, `models` | optional (`models`: the standalone models it was made for) |
 
 The zip must hold exactly one folder with a `.ini` whose `[info]` has `device`, `script` and `scriptVersion`, and the `.lua` it names, and no
 `checksum` line (that is for Akai's official scripts). The Manager checks the file names before it unpacks anything, as for launcher apps. A script
 runs in MPC's sandboxed Lua (`base`, `string`, `table`, `math`: no files, network or programs), so there are no risk flags. One that loads a native library
-(`package.loadlib`) belongs in `catalog/devices/` ("Controller scripts with a helper"). **What the person must know:**
+(`package.loadlib`) belongs in `catalog/devices/` ("Controller scripts with a helper"). A `kind: "script"` entry is a Lua-only device script that does not map a MIDI controller (for example a workflow
+script that copies a track's MIDI when MPC duplicates the track): same zip, same `install` block (`"type": "controller"`, so the Plugin Manager installs it into `Devices/` unchanged), but `works_with` is omitted
+unless it names a device, and the `tested` report needs no `controller`. **What the person must know:**
 MPC skips a script without a valid checksum unless the **UNVERIFIED CONTROLLER SCRIPTS** enhancement is on, and rescans only at start or when
 that enhancement is turned off and on; the Manager says both after an install. Uninstall deletes the folder.
 
