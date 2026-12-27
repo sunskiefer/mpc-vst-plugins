@@ -409,9 +409,9 @@
       "license": "MIT",
       "repo": "stefaanos/bpm-to-samples",
       "version": "1.0.4",
-      "release": "https://github.com",
-      "download": {
-        "url": "https://github.com",
+      "release": "https://github.com/stefaanos/bpm-to-samples/releases/tag/v1.0.4",
+  "download": {
+    "url": "https://github.com/stefaanos/bpm-to-samples/releases/download/v1.0.4/bpm-samples-1.0.4-mpc.zip",
         "sha256": "2b8cae403e95f6010724bda4f8b8dc7bcfc27c03c634d2b2b7026a2136f888a8"
       },
       "install": {
