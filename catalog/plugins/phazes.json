@@ -1,0 +1,22 @@
+{
+  "id": "phazes",
+  "name": "Phazes",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Phazes",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Phase distortion synthesizer in the manner of the 1980s digital polysynths: a sine read at an uneven speed becomes a saw, a square, a pulse or a resonant sweep, with no filter. Two lines a voice, eight waves, a detuned twin of each line, ring and cross modulation, noise, sub, chorus, delay and reverb. Eight voices, 100 programs.",
+  "style": "polysynth",
+  "tags": [
+    "phase-distortion",
+    "digital",
+    "polyphonic",
+    "vintage",
+    "bass",
+    "pads",
+    "keys",
+    "bells"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Phazes/v0.1.0/docs/screenshots/phazes.png"
+}
