@@ -2,12 +2,12 @@
   "id": "piclidean-mpc",
   "name": "πClideaN",
   "author": "Timo",
-  "repo": "timomacquis/piClideaN16-MPC",
+  "repo": "timomacquis/piClideaN-MPC-Public",
   "kind": "instrument",
   "role": "midi",
   "license": "MIT",
-  "summary": "16-lane MIDI sequencer for Akai Force and MPC with Euclidean patterns, step locks, A/B variations, and four dual-LFO modulation slots. Chain twelve patterns in BANK and import Patternarium kits. Includes 150 Patternarium presets matching piToniC kits.",
+  "summary": "16-lane MIDI sequencer for Akai Force and MPC with Euclidean patterns, step tools for accents and rolls, A/B variations, and four dual-LFO modulation slots. Chain twelve patterns in BANK, with swing and fill rate per lane.",
   "style": "generative",
   "tags": ["sequencer", "euclidean"],
-  "screenshot": "https://raw.githubusercontent.com/timomacquis/piClideaN-MPC/1a0bc7cc0f03a55bcdd8767050107b636bcd893e/docs/images/1.5.1/trig.png"
+  "screenshot": "https://raw.githubusercontent.com/timomacquis/piClideaN-MPC-Public/v1.6.0/docs/images/pattern.png"
 }

@@ -58,7 +58,7 @@
   function bar(down) {
     if (!barEl) { barEl = document.createElement('div'); barEl.id = 'pmbar'; document.body.appendChild(barEl); }
     let t = '', btn = '';
-    if (down) t = restarting ? 'MPC is restarting to apply. This page reconnects by itself once the Plugin Manager is open on a track again.' : 'The MPC is not answering. Open the Plugin Manager on a track (or check the Wi-Fi); this page keeps trying.';
+    if (down) t = restarting ? 'MPC is restarting to apply. This page reconnects by itself once the Plugin Manager is back.' : 'The MPC is not answering. Check the Wi-Fi, and that the Plugin Manager\'s Background server is on; this page keeps trying.';
     else if (S.apply) {   // MPC is stopped while apply.sh runs: step, of, act, id, version
       const [n, of, act, id, ver] = S.apply.split('\t'), p = by[id], name = p ? p.name : id;
       const w = act == 'install' ? `Installing ${name} ${ver}` : act == 'remove' ? `Removing ${name}` : id == 'enh-on' ? 'Turning External Plugin Support on' : act == 'register' ? `Registering ${name}` : act == 'theme' ? 'Switching the theme' : act == 'move' ? 'Moving plugins to VST2 Plugins' : act == 'start' ? 'Starting MPC' : 'Working';

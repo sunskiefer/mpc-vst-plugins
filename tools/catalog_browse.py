@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "catalog_proto"))
 import re  # noqa: E402
 import build as browse_build  # noqa: E402
+import catalog_listings  # noqa: E402
 import catalog_md  # noqa: E402
 import catalog_site  # noqa: E402   (support_goal and load_pages: the current site's own reading of catalog/pages)
 
@@ -77,7 +78,20 @@ def support_and_pages(catalog):
             sup["yearly"] = {k: y[k] for k in ("span", "goal", "raised", "pct", "left", "show")}
     pages = [{"slug": p["slug"], "nav": p["nav"]} for p in catalog_site.load_pages(os.path.join(os.path.dirname(HERE), "catalog", "pages"))
              if not p.get("hidden")]
-    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "controllers": controller_scripts(), "patches": device_patches(), "platformNames": catalog_site.PLATFORM_NAMES}
+    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "controllers": controller_scripts(), "patches": device_patches(), "platformNames": catalog_site.PLATFORM_NAMES, "listings": other_sources(catalog)}
+
+
+def other_sources(catalog):
+    """The Other sources listings (listings.json beside the built catalog, from catalog/listings/) for the v2 page; [] without the file.
+    Checked again here, as catalog_site.py does: the page links to what the file says."""
+    path = os.path.join(os.path.dirname(os.path.abspath(catalog)), "listings.json")
+    if not os.path.isfile(path):
+        return []
+    listings = json.load(open(path, encoding="utf-8"))["listings"]
+    errors = [m for x in listings for m in catalog_listings.check_listing(x)]
+    if errors:
+        raise SystemExit("listings.json is not valid:\n  " + "\n  ".join(errors))
+    return listings
 
 
 def companion_apps(catalog):
@@ -134,12 +148,13 @@ def controller_scripts():
 
 def alternative_os():
     """The alternative OS entries (catalog/device_apps.json: apps that run on the device's own system and take the MPC app's place) for the
-    v2 Apps shelf: what the current site's card shows, so the reviewed flags and the checksum are in front of the person before the download."""
+    v2 Apps shelf: what the current site's card shows, so the reviewed flags, any MPC settings it changes and the checksum are in front of the
+    person before the download."""
     path = os.path.join(os.path.dirname(HERE), "catalog", "device_apps.json")
     if not os.path.isfile(path):
         return []
     keep = ("id", "device", "models", "title", "summary", "author", "license", "repo", "version", "release", "screenshot", "docs", "download",
-            "stock_firmware", "boot_skip", "flags", "flags_reviewed", "bundled_plugins", "kind", "install")
+            "stock_firmware", "boot_skip", "flags", "flags_reviewed", "mpc_settings_reviewed", "bundled_plugins", "kind", "install")
     out = []
     for s in json.load(open(path, encoding="utf-8")).get("systems", []):
         x = {k: s[k] for k in keep if s.get(k)}
@@ -147,6 +162,8 @@ def alternative_os():
         x["tested"] = t[-1] if t else None
         x["uninstall"] = (s.get("footprint") or {}).get("uninstall", "") or s.get("uninstall", "")
         x["writes_outside"] = (s.get("user_data") or {}).get("writes_outside") or []
+        if (s.get("user_data") or {}).get("changes_stock_data") and s["user_data"].get("mpc_settings"):   # the MPC settings it changes, reviewed
+            x["mpc_settings"] = s["user_data"]["mpc_settings"]
         if not str(x.get("screenshot", "")).startswith("https://"):
             x.pop("screenshot", None)
         out.append(x)

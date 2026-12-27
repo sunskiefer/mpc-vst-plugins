@@ -1,0 +1,22 @@
+{
+  "id": "strumz-sadboi",
+  "name": "Strumz Sadboi",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/StrumzSadboi",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A strum-plate instrument with a sad electric guitar: pick a chord on the pads, keys or screen and it picks or strums, always in tune, over a trap kit and a long sliding 808. Six guitar voices, twelve two-bar beats, chord progressions, tape wobble and dust, 21 programs and a circuit-bent BENT page. No samples.",
+  "style": "physical-modeling",
+  "tags": [
+    "guitar",
+    "strum",
+    "chords",
+    "hip-hop",
+    "lo-fi",
+    "drums",
+    "bassline",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/StrumzSadboi/v0.1.0/docs/screenshots/strumz-sadboi.png"
+}

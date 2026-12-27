@@ -2,12 +2,12 @@
   "id": "eq-4",
   "name": "EQ-4",
   "author": "Underdog",
-  "repo": "DEeoeno/eq-4",
+  "repo": "onlydee90s/eq-4",
   "kind": "effect",
   "license": "MIT",
-  "summary": "Simple 4-band parametric EQ with HPF, one-page knob layout and musical presets, for MPC OS 3.10.1+.",
+  "summary": "Simple 4-band parametric EQ with HPF/LPF, output level and preset system, for MPC OS 3.10.1+.",
   "style": "filter-eq",
   "tags": ["eq","parametric-eq","presets","q-links","lightweight"],
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/DEeoeno/eq-4/v1.1.9/docs/screenshots/eq-4.png"
+  "screenshot": "https://raw.githubusercontent.com/onlydee90s/eq-4/8e1747ef185bbee293f7d93eaab71809a648d942/docs/screenshots/eq-4.png"
 }

@@ -1,6 +1,20 @@
 {
   "items": [
     {
+      "date": "2026-12-26T01:02:38Z",
+      "title": "Plugin Manager 3.0",
+      "text": "The Manager is now an app in the mode menu, for MPC OS 3.11 and later: plugins, add-ins, launcher apps and controller scripts in one place.",
+      "url": "https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-app-v3.0.0",
+      "body": [
+        "Plugin Manager 3.0 is an app with its own tile in the mode menu, for MPC OS 3.11 and later. It is no longer a plugin on a track.",
+        "**Opens over MPC.** With the small display add-in, MPC keeps running while you browse.",
+        "**A new front page** with picks, trending and new plugins, and **everything in one place**: plugins, add-ins, launcher apps and controller scripts.",
+        "**Easier to find things.** One filter sheet, grid or list view, data wheel support, bigger text and a much smaller download.",
+        "**The VST version is no longer developed.** This app replaces it. 2.6.1 is the last VST release, and stays available for MPC OS 3.10.1.",
+        "**Already have the old Manager?** Open Addins in it and install Plugin Manager 3. New to it? See the [Install page](https://open-mpc.github.io/install.html)."
+      ]
+    },
+    {
       "date": "2026-12-20T00:00:00Z",
       "title": "A new home for the Open MPC catalog",
       "text": "A new layout built to help you find plugins that work on your MPC and get to know the people who make them: a Developers page, release notes on each plugin, evidence before you install, faster filters, and follows with feeds.",

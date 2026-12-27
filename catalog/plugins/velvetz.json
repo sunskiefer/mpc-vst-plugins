@@ -1,0 +1,22 @@
+{
+  "id": "velvetz",
+  "name": "Velvetz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Velvetz",
+  "license": "MIT",
+  "kind": "instrument",
+  "summary": "String machine in the manner of the 1970s ensembles: a register that sweeps from violin to cello, brass, organ and choir, three-line ensemble, mono bass section, a choir that sings vowels and words, a solo voice, chord keys, phaser, echo, reverb and old tape. With Velvetz Mic your voice sings the chords. 80 programs.",
+  "style": "polysynth",
+  "tags": [
+    "ensemble",
+    "vintage",
+    "polyphonic",
+    "pads",
+    "choir",
+    "vocoder",
+    "lo-fi"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Velvetz/velvetz-v0.2.0/docs/screenshots/velvetz.png",
+  "asset_pattern": "Velvetz-[0-9]*-mpc-armv7.zip"
+}

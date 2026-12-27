@@ -53,9 +53,9 @@ const SHELVES = [
   {id: 'effect', label: 'Effects', art: 'ripples', c: '#e0a100', desc: 'Reverb, delay, drive, dynamics and more.'},
   {id: 'midi', label: 'MIDI', art: 'steps', c: '#2fae8f', desc: 'Sequencers, arps and generators that play other tracks.'},
   {id: 'addin', label: 'Addins', art: 'chain', c: '#3b82d6', desc: 'Libraries MPC loads at start that extend MPC OS.'},
+  {id: 'apps', label: 'Apps', art: 'screen', c: '#8b6fd6', desc: 'Apps that take the MPC app\u2019s place, started from the Launchers menu.', sys: true},
   {id: 'sounds', label: 'Sounds', art: 'sample', desc: 'Expansions, patterns, arps and chord progressions.', soon: true},
-  {id: 'controllers', label: 'Controllers', art: 'pads', c: '#d6609a', desc: 'Controller scripts for MPC OS 3.11: a .ini and a Lua file, installed by the Plugin Manager.', ctl: true},
-  {id: 'apps', label: 'Apps', art: 'screen', c: '#8b6fd6', desc: 'Apps that take the MPC app\u2019s place, started from the Launchers menu.', sys: true}
+  {id: 'controllers', label: 'Controllers', art: 'pads', c: '#d6609a', desc: 'Controller scripts for MPC OS 3.11: a .ini and a Lua file, installed by the Plugin Manager.', ctl: true}
 ];
 const SOON_STYLES = {
   sounds: [['Drum kits', 'pads'], ['Loops', 'sample'], ['Patterns', 'steps'], ['Arp patterns', 'stairs'], ['Chord progressions', 'keys'], ['Plugin presets', 'knobs']],
@@ -309,6 +309,7 @@ function nav(cur) {
     link('all', 'All Plugins', `<span class="n">${E.filter(e => fits(e) && e.tier !== 'experimental').length}</span>`) +
     SHELVES.map(s => link('shelf-' + s.id, s.label, s.soon ? '<span class="soon">3.11</span>' : `<span class="n">${n(s.id)}</span>`)).join('') +
     ((D.apps || []).length ? link('companion', 'Companion Apps', `<span class="n">${D.apps.length}</span>`) : '') +
+    (!PMD && (D.listings || []).length ? link('other', 'Other Sources', `<span class="n">${D.listings.filter(listingFits).length}</span>`) : '') +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
     (PMD ? '' : '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size + pfollows().length}</span>`) ) +
     '<h2>Guides</h2>' + (D.pages || []).map(g => link('guide-' + g.slug, esc(g.nav))).join('');
@@ -391,6 +392,49 @@ function patches() {
   crumbs([['Overview', 'overview'], ['Addins', 'shelf-addin'], ['Device Patches', 'patches']]);
   requestAnimationFrame(() => { const el = document.getElementById('devpatches'); if (el) el.scrollIntoView(); });
 }
+/* Other sources (catalog/listings/, `listings` in browse.json): closed-source or paid plugins their developers host and sell. Every card links
+   out; there is no download or install, so the page is left off an MPC's own Plugin Manager page. Words as tools/site_listings.py. */
+const OTHER_SUMMARY = 'Closed-source and paid plugins, hosted and sold by their developers.';
+const OTHER_BANNER = 'These listings link to the developer\'s own site. OpenMPC does not host, sell, install or review these files, and Plugin Manager and the installer never offer them. Purchases and support are between you and the developer.';
+const SOURCE_LABELS = {closed: 'Closed source', 'source-available': 'Source available'};
+const O0 = {kind: '', price: '', q: '', sort: ''};
+let O = {...O0};
+const isFree = l => l.price.trim().toLowerCase() === 'free';
+const amount = l => { if (isFree(l)) return 0; const m = l.price.match(/\d+(?:[.,]\d+)?/); return m ? +m[0].replace(',', '.') : 1e9; };
+const listingFits = l => { const d = l.devices || [], sampleOnly = d.length === 1 && d[0] === 'mpc-sample'; return devices.some(x => x === 'sample' ? d.includes('mpc-sample') : !sampleOnly); };
+function listingCard(l) {
+  const out = (url, label, cls) => `<a class="btn${cls}" href="${esc(url)}" rel="sponsored noopener noreferrer">${label}</a>`;
+  return `<article class="card appc">${l.screenshot ? `<a class="th" href="${esc(l.shop_url)}" rel="noopener noreferrer" aria-label="${esc(l.name)} screenshot"><img src="${esc(l.screenshot)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>` : '<div class="th none"></div>'}
+    <div class="body"><h4 class="nm">${esc(l.name)}</h4><p class="by">by ${esc(l.author)}</p>
+    <p class="meta"><span class="dot" style="background:var(--ink)"></span>${esc(SOURCE_LABELS[l.source] || l.source)} · ${kindLabel[l.kind] || esc(l.kind)} · ${esc(l.price)}</p>
+    <p class="asum">${esc(l.summary)}</p></div>
+    <div class="abtns">${out(l.shop_url, 'Visit developer\u2019s site \u2197', '')}${l.demo_url ? out(l.demo_url, 'Demo', '') : ''}</div>
+    <details class="adet"><summary>Details</summary><p>${esc(l.summary)}</p><dl class="facts"><dt>Developer says it works on</dt><dd>${esc((l.devices || []).map(d => deviceLabel[d === 'mpc-sample' ? 'sample' : d] || d).join(', ') || 'not stated')}</dd>
+    ${l.support ? `<dt>Support</dt><dd><a href="${esc(l.support.contact)}" rel="noopener noreferrer">contact</a>, answers within ${+l.support.response_days} days</dd>` : ''}<dt>Versions and updates</dt><dd>see the developer\u2019s site</dd></dl></details></article>`;
+}
+function otherList() {
+  const q = O.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = (D.listings || []).filter(l => listingFits(l) && (!O.kind || l.kind === O.kind) && (!O.price || (O.price === 'free') === isFree(l)) &&
+    q.every(w => [l.name, l.author, l.summary, l.style || '', ...(l.tags || [])].join(' ').toLowerCase().includes(w)));
+  const by = {name: (a, b) => a.name.localeCompare(b.name), dev: (a, b) => a.author.localeCompare(b.author) || a.name.localeCompare(b.name), price: (a, b) => amount(a) - amount(b) || a.name.localeCompare(b.name)}[O.sort];
+  return by ? list.sort(by) : list;
+}
+function otherRows() {
+  const list = otherList();
+  $('#ocount').textContent = `${list.length} of ${(D.listings || []).filter(listingFits).length} listings`;
+  $('#olist').innerHTML = list.length ? list.map(listingCard).join('') : '<p class="empty">No listings match.</p>';
+}
+function otherSources() {
+  crumbs([['Overview', 'overview'], ['Other Sources', 'other']]);
+  const seg = (key, label, items) => `<div class="seg" role="group" aria-label="${label}">${items.map(([v, l]) => `<button type="button" data-o${key}="${v}" aria-pressed="${O[key] === v}">${l}</button>`).join('')}</div>`;
+  $('#view').innerHTML = `<div class="head"><div><h1>Other Sources</h1><p class="lead">${OTHER_SUMMARY}</p></div></div>
+    <p class="warnbox">${esc(OTHER_BANNER)}</p>
+    <div class="devtools"><input id="oq" type="search" placeholder="Name, developer or description" value="${esc(O.q)}" aria-label="Search other sources">
+      <select id="osort" aria-label="Sort">${[['', 'As listed'], ['name', 'Name'], ['dev', 'Developer'], ['price', 'Price']].map(([v, l]) => `<option value="${v}"${O.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      ${seg('kind', 'Kind', [['', 'All'], ['instrument', 'Instruments'], ['effect', 'Effects']])}${seg('price', 'Price', [['', 'Free and paid'], ['free', 'Free'], ['paid', 'Paid']])}</div>
+    <p class="count" id="ocount"></p><div class="cgrid" id="olist"></div>`;
+  otherRows();
+}
 function overview() {
   crumbs([]);
   const live = E.filter(e => fits(e) && e.tier !== 'experimental');
@@ -453,12 +497,15 @@ function appsShelf(s) {
   const all = D.systems || [], list = sysList(), hidden = all.length - list.length;
   const card = x => {
     const warn = [...(x.flags && x.flags.root ? ['Runs as root'] : []), ...(x.flags && x.flags.kernel_modules ? ['Loads kernel modules'] : []), ...(x.flags && x.flags.usb_gadget ? ['Changes the USB gadget'] : []),
-      ...((x.flags && x.flags.network) || []).map(n => `Network service on port ${n.port} (${n.auth ? 'with auth' : 'no auth'}): ${n.purpose}`)];
+      ...((x.flags && x.flags.network) || []).map(n => `Network service on port ${n.port} (${n.auth ? 'with auth' : 'no auth'}): ${n.purpose}`),
+      ...(x.mpc_settings ? ['Changes MPC settings'] : [])];
     const t = x.tested;
     const rows = [x.models ? ['Runs on', x.models.join(', ')] : null, x.stock_firmware ? ['Stock firmware', x.stock_firmware.map(f => f.version).join(', ')] : x.install ? ['Needs', `MPC OS ${x.install.min_os} or later`] : null,
       t ? ['Tested', `${t.version} by ${t.by} on ${t.device ? t.device + ', ' : ''}${x.kind === 'tool' ? 'MPC OS' : 'stock'} ${t.firmware}, ${t.date}`] : null, x.boot_skip ? ['Skip at boot', x.boot_skip] : null, x.uninstall ? ['Uninstall', x.uninstall] : null,
       ['Writes outside its folder', x.writes_outside.join(', ') || 'nothing'], x.bundled_plugins ? ['Bundled plugins', x.bundled_plugins.map(b => `${b.id} ${b.version}`).join(', ')] : null,
-      warn.length && x.flags_reviewed ? ['Flags reviewed', `${x.flags_reviewed.by}, ${x.flags_reviewed.date}`] : null].filter(Boolean);
+      x.mpc_settings ? ['Changes MPC settings', x.mpc_settings.map(m => `${m.name}: ${m.purpose}`).join('; ')] : null,
+      x.mpc_settings && x.mpc_settings_reviewed ? ['Settings reviewed', `${x.mpc_settings_reviewed.by}, ${x.mpc_settings_reviewed.date}`] : null,
+      x.flags_reviewed && (x.flags && (x.flags.root || x.flags.kernel_modules || x.flags.usb_gadget || (x.flags.network || []).length)) ? ['Flags reviewed', `${x.flags_reviewed.by}, ${x.flags_reviewed.date}`] : null].filter(Boolean);
     return appCard({title: x.title, author: x.author, shot: x.screenshot, kind: x.device === 'mpc-sample' ? 'MPC Sample OS' : x.kind === 'tool' ? 'Launcher app' : 'Alternative OS', version: x.version, summary: x.summary, lic: x.license,
       tested: t ? t.device || t.version : '', dot: '#8a6bd6', warn, rows, sha: x.download.sha256,
       buttons: [['Download', x.download.url], ...(x.docs ? [['Install guide', x.docs]] : []), ['Release page', x.release]]});
@@ -678,7 +725,7 @@ function paintMode() {
 function syncDev() { for (const b of document.querySelectorAll('[data-devt]')) b.setAttribute('aria-pressed', devices.includes(b.dataset.devt)); }
 /* Links made for the current site (#p=<id> from share pages and the Plugin Manager, #c=<id>, #tab=<section>, #q=<text>, #plat=sample) open the same thing here,
    so nothing that was shared breaks when this layout replaces it. Anything else with an = (a sign-in token, say) is left to the current site. */
-const LEGACY_TABS = {instrument: 'shelf-instrument', effect: 'shelf-effect', midi: 'shelf-midi', addin: 'shelf-addin', devapps: 'shelf-apps', patches: 'patches', apps: 'companion', all: 'all'};
+const LEGACY_TABS = {instrument: 'shelf-instrument', effect: 'shelf-effect', midi: 'shelf-midi', addin: 'shelf-addin', devapps: 'shelf-apps', other: 'other', patches: 'patches', apps: 'companion', all: 'all'};
 function legacyHash(raw) {
   if (!raw.includes('=')) return null;
   const q = {};
@@ -705,6 +752,7 @@ function route() {
     renderGrid();
   }
   else if (h === 'all') renderGrid();
+  else if (h === 'other' && !PMD && (D.listings || []).length) otherSources();
   else if (h.startsWith('p-')) { plugin(h.slice(2)); if (byId[h.slice(2)]) loadCommunity(byId[h.slice(2)]); if (PMD && byId[h.slice(2)]) PMD.after(byId[h.slice(2)]); }
   else if (PMD && h.startsWith('mpc-')) { const pg = PMD.page(h.slice(4)); if (pg) { crumbs([['Overview', 'overview'], [pg.title, h]]); $('#view').innerHTML = pg.html; if (pg.after) pg.after(); } else notFound(); }
   else if (h.startsWith('dev-')) developer(h.slice(4));
@@ -988,6 +1036,11 @@ document.addEventListener('click', ev => {
   if (d.like) { toggleLike(d.like, t); return; }
   if (d.report) { if (!me) signInDialog(); else reportDialog(byId[d.report]); return; }
   if (d.follow) { follows.has(d.follow) ? follows.delete(d.follow) : follows.add(d.follow); store.set('fd', [...follows]); route(); return; }
+  if (d.okind !== undefined || d.oprice !== undefined) {
+    const k = d.okind !== undefined ? 'kind' : 'price'; O[k] = d.okind ?? d.oprice;
+    for (const b of t.parentElement.children) b.setAttribute('aria-pressed', b === t);
+    otherRows(); return;
+  }
   if (d.devsview) { devsView = d.devsview; developers(); return; }
   if (d.devssort) { devsSort = d.devssort; developers(); return; }
   if (d.aplat !== undefined) { appPlat = d.aplat; const y = scrollY; route(); scrollTo(0, y); return; }
@@ -1027,11 +1080,13 @@ document.addEventListener('click', ev => {
   else if (t.getAttribute('href') === '#all' && location.hash === '#all') renderGrid();
 });
 document.addEventListener('change', ev => {
+  if (ev.target.id === 'osort') { O.sort = ev.target.value; otherRows(); }
   if (ev.target.id === 'spread') { F.spread = ev.target.checked; renderGrid(); }
   if (ev.target.id === 'devf') { devsF = ev.target.value; document.getElementById('devlist').innerHTML = devsRows(); }
   if (ev.target.id === 'exp') { F.exp = ev.target.checked; renderGrid(); }
   if (ev.target.matches('[data-devsortsel]')) { devSort = ev.target.value; const y = scrollY; route(); scrollTo(0, y); }
 });
+document.addEventListener('input', ev => { if (ev.target.id === 'oq') { O.q = ev.target.value; otherRows(); } });
 document.addEventListener('input', ev => { if (ev.target.id === 'devq') { devsQ = ev.target.value; document.getElementById('devlist').innerHTML = devsRows(); } });
 let qt;
 $('#q').addEventListener('input', ev => {
@@ -1054,10 +1109,11 @@ async function loadNews() {
     try { const c = JSON.parse(sessionStorage.getItem(k) || 'null'); if (c && Date.now() - c.t < 36e5) rel = c.r; } catch (e) {}
     if (!rel) { rel = await (await fetch('https://api.github.com/repos/open-mpc/plugin-manager/releases?per_page=12')).json(); try { sessionStorage.setItem(k, JSON.stringify({t: Date.now(), r: rel})); } catch (e) {} }
     for (const r of rel) {
-      if (r.draft || r.prerelease || !/^plugin-manager-g2-v/.test(r.tag_name)) continue;
-      const body = String(r.body || '').split(/\n+/).map(x => x.replace(/^[#>*\-\s]+/, '').trim()).filter(Boolean)[0] || '';
+      const tag = /^plugin-manager-(?:g2-v|app-v(?=(?:[3-9]|\d\d)\.))(.+)$/.exec(r.tag_name);   /* 2.x: the VST's tags; 3.0 on: the app's */
+      if (r.draft || r.prerelease || !tag || items.some(i => i.url === r.html_url)) continue;   /* a release news.json already tells of */
+      const body = String(r.body || '').split(/\n+/).map(x => x.replace(/^[#>*\-\s]+/, '').replace(/\*\*/g, '').trim()).filter(Boolean)[0] || '';
       const blurb = /^(what.?s new|changes|release notes?)\b.{0,24}$/i.test(body) ? '' : body;   /* a heading alone says nothing */
-      items.push({date: r.published_at, title: 'Plugin Manager ' + r.tag_name.replace('plugin-manager-g2-v', ''), text: blurb.slice(0, 220), url: r.html_url});
+      items.push({date: r.published_at, title: 'Plugin Manager ' + tag[1], text: blurb.slice(0, 220), url: r.html_url});
     }
   } catch (e) {}
   newsItems = items.filter(i => i.date && i.title).sort((a, b) => String(b.date).localeCompare(String(a.date)));

@@ -1,6 +1,7 @@
 /* Write a zip the user downloaded onto a USB stick, SD card or MPC drive, in the browser (Chrome/Edge: the File System Access API).
    The desktop installer's stick writers in a web page: nothing is uploaded, the zip is read and written on this computer.
    - folderZip(): an OpenMPC "just the folder" zip (one top folder with plugin.json) into <drive>/VST2 Plugins/<folder>/.
+   - appZip(): the Plugin Manager launcher app zip (one top folder with launcher.json) into <drive>/Launchers/<folder>/.
    - stickZip(): a prebuilt stick (pinned by SHA-256, it runs as root on the MPC) onto an empty drive, like the installer.
    Used by guide.js; also loaded by tools/test_drivewrite.mjs under Node. */
 var DriveWrite = (function () {
@@ -120,6 +121,19 @@ var DriveWrite = (function () {
       }).then(function () { return folder; });
     });
   }
+  /* file: a launcher app zip; root: the drive. The app goes into Launchers/, where MPC OS 3.11 looks. Resolves to the folder name. */
+  function appZip(file, root, progress, sha) {
+    return file.arrayBuffer().then(function (b) { return checked(b, sha); }).then(function (buf) {
+      var es = readZip(buf), tops = {};
+      es.forEach(function (x) { tops[parts(x.name)[0]] = 1; });
+      var t = Object.keys(tops);
+      if (t.length !== 1 || !es.some(function (x) { return x.name === t[0] + "/launcher.json"; }))
+        throw new Error("This isn't the Plugin Manager app zip (Plugin-Manager-Launcher-…-mpc.zip).");
+      return dirIn(root, ["Launchers"]).then(function (l) {
+        return l.removeEntry(t[0], { recursive: true }).catch(function () {}).then(function () { return writeAll(l, es, [], progress); });
+      }).then(function () { return t[0]; });
+    });
+  }
   /* file: the stick zip; pin: {sha256, need:[paths]}; root must be empty. */
   function stickZip(file, root, pin, progress) {
     return file.arrayBuffer().then(function (buf) {
@@ -135,6 +149,6 @@ var DriveWrite = (function () {
       });
     });
   }
-  return { supported: supported, pick: pick, download: download, readZip: readZip, pluginFolder: pluginFolder, folderZip: folderZip, stickZip: stickZip, sha256: sha256 };
+  return { supported: supported, pick: pick, download: download, readZip: readZip, pluginFolder: pluginFolder, folderZip: folderZip, appZip: appZip, stickZip: stickZip, sha256: sha256 };
 })();
 if (typeof module !== "undefined") module.exports = DriveWrite;

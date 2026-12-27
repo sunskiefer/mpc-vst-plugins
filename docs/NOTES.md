@@ -4,6 +4,13 @@ Origin: mpc-forums thread "Proof of Concept: Custom Standalone Plugins"
 (viewtopic.php?f=48&t=220981, Sep 2026). Verified on a Force (MPC OS, with MockbaMod) 2026-09-23; paths below are
 from the Force and may differ on MPC Live/One/X/Key (e.g. `Force Documents` vs `MPC Documents`).
 
+## 2026-12-26: a controller script can start a program (MPC OS 3.11); installer for it offline only
+- A controller script in `Devices/` can load a native library from its own folder with `package.loadlib(path, "*")`, and the library can start a
+  program, which runs as root like MPC itself. Seen on an MPC One+ with MPC OS 3.11 (2026-12-20, anthonytheinventor/m32-mpc: the program draws on the
+  controller's screen).
+- `tools/release_devices.py` and `tools/release/devices/` package and install such scripts (docs/ADDINS.md, "Controller scripts with a program").
+  Tested offline only, in dash and BusyBox 1.36.1 (`tools/test_devices.sh`): not yet run on a device.
+
 ## 2026-11-17: addins are not loaded on Hakai, whose launcher sets LD_PRELOAD itself (user report; fixed offline only)
 - First reported in jacob-sabella/mpc-addin-usb-audio#4 (2026-10, MPC One, HAKAI 3.9.1, then 3.10; device, by the reporter)
   and again in jacob-sabella/mpc-addin-remote#7 (HAKAI 3.10): the addin installs, `install.sh` warns that MPC came up

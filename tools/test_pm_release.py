@@ -39,7 +39,7 @@ class UpdatePins(unittest.TestCase):
             self.assertNotIn("OpenMPC-Plugin-Manager-%s-" % self.old, s, f)
         self.assertIn("plugin-manager-g2-v9.8.7", open(os.path.join(self.root, "catalog/pages/install.md")).read())
         g = open(os.path.join(self.root, "tools/catalog_site/guide.js")).read()
-        self.assertIn('var PM = "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v9.8.7/OpenMPC-Plugin-Manager-9.8.7-', g)
+        self.assertIn("open-mpc/plugin-manager/releases/download/plugin-manager-g2-v9.8.7/Plugin-Manager-G2-9.8.7-mpc-sdk.zip", g)
         self.assertIn("Plugin-Manager-G2-9.8.7-mpc-sdk.zip", g)   # guide.js: the SDK zip link
         self.assertNotIn("Plugin-Manager-G2-%s-mpc-sdk" % self.old, g)
         self.assertIn("github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-g2-v9.8.7", open(os.path.join(self.root, "catalog/pages/install.md")).read())

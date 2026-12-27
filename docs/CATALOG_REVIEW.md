@@ -192,11 +192,20 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   The strings are exactly the keys of `RISKY_CALLS` in `tools/catalog_check.py` (spelled and cased as here, no others are accepted):
   `"network"`, `"runs programs"`, `"loads code at runtime"`, `"changes the system"`. List every category the pre-check names, e.g.
   `"flags_reviewed": ["network", "runs programs"]`. `tools/test_catalog.py` checks the pre-check's line against `catalog_check.py`.
+- **Devices addins** (`catalog/devices/<id>.json`, controller scripts whose programs run as root): always a maintainer. Read the source of every program and
+  its build script, compare the calls the checker found with what the add-in says it does, check that the programs stop with MPC and write nothing
+  outside their folder, that the `summary` says it runs a program as root, needs the UNVERIFIED CONTROLLER SCRIPTS enhancement and names the MPC
+  OS versions tested, and that the device report covers install, update and uninstall. `"aarch64"` goes into `builds` after such a report from a Gen2 device.
 - **Controller script entries** (`catalog/controllers.json`): always a maintainer, one entry at a time. Download the zip and check it against the
   entry: the sha256, one folder, a `.ini` with `device`, `script` and `scriptVersion` and no `checksum`, the `.lua` it names, the `script` name in
   `install` matches and is not taken, the Lua is readable source (not obfuscated), no manufacturer artwork, and the device report is real.
 - **Alternative OS entries** (`catalog/device_apps.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
+  An entry with `user_data.changes_stock_data: true` lists the `MPC.settings` values it changes in `user_data.mpc_settings`. Read the code that writes
+  them: it writes only the names listed, only while MPC is stopped, after a backup and in one replace, refuses a file it does not recognise, and
+  offers values MPC itself accepts (for a preference, those in MPC's Preferences menu). The PR says what uninstall leaves behind. Not for
+  the plugin list (`pluginList-*`) or `SynthContentLocations`: those are the installers'. Then a maintainer adds `mpc_settings_reviewed`
+  with exactly those names (issue #2046).
 - **Closed-source entries** (`catalog/closed/`, `CATALOG.md` "Free closed-source plugins"): always. The source and the licence text
   are not reviewed, and there is no `flags_reviewed` step. An audit is separate from this review (`POLICY.md`, "Audits"). Check
   these, then hand over:

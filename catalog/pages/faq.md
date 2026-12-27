@@ -10,7 +10,7 @@ Start with [Install the Plugin Manager](install.html). Still stuck? Ask in the c
 ## Getting started
 
 ::: details How do I install and try a plugin?
-Put the **Plugin Manager** on your MPC once: the [Install page](install.html) gives your steps (on MPC OS 3.10.1 and later nothing needs SSH or root). Then, on the MPC's screen or its web page on your phone, pick plugins and press **Apply**. MPC restarts once and they're under **External VST Plugins**, grouped by maker. Don't like one? **Remove** it the same way; your projects and your own files are kept.
+Put the **Plugin Manager** on your MPC once: the [Install page](install.html) gives your steps. Then, on the MPC's screen or its web page on your phone, pick plugins and press **Apply**. MPC restarts once and they're under **External VST Plugins**, grouped by maker. Don't like one? **Remove** it the same way; your projects and your own files are kept.
 
 Prefer copying by hand? See "Can I just copy plugin folders from GitHub onto the MPC?" below.
 :::
@@ -20,11 +20,11 @@ Gen1 (32-bit): Live, Live II, One, X, Key 61/37, and the Force. Gen2 (64-bit): L
 :::
 
 ::: details What about the Force?
-On MPC OS 3.11 or later the Force uses the first-generation (armv7) app: see [3.11 or later](install.html#mpc-os-3-11-or-later). On 3.10.1 it is set up like a Gen1 MPC: pick Akai Force on the [Install page](install.html) and use the Gen1 Plugin Manager zip. On 3.9.1, use the [3.9.1 steps](install.html#mpc-os-3-9-1-or-earlier): the Plugin Manager stick or the installer app.
+On MPC OS 3.11 or later the Force runs Plugin Manager 3.0: see [3.11 or later](install.html#mpc-os-3-11-or-later). On older versions see [MPC OS 3.10.1 and earlier](install.html#mpc-os-3-10-1-and-earlier).
 :::
 
 ::: details Does it work on MPC OS 2.x?
-The Plugin Manager and its stick don't: they need MPC OS 3.x. On 2.x, install plugins whose catalog card says "MPC OS: 2.x and 3.x" over SSH, with the desktop installer app or by hand: see [MPC OS 2.x](install.html#mpc-os-2-x) on the Install page.
+The Plugin Manager doesn't. On 2.x, install plugins whose catalog card says "MPC OS: 2.x and 3.x" over SSH, with the desktop installer app or by hand: see [MPC OS 2.x](install.html#mpc-os-2-x) on the Install page.
 :::
 
 ::: details Is Developer mode needed?
@@ -38,11 +38,11 @@ Installers run with full access to your MPC, so the catalog is careful, but it c
 ## Already had plugins before 3.10.1?
 
 ::: details I updated to 3.10.1 and my plugins are gone from the browser.
-**Nothing is deleted.** 3.10.1 only shows plugins in a new folder, `VST2 Plugins`. Yours are still in the old place, and your saved projects still open them. To get them back in the browser:
+**Nothing is deleted.** Since 3.10.1, MPC only shows plugins in a new folder, `VST2 Plugins`. Yours are still in the old place, and your saved projects still open them. To get them back in the browser:
 
 1. **Turn on External Plugin Support:** Menu → Preferences → Enhancements. Wait a few seconds, then restart the MPC.
-2. **Put the Plugin Manager on from the [Install page](install.html)** (pick your MPC and 3.10.1; it can write it to a USB stick for you). Do this even if you had it before: your old copy is in the old place too, so it's hidden as well.
-3. **Open it and press Move**, then **APPLY**. Add it to a Plugin track (External VST Plugins → OpenMPC), or use its web page. MPC restarts once and your plugins are back, with their ROMs, presets and settings.
+2. **Put the Plugin Manager on from the [Install page](install.html).** Do this even if you had it before: your old copy is in the old place too, so it's hidden as well.
+3. **Open it and press Move**, then **APPLY**. MPC restarts once and your plugins are back, with their ROMs, presets and settings.
 :::
 
 ::: details Do I need to reinstall or re-add my ROMs?
@@ -69,7 +69,7 @@ Yes, on MPC OS 3.10.1, with three things right:
 - **Copy the plugin folder, not the whole download.** In a release zip it is the `<Manufacturer> - VST - <Name>` folder inside `portable/`. On a card, open the **Download** menu and pick **MPC OS 3.10.1 or later**: that zip is just that folder.
 - **The folder needs a `plugin.json`.** Releases made with the current release workflow have one; many older ones don't, and MPC won't list them when copied by hand. Renaming the download's `mpc-plugin.json` to `plugin.json` doesn't work: that file is the catalog's install manifest, not the file MPC reads, so the plugin still won't show.
 
-The Plugin Manager 1.0 avoids all three: it installs any plugin in the catalog (it writes the `plugin.json` itself) and puts ROMs where the plugin looks for them.
+The Plugin Manager avoids all three: it installs any plugin in the catalog (it writes the `plugin.json` itself) and puts ROMs where the plugin looks for them.
 :::
 
 ::: details My new plugin doesn't show after I copied it.
@@ -77,17 +77,17 @@ On a USB stick or SD card it shows as soon as you plug it in. Copied to the MPC'
 :::
 
 ::: details Can I keep plugins on a USB stick or SD card?
-Yes, any drive's `VST2 Plugins` folder works, and a plugged-in stick shows straight away. Leave it in: if you unplug it while a track uses one of its plugins, that plugin stops and its screen goes black until you plug the stick back in. The Plugin Manager's drive menu (tap the storage readout) chooses where new ones go.
+Yes, any drive's `VST2 Plugins` folder works, and a plugged-in stick shows straight away. Leave it in: if you unplug it while a track uses one of its plugins, that plugin stops and its screen goes black until you plug the stick back in. The Plugin Manager's **Locations** tab chooses where new ones go.
 :::
 
 ## Using plugins and the Plugin Manager
 
 ::: details Where is the Plugin Manager's web page?
-Add Plugin Manager to a track: its status line at the bottom shows `On your phone or computer: http://…:8790`. Open that on any device on the same Wi-Fi. It works while the Plugin Manager is on a track; after APPLY restarts MPC it comes back when the project with the Plugin Manager reopens.
+In the Plugin Manager, switch on **Background server** in **Settings**. The address is shown there (`http://<your MPC>:8790`). Open it on any device on the same Wi-Fi.
 :::
 
 ::: details Is the web page safe?
-It has no password: anyone on your network can use it while the Plugin Manager is open. Other web sites can't control it. On a network you don't trust, close the Plugin Manager when you're done.
+It has no password: anyone on your network can use it while it is on. Other web sites can't control it. On a network you don't trust, turn **Background server** off in the Manager's **Settings**.
 :::
 
 ::: details Do sequencer plugins still drive other tracks?

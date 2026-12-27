@@ -43,3 +43,15 @@ await test("folder zip with a pinned checksum", async () => {
   await assert.rejects(DW.folderZip(z, new Dir("S"), null, "0".repeat(64)), /checksum/);
 });
 console.log(t, "passed");
+await test("app zip goes into Launchers, replacing an old copy", async () => {
+  const d = new Dir("S"); (await (await d.getDirectoryHandle("Launchers", { create: true })).getDirectoryHandle("plugin-manager", { create: true })).k.set("old.txt", Buffer.from("x"));
+  const z = zip({ "plugin-manager/launcher.json": "{}", "plugin-manager/run": "x" }), sha = await DW.sha256(await z.arrayBuffer());
+  assert.equal(await DW.appZip(z, d, null, sha), "plugin-manager");
+  const f = d.k.get("Launchers").k.get("plugin-manager");
+  assert.equal(f.k.get("run").toString(), "x"); assert(!f.k.has("old.txt"));
+});
+await test("app zip refuses a plugin folder zip and a wrong checksum", async () => {
+  await assert.rejects(DW.appZip(zip({ [F + "/plugin.json"]: "{}" }), new Dir("S")), /app zip/);
+  await assert.rejects(DW.appZip(zip({ "plugin-manager/launcher.json": "{}" }), new Dir("S"), null, "0".repeat(64)), /checksum/);
+});
+console.log(t, "passed");

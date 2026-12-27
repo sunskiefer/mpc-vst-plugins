@@ -12,6 +12,8 @@ disagree, the docs win: say so.
 - Controller script (`.ini` + `.lua`) → `catalog/controllers.json`, package with `python3 tools/package_controller.py <folder> --version X.Y.Z --out dist`.
 - Launcher app (`launcher.json` folder) → `catalog/device_apps.json` with `"kind": "tool"`.
 - Alternative OS → `catalog/device_apps.json`, no `kind`; listed only.
+- Controller script with a program or native library → `catalog/devices/<id>.json`, package with `python3 tools/release_devices.py` (`docs/ADDINS.md`,
+  "Controller scripts with a program").
 - Plugin / add-in / closed-source / companion app → the older paths named at the end of the doc.
 
 ## Steps for a community project (for example a script from `open-mpc/mpc-controllers`)
@@ -21,11 +23,12 @@ disagree, the docs win: say so.
 3. A release asset must exist at the URL in the entry **before** the catalog PR. Make the release in the project's repo only if the user says to.
 4. A device report must be real: the entry's `tested` is who ran it, on which MPC OS and model, with which hardware. Never invent or copy one. If it has not
    been tested on a device, say so and stop before the entry goes in (it can be drafted but not merged).
-5. Fill the entry with plain words (no marketing, no manufacturer branding). Leave `flags_reviewed` alone: a maintainer sets it.
+5. Fill the entry with plain words (no marketing, no manufacturer branding). Leave `flags_reviewed` and `mpc_settings_reviewed` alone: a maintainer
+   sets them. An app that changes values in `MPC.settings` sets `user_data.changes_stock_data` to `true` and lists each in `user_data.mpc_settings`.
 6. Run `python3 tools/controllers_check.py` (or `device_apps_check.py`) and `cd tools && python3 -m unittest test_catalog`.
 
 ## Hard limits
 - **Never push, open a PR, create a release or comment on GitHub** unless the user asks for that specific action in this session. Draft the PR text in chat.
 - **Never publish to a fork or repo that is not the user's own** without asking; a PR to a contributor's repo is drafted, not sent.
 - Never include the user's name, email or private paths in an entry or a PR.
-- Do not set `flags_reviewed`, and do not add a `checksum` line to a controller script's `.ini`.
+- Do not set `flags_reviewed` or `mpc_settings_reviewed`, and do not add a `checksum` line to a controller script's `.ini`.

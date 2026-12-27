@@ -1,0 +1,18 @@
+{
+  "id": "chordman",
+  "name": "Chordman",
+  "author": "Gintetico",
+  "repo": "Gintetico/Chordman-Releases",
+  "kind": "instrument",
+  "license": "LicenseRef-Freeware",
+  "source": "closed",
+  "min_os": "3.10.1",
+  "summary": "Silent real-time MIDI chord recognition with harmonic memory and visual bass, guitar and piano performance guides.",
+  "style": "utility",
+  "tags": [
+    "chord-detection",
+    "chords",
+    "analyzer"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/Gintetico/Chordman-Releases/35e7c78b1672579a6efcce8dee1bf334f63717cf/docs/TUI-BASS.png"
+}

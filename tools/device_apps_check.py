@@ -5,7 +5,8 @@ they do not replace the firmware) for the MPC Sample
 Apps tab, which follows the device switch (MPC Sample OS / Apps). Not plugins and never installed by the catalog: each card
 links to a pinned release zip. The rules are the entry requirements agreed in issue #958 (docs/CATALOG.md, "Alternative OS entries"):
 a device report covering first boot, normal use, returning to stock and uninstall; pinned stock firmware; no root filesystem
-writes; a documented way to skip it at boot; stock user data left alone; a pinned release; cleared content and full source;
+writes; a documented way to skip it at boot; stock user data left alone (an entry may change named MPC settings, listed in user_data.mpc_settings
+and reviewed by a maintainer in mpc_settings_reviewed, issue #2046); a pinned release; cleared content and full source;
 bundled catalog plugins pinned; and risky behaviour (root, kernel modules, USB gadget changes, network services) declared and
 reviewed by a maintainer. A second kind, `"kind": "tool"`, is a launcher app that runs beside the stock app instead of taking its place (the Plugin
 Manager itself): no stock firmware pin, boot skip or footprint (it replaces nothing), but a device report that covers its first run, normal use
@@ -23,6 +24,7 @@ HASH = re.compile(r"^([0-9a-f]{32}|[0-9a-f]{64})$")   # md5 (like patches.json m
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REPO = re.compile(r"^[\w.-]+/[\w.-]+$")
 LOGIN = re.compile(r"^[A-Za-z0-9](-?[A-Za-z0-9])*$")
+SETTING = re.compile(r"^[A-Za-z][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*$")   # a value's name in MPC.settings (<VALUE name="...">), e.g. TUI.Screensaver.Timeout
 REQUIRED = ("id", "title", "summary", "author", "license", "repo", "release", "version", "boot_skip")
 REQUIRED_TOOL = ("id", "title", "summary", "author", "license", "repo", "release", "version", "uninstall")   # a tool replaces nothing: no boot_skip
 COVERED_TOOL = ("first-run", "normal-use", "uninstall")
@@ -39,6 +41,21 @@ def flagged(s):
     """The risky things this system declares: a maintainer must review each (`flags_reviewed`) and the card shows them."""
     f = s.get("flags") or {}
     return [k for k in FLAGS if f.get(k)] + (["network"] if f.get("network") else [])
+
+
+def mpc_settings(s):
+    """The MPC.settings values an entry says it changes (user_data.mpc_settings, each {name, purpose}), as a list of names, or None when the
+    list is missing, empty or malformed. A maintainer reviews exactly these (`mpc_settings_reviewed`) and the card shows them."""
+    m = (s.get("user_data") or {}).get("mpc_settings")
+    if not isinstance(m, list) or not m:
+        return None
+    names = []
+    for x in m:
+        if not isinstance(x, dict) or set(x) - {"name", "purpose"} or not SETTING.match(str(x.get("name", ""))) \
+                or not isinstance(x.get("purpose"), str) or not x["purpose"].strip() or x["name"] in names:
+            return None
+        names.append(x["name"])
+    return names
 
 
 def check(doc, plugins_dir=None):
@@ -128,12 +145,29 @@ def check(doc, plugins_dir=None):
                 err("footprint.without_media must be \"stock\": booting without its card or drive gives the stock device")
             if not fp.get("uninstall"):
                 err("footprint.uninstall must say how to remove it (deleting one folder)")
-        # user data
+        # user data: the stock app's projects and samples are never touched; its settings only as listed in mpc_settings and reviewed
         ud = s.get("user_data") or {}
-        if ud.get("changes_stock_data") is not False:
-            err("user_data.changes_stock_data must be false: it leaves the stock app's projects, samples and settings alone")
         if not isinstance(ud.get("writes_outside", []), list):
             err("user_data.writes_outside must be a list of paths outside its own folder")
+        changes = ud.get("changes_stock_data")
+        mset = ud.get("mpc_settings")
+        mrev = s.get("mpc_settings_reviewed")
+        if changes is False:
+            if mset:
+                err("user_data.mpc_settings is only for changes_stock_data true")
+            if mrev is not None:
+                err("mpc_settings_reviewed is only for an entry that lists user_data.mpc_settings")
+        elif changes is True:
+            names = mpc_settings(s)
+            if names is None:
+                err("user_data.changes_stock_data is true, so user_data.mpc_settings must list each MPC setting it changes as {name, purpose} (name as in MPC.settings, "
+                    "e.g. TUI.Screensaver.Timeout), each name once")
+            elif not isinstance(mrev, dict) or not LOGIN.match(str(mrev.get("by", ""))) or not DATE.match(str(mrev.get("date", ""))) \
+                    or not isinstance(mrev.get("settings"), list) or sorted(mrev["settings"]) != sorted(names):
+                err("mpc_settings_reviewed needs a maintainer's login (by), the date and exactly the settings reviewed: %s" % ", ".join(names))
+        else:
+            err("user_data.changes_stock_data must be false (it leaves the stock app's projects, samples and settings alone), or true with "
+                "the MPC settings it changes listed in user_data.mpc_settings and reviewed by a maintainer")
         # licence and source
         c = s.get("content") or {}
         for k, m in (("source_complete", "source for everything it runs, kernel modules included"),

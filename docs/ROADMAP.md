@@ -97,6 +97,9 @@ The catalog, its site and the installer app are live (see Done). Still open, in 
 - [ ] **Free closed-source plugins in Plugin Manager** (policy adopted 2026-12-13; built, to release and check on devices): listed with a "Closed
       source" badge and an All / Open / Closed filter, with a warning on every install, from a separate `catalog-closed.json`. Design and order of work:
       `docs/CLOSED_SOURCE.md`.
+- [ ] **Controller scripts with a program** (`docs/ADDINS.md`, 2026-12-26, offline): [x] the `"devices"` layout, its installer, packager, checks and
+      `catalog-devices.json`; [ ] Plugin Manager, the desktop app and the website's cards; [ ] the first entry, with a device report;
+      [ ] an install, update and uninstall on a Gen2 device.
 - [ ] **Collections in the installers.** The site groups collections (live 2026-11-02, docs/CATALOG.md "Collections"); the desktop
       installer app, the Plugin Manager and `mpc-store.sh list` still list members one by one (they can read `collections[]` in `catalog.json`).
 
@@ -117,6 +120,14 @@ The catalog, its site and the installer app are live (see Done). Still open, in 
       starts again) or a power cycle; the Manager just warns at 85%. On a Live III, reloading skin-heavy plugins many times filled the
       cache to 100% and parts of skins drew black; APPLY cleared it (device, 2026-11-03). Build only if users hit it: e.g. delete
       the `filmstrips/temp_*.img` files when the Manager loads and the volume is past 85% (see NOTES.md, 2026-10-28).
+- [ ] **Per-plugin image cache cost, shown as a warning** (open-mpc/plugin-manager #114, cjnolet, 2026-12-21). One agent-built
+      skin used over 1 GB of image cache; a Force has about 1 GB in all. The catalog estimates each version's cost from the skin in its
+      release zip (frames x width x height x 4 per filmstrip, NOTES.md 2026-10-01) and stores it. The site and the Plugin Manager details
+      show it under "Things to be aware of", with a warning past a set size; no hard limit, an install is never blocked. The
+      mpc-vst-plugin skill gets a section on keeping the cache small (fewer and smaller strips, meters from a few small sprites, no
+      image per frame), and `skin_check.py` flags big strips. Manager details after 3.0; the catalog estimate and the skill first.
+      Open: whether SDK-format plugins that draw their own screen use the same cache (asked on #114), and whether MPC loads one image
+      once when many components use it (the Manager's thumbnails suggest not: DESIGN.md in plugin-manager, 2026-10-28).
 - [ ] A custom domain for the site (the old `github.io` URL is hardcoded in `tools/mpc-store.sh`, the page template's `SITE` fallback, the desktop app and the README).
 
 - [x] **Installer app: version check** (built 2026-10-14, host tests only; in 0.5.5). Original ask: Tell the user when a newer `desktop-v*` release exists (asked for 2026-10-14). Ideas: compare the

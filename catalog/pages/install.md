@@ -2,127 +2,73 @@
 title: Install the Plugin Manager
 nav: Install
 order: 12
-summary: Put the OpenMPC Plugin Manager on your MPC once, then browse the catalog and install plugins on the MPC or from your phone.
+summary: Put the OpenMPC Plugin Manager 3.0 on your MPC or Force once, then browse the catalog and install on the MPC or from your phone.
 ---
 
-The **OpenMPC Plugin Manager** runs on your MPC. From it you browse the catalog and install, update and remove plugins, on the MPC's screen or from a web page on your phone or computer. On **MPC OS 3.11 or later** it is an app with its own tile in the mode menu (version 3.0, in beta); on earlier versions it is a plugin on a track.
+The **OpenMPC Plugin Manager** is an app on your MPC or Force, with its own tile in the mode menu. From it you browse the catalog and install, update and remove plugins, add-ins, launcher apps and controller scripts. Version 3.0 needs **MPC OS 3.11 or later**.
 
-**To try plugins:** put the Plugin Manager on your MPC once, then install, try and remove any plugin in the catalog from it. Removing a plugin keeps your projects and your own files.
+**To try plugins:** put the Plugin Manager on your MPC once, then install, try and remove anything in the catalog from it. Removing a plugin keeps your projects and your own files.
 
-Answer two questions below for your steps, or open the full instructions under them. It needs MPC OS 3.x: on MPC OS 2.x, see [MPC OS 2.x](#mpc-os-2-x).
+Answer two questions below for your steps, or open the full instructions under them. On an older MPC OS, see [MPC OS 3.10.1 and earlier](#mpc-os-3-10-1-and-earlier).
 
 ::: guide
 
 ::: folds
 
 ## MPC OS 3.11 or later
-Version 3.0 is a **launcher app**. It is in **beta**: expect bugs, and save your project before you use it.
+Save your project before you start.
 
-### Download the app
-Get the zip for your MPC from [the 3.0 beta release](https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-app-v3.0.0-beta.2):
+### 1. Download the app
+Get [`Plugin-Manager-Launcher-3.0.1-mpc.zip`](https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.1/Plugin-Manager-Launcher-3.0.1-mpc.zip) from [the 3.0 release](https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-app-v3.0.1). One zip serves every MPC and the Force.
 
-| Your MPC | Download |
-|---|---|
-| **Second generation**: MPC Live III, XL, One G2, Key 37 G2 | [`Plugin-Manager-Launcher-3.0.0-beta.2-mpc-aarch64.zip`](https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.0-beta.2/Plugin-Manager-Launcher-3.0.0-beta.2-mpc-aarch64.zip) |
-| **First generation**: MPC Live, Live II, One, X, Key 61, Key 37, and the Force | [`Plugin-Manager-Launcher-3.0.0-beta.2-mpc-armv7.zip`](https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.0-beta.2/Plugin-Manager-Launcher-3.0.0-beta.2-mpc-armv7.zip) |
+Unzip it. You get one folder, **`plugin-manager`**.
 
-Unzip it. You get one folder, **`plugin-manager`**. The first-generation build has only been tested in emulation.
+### 2. Copy it into a Launchers folder
+Make a folder called **`Launchers`** at the top of an SD card or USB drive, copy **`plugin-manager`** into it, and put the drive in the MPC. Leave it in: the app runs from there. On the MPC Live III and MPC XL you can use the internal drive instead: connect in **Controller Mode** and use a `Launchers` folder at the top of **MPC User**.
 
-### Copy it into a Launchers folder
-Make a folder called **`Launchers`** in the root of an SD card or USB drive, copy **`plugin-manager`** into it, and put the drive in the MPC. Leave it in: the app runs from there. On the MPC Live III and MPC XL you can instead use the internal drive: connect in **Controller Mode** and use a `Launchers` folder in the root of **MPC User**.
+The wizard above can write the drive for you, in Chrome or Edge.
 
-### Turn on Enhancements and open it
+### 3. Turn on Enhancements and open it
 1. On the MPC: **Menu → Preferences → Enhancements**.
 2. Tick **Enable Enhancements** and **External Plugin Support**, and accept the warning. Leave **Launchers** ticked.
 3. Open the mode menu, go to the page after the last page of modes, and tap **Plugin Manager**.
 
-### The first run
-The app offers to install a small **display add-in**. **OK** installs it and restarts MPC once; from then on the Manager opens over MPC without stopping it, and the data wheel and buttons work in it. It changes how MPC starts, and Akai does not support it. **Not now** skips it: MPC then stops while the Manager is open.
-
-If you have the 2.x **Plugin Manager app** add-in, remove it before you install 3.0. To remove 3.0 completely you need SSH: run `sh <drive>/Launchers/plugin-manager/uninstall.sh`, then delete the folder.
-
-Prefer not to run a beta? The plugin steps in the next section also work.
-
-## MPC OS 3.10.1
-
-### 1. Turn on External Plugin Support
-1. On the MPC: **Menu → Preferences → Enhancements**.
-2. Tick **Enable Enhancements** and **External Plugin Support**, and accept the warning.
-3. Wait a few seconds, then restart the MPC.
-
 ![Preferences, Enhancements on an MPC: Enable Enhancements and External Plugin Support ticked](img/310-enhancements.png)
 
-### 2. Download the Plugin Manager
-Open [the Plugin Manager release](https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-g2-v2.5.4) and download **`Plugin-Manager-G2-2.5.4-mpc-sdk.zip`** from **Assets**: one zip for every MPC on MPC OS 3.10.1 or later, first or second generation.
+### 4. The first run
+The app offers to install a small **display add-in**. **OK** installs it and restarts MPC once. From then on the Manager opens over MPC without stopping it, and the data wheel and buttons work in it. The add-in changes how MPC starts, and Akai does not support it. **Not now** skips it: MPC then stops while the Manager is open.
 
-Prefer a zip for your own generation only? These hold the same plugin:
+![The Plugin Manager's front page: the six kinds, then picks, trending and new plugins](img/pm3-home.webp)
 
-| Your MPC | Download |
+How to use it is on the [Plugin Manager page](plugin-manager.html).
+
+## Already have an older Manager?
+On MPC OS 3.11 or later:
+
+| What you have | What to do |
 |---|---|
-| **First generation**: MPC Live, Live II, One, X, Key 61, Key 37, and the Force | `OpenMPC-Plugin-Manager-2.5.4-Gen1.zip` |
-| **Second generation**: MPC Live III, One G2, Key G2, XL | `OpenMPC-Plugin-Manager-2.5.4-Gen2.zip` |
+| **The Manager on a track (2.x)** | Open **Addins** in it, install **Plugin Manager 3** and press **Apply**. MPC restarts once. You can then remove the old one from the **Manage** tab. |
+| **The 2.x Plugin Manager App add-in** | It shows an **Update**. Apply it. MPC restarts and the old one is replaced. |
+| **A 3.0 beta** | Copy the new `plugin-manager` folder over the old one, then restart the MPC twice. |
 
-Unzip it. You get one folder, **`OpenMPC - VST - Plugin Manager`**.
+Your installed plugins and settings stay as they are.
 
-### 3. Copy it to the MPC
-Put the folder inside a folder called **`VST2 Plugins`** (exact name; create it if needed). Pick one way:
+## MPC OS 3.10.1 and earlier
+Plugin Manager 3.0 does not run on these. Update to MPC OS 3.11 for it, or use **2.6.1**, the last version of the older Manager, which runs as a plugin on a track.
 
-::: details A. Over Wi-Fi (Developer mode)
-1. Turn on **Developer mode** on the MPC and note its IP address.
-2. In an SFTP app (FileZilla, Cyberduck, WinSCP or a phone app), connect to that address as **`root`**, no password.
-3. Copy the folder into **`VST2 Plugins`** on the internal drive: **`/nvme/VST2 Plugins/`** on a second-generation MPC, **`/sdcard/VST2 Plugins/`** on a first-generation one.
-4. Restart the MPC. You can turn Developer mode off again.
-:::
+### MPC OS 3.10.1
+1. **Menu → Preferences → Enhancements**: tick **Enable Enhancements** and **External Plugin Support**, wait a few seconds, then restart.
+2. Download [`Plugin-Manager-G2-2.6.1-mpc-sdk.zip`](https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v2.6.1/Plugin-Manager-G2-2.6.1-mpc-sdk.zip) from [the 2.6.1 release](https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-g2-v2.6.1) and unzip it.
+3. Copy the folder **`OpenMPC - VST - Plugin Manager`** into a folder called **`VST2 Plugins`** on an SD card, USB drive or the MPC.
+4. Add a Plugin track and choose **External VST Plugins → OpenMPC → Plugin Manager**.
 
-::: details B. With a USB cable (Controller Mode)
-**MPC Live III and MPC XL:** both internal drives show on your computer, as **MPC User** (the MPC's internal drive) and **MPC Content**. On Windows they appear only once Akai's MPC USB driver is installed (from akaipro.com).
+Its manual is the [README for 2.6.1](https://github.com/open-mpc/plugin-manager/tree/plugin-manager-g2-v2.6.1#readme).
 
-1. Connect the MPC to your computer with a USB cable.
-2. **Menu**, then tap the computer icon (top right) to switch to **Controller Mode**.
-3. Copy the folder into `VST2 Plugins` on the **MPC User** drive (create it if needed).
-4. Eject it on the computer, tap **Standalone** on the MPC and confirm. If the Plugin Manager isn't in the plugin browser yet, restart the MPC: the internal drive is read at start-up.
-
-**Other MPCs and the Force:** the internal drive doesn't show on a computer, only an SD card or USB drive in the MPC.
-
-1. Put an SD card or USB drive in the MPC and connect the MPC to your computer.
-2. **Menu**, then tap the computer icon (top right) to switch to **Controller Mode** (**Computer Mode** on the Force).
-3. Copy the folder into `VST2 Plugins` on that card or drive.
-4. Eject it on the computer, tap **Standalone** on the MPC and confirm. Leave the card or drive in.
-:::
-
-::: details C. With a USB stick or SD card
-1. Copy the folder into `VST2 Plugins` on the stick or card.
-2. Plug it into the MPC. No restart needed: it shows up within a few seconds. Leave it in: the plugin runs from the stick, and if you unplug it while a track uses it, the plugin stops and its screen goes black until you plug it back in.
-
-Or let the [desktop installer app](#the-desktop-installer-app) write the stick: **MPC OS 3.10.1 → Write the Plugin Manager**.
-:::
-
-### 4. Open the Plugin Manager
-1. Add a Plugin track and choose **External VST Plugins → OpenMPC → Plugin Manager**.
-2. Browse and install on the MPC's screen, or open the address on its status line on your phone or computer (same Wi-Fi).
-
-![The Plugin Manager's status line on the MPC, with the web address under the plugin count](img/310-manager-address-line.png)
-
-3. Pick plugins, press **Apply**. The MPC restarts once. The new plugins are under **External VST Plugins**, grouped by maker.
-4. **Plugins that need your own ROM** (marked *Needs your own ROM* in the catalog): upload the ROM on the Plugin Manager's web page, under the plugin.
-5. **Don't like one?** Select it in **Installed**, press **Remove**, then **Apply**.
-
-![The Plugin Manager's web page on a phone: Discover, Installed and Updates tabs over the catalog cards](img/310-web-page-phone.webp)
-
-> The web page has no password: anyone on your Wi-Fi can use it while the Plugin Manager is on a track. Remove it from the track when you are done.
-
-Already had plugins before 3.10.1? MPC now only lists plugins in `VST2 Plugins`. In the Plugin Manager, press **Move** to bring them over; your projects keep working.
-
-## MPC OS 3.9.1 or earlier
-The easiest way is a Plugin Manager USB stick, made by the desktop installer app.
-
-1. [Download and start the desktop installer app](#the-desktop-installer-app).
-2. Choose **3.9.1 or earlier** and follow its questions to **Plugin Manager stick (one prompt)**. Pick an empty USB stick and press **Write stick…**.
-3. Save your project. Put the stick in the MPC and choose **Open** on the prompt. The MPC restarts with the Plugin Manager installed.
-4. Add a track and choose the **OpenMPC Plugin Manager**. Browse and install on the MPC's screen, or open the address on its status line on your phone or computer.
+### MPC OS 3.9.1 or earlier
+[The desktop installer app](#the-desktop-installer-app) makes a Plugin Manager USB stick: choose **3.9.1 or earlier** and follow it to **Plugin Manager stick**. Save your project, put the stick in the MPC and choose **Open** on the prompt.
 
 ## MPC OS 2.x
-The Plugin Manager and its USB stick are for **MPC OS 3.x**, and the stick refuses a 2.x MPC. On 2.x you install plugins over SSH (root SSH access to the MPC):
+The Plugin Manager does not run on **MPC OS 2.x**. On 2.x you install plugins over SSH (root SSH access to the MPC):
 
 1. In the [catalog](index.html), pick plugins whose card says **MPC OS: 2.x and 3.x**. Plugins made only for 3.x don't show their screen on 2.x.
 2. Install them with the [desktop installer app](#the-desktop-installer-app) over Wi-Fi: choose **2.x**, then **Connect** with the MPC's IP address and pick plugins. It warns you before installing a plugin made only for 3.x. No SSH yet? The installer app can make a stick that turns it on, from your own firmware file: answer **I don't have SSH yet** (not yet tested on MPC OS 2.x). Or install each one [by hand with ssh and scp](#by-hand-with-ssh-and-scp-download-copy-run) or [fully by hand](#fully-by-hand-without-the-installer-script).
@@ -132,8 +78,8 @@ Or update the MPC to MPC OS 3.x, then use the steps above.
 ## The desktop installer app
 A small app for Windows, Mac and Linux. It can:
 
-- make a Plugin Manager USB stick (every MPC OS);
-- install the Plugin Manager and other plugins straight onto the MPC over Wi-Fi (3.10.1: with Developer mode; 3.9.1 or earlier: with root SSH);
+- on 3.9.1 or earlier: make a Plugin Manager USB stick (the older Manager, not 3.0);
+- install plugins straight onto the MPC over Wi-Fi (3.10.1: with Developer mode; 3.9.1 or earlier: with root SSH);
 - on 3.9.1 or earlier: remove plugins, register plugin folders, clean up settings backups and apply device patches.
 
 **Download:** open [the installer release](https://github.com/open-mpc/mpc-vst-plugins/releases/tag/desktop-v2.0.1) and get the file for your computer from **Assets**:

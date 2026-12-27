@@ -1,0 +1,22 @@
+{
+  "id": "breathz",
+  "name": "Breathz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Breathz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Physical-modelling synthesizer: reeds, lips, air jets, whistles, bows or plucks drive pipes, gourds, vessels, strings or bars, and any driver fits any body. You play the breath (envelope, velocity, pressure, wheel): it swells, growls, screams, flutters and splits into two registers. Filter, resonant box, effects, MPE. 118 programs.",
+  "style": "polysynth",
+  "tags": [
+    "physical-modeling",
+    "waveguide",
+    "winds",
+    "brass",
+    "strings",
+    "mpe",
+    "lead",
+    "pluck"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Breathz/v0.2.0/docs/screenshots/breathz.png"
+}

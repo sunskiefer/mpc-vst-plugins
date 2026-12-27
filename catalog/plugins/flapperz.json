@@ -1,0 +1,17 @@
+{
+  "id": "flapperz",
+  "name": "Flapperz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Flapperz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "An arcade tap-to-flap game that runs as an instrument: any pad, key or screen tap flaps the bird through scrolling pipes. Score, speed levels, medals, a saved top-five table, three difficulties and synthesized sound effects.",
+  "style": "experimental",
+  "tags": [
+    "novelty",
+    "sfx",
+    "chiptune"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Flapperz/v0.1.0/docs/screenshots/flapperz.png"
+}

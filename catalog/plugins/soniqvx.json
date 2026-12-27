@@ -1,0 +1,6 @@
+{ "id": "soniqvx", "name": "SoniqVX", "author": "sd88me", "repo": "sd88me/mpc-vst-soniqvx",
+  "kind": "instrument", "style": "sampler-rompler", "tags": ["emulation", "rompler", "vintage", "user-roms"], "license": "GPL-3.0-or-later",
+  "summary": "An unofficial port of The Usual Suspects' SoniqVX (gearmulator), a VFX synthesizer emulation, with a touchscreen skin, voice and envelope editing and named favourites. You need your own VFX ROMs. Gen2, Gen1 and Force; on Gen1 and Force it is heavy (about two thirds of one CPU core). Loads and draws on an MPC Live III and a Force.",
+  "asset_pattern": "*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-soniqvx/29c8f8c38fe7be481a7158fc45d3fe457f136db3/docs/screenshots/play.png",
+  "tip": "https://ko-fi.com/sd88me" }

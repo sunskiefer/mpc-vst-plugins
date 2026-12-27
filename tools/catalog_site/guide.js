@@ -4,9 +4,8 @@
   var root = document.getElementById("guide");
   if (!root) return;
   var REL = "https://github.com/open-mpc/mpc-vst-plugins/releases";
-  var PM = "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v2.5.4/OpenMPC-Plugin-Manager-2.5.4-";
-  var PMSDK = "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v2.5.4/Plugin-Manager-G2-2.5.4-mpc-sdk.zip";   /* one zip for every MPC on MPC OS 3.10.1+; used when the site publishes it (dl/downloads.json "pm-sdk") */
-  var APP = "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.0-beta.2/Plugin-Manager-Launcher-3.0.0-beta.2-mpc-";   /* 3.0, the launcher app for MPC OS 3.11+: in beta */
+  var APP = "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.1/Plugin-Manager-Launcher-3.0.1-mpc.zip";   /* 3.0, the launcher app for MPC OS 3.11+ */
+  var OLD = "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v2.6.1/Plugin-Manager-G2-2.6.1-mpc-sdk.zip";   /* 2.6.1, the last version for MPC OS 3.10.1 */
   var HERE = "on your computer", MPC = "on the MPC";
   var GROUPS = [["Gen1", 1, ["MPC Live / Live II", "MPC One / One+", "MPC X / X SE", "MPC Key 61 / Key 37", "Akai Force"]],
                 ["Gen2", 2, ["MPC Live III", "MPC One G2", "MPC Key G2", "MPC XL"]]];
@@ -51,47 +50,45 @@
     p.appendChild(link("How to start it", "#the-desktop-installer-app")); b.appendChild(p); c.appendChild(b);
   }
 
-  var EASY = /*EASY_PIN*/null;
   var DL = null;   /* dl/downloads.json: the files this site publishes (tools/site_downloads.py); none on a local preview */
-  /* The write box: with a file on this site, one button (choose the drive; the page downloads and writes). Otherwise, or as a
-     fallback, choose a zip you downloaded, then the drive. run(file, root, progress) resolves to the message to show. */
-  function writer(c, title, dl, zipName, hint, run) {
+  /* The write box: with the app zip on this site, one button (choose the drive; the page downloads and writes). Otherwise, or as a
+     fallback, choose the zip you downloaded, then the drive. */
+  function writer(c, dl) {
     var box = el("div", "gwrite");
-    box.appendChild(el("b", null, title));
+    box.appendChild(el("b", null, "Write it to a USB stick or SD card from this page (Chrome or Edge)"));
     if (typeof DriveWrite === "undefined" || !DriveWrite.supported()) {
       var brave = navigator.brave && typeof navigator.brave.isBrave === "function";
-      var m = el("p", "gsub", brave ? "Brave turns this off. To use it, open " : "Writing from this page needs Chrome or Edge on a computer. Use one of the ways below instead.");
-      if (brave) { m.appendChild(el("code", null, "brave://flags/#file-system-access-api")); m.appendChild(document.createTextNode(", set it to Enabled and relaunch Brave. Or use one of the ways below.")); }
+      var m = el("p", "gsub", brave ? "Brave turns this off. To use it, open " : "Writing from this page needs Chrome or Edge on a computer. Copy it yourself instead: see the steps below.");
+      if (brave) { m.appendChild(el("code", null, "brave://flags/#file-system-access-api")); m.appendChild(document.createTextNode(", set it to Enabled and relaunch Brave. Or copy it yourself.")); }
       box.appendChild(m);
       c.appendChild(box); return;
     }
-    var st = el("p", "gstatus");
-    function go(getFile, btns) {
+    var st = el("p", "gstatus"), f = null, row = el("div", "gwrow"), all = [];
+    function go(getFile) {
       DriveWrite.pick().then(function (root) {
-        btns.forEach(function (b) { b.disabled = true; });
+        all.forEach(function (b) { b.disabled = true; });
         st.className = "gstatus"; st.textContent = "Getting the files…";
-        return getFile(function (d, n) { st.textContent = "Downloading: " + Math.round(d / 1048576) + (n ? " of " + Math.round(n / 1048576) : "") + " MB"; }).then(function (file) {
+        return getFile(function (d, n) { st.textContent = "Downloading: " + (d / 1048576).toFixed(1) + (n ? " of " + (n / 1048576).toFixed(1) : "") + " MB"; }).then(function (file) {
           st.textContent = "Writing to " + root.name + "…";
-          return run(file, root, function (d, n) { st.textContent = "Writing to " + root.name + ": " + d + " of " + n + " files"; });
-        }).then(function (msg) { st.className = "gstatus ok"; st.textContent = msg + " Eject the drive before you unplug it."; });
+          return DriveWrite.appZip(file, root, function (d, n) { st.textContent = "Writing to " + root.name + ": " + d + " of " + n + " files"; }, file.fromSite ? dl.sha256 : null);
+        }).then(function (folder) { st.className = "gstatus ok"; st.textContent = "Done: Launchers/" + folder + " is on " + root.name + ". Eject the drive before you unplug it, then follow the steps."; });
       }).catch(function (e) {
         if (e && e.name === "AbortError") return;
         st.className = "gstatus bad"; st.textContent = (e && e.message) || String(e);
-      }).then(function () { btns.forEach(function (b) { b.disabled = b.dataset.need === "file" && !f; }); });
+      }).then(function () { all.forEach(function (b) { b.disabled = b.dataset.need === "file" && !f; }); });
     }
-    var f = null, row = el("div", "gwrow"), all = [];
-    box.appendChild(el("p", "gsub", hint));
+    box.appendChild(el("p", "gsub", "Plug a USB stick or SD card into this computer, then choose it. The page makes a Launchers folder on it and puts the app inside."));
     if (dl) {
       var one = el("button", "gbtn", "Choose the drive and write"); one.type = "button"; all.push(one);
-      one.onclick = function () { go(function (p) { return DriveWrite.download(dl.path, p); }, all); };
+      one.onclick = function () { go(function (p) { return DriveWrite.download(dl.path, p); }); };
       row.appendChild(one); box.appendChild(row);
     }
     var inp = el("input"); inp.type = "file"; inp.accept = ".zip"; inp.hidden = true;
-    var pz = el("button", "gback", "1. Choose the downloaded " + zipName), pd = el("button", dl ? "gback" : "gbtn", "2. Choose the drive and write");
+    var pz = el("button", "gback", "1. Choose the downloaded zip"), pd = el("button", dl ? "gback" : "gbtn", "2. Choose the drive and write");
     pz.type = pd.type = "button"; pd.disabled = true; pd.dataset.need = "file"; all.push(pd);
     inp.onchange = function () { f = inp.files[0] || null; pd.disabled = !f; st.className = "gstatus"; st.textContent = f ? "Zip: " + f.name : ""; };
     pz.onclick = function () { inp.click(); };
-    pd.onclick = function () { go(function () { return Promise.resolve(f); }, all); };
+    pd.onclick = function () { go(function () { return Promise.resolve(f); }); };
     var r2 = el("div", "gwrow"); r2.appendChild(pz); r2.appendChild(pd); r2.appendChild(inp);
     if (dl) { var fb = el("details", "gothers"); fb.appendChild(el("summary", null, "Or use a zip you downloaded")); fb.appendChild(r2); box.appendChild(fb); }
     else box.appendChild(r2);
@@ -125,69 +122,29 @@
       var x2 = el("p", "gsub", "Or update the MPC to MPC OS 3.x first, or install by hand: ");
       x2.appendChild(link("MPC OS 2.x", "#mpc-os-2-x")); c.appendChild(x2);
     } else if (S.os === "app") {
-      var zip = "Plugin-Manager-Launcher-3.0.0-beta.2-mpc-" + (S.gen === 2 ? "aarch64" : "armv7") + ".zip";
-      c = card(3, 3, "Put the Plugin Manager app on your MPC", "Version 3.0 is in beta: expect bugs, and save your project before you use it.");
-      c.appendChild(plan([[["Download ", link(zip, APP + (S.gen === 2 ? "aarch64" : "armv7") + ".zip"), " and unzip it"], HERE, "You get one folder, plugin-manager."],
-        [["On an SD card or USB drive, make a folder called ", el("code", null, "Launchers"), " in the root and copy plugin-manager into it"], HERE],
+      var zip = "Plugin-Manager-Launcher-3.0.1-mpc.zip";   /* one zip for every MPC and the Force */
+      c = card(3, 3, "Put Plugin Manager 3.0 on your MPC", "An app with its own tile in the mode menu. Save your project before you start.");
+      var had = el("p", "gsub", "Already have the old Manager on a track? Just open Addins in it and install Plugin Manager 3. ");
+      had.appendChild(link("Moving from an older Manager", "#already-have-an-older-manager")); c.appendChild(had);
+      writer(c, DL && DL["pm-app"]);
+      var internal = /Live III|XL/.test(S.model);
+      c.appendChild(plan([[["Put the app on a drive: use the button above, or download ", link(zip, APP), ", unzip it and copy the plugin-manager folder into a folder called ", el("code", null, "Launchers"), " at the top of an SD card or USB drive"], HERE,
+          internal ? "On this MPC you can use the internal drive instead: connect in Controller Mode and use a Launchers folder at the top of MPC User." : ""],
         ["Put the card or drive in the MPC and leave it there", MPC, "The app runs from it."],
-        ["Menu > Preferences > Enhancements: tick Enable Enhancements and External Plugin Support, accept the warning. Leave Launchers ticked", MPC],
-        ["Open the mode menu, go to the page after the last page of modes and tap Plugin Manager", MPC, "The first run offers a small display add-in (MPC restarts once) so the Manager opens without stopping MPC. Akai does not support it; you can say Not now."]]));
-      var m2 = el("p", "gsub", "Internal drive, removing it, and the 2.x app: "); m2.appendChild(link("More detail", "#mpc-os-3-11-or-later")); c.appendChild(m2);
+        ["Menu > Preferences > Enhancements: tick Enable Enhancements and External Plugin Support, and accept the warning. Leave Launchers ticked", MPC],
+        ["Open the mode menu, go to the page after the last page of modes and tap Plugin Manager", MPC],
+        ["On the first run, choose OK to install the small display add-in", MPC, "MPC restarts once. The Manager then opens without stopping MPC. Akai does not support the add-in: Not now skips it, and MPC stops while the Manager is open."]]));
     } else if (S.os === "new") {
-      var g = S.gen === 2 ? "Gen2" : "Gen1";
-      c = card(3, 3, "Put the Plugin Manager on your MPC", "Once it is on a track, you install everything else from its screen, or from your phone or computer.");
-      c.appendChild(plan([["Menu > Preferences > Enhancements: tick Enable Enhancements and External Plugin Support, accept the warning, wait a few seconds, then restart", MPC, "MPC now looks for plugins in folders called VST2 Plugins."],
-        [["Download ", (DL && DL["pm-sdk"]) ? link("Plugin-Manager-G2-2.5.4-mpc-sdk.zip", PMSDK) : link("OpenMPC-Plugin-Manager-2.5.4-" + g + ".zip", PM + g + ".zip"), " and unzip it", " (or let this page write it for you, below)"], HERE, "You get one folder, OpenMPC - VST - Plugin Manager."],
-        ["Copy that whole folder into a VST2 Plugins folder on the MPC. Pick a way below", HERE, "MPC lists it in its plugin browser. On a stick or card that is as soon as you plug it in."],
-        ["Press Menu, add a new Plugin track, tap its plugin slot and browse to External VST Plugins > OpenMPC > Plugin Manager", MPC, "Its screen lists the catalog. Install from there, or open the web address on its status line on your phone or computer (same Wi-Fi)."]]));
-      var pdl = DL && (DL["pm-sdk"] || DL["pm-gen" + S.gen]);   /* the SDK zip holds both builds; else this generation's folder zip */
-      writer(c, "Write it to a USB stick from this page (Chrome or Edge)", pdl, "Plugin Manager zip",
-        "Plug in a USB stick or SD card, or connect the MPC in Controller Mode, then choose that drive. This page puts the folder in VST2 Plugins on it.",
-        function (file, root, prog) { return DriveWrite.folderZip(file, root, prog, file.fromSite ? pdl.sha256 : null).then(function (folder) {
-          return "Done: VST2 Plugins/" + folder + " is on " + root.name + ". Plug it into the MPC (no restart needed; it shows up within a few seconds), or after Controller Mode tap Standalone. Then do step 4."; }); });
-      c.appendChild(el("p", "gsub", "Or copy it yourself:"));
-      [["Over Wi-Fi", "Developer mode on", [["Turn on Developer mode and note the MPC's IP address", MPC, "Your computer can now open the MPC's files over Wi-Fi."],
-          ["Connect with a file app (WinSCP, Cyberduck, FileZilla) as root, no password", HERE],
-          [["Copy the folder into ", el("code", null, S.gen === 2 ? "/nvme/VST2 Plugins/" : "/sdcard/VST2 Plugins/"), ", then restart the MPC"], HERE, "After the restart, MPC lists the Plugin Manager in its plugin browser."]], "#a-over-wi-fi-developer-mode"],
-       ["With a USB cable", "Controller Mode", /Live III|XL/.test(S.model) ? [   /* only these mount their internal drives (Akai's support articles) */
-          ["Connect the MPC to your computer with a USB cable", MPC],
-          ["Menu, the computer icon: Controller Mode", MPC, "Two drives appear on your computer: MPC User (the MPC's internal drive) and MPC Content. On Windows they appear only once Akai's MPC USB driver is installed (from akaipro.com)."],
-          ["Copy the folder into VST2 Plugins on the MPC User drive, eject it, then tap Standalone on the MPC and confirm", HERE, "If the Plugin Manager isn't in the plugin browser yet, restart the MPC: the internal drive is read at start-up."]]
-        : [["Put an SD card or USB drive in the MPC and connect the MPC to your computer", MPC, "This MPC's internal drive doesn't show on a computer, only a card or drive in it."],
-          ["Menu, the computer icon: Controller Mode", MPC, "The card or drive appears on your computer like a USB stick."],
-          ["Copy the folder into VST2 Plugins on it, eject it, then tap Standalone on the MPC and confirm", HERE, "MPC finds the Plugin Manager on it. Leave the card or drive in."]], "#b-with-a-usb-cable-controller-mode"],
-       ["With a USB stick or SD card", "", [["Make a folder called VST2 Plugins on the stick or card and copy the folder into it", HERE],
-          ["Plug it into the MPC", MPC, "No restart needed: the Plugin Manager shows up in the plugin browser within a few seconds. Leave it in: the plugin runs from there. Don't unplug it while a track uses the Plugin Manager: the plugin stops and its screen goes black until you plug it back in."]], "#c-with-a-usb-stick-or-sd-card"]].forEach(function (w) {
-        var d = el("details", "gway"), s = el("summary"); s.appendChild(el("b", null, w[0])); if (w[1]) s.appendChild(el("small", null, " (" + w[1] + ")"));
-        d.appendChild(s); d.appendChild(plan(w[2]));
-        var m = el("p", "gsub"); m.appendChild(link("More detail", w[3])); d.appendChild(m); c.appendChild(d);
-      });
-      if (S.gen === 2) {   /* the Plugin Manager App: the same Manager as a MENU tile, no track (a catalog addin, Gen2 only for now) */
-        var ap = el("details", "gothers"); ap.appendChild(el("summary", null, "Want it as an app in MENU instead of a plugin on a track?"));
-        ap.appendChild(el("p", "gsub", "The Plugin Manager App is the same Manager as a Plugin Manager tile in MENU, full screen, with no track needed. It is an add-in that patches MPC while it loads (it checks the exact MPC build first and changes nothing on any other), so it is a bigger step than the plugin, which changes nothing in MPC OS."));
-        ap.appendChild(plan([["First do the steps above, so the Plugin Manager plugin is on a track", MPC],
-          ["In the Plugin Manager's list, set the filter to ADDINS and install Plugin Manager App", MPC, "It also installs Addin Restore, so the app comes back after a restart. MPC restarts once."],
-          ["Press Menu and tap the Plugin Manager tile", MPC, "To remove the app, use REMOVE on its card. Not yet available for Gen1 MPCs and the Force."]]));
-        c.appendChild(ap);
-      }
-      var a = el("details", "gothers"); a.appendChild(el("summary", null, "Rather use the desktop app?"));
-      installer(a, "It can write the stick for you, or install over Wi-Fi with Developer mode."); c.appendChild(a);
+      c = card(3, 3, "Plugin Manager 3.0 needs MPC OS 3.11", "Update your MPC to 3.11 for the new app. To stay on 3.10.1, use 2.6.1, the last version for it.");
+      c.appendChild(plan([["Menu > Preferences > Enhancements: tick Enable Enhancements and External Plugin Support, accept the warning, wait a few seconds, then restart", MPC],
+        [["Download ", link("Plugin-Manager-G2-2.6.1-mpc-sdk.zip", OLD), " and unzip it"], HERE, "You get one folder, OpenMPC - VST - Plugin Manager."],
+        [["Copy that folder into a folder called ", el("code", null, "VST2 Plugins"), " on an SD card, USB drive or the MPC"], HERE],
+        ["Add a Plugin track and choose External VST Plugins > OpenMPC > Plugin Manager", MPC]]));
+      var m3 = el("p", "gsub", ""); m3.appendChild(link("More detail", "#mpc-os-3-10-1-and-earlier")); c.appendChild(m3);
     } else {
-      c = card(3, 3, "Plugin Manager stick", "A stick that installs the Plugin Manager: you confirm one prompt and MPC restarts with it.");
-      if (EASY) {
-        if (!(DL && DL["pm-stick"])) { var dl = el("div", "gdl"); dl.appendChild(link("Download the Plugin Manager stick zip (" + EASY.version + ")", EASY.url, "gbtn")); c.appendChild(dl); }
-        writer(c, "Write the stick from this page (Chrome or Edge)", DL && DL["pm-stick"], "stick zip", "Use an empty, freshly formatted USB stick, then choose it.",
-          function (file, root, prog) { return DriveWrite.stickZip(file, root, EASY, prog).then(function (n) { return "Done: the stick is ready (" + n + " files). Now do step 1 below."; }); });
-        c.appendChild(plan([["Save your project, plug the stick into the MPC and choose Open on the prompt", MPC, "The stick installs the Plugin Manager and MPC restarts by itself. You can then unplug the stick."],
-          ["Create a new Plugin track, tap its plugin slot and choose OpenMPC Plugin Manager from the plugin list", MPC, "Its screen lists the catalog. Install from there, or open the web address on its status line on your phone or computer (same Wi-Fi)."]]));
-        var o2 = el("details", "gothers"); o2.appendChild(el("summary", null, "Other browser, or rather use the desktop app?"));
-        installer(o2, "The desktop installer app makes the same stick."); c.appendChild(o2);
-      }
-      else installer(c, "On 3.9.1 or earlier the desktop installer app makes the stick.");
-      if (!EASY) c.appendChild(plan([["Start the app, choose 3.9.1 or earlier and follow it to Plugin Manager stick. Write it to an empty USB stick", HERE],
-        ["Save your project, plug the stick into the MPC and choose Open on the prompt", MPC, "The stick installs the Plugin Manager and MPC restarts by itself. You can then unplug the stick."],
-        ["Create a new Plugin track, tap its plugin slot and choose OpenMPC Plugin Manager from the plugin list", MPC, "Its screen lists the catalog. Install from there, or open the web address on its status line on your phone or computer (same Wi-Fi)."]]));
-      var adv = el("p", "gsub", "With root SSH the same app also installs over Wi-Fi, removes plugins, and manages backups and patches: ");
+      c = card(3, 3, "Plugin Manager 3.0 needs MPC OS 3.11", "Update your MPC to 3.11 for the new app. To stay on your version, the desktop installer app makes a USB stick with the older Plugin Manager.");
+      installer(c, "Choose 3.9.1 or earlier and follow it to Plugin Manager stick.");
+      var adv = el("p", "gsub", "With root SSH the same app also installs plugins over Wi-Fi: ");
       adv.appendChild(link("details", "#installing-over-wi-fi-with-the-app-mpc-os-3-9-1-or-earlier")); c.appendChild(adv);
     }
     nav(c); root.appendChild(c);

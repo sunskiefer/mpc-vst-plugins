@@ -8,6 +8,7 @@ the plugin as one folder (`portable/<skin>/`: the `.so`, the skin, its data, a `
 the only layout: it can be dropped into any `Synths` folder by other installers too (`docs/CATALOG_SPEC.md`, "Plugin folder").
 
 An addin (a library MPC preloads) is released with `tools/release_addin.py`, or from CI with `addin-release.yml`, instead: `docs/ADDINS.md`.
+Controller scripts with a program are released with `tools/release_devices.py` (the same page).
 
 ## Checklist
 1. **Build** with the port's `build.sh` (armhf, `arm32v7/gcc:11-bullseye`; highest GLIBC symbol ≤ 2.32 to be MPC OS 2.x-capable; up to 2.36 is accepted and listed as 3.x only). `release.py` prints the MPC OS label it works out (`MPC OS compatibility: ...`); the skin decides the rest (docs/OS2_SKINS.md).

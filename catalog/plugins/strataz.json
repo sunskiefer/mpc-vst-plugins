@@ -1,0 +1,21 @@
+{
+  "id": "strataz",
+  "name": "Strataz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Strataz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A core-sample synthesizer: load any WAV and it is split into six timbre layers, each with its own rhythm, then played by a polyphonic granular engine with independent speed and pitch. Per-layer timbre pads, motion borrowed from a second sample, resonators, filter, comb, modulation and effects. 24 samples and 36 programs included.",
+  "style": "polysynth",
+  "tags": [
+    "granular",
+    "sampler",
+    "spectral",
+    "texture",
+    "pads",
+    "morphing",
+    "polyphonic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Strataz/v0.1.1/docs/screenshots/strataz.png"
+}

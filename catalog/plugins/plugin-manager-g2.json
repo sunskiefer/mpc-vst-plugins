@@ -3,7 +3,7 @@
   "style": "utility",
   "tags": ["installer", "manager"],
   "license": "MIT",
-  "summary": "The official OpenMPC plugin manager for Gen1 and Gen2 MPCs (32-bit build for Force, Live, One, X, Key; 64-bit for the Live III and kin). Browse this catalog and install, update and remove plugins on the MPC itself, with rollback if an install fails. Built on poloq's mpc-vst-manager.",
+  "summary": "The 2.x Plugin Manager, a plugin on a track, for MPC OS 3.10.1 and earlier 3.x. 2.6.1 is its last version. On MPC OS 3.11 or later use the new app instead: install the add-in Plugin Manager 3 (it is listed in this Manager too). Gen1, Gen2 and Force. Built on poloq's mpc-vst-manager.",
   "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-vst-plugins/588466d/tools/plugin_manager_g2/docs/screenshots/manager-discover-light.png",
   "asset_pattern": "Plugin-Manager-G2-*-mpc-armv7.zip",
   "flags_reviewed": ["runs programs"],

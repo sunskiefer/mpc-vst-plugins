@@ -1,0 +1,22 @@
+{
+  "id": "pulsarz",
+  "name": "Pulsarz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Pulsarz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Pulsar and VOSIM formant synthesizer: every period of a note is one short burst and then silence. Three formants a voice, a vowel control (A E I O U), five pulsaret waves and six envelopes, burst and chance masks, scatter, a sub oscillator, chorus, delay and reverb. 26 programs.",
+  "style": "polysynth",
+  "tags": [
+    "formant",
+    "vocal",
+    "granular",
+    "polyphonic",
+    "experimental",
+    "bass",
+    "lead",
+    "pads"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Pulsarz/v0.1.0/docs/screenshots/pulsarz.png"
+}

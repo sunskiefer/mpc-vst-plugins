@@ -730,9 +730,9 @@ def load_entry(ref, path):
 
 
 def main_entries(ref, paths=None):
-    """The entries under catalog/plugins and catalog/closed at ref (or just those in paths that still exist there)."""
+    """The entries under catalog/plugins, catalog/closed and catalog/devices at ref (or just those in paths that still exist there)."""
     if paths is None:
-        paths = (git("ls-tree", "-r", "--name-only", ref, "--", "catalog/plugins", "catalog/closed") or "").splitlines()
+        paths = (git("ls-tree", "-r", "--name-only", ref, "--", "catalog/plugins", "catalog/closed", "catalog/devices") or "").splitlines()
     out = []
     for path in paths:
         if quality.ENTRY.fullmatch(path):
@@ -827,6 +827,9 @@ def main():
                                              others=others, recent=recent))
         elif path.startswith("catalog/closed/"):
             nonplugin.append("`%s`: a closed-source entry. A maintainer checks its branding and that it qualifies (docs/CATALOG_REVIEW.md)" % path)
+        elif path.startswith("catalog/devices/"):
+            nonplugin.append("`%s`: a devices addin, whose programs MPC runs as root. A maintainer reads its source, its flags and its device report "
+                             "(docs/CATALOG_REVIEW.md)" % path)
         elif path.startswith("catalog/collections/"):
             nonplugin.append("collection `%s` (a new or changed collection is a maintainer decision)" % os.path.basename(path))
         elif path.startswith("catalog/listings/") or path in ("catalog/device_apps.json", "catalog/controllers.json"):

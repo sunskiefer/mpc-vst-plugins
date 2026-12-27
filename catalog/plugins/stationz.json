@@ -1,0 +1,20 @@
+{
+  "id": "stationz",
+  "name": "Stationz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Stationz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A ROM-playback synth: four-layer presets, 50 filter types, six-stage envelopes, patch cords, 16 real-time knobs, an arpeggiator and two effects. Its own original ROM (52 instruments, 24 presets) is built in, and it loads your SoundFont 2 banks and WAV multisample folders from a drive.",
+  "style": "sampler-rompler",
+  "tags": [
+    "rompler",
+    "soundfont",
+    "arpeggiator",
+    "filter",
+    "mod-matrix",
+    "layers"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Stationz/v0.1.0/docs/screenshots/stationz.png"
+}

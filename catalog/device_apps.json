@@ -314,6 +314,87 @@
         "date": "2026-12-24",
         "flags": ["root"]
       }
+    },
+    {
+      "id": "plugin-manager",
+      "kind": "tool",
+      "device": "mpc",
+      "models": [
+        "MPC Live",
+        "MPC Live II",
+        "MPC One",
+        "MPC One+",
+        "MPC X",
+        "MPC X SE",
+        "MPC Key 61",
+        "MPC Key 37",
+        "Force",
+        "MPC Live III",
+        "MPC One G2",
+        "MPC Key G2",
+        "MPC XL"
+      ],
+      "title": "Plugin Manager",
+      "summary": "Browse the Open MPC catalog on your MPC and install, update and remove plugins, add-ins, launcher apps and controller scripts.",
+      "author": "sd88me",
+      "license": "MIT",
+      "repo": "open-mpc/plugin-manager",
+      "version": "3.0.1",
+      "release": "https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-app-v3.0.1",
+      "screenshot": "https://raw.githubusercontent.com/open-mpc/plugin-manager/5b5ffbd07f7d633721e487ebcef21406cd7656ec/docs/app/home.png",
+      "download": {
+        "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.1/Plugin-Manager-Launcher-3.0.1-mpc.zip",
+        "sha256": "f1c664994a750622b9b0cb44c00a7caf88c9102eee65ed25b2b14ee8a66f5469"
+      },
+      "install": {
+        "type": "launcher",
+        "folder": "plugin-manager",
+        "min_os": "3.11",
+        "conflicts": [
+          "modeslot"
+        ]
+      },
+      "uninstall": "Run sh Launchers/plugin-manager/uninstall.sh over SSH, then delete the folder.",
+      "tested": [
+        {
+          "by": "sd88me",
+          "date": "2026-12-27",
+          "version": "3.0.1",
+          "device": "MPC Live III",
+          "firmware": "3.11.0.12",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        }
+      ],
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "/data/mpc-addins/pm-app: the display add-in and its settings",
+          "a systemd drop-in that preloads the add-in into MPC, and the Addin Restore patch on Gen2",
+          "replaces the 2.x Plugin Manager App add-in where one is installed"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags_reviewed": {"by": "sd88me", "date": "2026-12-26", "flags": ["root", "network"]},
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": [
+          {
+            "port": 8790,
+            "auth": false,
+            "purpose": "the web page for managing plugins from a phone or computer"
+          }
+        ]
+      }
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "id": "bytez",
+  "name": "Bytez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Bytez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Polyphonic Bytebeat, Floatbeat and recursive-math synthesizer: 24 one-line math formulas plus a visual formula composer, four variable knobs, six core engines, a second layer, sub oscillator, filter, wavefolder, envelopes, LFOs, mod matrix and stereo FX. A Mutate key makes new patches and a BENT board adds circuit-bending. 32 programs.",
+  "style": "experimental",
+  "tags": [
+    "algorithmic",
+    "generative",
+    "chiptune",
+    "glitch",
+    "lo-fi",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Bytez/v0.1.0/docs/screenshots/bytez.png"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "whackz-game",
+  "name": "Whackz Game",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/WhackzGame",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A mole-whacking arcade game played on the 16 pads: moles pop up on a 4x4 touch-screen playfield, the pace rises as the clock runs down, golden moles score 3. Three difficulties, 30/45/60 second rounds, a top-five score table and synthesized arcade sounds.",
+  "style": "experimental",
+  "tags": [
+    "novelty",
+    "sfx",
+    "chiptune",
+    "touch"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/WhackzGame/v0.1.2/docs/screenshots/whackz-game.png"
+}

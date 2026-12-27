@@ -54,6 +54,20 @@ class BrowseTest(unittest.TestCase):
         self.assertTrue(all(e["t"] == -1 for e in idx["entries"]))   # and no thumbnails
 
 
+    def test_other_sources_reach_the_index(self):
+        shutil.copy(FIX, os.path.join(self.tmp, "catalog.json"))
+        fix = json.load(open(os.path.join(HERE, "catalog_site", "fixture-listings.json")))
+        with open(os.path.join(self.tmp, "listings.json"), "w") as f:
+            json.dump(fix, f)
+        self.assertEqual(catalog_browse.other_sources(os.path.join(self.tmp, "catalog.json")), fix["listings"])
+        self.assertEqual(catalog_browse.other_sources(os.path.join(self.tmp, "none", "catalog.json")), [])
+        fix["listings"][0]["shop_url"] = "javascript:alert(1)"
+        with open(os.path.join(self.tmp, "listings.json"), "w") as f:
+            json.dump(fix, f)
+        with self.assertRaises(SystemExit):
+            catalog_browse.other_sources(os.path.join(self.tmp, "catalog.json"))
+
+
 class TileTest(unittest.TestCase):
     """The Plugin Manager's raw tiles (tools/catalog_proto/build.py write_tiles): a format the device draws with no image decoder."""
 
