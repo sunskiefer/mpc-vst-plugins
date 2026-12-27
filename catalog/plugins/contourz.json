@@ -1,0 +1,22 @@
+{
+  "id": "contourz",
+  "name": "Contourz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Contourz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Wave terrain synthesizer: an orbit loops across a map of hills and valleys, and the height along the way is the wave. Thirteen blendable terrains, an orbit you place by touch and resize, spin and fold, wind that carries it across the map, a live display, filter, two envelopes, LFO and effects. Eight voices, 40 programs.",
+  "style": "polysynth",
+  "tags": [
+    "experimental",
+    "digital",
+    "polyphonic",
+    "pads",
+    "keys",
+    "bells",
+    "bass",
+    "texture"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Contourz/v0.1.0/docs/screenshots/contourz.png"
+}
