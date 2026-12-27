@@ -95,19 +95,19 @@
   },
   {
    "id": "steplock",
-   "title": "Step Lock",
-   "summary": "Elektron-style parameter locks for any plugin: hold a step and turn a Q-Link, and that value is locked to the step and holds until the next note or lock. Ships two small native helper libraries (source included) that the script uses to read which parameters a plugin has.",
+   "title": "Step Lock (experimental, Live III + Force)",
+   "summary": "Experimental, for the MPC Live III and Akai Force only. Elektron-style parameter locks: hold a step, turn a Q-Link, and that value is locked to the step until the next note or lock. It works, with limits: plugin tracks only, the first page of steps only (16 on the Live III, 32 on the Force), and not in the Force's Lanes mode. Loads a small native helper library (source included) to read which parameters a plugin has.",
    "author": "sd88me",
    "license": "MIT",
    "repo": "sd88me/mpc-paramater-locks",
-   "release": "https://github.com/sd88me/mpc-paramater-locks/releases/tag/v0.2.0",
-   "version": "0.2.0",
+   "release": "https://github.com/sd88me/mpc-paramater-locks/releases/tag/v0.3.1",
+   "version": "0.3.1",
    "works_with": [
     "Step Lock"
    ],
    "download": {
-    "url": "https://github.com/sd88me/mpc-paramater-locks/releases/download/v0.2.0/StepLock-0.2.0.zip",
-    "sha256": "c61d6af05ddff970bf4121f5101ea0ba66255ab6ef5e4266d676c70c33bad7f9"
+    "url": "https://github.com/sd88me/mpc-paramater-locks/releases/download/v0.3.1/StepLock-0.3.1.zip",
+    "sha256": "6e46dcf223b5305d3181f7e2148acd7cbc986958e4ebcdd6e8825b216f50958b"
    },
    "install": {
     "type": "controller",
@@ -119,9 +119,22 @@
     {
      "by": "sd88me",
      "date": "2026-12-27",
-     "version": "0.2.0",
+     "version": "0.3.1",
      "firmware": "3.11.0",
      "device": "MPC Live III",
+     "controller": "Step Lock",
+     "covered": [
+      "install",
+      "normal-use",
+      "uninstall"
+     ]
+    },
+    {
+     "by": "sd88me",
+     "date": "2026-12-27",
+     "version": "0.3.1",
+     "firmware": "3.11.0.12",
+     "device": "Force",
      "controller": "Step Lock",
      "covered": [
       "install",
@@ -134,9 +147,11 @@
     "source_complete": true,
     "no_manufacturer_branding": true
    },
+   "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-paramater-locks/1b12603350d6f27e99a3c1567ebb9c55c97efe58/docs/img/steplock.png",
    "docs": "https://github.com/sd88me/mpc-paramater-locks#readme",
    "models": [
-    "MPC Live III"
+    "MPC Live III",
+    "Force"
    ]
   }
  ]
