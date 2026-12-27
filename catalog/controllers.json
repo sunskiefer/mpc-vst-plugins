@@ -92,6 +92,52 @@
    "models": [
     "MPC Live III"
    ]
+  },
+  {
+   "id": "steplock",
+   "title": "Step Lock",
+   "summary": "Elektron-style parameter locks for any plugin: hold a step and turn a Q-Link, and that value is locked to the step and holds until the next note or lock. Ships two small native helper libraries (source included) that the script uses to read which parameters a plugin has.",
+   "author": "sd88me",
+   "license": "MIT",
+   "repo": "sd88me/mpc-paramater-locks",
+   "release": "https://github.com/sd88me/mpc-paramater-locks/releases/tag/v0.2.0",
+   "version": "0.2.0",
+   "works_with": [
+    "Step Lock"
+   ],
+   "download": {
+    "url": "https://github.com/sd88me/mpc-paramater-locks/releases/download/v0.2.0/StepLock-0.2.0.zip",
+    "sha256": "c61d6af05ddff970bf4121f5101ea0ba66255ab6ef5e4266d676c70c33bad7f9"
+   },
+   "install": {
+    "type": "controller",
+    "folder": "StepLock",
+    "script": "stepLock",
+    "min_os": "3.11"
+   },
+   "tested": [
+    {
+     "by": "sd88me",
+     "date": "2026-12-27",
+     "version": "0.2.0",
+     "firmware": "3.11.0",
+     "device": "MPC Live III",
+     "controller": "Step Lock",
+     "covered": [
+      "install",
+      "normal-use",
+      "uninstall"
+     ]
+    }
+   ],
+   "content": {
+    "source_complete": true,
+    "no_manufacturer_branding": true
+   },
+   "docs": "https://github.com/sd88me/mpc-paramater-locks#readme",
+   "models": [
+    "MPC Live III"
+   ]
   }
  ]
 }
