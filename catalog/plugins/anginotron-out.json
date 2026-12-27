@@ -1,0 +1,16 @@
+{
+  "id": "anginotron-out",
+  "name": "Anginotron OUT",
+  "author": "yourmind music",
+  "repo": "johnphotoholic/Anginotron-for-MPC-3.x",
+  "kind": "effect",
+  "style": "utility",
+  "tags": ["routing", "multi-out", "guitar", "bass", "drums"],
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "depends": ["anginotron>=1.3.3"],
+  "asset_pattern": "Anginotron-OUT-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/johnphotoholic/Anginotron-for-MPC-3.x/v1.3.3/docs/screenshots/out.png",
+  "youtube": "https://youtu.be/DAPE9FkQ2UI",
+  "summary": "Companion to Anginotron: puts its lead guitar, guitars, bass, drums or triangle on another MPC track, so the part gets that track's fader, effects and outputs. Moves the part out of Anginotron's mix or copies it. Needs Anginotron 1.3.3 or later in the same project. MPC OS 3.10.1 or later. Tested on an MPC XL."
+}
