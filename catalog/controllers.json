@@ -92,67 +92,6 @@
    "models": [
     "MPC Live III"
    ]
-  },
-  {
-   "id": "steplock",
-   "title": "Step Lock (Live III + Force)",
-   "summary": "Elektron-style parameter locks for the MPC Live III and Akai Force: hold a step, turn a Q-Link, and that value is locked to the step until the next note or lock. For those two models only. Still experimental: it works on plugin tracks only, on the first page of steps only (16 on the Live III, 32 on the Force), and not in the Force's Lanes mode. Loads a small native helper library (source included) to read which parameters a plugin has.",
-   "author": "sd88me",
-   "license": "MIT",
-   "repo": "sd88me/mpc-paramater-locks",
-   "release": "https://github.com/sd88me/mpc-paramater-locks/releases/tag/v0.3.1",
-   "version": "0.3.1",
-   "works_with": [
-    "Step Lock"
-   ],
-   "download": {
-    "url": "https://github.com/sd88me/mpc-paramater-locks/releases/download/v0.3.1/StepLock-0.3.1.zip",
-    "sha256": "6e46dcf223b5305d3181f7e2148acd7cbc986958e4ebcdd6e8825b216f50958b"
-   },
-   "install": {
-    "type": "controller",
-    "folder": "StepLock",
-    "script": "stepLock",
-    "min_os": "3.11"
-   },
-   "tested": [
-    {
-     "by": "sd88me",
-     "date": "2026-12-27",
-     "version": "0.3.1",
-     "firmware": "3.11.0",
-     "device": "MPC Live III",
-     "controller": "Step Lock",
-     "covered": [
-      "install",
-      "normal-use",
-      "uninstall"
-     ]
-    },
-    {
-     "by": "sd88me",
-     "date": "2026-12-27",
-     "version": "0.3.1",
-     "firmware": "3.11.0.12",
-     "device": "Force",
-     "controller": "Step Lock",
-     "covered": [
-      "install",
-      "normal-use",
-      "uninstall"
-     ]
-    }
-   ],
-   "content": {
-    "source_complete": true,
-    "no_manufacturer_branding": true
-   },
-   "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-paramater-locks/1b12603350d6f27e99a3c1567ebb9c55c97efe58/docs/img/steplock.png",
-   "docs": "https://github.com/sd88me/mpc-paramater-locks#readme",
-   "models": [
-    "MPC Live III",
-    "Force"
-   ]
   }
  ]
 }
