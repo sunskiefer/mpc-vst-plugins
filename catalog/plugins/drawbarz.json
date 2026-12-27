@@ -1,0 +1,22 @@
+{
+  "id": "drawbarz",
+  "name": "Drawbarz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Drawbarz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Tonewheel drawbar organ: 91 free-running tonewheels, two manuals of nine drawbars and two pedal drawbars, key click, leakage, percussion, scanner vibrato and chorus, a valve preamp and a two-rotor spinning speaker cabinet. Split the keys or play three parts on three MIDI channels. 27 programs.",
+  "style": "keys-organ",
+  "tags": [
+    "organ",
+    "tonewheel",
+    "drawbar",
+    "rotary",
+    "percussion",
+    "vibrato",
+    "polyphonic",
+    "vintage"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Drawbarz/v0.1.0/docs/screenshots/drawbarz.png"
+}
