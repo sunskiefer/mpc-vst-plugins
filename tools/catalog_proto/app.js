@@ -126,6 +126,8 @@ const ICON = {
   bmo: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 };
 
+let toolSig = {};   // apps, companion apps and controller scripts, by id: what likes and reports need of them
+const sigEntry = id => byId[id] || toolSig[id];
 let D, E = [], byId = {}, colls = {}, styleLabel = {}, devs = [], today;
 let bookmarks = new Set(store.get('bm', [])), follows = new Set(store.get('fd', []));
 let devices = store.get('devices', ['gen1']);
@@ -338,9 +340,8 @@ async function guidePage(h) {
 }
 
 /* One card for the apps (alternative OS) and the companion apps, built like a plugin card: picture, name, developer, one meta line, a short summary,
-   the buttons, and everything else (flags, facts, checksum) folded under "Details". Works for me and likes will show here when the community service
-   accepts app ids (APP_SIGNALS). */
-const APP_SIGNALS = false;
+   the buttons, and everything else (flags, facts, checksum) folded under "Details". Downloads, likes and Works for me work as on a plugin (`toolSig`);
+   on an MPC's page the counts show and the buttons do not. */
 function appCard(o) {
   const det = [o.warn && o.warn.length ? `<div class="chips">${o.warn.map(w => `<span class="tagp warn">${esc(w)}</span>`).join('')}</div>` : '',
     o.rows && o.rows.length ? `<dl class="facts">${o.rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '', o.sha ? `<p class="sum">sha256 <code>${esc(o.sha)}</code></p>` : ''].filter(Boolean).join('');
@@ -349,9 +350,20 @@ function appCard(o) {
     <div class="body"><h4 class="nm">${esc(o.title)}</h4><p class="by">by ${esc(o.author)}</p>
     <p class="meta"><span class="dot" style="background:${o.dot || 'var(--ink)'}"></span>${esc(o.kind)}${o.version ? ' · v' + esc(o.version) : ''}</p>
     <p class="asum">${esc(o.summary)}</p></div>
-    <div class="ev"><i class="${o.tested ? 'ok' : ''}">${o.tested ? ICON.check + 'Tested ' + esc(o.tested) : 'Not tested'}</i>${flags ? `<i class="warnnote">${esc(flags)}</i>` : ''}${o.lic ? `<i>${esc(o.lic)}</i>` : ''}</div>
-    <div class="abtns">${o.buttons.map((b, i) => `<a class="btn${i ? '' : ' primary'}" href="${esc(b[1])}" rel="noopener">${esc(b[0])}</a>`).join('')}</div>
+    <div class="ev"><i class="${o.tested ? 'ok' : ''}">${o.tested ? ICON.check + 'Tested ' + esc(o.tested) : 'Not tested'}</i>${sigFacts(o.id)}${flags ? `<i class="warnnote">${esc(flags)}</i>` : ''}${o.lic ? `<i>${esc(o.lic)}</i>` : ''}</div>
+    <div class="abtns">${o.buttons.map((b, i) => `<a class="btn${i ? '' : ' primary'}" href="${esc(b[1])}" rel="noopener">${esc(b[0])}</a>`).join('')}${sigButtons(o.id)}</div>
     ${det ? `<details class="adet"><summary>Details${flags ? ' and flags' : ''}</summary>${det}</details>` : ''}</article>`;
+}
+/* What a card says of the community: working reports and downloads in its facts line, the like and Works for me buttons with the other buttons. */
+function sigFacts(id) {
+  const e = sigEntry(id);
+  if (!e) return '';
+  return `${wfCount(e) ? `<i class="ok" title="People who report it working, all versions">${wfCount(e)} working</i>` : ''}${PMD && likes(e) ? `<i class="lk" title="Likes">${ICON.heart}${likes(e)}</i>` : ''}${e.dl === undefined ? '' : `<i title="Downloads, all versions">${ICON.down}${kfmt(e.dl)}</i>`}`;
+}
+function sigButtons(id) {
+  const e = sigEntry(id);
+  if (!e || PMD) return '';
+  return `<div class="asig"><button class="like" type="button" data-like="${esc(id)}" aria-pressed="${liked.has(id)}" aria-label="Like ${esc(e.n)}" title="Like">${ICON.heart}<span>${likes(e)}</span></button>${e.ver ? `<button class="btn" type="button" data-report="${esc(id)}">${myReports(id).length ? 'Reported ✓' : 'Works for me'}</button>` : ''}</div>`;
 }
 let appPlat = '';
 function companion() {
@@ -359,7 +371,7 @@ function companion() {
   const names = D.platformNames || {}, apps = D.apps || [];
   const plats = Object.keys(names).filter(p => apps.some(a => a.platforms.includes(p)));
   const list = apps.filter(a => !appPlat || a.platforms.includes(appPlat));
-  const card = a => appCard({title: a.title, author: a.author, shot: a.screenshot, kind: 'Companion app · ' + a.platforms.map(p => names[p] || p).join(', '), version: a.version, summary: a.summary, lic: a.license,
+  const card = a => appCard({id: a.id, title: a.title, author: a.author, shot: a.screenshot, kind: 'Companion app · ' + a.platforms.map(p => names[p] || p).join(', '), version: a.version, summary: a.summary, lic: a.license,
     tested: a.tested ? (a.tested.device.length > 26 ? a.tested.device.slice(0, 24) + '…' : a.tested.device) : '', dot: 'var(--accent)', rows: [a.needs ? ['Needs', a.needs.join(', ')] : null, a.tested ? ['Tested', `${a.tested.device}, ${a.tested.os}`] : null].filter(Boolean),
     buttons: [...(a.downloads.length ? a.downloads : [{label: 'Download from GitHub', url: a.release}]).slice(0, 1).map(f => [f.label, f.url]), ['Release page', a.release]]});
   $('#view').innerHTML = `<div class="head"><div><h1>Companion Apps</h1><p class="lead">Desktop and phone apps for use alongside a standalone MPC. They run on your computer or phone, not on the MPC, and are not installed by the Plugin Manager.</p></div></div>
@@ -484,7 +496,7 @@ function controllersShelf(s) {
     const rows = [['Works with', (x.works_with || []).join(', ')], ['Needs', `MPC OS ${i.min_os || '3.11'} or later, with UNVERIFIED CONTROLLER SCRIPTS on`],
       x.models ? ['Made for', x.models.join(', ')] : null, t ? ['Tested', `${t.version} by ${t.by} on ${t.device}, MPC OS ${t.firmware}, with ${t.controller}, ${t.date}`] : null,
       ['Installs to', `Devices/${i.folder || ''} in MPC Documents (Force Documents on a Force)`], ['Uninstall', 'Remove it in the Plugin Manager, or delete that folder']].filter(Boolean);
-    return appCard({title: x.title, author: x.author, shot: x.screenshot, kind: 'Controller script', version: x.version, summary: x.summary, lic: x.license,
+    return appCard({id: x.id, title: x.title, author: x.author, shot: x.screenshot, kind: 'Controller script', version: x.version, summary: x.summary, lic: x.license,
       tested: t ? t.device || t.version : '', dot: '#d6609a', warn: [], rows, sha: x.download.sha256,
       buttons: [['Download', x.download.url], ...(x.docs ? [['Guide', x.docs]] : []), ['Release page', x.release]]});
   };
@@ -506,7 +518,7 @@ function appsShelf(s) {
       x.mpc_settings ? ['Changes MPC settings', x.mpc_settings.map(m => `${m.name}: ${m.purpose}`).join('; ')] : null,
       x.mpc_settings && x.mpc_settings_reviewed ? ['Settings reviewed', `${x.mpc_settings_reviewed.by}, ${x.mpc_settings_reviewed.date}`] : null,
       x.flags_reviewed && (x.flags && (x.flags.root || x.flags.kernel_modules || x.flags.usb_gadget || (x.flags.network || []).length)) ? ['Flags reviewed', `${x.flags_reviewed.by}, ${x.flags_reviewed.date}`] : null].filter(Boolean);
-    return appCard({title: x.title, author: x.author, shot: x.screenshot, kind: x.device === 'mpc-sample' ? 'MPC Sample OS' : x.kind === 'tool' ? 'Launcher app' : 'Alternative OS', version: x.version, summary: x.summary, lic: x.license,
+    return appCard({id: x.id, title: x.title, author: x.author, shot: x.screenshot, kind: x.device === 'mpc-sample' ? 'MPC Sample OS' : x.kind === 'tool' ? 'Launcher app' : 'Alternative OS', version: x.version, summary: x.summary, lic: x.license,
       tested: t ? t.device || t.version : '', dot: '#8a6bd6', warn, rows, sha: x.download.sha256,
       buttons: [['Download', x.download.url], ...(x.docs ? [['Install guide', x.docs]] : []), ['Release page', x.release]]});
   };
@@ -824,7 +836,7 @@ function reportDialog(e, pre) {
     <form id="sigform"><label>Version<select name="version">${vers.map(v => `<option value="${esc(v)}"${v === ver ? ' selected' : ''}>v${esc(v)}</option>`).join('')}</select></label>
     <label>Device<select name="device">${SIG_DEVICES.map(x => `<option${x === dev ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
     <label>MPC OS<input name="os" required maxlength="32" placeholder="e.g. 3.9.1 or 3.10.1" value="${esc(last.os || '')}"></label>
-    <div class="btns"><button type="submit" class="btn primary">Send report</button><button type="button" class="btn" data-sigclose>Cancel</button></div></form><p class="err" id="sigerr" role="alert"></p>`);
+    <div class="btns"><button type="submit" class="btn primary">Send report</button><button type="button" class="btn" data-sigclose>Cancel</button>${e.tool && myReports(e.id).length ? `<button type="button" class="btn" data-wdtool="${esc(e.id)}">Withdraw my report</button>` : ''}</div></form><p class="err" id="sigerr" role="alert"></p>`);
   d.dataset.plugin = e.id;
 }
 /* Following (docs/COMMUNITY_SIGNALS.md, "Update notifications"): a signed-in Follow on a plugin or a collection's plugins puts their new releases in one personal
@@ -876,7 +888,7 @@ async function toggleLike(id, btn) {
   if (r.status !== 200) { say(sigFailed(r)); return; }
   delete details[id];
   if (on) { liked.add(id); me.likes.push(id); likeDelta[id] = (likeDelta[id] || 0) + 1; } else { liked.delete(id); me.likes = me.likes.filter(x => x !== id); likeDelta[id] = (likeDelta[id] || 0) - 1; }
-  for (const b of document.querySelectorAll(`[data-like="${CSS.escape(id)}"]`)) { b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = likes(byId[id]); }
+  for (const b of document.querySelectorAll(`[data-like="${CSS.escape(id)}"]`)) { b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = likes(sigEntry(id)); }
 }
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button'); if (!t) return;
@@ -891,6 +903,14 @@ document.addEventListener('click', async ev => {
     if (x.status !== 200) { say(sigFailed(x)); return; }
     me.reports = me.reports.filter(q => q !== r); if (!myReports(id).length) reportDelta[id] = (reportDelta[id] || 0) - 1;
     delete details[id]; route(); return;
+  }
+  if (d.wdtool) {   // an app or script has no page of its own to list reports on: all of this person's reports of it go
+    for (const r of myReports(d.wdtool)) {
+      const x = await sigCall('DELETE', '/api/working', {plugin: r.plugin_id, version: r.version, device: r.device, os: r.os});
+      if (x.status !== 200) { $('#sigerr').textContent = sigFailed(x); return; }
+    }
+    me.reports = me.reports.filter(q => q.plugin_id !== d.wdtool); reportDelta[d.wdtool] = (reportDelta[d.wdtool] || 0) - 1;
+    sigDlg().close(); say('Your report was withdrawn.'); route(); return;
   }
   if (d.pfollow) { togglePluginFollow(d.pfollow); return; }
   if (d.cfollow) { toggleCollFollow(d.cfollow); return; }
@@ -932,10 +952,10 @@ async function accountInit(raw) {   // raw: the hash as the page was opened, bef
     try { const r = await sigCall('GET', '/api/me'); if (r.status === 200 && r.data && r.data.user) { me = r.data; liked = new Set(me.likes); } else if (r.status === 401) { sigToken = null; ls(TOKEN_KEY, null); } } catch (e) { /* offline */ }
   }
   paintAcct();
-  if (ott || /(^|&)signin=failed/.test(raw)) history.replaceState(null, '', location.pathname + location.search + (pend && byId[pend.plugin] ? '#p-' + pend.plugin : ''));
+  if (ott || /(^|&)signin=failed/.test(raw)) history.replaceState(null, '', location.pathname + location.search + (pend && sigEntry(pend.plugin) ? '#' + (byId[pend.plugin] ? 'p-' + pend.plugin : toolSig[pend.plugin].hash) : ''));
   if (note) say(note);
   if (me || note) route();
-  const e = pend && byId[pend.plugin];
+  const e = pend && sigEntry(pend.plugin);
   if (!e) { if (ott) ls(PEND_KEY, null); return; }
   if (me) { ls(PEND_KEY, null); reportDialog(e, pend); } else signInDialog();
 }
@@ -1034,7 +1054,7 @@ document.addEventListener('click', ev => {
     for (const b of document.querySelectorAll(`[data-bm="${CSS.escape(d.bm)}"]`)) { b.setAttribute('aria-pressed', on); b.innerHTML = b.classList.contains('bmk') ? (on ? ICON.bm : ICON.bmo) : on ? 'Bookmarked' : 'Bookmark'; }
     nav(decodeURIComponent(location.hash.slice(1)) || 'overview'); return; }
   if (d.like) { toggleLike(d.like, t); return; }
-  if (d.report) { if (!me) signInDialog(); else reportDialog(byId[d.report]); return; }
+  if (d.report) { if (!me) signInDialog(); else reportDialog(sigEntry(d.report)); return; }
   if (d.follow) { follows.has(d.follow) ? follows.delete(d.follow) : follows.add(d.follow); store.set('fd', [...follows]); route(); return; }
   if (d.okind !== undefined || d.oprice !== undefined) {
     const k = d.okind !== undefined ? 'kind' : 'price'; O[k] = d.okind ?? d.oprice;
@@ -1148,6 +1168,10 @@ fetch(BASE + 'browse.json').then(r => r.json()).then(data => {
   D = data; E = D.entries;
   today = Date.parse((D.generated || '').slice(0, 10)) || Date.now();
   for (const e of E) byId[e.id] = e;
+  toolSig = {};
+  for (const [list, hash] of [[D.apps, 'companion'], [D.systems, 'shelf-apps'], [D.controllers, 'shelf-controllers']]) {
+    for (const x of list || []) if (!byId[x.id]) toolSig[x.id] = {id: x.id, n: x.title, ver: x.version || '', hist: x.version ? [{v: x.version}] : [], lk: x.lk || 0, wf: x.wf || 0, dl: x.dl, hash, tool: true};
+  }
   for (const c of D.collections) colls[c.id] = c;
   for (const [k, v] of Object.entries(D.styles)) for (const s of v) styleLabel[k + ':' + s.id] = s.label;
   for (const e of E) if (e.k === 'midi') styleLabel['midi:' + e.st] = styleLabel['midi:' + e.st] || styleLabel['instrument:' + e.st] || e.st;
