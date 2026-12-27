@@ -1,0 +1,13 @@
+{
+  "id": "narkinasub",
+  "name": "Narkina Sub",
+  "author": "DLKRaw",
+  "repo": "WizKalifaQ/narkina-sub-mpc",
+  "kind": "effect",
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "summary": "Precision sub-bass surgical processor for standalone Akai MPC with LR4 crossover, dynamic low-end cure, harmonic sub generator, tape saturation, and mono summing.",
+  "style": "dynamics",
+  "tags": ["bass", "saturation", "compressor", "monophonic", "tape"],
+  "screenshot": "https://raw.githubusercontent.com/WizKalifaQ/narkina-sub-mpc/bd35b9c5de5dce06fdeea65e2a72e0997b3bc5a1/NarkinaSub_Cover.png"
+}
