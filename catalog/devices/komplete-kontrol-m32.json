@@ -1,0 +1,24 @@
+{
+  "id": "komplete-kontrol-m32",
+  "name": "Komplete Kontrol M32",
+  "author": "anthonytheinventor",
+  "repo": "anthonytheinventor/m32-mpc",
+  "kind": "addin",
+  "layout": "devices",
+  "license": "MIT",
+  "min_os": "3.11",
+  "folder": "Komplete-Kontrol-M32",
+  "scripts": [
+    "kompleteKontrolM32",
+    "kompleteKontrolM32Controls"
+  ],
+  "summary": "Use a Komplete Kontrol M32 as a full controller. The knobs drive all 16 Q-Links, an 8-track mixer and track controls, the buttons and lights follow the MPC, and the keyboard's screen shows names and values. Runs a program as root to reach the buttons, lights and screen. Needs UNVERIFIED CONTROLLER SCRIPTS on. Tested on MPC OS 3.11.",
+  "style": "control",
+  "tags": [
+    "controller",
+    "q-links",
+    "mixer",
+    "transport"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/anthonytheinventor/m32-mpc/v1.5.0/docs/m32-screen.png"
+}
