@@ -189,7 +189,11 @@ def main(data, shots, out, extra=None):
             except Exception as ex:   # noqa: BLE001  the sheet still shows the plugin
                 print('warning: detail picture of %s: %s' % (os.path.basename(path), ex), file=sys.stderr)
 
-    tiles = write_tiles(out, thumbs) if Image is not None else {}
+    # Tiles for the Plugin Manager also cover its Apps and Controllers cards; the page's own sheets and pictures stay plugins only.
+    have = {os.path.basename(t) for t in thumbs}
+    others = [os.path.join(shots, x['id']) for k in ('systems', 'controllers') for x in (extra or {}).get(k, [])
+              if x['id'] not in have and os.path.exists(os.path.join(shots, x['id']))]
+    tiles = write_tiles(out, thumbs + others) if Image is not None else {}
 
     index = {
         'generated': cat.get('generated'),
