@@ -1,0 +1,14 @@
+{
+  "id": "progressor",
+  "name": "Progressor",
+  "author": "yourmind music",
+  "repo": "johnphotoholic/Progressor-for-MPC-3.x",
+  "kind": "instrument",
+  "role": "midi",
+  "style": "arp-chord",
+  "tags": ["chords", "chord-builder", "bassline", "melody", "arpeggiator", "strum", "presets", "midi-file"],
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/johnphotoholic/Progressor-for-MPC-3.x/f565e1a58e07691de1cc8306e205f671c89b47ac/docs/screenshots/progressor.png",
+  "summary": "Chord progression player with 2,965 presets in 46 categories. Plays chords, a bass line and a melody into three other tracks through its own MIDI ports, and builds songs of up to 64 chords. Has a simple sound for browsing. Saves presets and MIDI files in a Progressor folder on the drive. MPC OS 3.10.1 or later. Tested on an MPC XL."
+}

@@ -5,8 +5,8 @@
   "repo": "DUCKTILAR-MPC/syncutor-sy-16",
   "kind": "instrument",
   "license": "MIT",
-  "summary": "16 percussion voices on the pads with autoselect. 12 oscillator modes (FM, ring, hard sync, wavefolder, metal, string), tempo-synced LFO, synced echo and reverb sends, and a master filter and glitch section. 20 factory kits plus 24 user kits shared between projects.",
+  "summary": "16 percussion voices on the pads with 12 oscillator modes (FM, ring, hard sync, wavefolder, metal, string), chromatic layering to stack voices on a keyboard, per-voice macros, 20 General MIDI factory kits with morphing, 24 shared user kits, synced echo and reverb, and a master filter and granular/mangler glitch section.",
   "style": "drum-machine",
   "tags": ["percussion", "fm", "ring-mod", "wavefolder", "physical-modeling", "glitch", "time-stretch", "tempo-sync"],
-  "screenshot": "https://raw.githubusercontent.com/DUCKTILAR-MPC/syncutor-sy-16/v2.1.0/docs/screenshots/1_voice.png"
+  "screenshot": "https://raw.githubusercontent.com/DUCKTILAR-MPC/syncutor-sy-16/V2.3.2/docs/screenshots/1_voice.png"
 }

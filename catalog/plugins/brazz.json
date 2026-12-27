@@ -1,0 +1,22 @@
+{
+  "id": "brazz",
+  "name": "Brazz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Brazz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Experimental brass synthesizer: analog-style poly-brass, a physical lip-reed model, phase distortion and self-FM engines, wavefolding and shockwave steepening, five bore shapes, mutes, a 3-input diode filter, vowel formants and a circuit-bent page. MPE with selectable Press and Slide targets. 24 programs.",
+  "style": "macro-hybrid",
+  "tags": [
+    "brass",
+    "horns",
+    "physical-modeling",
+    "wavefolder",
+    "formant",
+    "mpe",
+    "circuit-bent",
+    "analog-modeling"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Brazz/v0.1.0/docs/screenshots/brazz.png"
+}

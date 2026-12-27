@@ -74,7 +74,7 @@ def pace_count(author, recent):
 
 
 # ---------------------------------------------------------------- reading main
-ENTRY = re.compile(r"catalog/(plugins|closed)/[^/]+\.json")
+ENTRY = re.compile(r"catalog/(plugins|closed|devices)/[^/]+\.json")
 
 
 def _git(*args):
@@ -86,7 +86,7 @@ def recently_added(ref, days=7, git=_git):
     A rename is not new, and nor is an entry that moved from a listing or between the open and closed folders."""
     since = "--since=%d days ago" % days
     log = git("log", "--first-parent", "--diff-merges=first-parent", "-M", "--name-status", "--format=", since, ref,
-              "--", "catalog/plugins", "catalog/closed", "catalog/listings")
+              "--", "catalog/plugins", "catalog/closed", "catalog/devices", "catalog/listings")
     added, gone = [], set()
     for line in log.splitlines():
         parts = line.split("\t")

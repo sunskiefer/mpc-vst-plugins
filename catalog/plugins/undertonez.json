@@ -1,0 +1,22 @@
+{
+  "id": "undertonez",
+  "name": "Undertonez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Undertonez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Subharmonic synthesizer: two manuals, each a sawtooth master with three dividers that play its undertones (pitch divided by 1 to 24), two formant filters, glide and pressure swell. Four tempo dividers step two sequences through pitches or undertones, and Pulse beats every undertone at its own division of the tempo. 28 programs.",
+  "style": "polysynth",
+  "tags": [
+    "subtractive",
+    "polyphonic",
+    "polyrhythm",
+    "sequencer",
+    "bass",
+    "lead",
+    "pads",
+    "vintage"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Undertonez/v0.1.0/docs/screenshots/undertonez.png"
+}

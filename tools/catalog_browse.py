@@ -24,6 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "catalog_proto"))
 import re  # noqa: E402
 import build as browse_build  # noqa: E402
+import app_counts  # noqa: E402
+import catalog_check  # noqa: E402
 import catalog_listings  # noqa: E402
 import catalog_md  # noqa: E402
 import catalog_site  # noqa: E402   (support_goal and load_pages: the current site's own reading of catalog/pages)
@@ -65,7 +67,19 @@ def fetch_screenshots(plugins, cache, get=fetch):
         return sum(ex.map(one, todo))
 
 
-def support_and_pages(catalog):
+def with_signals(items, catalog, community=None):
+    """Apps and controller scripts with what a plugin card also shows: downloads (app_counts.json beside the built catalog, when
+    app_counts.py wrote it), and the community service's likes (lk) and Works for me (wf)."""
+    downloads = app_counts.load(os.path.join(os.path.dirname(os.path.abspath(catalog)), "app_counts.json"))
+    for x in items:
+        c = (community or {}).get(x["id"]) or {}
+        x["lk"], x["wf"] = c.get("likes", 0), c.get("working", 0)
+        if x["id"] in downloads:
+            x["dl"] = downloads[x["id"]]
+    return items
+
+
+def support_and_pages(catalog, community=None):
     """The v2 sidebar's Support card and Guides group: the funding goal from catalog/pages/support.json (None when the file is
     deleted, which hides the card) and the guide pages that have a menu entry, in menu order."""
     goal = catalog_site.support_goal()
@@ -78,7 +92,7 @@ def support_and_pages(catalog):
             sup["yearly"] = {k: y[k] for k in ("span", "goal", "raised", "pct", "left", "show")}
     pages = [{"slug": p["slug"], "nav": p["nav"]} for p in catalog_site.load_pages(os.path.join(os.path.dirname(HERE), "catalog", "pages"))
              if not p.get("hidden")]
-    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "controllers": controller_scripts(), "patches": device_patches(), "platformNames": catalog_site.PLATFORM_NAMES, "listings": other_sources(catalog)}
+    return {"support": sup, "pages": pages, "apps": with_signals(companion_apps(catalog), catalog, community), "systems": with_signals(alternative_os(), catalog, community), "controllers": with_signals(controller_scripts(catalog), catalog, community), "patches": device_patches(), "platformNames": catalog_site.PLATFORM_NAMES, "listings": other_sources(catalog)}
 
 
 def other_sources(catalog):
@@ -129,11 +143,38 @@ def device_patches():
     return out
 
 
-def controller_scripts():
-    """The controller scripts (catalog/controllers.json) for the v2 Controllers shelf: what the card shows, newest device report only."""
-    path = os.path.join(os.path.dirname(HERE), "catalog", "controllers.json")
+def scripts_with_helper(catalog):
+    """The controller scripts with a helper (catalog-devices.json beside the built catalog, docs/ADDINS.md) as Controllers cards. "native" says
+    what the card must: "program" (it starts one, which runs as root) or "library" (it only loads one into MPC). An entry without a stable
+    release is left out."""
+    path = os.path.join(os.path.dirname(os.path.abspath(catalog)), "catalog-devices.json")
     if not os.path.isfile(path):
         return []
+    out = []
+    for p in json.load(open(path, encoding="utf-8")).get("plugins", []):
+        v = next((v for v in p["versions"] if v["version"] == p.get("latest")), None)
+        if not v:
+            continue
+        flags = sorted({c for r in (v.get("flags") or {}).values() for c in r}, key=list(catalog_check.RISKY_CALLS).index)
+        program = "runs programs" in flags or any(not n.endswith(".so") for n in v["manifest"].get("native", []))
+        x = {"id": p["id"], "title": p["name"], "summary": p["summary"], "author": p["author"], "license": p["license"], "repo": p["repo"],
+             "version": v["version"], "release": "https://github.com/%s/releases" % p["repo"], "docs": p.get("homepage") or "https://github.com/%s#readme" % p["repo"],
+             "install": {"folder": p["folder"], "min_os": p["min_os"]}, "native": "program" if program else "library", "flags": flags,
+             "builds": {a: {"url": f["url"], "sha256": f["sha256"]} for a, f in sorted(v["assets"].items()) if a in ("armv7", "aarch64")},
+             "tested": (sorted(v.get("tested") or [], key=lambda r: r.get("date", "")) or [None])[-1], "dl": p.get("downloads", 0)}
+        if str(p.get("screenshot", "")).startswith("https://"):
+            x["screenshot"] = p["screenshot"]
+        out.append(x)
+    return out
+
+
+def controller_scripts(catalog=None):
+    """The controller scripts for the v2 Controllers shelf: the Lua-only ones (catalog/controllers.json; what the card shows, newest device
+    report only) and, with the built catalog's path, the ones with a helper."""
+    path = os.path.join(os.path.dirname(HERE), "catalog", "controllers.json")
+    helpers = scripts_with_helper(catalog) if catalog else []
+    if not os.path.isfile(path):
+        return helpers
     keep = ("id", "title", "summary", "author", "license", "repo", "version", "release", "screenshot", "docs", "download", "install", "works_with", "models")
     out = []
     for s in json.load(open(path, encoding="utf-8")).get("controllers", []):
@@ -143,7 +184,7 @@ def controller_scripts():
         if not str(x.get("screenshot", "")).startswith("https://"):
             x.pop("screenshot", None)
         out.append(x)
-    return sorted(out, key=lambda x: x["title"].lower())
+    return sorted(out + helpers, key=lambda x: x["title"].lower())
 
 
 def alternative_os():
@@ -311,7 +352,7 @@ def main(argv=None):
             json.dump({"plugins": []}, open(os.path.join(data, "catalog-closed.json"), "w"))
         if not a.no_fetch:
             plugins = json.load(open(a.catalog))["plugins"] + json.load(open(os.path.join(data, "catalog-closed.json")))["plugins"]
-            print("%d screenshots fetched" % fetch_screenshots(plugins, a.cache))
+            print("%d screenshots fetched" % fetch_screenshots(plugins + alternative_os() + controller_scripts(), a.cache))   # apps and scripts: the Manager's tiles
             if a.counts:
                 try:
                     raw = fetch(a.counts, limit=8 * 1024 * 1024)
@@ -326,7 +367,9 @@ def main(argv=None):
         else:
             shutil.rmtree(a.out, ignore_errors=True)
             os.makedirs(a.out)
-        browse_build.main(data, a.cache, a.out, support_and_pages(a.catalog))
+        counts_file = os.path.join(data, "counts.json")
+        community = json.load(open(counts_file)).get("counts") if os.path.exists(counts_file) else None
+        browse_build.main(data, a.cache, a.out, support_and_pages(a.catalog, community))
         if a.main:
             main_files(a.out)
         else:

@@ -4,7 +4,7 @@
   var root = document.getElementById("guide");
   if (!root) return;
   var REL = "https://github.com/open-mpc/mpc-vst-plugins/releases";
-  var APP = "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.1/Plugin-Manager-Launcher-3.0.1-mpc.zip";   /* 3.0, the launcher app for MPC OS 3.11+ */
+  var APP = "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.2/Plugin-Manager-Launcher-3.0.2-mpc.zip";   /* 3.0, the launcher app for MPC OS 3.11+ */
   var OLD = "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-g2-v2.6.1/Plugin-Manager-G2-2.6.1-mpc-sdk.zip";   /* 2.6.1, the last version for MPC OS 3.10.1 */
   var HERE = "on your computer", MPC = "on the MPC";
   var GROUPS = [["Gen1", 1, ["MPC Live / Live II", "MPC One / One+", "MPC X / X SE", "MPC Key 61 / Key 37", "Akai Force"]],
@@ -122,7 +122,7 @@
       var x2 = el("p", "gsub", "Or update the MPC to MPC OS 3.x first, or install by hand: ");
       x2.appendChild(link("MPC OS 2.x", "#mpc-os-2-x")); c.appendChild(x2);
     } else if (S.os === "app") {
-      var zip = "Plugin-Manager-Launcher-3.0.1-mpc.zip";   /* one zip for every MPC and the Force */
+      var zip = "Plugin-Manager-Launcher-3.0.2-mpc.zip";   /* one zip for every MPC and the Force */
       c = card(3, 3, "Put Plugin Manager 3.0 on your MPC", "An app with its own tile in the mode menu. Save your project before you start.");
       var had = el("p", "gsub", "Already have the old Manager on a track? Just open Addins in it and install Plugin Manager 3. ");
       had.appendChild(link("Moving from an older Manager", "#already-have-an-older-manager")); c.appendChild(had);

@@ -5,7 +5,7 @@
   "repo": "GreasyCratez/Magmaz",
   "kind": "instrument",
   "license": "MIT",
-  "summary": "A five-voice rotating polysynth: each note goes to the next voice (forward, backward or random) and every voice has its own random detune, wow, pitch dips, ash, envelope scatter, stereo place and wavefolding, set together or voice by voice on a 5 x 8 grid. Unison modes, looping envelopes, five LFOs, drive, reverb, MPE. 32 programs.",
+  "summary": "A five-voice rotating polysynth: each note goes to the next voice (forward, backward or random) and every voice has its own random detune, wow, pitch dips, ash, envelope scatter, stereo place and wavefolding, set together or voice by voice on a 5 x 8 grid. Unison modes, looping envelopes, five LFOs, drive, reverb, MPE. 36 programs.",
   "style": "polysynth",
   "tags": [
     "polyphonic",
@@ -17,5 +17,5 @@
     "experimental"
   ],
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Magmaz/v0.1.0/docs/screenshots/magmaz.png"
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Magmaz/v0.2.0/docs/screenshots/magmaz.png"
 }
