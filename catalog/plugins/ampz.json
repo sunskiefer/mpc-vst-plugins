@@ -1,0 +1,21 @@
+{
+  "id": "ampz",
+  "name": "Ampz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Ampz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Guitar amp and cabinet effect for any sound: ten tube and transistor amps modelled from their circuits, ten classic cabinets and ten odd ones (oil drum, gramophone, fish tank, toy robot). Two cabinets with blend, one amp or two in stereo, gate, dry mix and a page of circuit bends. 36 programs. MPC Sample Knob FX.",
+  "style": "distortion",
+  "tags": [
+    "amp-sim",
+    "cab-ir",
+    "guitar",
+    "tube",
+    "lo-fi",
+    "rotary",
+    "sound-design"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Ampz/v0.1.0/docs/screenshots/ampz.png"
+}
