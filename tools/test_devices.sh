@@ -33,9 +33,9 @@ pkg() {
 V1=("pad.lua=one" "pad.ini=ini" "padhelper=ELF one" "gone.lua=old")
 V2=("pad.lua=two" "pad.ini=ini" "padhelper=ELF two" "new.lua=new")
 fresh() { [ ! -e "$T/root" ] || rm -r "${T:?}/root"; rm -f "$T/log"; mkdir -p "$T/root/sdcard/MPC Documents"; D="$T/root/sdcard/MPC Documents/Devices"; P="$D/Pad-One"; }
-OSV=3.11.0.12; printf '/dev/root / ext4 rw 0 0\n' > "$T/mounts"
+OSV=3.11.0.12; MODEL=""; printf '/dev/root / ext4 rw 0 0\n' > "$T/mounts"
 dev() {   # dev <script> [args]: as the device would
-    PATH="${STAND:+$STAND:}${APPLETS:+$APPLETS:}$PATH" DEVICES_INSTALL_TEST=1 DEVICES_TEST_ROOT="$T/root" SYSTEMD_ROOT="$T/root" DEVICES_TEST_LOG="$T/log" MPC_TEST_OSV="$OSV" MPC_MOUNTS="$T/mounts" \
+    PATH="${STAND:+$STAND:}${APPLETS:+$APPLETS:}$PATH" DEVICES_INSTALL_TEST=1 DEVICES_TEST_ROOT="$T/root" SYSTEMD_ROOT="$T/root" DEVICES_TEST_LOG="$T/log" MPC_TEST_OSV="$OSV" DEVICES_TEST_MODEL="$MODEL" MPC_MOUNTS="$T/mounts" \
         $SH "$@" > "$T/out" 2>&1
 }
 install() { dev "$T/pkg/install.sh" -y "$@" || { cat "$T/out"; bad "install failed"; }; }
@@ -112,7 +112,12 @@ for want in nvme sdcard data/UserData storage; do
 done
 fresh; mv "$T/root/sdcard/MPC Documents" "$T/root/sdcard/Force Documents"; install
 [ -f "$T/root/sdcard/Force Documents/Devices/Pad-One/pad.lua" ] && ok "Force Documents on a Force" || bad "Force: $(tree)"
-fresh; mkdir "$T/root/sdcard/Force Documents"; A=$(tree); refused "both content folders on one drive" "with -t"; is "nothing changed" "$(tree)" "$A"
+fresh; mkdir "$T/root/sdcard/Force Documents"; A=$(tree); refused "both content folders on one drive, model unknown" "with -t"; is "nothing changed" "$(tree)" "$A"
+for m in Force "MPC One"; do
+    fresh; mkdir "$T/root/sdcard/Force Documents"; MODEL="Akai Professional $m"; install; W="$T/root/sdcard/${m%% *} Documents/Devices/Pad-One"
+    [ -f "$W/pad.lua" ] && [ "$(find "$T/root" -name pad.lua | wc -l)" -eq 1 ] && ok "both content folders: ${m%% *} Documents on a $m" || bad "both on a $m: $(tree)"
+    dev "$T/pkg/uninstall.sh" -y && [ ! -e "$W" ] && ok "and the release's uninstall.sh finds it there" || bad "uninstall on a $m: $(cat "$T/out")"; MODEL=""
+done
 fresh; mkdir -p "$T/root/media/My Card/MPC Documents"; install -t "$T/root/media/My Card/MPC Documents/Devices/"
 [ -f "$T/root/media/My Card/MPC Documents/Devices/Pad-One/pad.lua" ] && [ ! -e "$D" ] && ok "-t names another Devices folder" || bad "-t: $(tree)"
 fresh; rm -r "$T/root/sdcard"; refused "no content folder" "name the folder with -t"
@@ -177,6 +182,7 @@ for first in 0 1; do
         where="$([ $first = 1 ] && echo "a first install" || echo "an update") stopped at rename $n"
         [ -z "$(find "$D" -name '*.new')" ] || bad "$where: staged files left"
         [ $n != 1 ] || [ $first = 1 ] || is "$where changes nothing" "$(cd "$P" && sha256sum ./*)" "$B"
+        [ $first = 1 ] || ! grep -q '"version": "1.1.0"' "$P/mpc-plugin.json" || [ "$(cat "$P/pad.lua" "$P/new.lua" "$P/padhelper" 2>/dev/null | tr -d '\177' | tr '\n' ' ')$([ ! -e "$P/gone.lua" ] || echo gone)" = "two new ELF two" ] || bad "$where says 1.1.0 with an old file in place"
         cp -r "$T/root" "$T/root.stopped"
         install; [ "$(whole)" = "$NEW" ] || bad "$where, run again: $(ls "$P" | tr '\n' ' ')"
         rm -r "${T:?}/root"; cp -r "$T/root.stopped" "$T/root"

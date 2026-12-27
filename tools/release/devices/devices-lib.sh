@@ -1,7 +1,7 @@
 # The devices add-in installer (mpc-vst-plugins tools/release/devices, docs/ADDINS.md): shared by install.sh and uninstall.sh, identical in
 # every release; only mpc-plugin.json and the add-in's folder differ. tools/release_devices.py puts them together.
 # Tests set DEVICES_INSTALL_TEST=1, SYSTEMD_ROOT (a scratch tree holding the unit files), DEVICES_TEST_ROOT (one holding the drives),
-# DEVICES_TEST_LOG, MPC_MOUNTS and MPC_TEST_OSV.
+# DEVICES_TEST_LOG, MPC_MOUNTS, MPC_TEST_OSV and DEVICES_TEST_MODEL.
 
 SELF_FILES="mpc-plugin.json devices-lib.sh uninstall.sh"   # copied into the installed folder, beside its own SHA256SUMS
 
@@ -37,8 +37,13 @@ load_manifest() {
     [ -n "$NAME" ] || NAME="$ID"
 }
 
+device_model() {   # "Akai Professional Force"
+    if [ -n "$DEVICES_INSTALL_TEST" ]; then echo "$DEVICES_TEST_MODEL"; else tr -d '\000' 2>/dev/null < /proc/device-tree/model || true; fi
+}
+
 # Sets DEVICES, the folder MPC reads controller scripts from: -t, else Devices in the content folder of the first drive that has one, in
-# the order Addin Restore uses.
+# the order Addin Restore uses. A drive can hold both content folders (a Force with an old MPC Documents on it, a card used in both): the
+# model decides then, and one that cannot be read asks for -t.
 find_devices() {
     if [ -n "$DEVICES" ]; then
         case "$DEVICES" in /*) ;; *) die "-t must be an absolute path" ;; esac
@@ -51,6 +56,10 @@ find_devices() {
     for r in /nvme /sdcard /data/UserData /storage; do
         r="$DEVICES_TEST_ROOT$r"
         if [ -d "$r/MPC Documents" ] && [ -d "$r/Force Documents" ]; then
+            case "$(device_model)" in
+                *Force*) DEVICES="$r/Force Documents/Devices"; return 0 ;;
+                *MPC*) DEVICES="$r/MPC Documents/Devices"; return 0 ;;
+            esac
             die "$r has both MPC Documents and Force Documents: name the right one with -t \"$r/<one of them>/Devices\""
         fi
         for c in "MPC Documents" "Force Documents"; do

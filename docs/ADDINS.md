@@ -355,11 +355,12 @@ The packager runs the checker, so a zip it writes passes `catalog_check.py`.
 `sh install.sh [-y] [-n] [-t <Devices folder>]`
 
 - **Where:** `Devices` in `MPC Documents`, or `Force Documents` on a Force, on the first of `/nvme`, `/sdcard`, `/data/UserData` and `/storage` that has
-  one. This is Addin Restore's order. If a drive has both folders, the installer stops and asks for `-t`.
+  one. This is Addin Restore's order. If a drive has both folders, the device's model decides (`/proc/device-tree/model`); the installer asks for `-t`
+  only when it can't tell (2026-12-27, offline).
 - **Before it writes:** it checks the CPU, the MPC OS version, the checksums, the free space, that no other folder in `Devices` has a script of the same
   name, and that a folder already in its place is its own or holds none of its files. It shows the full path and the programs that run as root, and asks. A `noexec` drive gets
   a warning.
-- **Installing and updating:** it copies every file as `<file>.new`, renames them, and removes the files the last version had and this one doesn't. An
+- **Installing and updating:** it copies every file as `<file>.new`, renames them (in an update `mpc-plugin.json` last, so a cut-off one still names the old version), and removes the files the last version had and this one doesn't. An
   install, update or uninstall that was cut short can be run again. The folder also gets `mpc-plugin.json`, `devices-lib.sh`, `uninstall.sh`, and a `SHA256SUMS` that lists the add-in's own files.
 - **Your edits:** a script you changed is kept as `<script>.lua.edited-<version>`, a name MPC does not load, and the installer says so. It compares
   each file with the installed `SHA256SUMS`.

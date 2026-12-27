@@ -121,12 +121,16 @@ write_list() { cat > "$DIR/SHA256SUMS.new"; chmod 644 "$DIR/SHA256SUMS.new"; }
 sync
 trap '' HUP INT TERM   # from here it takes a moment, and finishing leaves a whole version
 mv "$DIR/SHA256SUMS.new" "$DIR/SHA256SUMS"
-for f in $SELF_FILES $FILES; do mv "$DIR/$f.new" "$DIR/$f"; done   # renamed: a running MPC keeps the old files
+# Renamed, so a running MPC keeps the old files. In an update mpc-plugin.json comes last: until everything is in place it names the version
+# that was there, and an update cut off by a power cut is offered again. A first install needs it first, to know the folder as its own.
+LAST=""; [ -z "$OLD" ] || LAST=mpc-plugin.json
+for f in $SELF_FILES $FILES; do [ "$f" = "$LAST" ] || mv "$DIR/$f.new" "$DIR/$f"; done
 for f in $HAD; do   # what the last version had and this one doesn't
     if listed "$f" "$FILES" || [ -d "$DIR/$f" ]; then continue; fi
     for n in $FILES; do [ ! "$DIR/$f" -ef "$DIR/$n" ] || continue 2; done   # a new spelling of the same name on a FAT or exFAT card
     rm -f "${DIR:?}/${f:?}"
 done
+[ -z "$LAST" ] || mv "$DIR/$LAST.new" "$DIR/$LAST"
 printf '%s\n' "$SUMS" | write_list
 mv "$DIR/SHA256SUMS.new" "$DIR/SHA256SUMS"
 sync
