@@ -1,0 +1,17 @@
+{
+  "id": "painted-score",
+  "name": "Painted Score",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/PaintedScore",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Paint a pitch-time score and a four-voice additive synthesizer scans it. Drawing tools, zoom, curve lanes, several scan modes, tunings from harmonic to 72 steps per octave, a picture browser for your drives and a browser tool that turns photos or sound into scores. 64 programs.",
+  "style": "experimental",
+  "tags": [
+    "additive",
+    "polyphonic",
+    "stereo"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/PaintedScore/v0.5.0/docs/screenshots/painted-score.png"
+}
