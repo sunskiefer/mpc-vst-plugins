@@ -395,6 +395,67 @@
           }
         ]
       }
+    },
+    {
+      "id": "bpm-samples",
+      "kind": "tool",
+      "device": "mpc",
+      "models": [
+        "MPC One+"
+      ],
+      "title": "BPM Samples",
+      "summary": "BPM to sample length calculator shown over the MPC while your project keeps playing. Needs the Plugin Manager 3.0 app's display add-in.",
+      "author": "Stefaan Adriansens",
+      "license": "MIT",
+      "repo": "stefaanos/bpm-to-samples",
+      "version": "1.0.4",
+      "release": "https://github.com",
+      "download": {
+        "url": "https://github.com",
+        "sha256": "2b8cae403e95f6010724bda4f8b8dc7bcfc27c03c634d2b2b7026a2136f888a8"
+      },
+      "install": {
+        "type": "launcher",
+        "folder": "bpm-samples",
+        "min_os": "3.11"
+      },
+      "uninstall": "Delete Launchers/bpm-samples (uninstall.sh removes /data/bpm-samples.bin).",
+      "tested": [
+        {
+          "by": "stefaanos",
+          "date": "2026-12-27",
+          "version": "1.0.4",
+          "firmware": "3.11",
+          "device": "MPC One+",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        }
+      ],
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "/data/bpm-samples.bin: a copy of the program (drives are noexec)",
+          "/data/bpm-samples-log.txt: only if the drive is read-only",
+          "/run/bpm-samples.state: last settings, memory only",
+          "/run/openmpc-page: shows its page through the Plugin Manager add-in and takes over its input socket while open, then puts it back"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": []
+      }
     }
+  ]
+}
   ]
 }
