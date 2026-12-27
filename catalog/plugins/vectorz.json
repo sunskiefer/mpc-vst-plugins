@@ -1,0 +1,22 @@
+{
+  "id": "vectorz",
+  "name": "Vectorz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Vectorz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Vector and wave-sequencing synthesizer: four wavetable oscillators at the corners of a diamond, mixed by a joystick and a looping four-point path. Each oscillator steps through up to four of 64 waves in time with the MPC, with level and pitch lanes. Four-pole filter, two LFOs, chorus, delay, reverb. Eight voices, 64 programs.",
+  "style": "polysynth",
+  "tags": [
+    "vector",
+    "sequencer",
+    "wavetable",
+    "digital",
+    "polyphonic",
+    "vintage",
+    "pads",
+    "rhythmic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Vectorz/v0.1.0/docs/screenshots/vectorz.png"
+}

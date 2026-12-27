@@ -1,0 +1,17 @@
+{
+  "id": "velvetz-mic",
+  "name": "Velvetz Mic",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Velvetz",
+  "license": "MIT",
+  "kind": "effect",
+  "summary": "Writes a small shared-memory file in /dev/shm or /tmp. Companion to the Velvetz string machine and only useful with it: sends this track's audio to Velvetz, whose strings then speak or sing it. Level sets the send (-24 to +24 dB), Thru keeps or mutes the track, Send turns the stream on or off.",
+  "style": "utility",
+  "tags": [
+    "vocoder",
+    "routing"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Velvetz/velvetz-mic-v0.1.0/docs/screenshots/velvetz-mic.png",
+  "asset_pattern": "Velvetz-Mic-*-mpc-armv7.zip"
+}

@@ -97,6 +97,9 @@ The catalog, its site and the installer app are live (see Done). Still open, in 
 - [ ] **Free closed-source plugins in Plugin Manager** (policy adopted 2026-12-13; built, to release and check on devices): listed with a "Closed
       source" badge and an All / Open / Closed filter, with a warning on every install, from a separate `catalog-closed.json`. Design and order of work:
       `docs/CLOSED_SOURCE.md`.
+- [ ] **Controller scripts with a program** (`docs/ADDINS.md`, 2026-12-26, offline): [x] the `"devices"` layout, its installer, packager, checks and
+      `catalog-devices.json`; [ ] Plugin Manager, the desktop app and the website's cards; [ ] the first entry, with a device report;
+      [ ] an install, update and uninstall on a Gen2 device.
 - [ ] **Collections in the installers.** The site groups collections (live 2026-11-02, docs/CATALOG.md "Collections"); the desktop
       installer app, the Plugin Manager and `mpc-store.sh list` still list members one by one (they can read `collections[]` in `catalog.json`).
 

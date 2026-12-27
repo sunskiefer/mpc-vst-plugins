@@ -1,0 +1,19 @@
+{
+  "id": "blue-stripe",
+  "name": "BLUE STRIPE",
+  "author": "lolfireball (MPC port); CF-76 by crfguitar",
+  "repo": "lolfireball/blue-stripe",
+  "kind": "effect",
+  "license": "AGPL-3.0-only",
+  "summary": "Early-type limiting amplifier with transformer and output stage saturation, four ratios plus all buttons in, and a lamp that switches 50 or 60 Hz mains hum and noise on.",
+  "style": "dynamics",
+  "tags": [
+    "limiter",
+    "compressor",
+    "fet",
+    "saturation",
+    "vintage"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/lolfireball/blue-stripe/v0.1.1/docs/screenshot.png"
+}

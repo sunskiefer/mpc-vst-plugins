@@ -1,0 +1,13 @@
+{
+  "id": "hildegard",
+  "name": "Hildegard",
+  "author": "Building on Fire",
+  "repo": "buildingonfire/hildegard",
+  "kind": "effect",
+  "style": "delay",
+  "tags": ["looper", "multi-tap", "resample", "tape", "reverse", "ping-pong", "drone", "ambient"],
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "summary": "Records a chunk of its track and plays it back through four tape-style playheads, each with its own speed, direction, loop, tone, pan and volume. Resample what you hear to build layers and drones. Save writes a WAV to a Hildegard Loops folder on the drive, outside the plugin's own folder.",
+  "screenshot": "https://raw.githubusercontent.com/buildingonfire/hildegard/v1.0.1/docs/images/loop.png"
+}

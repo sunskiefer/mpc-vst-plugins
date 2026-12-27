@@ -1,0 +1,19 @@
+{
+  "id": "tube-eq-1a",
+  "name": "TUBE EQ 1A",
+  "author": "lolfireball (MPC port); ASP Pullteq P-A1 by ClouDSP",
+  "repo": "lolfireball/tube-eq-1a",
+  "kind": "effect",
+  "license": "AGPL-3.0-only",
+  "summary": "Passive program equalizer with a tube make-up stage: low boost and cut at the same frequency, high boost with bandwidth, and a separate high cut. It has no output level knob, so big boosts get loud.",
+  "style": "filter-eq",
+  "tags": [
+    "eq",
+    "pultec",
+    "tube",
+    "vintage",
+    "analog-modeling"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/lolfireball/tube-eq-1a/v0.1.1/docs/screenshot.png"
+}

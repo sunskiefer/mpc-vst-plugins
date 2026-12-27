@@ -1,0 +1,19 @@
+{
+  "id": "fet-76",
+  "name": "FET 76",
+  "author": "lolfireball (MPC port); ASP 1976 by ClouDSP",
+  "repo": "lolfireball/fet-76",
+  "kind": "effect",
+  "license": "AGPL-3.0-only",
+  "summary": "FET compressor with Input and Output drive, fast attack and release, four ratios plus all buttons in, and a VU meter for gain reduction or output level.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "fet",
+    "limiter",
+    "vintage",
+    "analog-modeling"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/lolfireball/fet-76/v0.2.2/docs/screenshot.png"
+}

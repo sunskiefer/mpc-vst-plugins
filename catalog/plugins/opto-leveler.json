@@ -1,0 +1,19 @@
+{
+  "id": "opto-leveler",
+  "name": "OPTO LEVELER",
+  "author": "lolfireball (MPC port); ASP LA-AA by ClouDSP",
+  "repo": "lolfireball/opto-leveler",
+  "kind": "effect",
+  "license": "AGPL-3.0-only",
+  "summary": "Tube leveling amplifier with a light-cell gain stage: one Peak Reduction knob, Gain, Compress or Limit, and a slow release that depends on the music.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "opto",
+    "tube",
+    "vintage",
+    "analog-modeling"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/lolfireball/opto-leveler/v0.1.2/docs/screenshot.png"
+}

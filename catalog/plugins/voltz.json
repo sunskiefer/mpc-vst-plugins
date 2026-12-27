@@ -1,0 +1,22 @@
+{
+  "id": "voltz",
+  "name": "Voltz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Voltz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "West Coast style polyphonic synth: complex oscillator with five-stage wavefolder, modulation oscillator with through-zero FM, two vactrol low-pass gates, an 8x8 pin patch matrix, patch cables, five-step sequencer, random voltages, gravity modulator, arpeggiator, spring reverb, delay, one-tap patch inventor and a circuit-bent board. 36 programs.",
+  "style": "experimental",
+  "tags": [
+    "west-coast",
+    "wavefolder",
+    "low-pass-gate",
+    "semi-modular",
+    "fm",
+    "patch-bay",
+    "spring",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Voltz/v0.1.0/docs/screenshots/voltz.png"
+}

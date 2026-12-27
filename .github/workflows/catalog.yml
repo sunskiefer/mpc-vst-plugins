@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['catalog/**', 'tools/catalog_*.py', 'tools/app_*.py', 'tools/catalog_site/**', 'tools/catalog_proto/**', 'tools/skin_compat.py', 'tools/skin_roles_2x.json', 'tools/test_skin_compat.py', 'tools/sdk_*.py', 'tools/test_sdk_*.py', 'tools/release.py', 'tools/release/**', 'tools/gen_vst.py', 'tools/test_knob_fx.py']
+    paths: ['catalog/**', 'tools/catalog_*.py', 'tools/app_*.py', 'tools/catalog_site/**', 'tools/catalog_proto/**', 'tools/skin_compat.py', 'tools/skin_roles_2x.json', 'tools/test_skin_compat.py', 'tools/sdk_*.py', 'tools/test_sdk_*.py', 'tools/release.py', 'tools/release_devices.py', 'tools/package_controller.py', 'tools/test_devices.sh', 'tools/release/**', 'tools/gen_vst.py', 'tools/test_knob_fx.py']
   pull_request:
-    paths: ['catalog/**', 'tools/catalog_*.py', 'tools/app_*.py', 'tools/catalog_site/**', 'tools/catalog_proto/**', 'tools/skin_compat.py', 'tools/skin_roles_2x.json', 'tools/test_skin_compat.py', 'tools/sdk_*.py', 'tools/test_sdk_*.py', 'tools/release.py', 'tools/release/**', 'tools/gen_vst.py', 'tools/test_knob_fx.py']
+    paths: ['catalog/**', 'tools/catalog_*.py', 'tools/app_*.py', 'tools/catalog_site/**', 'tools/catalog_proto/**', 'tools/skin_compat.py', 'tools/skin_roles_2x.json', 'tools/test_skin_compat.py', 'tools/sdk_*.py', 'tools/test_sdk_*.py', 'tools/release.py', 'tools/release_devices.py', 'tools/package_controller.py', 'tools/test_devices.sh', 'tools/release/**', 'tools/gen_vst.py', 'tools/test_knob_fx.py']
 permissions:
   contents: write   # the sdk-converted release (converted SDK zips); everything else only reads
   issues: write
@@ -35,6 +35,8 @@ jobs:
           path: catalog/.cache/results
           key: catalog-checks-${{ steps.week.outputs.n }}-${{ github.run_id }}
           restore-keys: catalog-checks-${{ steps.week.outputs.n }}-
+      - name: BusyBox, the shell and tools the device has (the installer tests use it when it is there)
+        run: sudo apt-get install -y busybox-static
       - name: Tests
         run: python3 tools/test_catalog.py
       - name: Install page drive writer tests
@@ -47,6 +49,8 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 tools/test_catalog_browse.py
+      - name: App and controller download count tests
+        run: python3 tools/test_app_counts.py
       - name: Site downloads tests
         run: python3 tools/test_site_downloads.py
       - name: Skin compatibility tests
@@ -100,6 +104,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 tools/app_resolve.py
+      - name: Count app and controller script downloads
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/app_counts.py
       - name: Open and close issues for failing releases
         if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         env:

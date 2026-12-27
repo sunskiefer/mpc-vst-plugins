@@ -1,0 +1,26 @@
+{
+  "id": "steplock",
+  "name": "Step Lock (Live III + Force)",
+  "author": "sd88me",
+  "repo": "sd88me/mpc-paramater-locks",
+  "kind": "addin",
+  "layout": "devices",
+  "license": "MIT",
+  "min_os": "3.11",
+  "folder": "StepLock",
+  "scripts": [
+    "stepLock"
+  ],
+  "builds": [
+    "armv7",
+    "aarch64"
+  ],
+  "summary": "Elektron-style parameter locks: hold a step, turn a Q-Link, and the value is locked to that step. Live III and Force only, still experimental: plugin tracks, first page of steps, not in the Force's Lanes mode. Loads a native library into MPC to read a plugin's parameters. Needs UNVERIFIED CONTROLLER SCRIPTS on. Tested on MPC OS 3.11.",
+  "style": "control",
+  "tags": [
+    "sequencer",
+    "p-locks",
+    "performance"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/sd88me/mpc-paramater-locks/8f600bb55f318f34e03889278fbd8835a1c02f94/docs/img/steplock.png"
+}

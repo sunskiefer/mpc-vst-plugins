@@ -24,6 +24,7 @@ RIGHTS = "Plugin list data from OpenMPC (https://open-mpc.github.io), licensed C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import app_counts  # noqa: E402
 import catalog_listings  # noqa: E402
 import catalog_md  # noqa: E402
 import site_listings  # noqa: E402
@@ -125,6 +126,16 @@ def app_cards(doc):
 
 
 FLAG_NAMES = {"root": "Runs as root", "kernel_modules": "Loads kernel modules", "usb_gadget": "Changes the USB gadget"}
+
+
+def publish_with_counts(src, doc, key, downloads, dst):
+    """The list as the Plugin Manager reads it: the file as it is, or with each entry's download count where there are counts."""
+    if not downloads:
+        shutil.copy(src, dst)
+        return
+    out = dict(doc, **{key: [dict(x, downloads=downloads[x["id"]]) if x.get("id") in downloads else x for x in doc.get(key, [])]})
+    with open(dst, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2)
 
 
 def device_apps_cards(doc):
@@ -453,6 +464,18 @@ def load_closed(path, catalog):
     return doc
 
 
+def load_devices(path, taken):
+    """catalog-devices.json next to catalog.json (devices addins, docs/ADDINS.md), or None without the file. taken: ids in the other feeds.
+    It is published as it is, for the clients that can install the layout; the pages don't show these addins yet."""
+    if not os.path.isfile(path):
+        return None
+    doc = json.load(open(path, encoding="utf-8"))
+    bad = [p.get("id") for p in doc.get("plugins", []) if p.get("layout") != "devices" or p.get("id") in taken]
+    if doc.get("schema") != 1 or bad:
+        raise SystemExit("catalog-devices.json is not valid: %s" % (bad or "schema %r" % doc.get("schema")))
+    return doc
+
+
 def with_closed(catalog, closed):
     """The catalog the pages are built from: both feeds, by name as each is."""
     if not closed or not closed["plugins"]:
@@ -537,6 +560,8 @@ def main():
     cpath = os.path.join(os.path.dirname(os.path.abspath(a.catalog)), "catalog-closed.json")
     closed = load_closed(cpath, catalog)
     shown = with_closed(catalog, closed)
+    dpath = os.path.join(os.path.dirname(cpath), "catalog-devices.json")
+    devices = load_devices(dpath, {p["id"] for p in shown["plugins"]})
     os.makedirs(a.out, exist_ok=True)
     pages = load_pages(a.pages)
     img = os.path.join(a.pages, "img")
@@ -595,12 +620,15 @@ def main():
     shutil.copy(a.catalog, os.path.join(a.out, "catalog.json"))
     if closed is not None:
         shutil.copy(cpath, os.path.join(a.out, "catalog-closed.json"))
+    if devices is not None:
+        shutil.copy(dpath, os.path.join(a.out, "catalog-devices.json"))
     if apps_doc is not None:
         shutil.copy(a.apps, os.path.join(a.out, "apps.json"))
+    downloads = app_counts.load(os.path.join(os.path.dirname(os.path.abspath(a.out)), "app_counts.json"))   # beside apps.json, when app_counts.py ran
     if fw_doc is not None:
-        shutil.copy(a.device_apps, os.path.join(a.out, "device_apps.json"))
+        publish_with_counts(a.device_apps, fw_doc, "systems", downloads, os.path.join(a.out, "device_apps.json"))
     if ctl_doc is not None:
-        shutil.copy(a.controllers, os.path.join(a.out, "controllers.json"))
+        publish_with_counts(a.controllers, ctl_doc, "controllers", downloads, os.path.join(a.out, "controllers.json"))
     if patches_doc is not None:
         shutil.copy(a.patches, os.path.join(a.out, "patches.json"))
     if listings_doc is not None:
