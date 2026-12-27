@@ -1,0 +1,13 @@
+{
+  "id": "60-dark-filter-r",
+  "name": "60 Dark Filter R",
+  "author": "RG Audio",
+  "repo": "smogrk/60-darkR",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo resonant low-pass filter with drive, selectable bit depth and dry/wet mix. MPC OS 3.10.1+ only. Built for ARMv7 and AArch64; hardware testing pending.",
+  "style": "filter-eq",
+  "tags": ["lo-fi", "vintage-sampler", "hip-hop"],
+  "screenshot": "https://raw.githubusercontent.com/smogrk/60-darkR/v1.3.0/docs/screenshot.png",
+  "min_os": "3.10.1"
+}
