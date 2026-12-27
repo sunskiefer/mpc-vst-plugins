@@ -373,7 +373,7 @@ def main(argv=None):
             json.dump({"plugins": []}, open(os.path.join(data, "catalog-closed.json"), "w"))
         if not a.no_fetch:
             plugins = json.load(open(a.catalog))["plugins"] + json.load(open(os.path.join(data, "catalog-closed.json")))["plugins"]
-            print("%d screenshots fetched" % fetch_screenshots(plugins + alternative_os() + controller_scripts(), a.cache))   # apps and scripts: the Manager's tiles
+            print("%d screenshots fetched" % fetch_screenshots(plugins + alternative_os() + controller_scripts(a.catalog), a.cache))   # apps and scripts: the Manager's tiles
             if a.counts:
                 try:
                     raw = fetch(a.counts, limit=8 * 1024 * 1024)

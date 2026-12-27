@@ -55,6 +55,17 @@ class BrowseTest(unittest.TestCase):
         answers = [b"two"]
         self.assertEqual(catalog_browse.fetch_screenshots([{"id": "a", "screenshot": "https://x/v2.png"}], cache, get), 1)
 
+    def test_the_pictures_of_scripts_with_a_helper_are_fetched_too(self):
+        cat = os.path.join(self.tmp, "catalog.json")
+        shutil.copy(FIX, cat)
+        asked = []
+        for name, fake in (("scripts_with_helper", lambda c: [{"id": "helped", "title": "Helped", "screenshot": "https://x/h.png"}] if c == cat else []),
+                           ("fetch_screenshots", lambda plugins, cache: asked.extend(p["id"] for p in plugins) or 0)):
+            self.addCleanup(setattr, catalog_browse, name, getattr(catalog_browse, name))
+            setattr(catalog_browse, name, fake)
+        catalog_browse.main(["--catalog", cat, "--out", os.path.join(self.tmp, "v2"), "--cache", os.path.join(self.tmp, "c"), "--counts", ""])
+        self.assertIn("helped", asked)
+
     def test_it_writes_the_index_the_page_and_the_sheets(self):
         out = os.path.join(self.tmp, "v2")
         catalog_browse.main(["--catalog", FIX, "--out", out, "--cache", os.path.join(self.tmp, "c"), "--no-fetch"])
