@@ -1,0 +1,22 @@
+{
+  "id": "spiralz",
+  "name": "Spiralz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Spiralz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Two pitch shifters with delay and feedback for sound design: every trip round the loop is transposed again, so notes climb, fall and pile up into spirals. XY pad for pitch and interval, periodic and random modulation, cross feedback. 12 programs that morph. MPC Sample Knob FX.",
+  "style": "pitch-vocal",
+  "tags": [
+    "pitch-shifter",
+    "harmonizer",
+    "feedback",
+    "shimmer",
+    "sound-design",
+    "experimental",
+    "morphing",
+    "random"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Spiralz/v0.2.1/docs/screenshots/spiralz.png"
+}
