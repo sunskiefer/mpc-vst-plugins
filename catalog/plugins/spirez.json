@@ -1,0 +1,13 @@
+{
+  "id": "spirez",
+  "name": "Spirez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Spirez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Stereo reverberant filter: micro loops into a long cathedral reverb with resonant low-pass filters set by hand (left and right opposite), by your playing or by a slow LFO. Stretch halves the clock for half-speed, octave-down rooms. Preset scenes, plus a circuit-bent BENT page.",
+  "style": "reverb",
+  "tags": ["filter", "micro-loop", "ambient", "stereo", "lfo", "circuit-bent", "pedal-style"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Spirez/v0.1.0/docs/screenshots/spirez.png"
+}
