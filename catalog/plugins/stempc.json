@@ -1,0 +1,8 @@
+{ "id": "stempc", "name": "steMPC", "author": "jhirn", "repo": "jhirn/steMPC",
+  "kind": "effect",
+  "style": "utility",
+  "tags": ["ai", "sampling", "vocal", "drums", "files"],
+  "license": "MIT",
+  "summary": "Splits a pool sample into up to 6 stems on the MPC and adds them to the pool. Choose your model, downloaded from Hugging Face (100 to 860 MB each). Playback stops while it works. Writes a controller script outside its folder and needs one MPC restart. Requires MPC OS 3.11 with Unverified Controller Scripts on. Gen2, tested on the MPC Live III.",
+  "screenshot": "https://raw.githubusercontent.com/jhirn/steMPC/v0.1.1/docs/screenshots/split.png",
+  "asset_pattern": "steMPC-*-mpc-aarch64.zip" }
