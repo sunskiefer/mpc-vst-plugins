@@ -16,7 +16,7 @@
     "hip-hop",
     "pitch-shifter"
   ],
-  "screenshot": "https://raw.githubusercontent.com/hackitshotty/n-tune-vox-mpc/v1.0.0/docs/screenshot.png",
+  "screenshot": "https://raw.githubusercontent.com/hackitshotty/n-tune-vox-mpc/v1.0.1/docs/screenshot.png",
   "asset_pattern": "*-mpc-armv7.zip",
   "min_os": "3.10.1",
   "collection": "n-tune-digital-records"
