@@ -1,0 +1,17 @@
+{
+  "id": "abvs-blue-opto",
+  "name": "AB Blue Opto",
+  "author": "AB Visual Studio",
+  "summary": "Free optical-style stereo compressor with a native MPC interface for insert processing. Version 0.1.1 includes Gen 1 and Gen 2 builds for MPC OS 3.10.1 (3.10 branch). See the developer's page for installation and compatibility.",
+  "kind": "effect",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://abvisualstudio.com/mpc/blue-opto/",
+  "homepage": "https://abvisualstudio.com/",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "opto",
+    "stereo"
+  ]
+}
