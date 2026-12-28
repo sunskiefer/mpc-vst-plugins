@@ -1,0 +1,14 @@
+{
+  "id": "steg",
+  "name": "Steg",
+  "author": "yourmind music",
+  "repo": "johnphotoholic/Steg-for-MPC-3.x",
+  "kind": "instrument",
+  "style": "groovebox",
+  "tags": ["step-sequencer", "p-locks", "sampler", "drums", "probability", "ratchet", "polyrhythm", "lfo"],
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "asset_pattern": "Steg-[0-9]*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/johnphotoholic/Steg-for-MPC-3.x/v1.0.6/docs/screenshots/tracks.png",
+  "summary": "Elektron-style step sequencer with 16 sample tracks. The pads are the steps: hold one and turn a Q-Link to lock a parameter to it. Up to 128 bars, patterns and song mode, conditions, ratchets, micro timing, LFOs, own length and speed per track, MIDI out. Loads your kits and samples. MPC OS 3.10.1 or later. Tested on an MPC XL."
+}
