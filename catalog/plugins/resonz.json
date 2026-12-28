@@ -1,0 +1,22 @@
+{
+  "id": "resonz",
+  "name": "Resonz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Resonz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Resonator bank for sound design: up to 32 ringing filters turn drums into chimes and noise into chords. XY pad for centre and span, a spacing curve, six scales, random retuning, stereo spread and tilt. 12 programs that morph from one to the next. MPC Sample Knob FX.",
+  "style": "filter-eq",
+  "tags": [
+    "resonator",
+    "filter-bank",
+    "modal",
+    "bells",
+    "sound-design",
+    "experimental",
+    "morphing",
+    "random"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Resonz/v0.2.1/docs/screenshots/resonz.png"
+}
