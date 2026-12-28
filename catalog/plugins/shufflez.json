@@ -1,0 +1,22 @@
+{
+  "id": "shufflez",
+  "name": "Shufflez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Shufflez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Micro-montage shuffler for sound design: cuts random fragments from the last three seconds, each with its own start, pitch slide, stereo place and direction. XY pad for fragment length and reach, feedback, Reverse, Freeze. 12 programs that morph from one to the next. MPC Sample Knob FX.",
+  "style": "granular",
+  "tags": [
+    "chopping",
+    "pitch-shifter",
+    "freeze",
+    "reverse",
+    "glitch",
+    "sound-design",
+    "random",
+    "morphing"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Shufflez/v0.2.1/docs/screenshots/shufflez.png"
+}
