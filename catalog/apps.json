@@ -294,6 +294,33 @@
           "pattern": "MPCManager2.exe"
         }
       ]
+    },
+    {
+      "id": "plugin-studio",
+      "title": "Plugin Studio",
+      "summary": "macOS app for making MPC plugins with the MPC plugin builder SDK and designing their touch-screen skins. An AI agent (Claude Code or an Anthropic API key) creates and builds the plugin; a visual editor lays out, restyles and tries out knobs, faders, buttons, radio groups and pages, and checks that text is readable on stage; Build runs the SDK's tests, previews and validates the plugin and installs it on the MPC over SSH when you press Install. Beta.",
+      "author": "Daxmatic",
+      "screenshot": "https://raw.githubusercontent.com/Daxmatic/PluginStudio/v1.0/docs/screenshots/studio-glow-on-night.png",
+      "license": "Apache-2.0",
+      "repo": "Daxmatic/PluginStudio",
+      "release": "https://github.com/Daxmatic/PluginStudio/releases/tag/v1.0",
+      "version": "1.0",
+      "platforms": [
+        "macos"
+      ],
+      "needs": [
+        "Mac with Apple silicon and macOS 27.2 or later",
+        "The MPC plugin builder SDK, Python 3 and Zig; Claude Code or an Anthropic API key for the agent",
+        "External Plugin Support on MPC OS 3.10.1 or later; Developer Mode to install over the network"
+      ],
+      "downloads": [
+        {
+          "platform": "macos",
+          "label": "macOS (dmg, Apple silicon)",
+          "url": "https://github.com/Daxmatic/PluginStudio/releases/download/v1.0/Plugin-Studio-1.0.dmg",
+          "sha256": "a1188f3880877d10f59d495f15fab06459b4904b5d2d882d0388c47a90971eec"
+        }
+      ]
     }
   ]
 }
