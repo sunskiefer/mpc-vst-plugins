@@ -1,0 +1,21 @@
+{
+  "id": "pluckz",
+  "name": "Pluckz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Pluckz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Twelve world plucked strings, physically modelled with no samples: koto, shamisen, guzheng, pipa, oud, bouzouki, sitar, sarod, kora, saz, charango and balalaika. Brush the strings by touch, sympathetic strings and drone, 16 scales, tremolo rolls, glissando and MPE. 48 programs.",
+  "style": "physical-modeling",
+  "tags": [
+    "pluck",
+    "strings",
+    "mpe",
+    "drone",
+    "scales",
+    "strum",
+    "touch"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Pluckz/v0.2.0/docs/screenshots/pluckz.png"
+}
