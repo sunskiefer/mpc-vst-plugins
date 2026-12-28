@@ -168,6 +168,8 @@ def check_devices_entry(e, fname=None):
         p.append("asset_pattern names the armv7 zip, so it ends in -mpc-armv7.zip; the aarch64 zip beside it is found by the same name")
     if "builds" in e and e["builds"] not in DEVICES_BUILDS:
         p.append("builds must be [\"armv7\"] (the default) or [\"armv7\", \"aarch64\"]")
+    if "controller" in e and not isinstance(e["controller"], bool):
+        p.append("controller must be true (the default) or false (not a controller mapping)")
     return p
 
 
@@ -219,6 +221,8 @@ def check_entry(e, fname=None, closed=False, devices_layout=False):
             return p
     elif "source" in e:
         p.append("\"source\" is only for catalog/closed/: a closed-source plugin's entry goes there, not in catalog/plugins/")
+    elif "controller" in e and not devices_layout:
+        p.append("\"controller\" is only for catalog/devices/")
     elif "layout" in e and not devices_layout:
         p.append("\"layout\" is only for catalog/devices/: a devices addin's entry goes there, not in catalog/plugins/")
     elif not is_open_license(e["license"]) and e.get("source_available") is not True:
@@ -1415,6 +1419,8 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
             item["source"] = "closed"
         if devices:
             item.update({k: e[k] for k in ("layout", "folder", "scripts")})
+            if e.get("controller") is False:
+                item["controller"] = False
         for k in ("screenshot", "homepage", "style", "role", "devices", "youtube", "tip", "min_os"):
             if e.get(k):
                 item[k] = e[k]

@@ -491,11 +491,12 @@ const sysFits = x => x.device === 'mpc-sample' ? devices.includes('sample') : de
 const sysList = () => (D.systems || []).filter(sysFits);
 /* Controllers: controller mappings (catalog/controllers.json, the default kind "controller") or with a helper (catalog/devices/):
    x.native is then 'library' or 'program', and x.builds has a zip per CPU. MPC scripts (kind "script") are not controller mappings:
-   they stay in catalog/controllers.json and install the same way, but are shown on the Addins shelf under Script, not here. */
+   they are shown on the Addins shelf under Script, not here. Those are the Lua-only ones of catalog/controllers.json with that kind, and
+   the ones with a helper whose entry says "controller": false. */
 const ctlArch = {gen1: 'armv7', gen2: 'aarch64'}, ctlArchName = {armv7: 'Gen1 and Force', aarch64: 'Gen2'};
 const ctlFits = x => ['gen1', 'gen2'].some(d => devices.includes(d) && (!x.builds || x.builds[ctlArch[d]]));
 const ctlList = () => (D.controllers || []).filter(x => x.kind !== 'script' && ctlFits(x));
-const ctlKind = x => x.kind === 'script' ? 'MPC script, Lua only, sandboxed' : 'Controller script, ' + ({library: 'includes a native library', program: 'runs a program as root'}[x.native] || 'Lua only, sandboxed');
+const ctlKind = x => (x.kind === 'script' ? 'MPC script, ' : 'Controller script, ') + ({library: 'includes a native library', program: 'runs a program as root'}[x.native] || 'Lua only, sandboxed');
 const ctlWarn = x => !x.native ? [] : [x.native === 'program' ? 'Runs a program as root' : 'Loads a native library into MPC, which runs as root',
   ...(x.flags || []).filter(f => f !== 'runs programs').map(f => FLAG_LABELS[f] || f)];
 function ctlCard(x) {
@@ -510,17 +511,17 @@ function ctlCard(x) {
 }
 function controllersShelf(s) {
   const all = (D.controllers || []).filter(x => x.kind !== 'script'), list = ctlList(), hidden = all.length - list.length;
-  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Controller mappings for MPC OS 3.11 and later: pads, faders and lights mapped to the MPC. (MPC scripts that are not controller mappings, kind script, are on the <a href="#shelf-addin">Addins shelf</a>.) Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on. A <b>Lua only</b> script runs in MPC's sandbox, with no files, network or programs. One that <b>includes a native library</b> or <b>runs a program</b> is not limited by it: that code runs as root, so read its flags first. Those are installed by hand for now.</p></div></div>
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Controller mappings for MPC OS 3.11 and later: pads, faders and lights mapped to the MPC. (MPC scripts that are not controller mappings are on the <a href="#shelf-addin">Addins shelf</a>.) Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on. A <b>Lua only</b> script runs in MPC's sandbox, with no files, network or programs. One that <b>includes a native library</b> or <b>runs a program</b> is not limited by it: that code runs as root, so read its flags first. Those are installed by hand for now.</p></div></div>
     <div class="cgrid">${list.length ? list.map(ctlCard).join('') : `<p class="empty">No controller mappings for ${devLabel()} yet.</p>`}</div>
     ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
     <p class="note" id="submit-controller">Written a controller script? <a href="workflow.html#a-controller-script">How to list it</a>: package it, test it on an MPC running 3.11 or later, and open a pull request. A coding agent can do the checking and drafting for you.</p>`;
 }
 /* Addins: anything that extends MPC OS, of three types: Preload (catalog addin entries: libraries MPC loads at start through LD_PRELOAD,
-   they run as root), Script (kind "script" in catalog/controllers.json: Lua scripts that work inside a project, in MPC's sandbox) and
+   they run as root), Script (kind "script": scripts that work inside a project; Lua only ones in MPC's sandbox, or with a helper) and
    Device patch (catalog/patches.json, run by hand). The data stays where it is; the shelf works out the type from where the entry lives. */
 const ADDIN_TYPES = [
   ['preload', 'Preload', 'chain', 'Libraries MPC loads into its process at start through LD_PRELOAD. They run as root, with full access to the device.'],
-  ['script', 'Script', 'steps', "Lua scripts that work inside a project, with no controller. They run in MPC's sandbox, with no files, network or programs."],
+  ['script', 'Script', 'steps', "Scripts that work inside a project and map no MIDI controller. A Lua only one runs in MPC's sandbox, with no files, network or programs; one with a native library or a program is not limited by it, and its card says so."],
   ['patch', 'Device patch', 'jagged', 'Community patches that change the device itself; each has a guide and is run by hand.']
 ];
 const addinPreload = () => E.filter(e => e.k === 'addin' && fits(e) && e.tier !== 'experimental');
@@ -534,11 +535,11 @@ function addinTypeTiles() {
 const addinEmpty = kind => `<p class="empty">No ${kind} for ${devLabel()} yet.</p>`;
 function addinsShelf(s) {
   const pre = addinPreload(), scripts = addinScripts(), lead = t => ADDIN_TYPES.find(x => x[0] === t)[3];
-  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Anything that extends MPC OS, in three types: <b>Preload</b>, libraries MPC loads into its process at start (they run as root); <b>Script</b>, Lua scripts that work inside a project, installed by the Plugin Manager (Lua only, in MPC's sandbox); and <b>Device patch</b>, patches that change the device itself, run by hand. Each card says how it runs.</p></div></div>
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Anything that extends MPC OS, in three types: <b>Preload</b>, libraries MPC loads into its process at start (they run as root); <b>Script</b>, scripts that work inside a project (some add a native library or a program that runs as root); and <b>Device patch</b>, patches that change the device itself, run by hand. Each card says how it runs.</p></div></div>
     ${addinTypeTiles()}
     <h2 class="all">Preload <small>${pre.length}</small></h2><p class="lead">${lead('preload')} Some start helper programs; those run as root too, as the card's flags say.</p>
     ${pre.length ? `<div class="grid">${pre.map(card).join('')}</div>` : addinEmpty('preload addins')}
-    <h2 class="all">Script <small>${scripts.length}</small></h2><p class="lead">${lead('script')} They install from the Plugin Manager into Devices/, and MPC runs them only with UNVERIFIED CONTROLLER SCRIPTS on.</p>
+    <h2 class="all">Script <small>${scripts.length}</small></h2><p class="lead">${lead('script')} They install into Devices/ (Lua only ones from the Plugin Manager, the others by hand for now), and MPC runs them only with UNVERIFIED CONTROLLER SCRIPTS on.</p>
     ${scripts.length ? `<div class="cgrid">${scripts.map(ctlCard).join('')}</div>` : addinEmpty('MPC scripts')}
     ${patchSection()}`;
 }
@@ -550,7 +551,7 @@ function addinsType(t) {
   crumbs([['Overview', 'overview'], [s.label, 'shelf-addin'], [label, 'atype-' + id]]);
   if (id === 'script') {
     const list = addinScripts(), hidden = (D.controllers || []).filter(x => x.kind === 'script').length - list.length;
-    $('#view').innerHTML = `<div class="head"><div><h1>${esc(label)}</h1><p class="lead">${lead} Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on.</p></div></div>
+    $('#view').innerHTML = `<div class="head"><div><h1>${esc(label)}</h1><p class="lead">${lead} Install a Lua only one from the Plugin Manager on the device, or download the zip and copy its folder into Devices; one with a helper is installed by hand for now. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on.</p></div></div>
       ${addinTypeTiles()}
       <div class="cgrid">${list.length ? list.map(ctlCard).join('') : addinEmpty('MPC scripts')}</div>
       ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}

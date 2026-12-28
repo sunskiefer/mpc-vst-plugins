@@ -307,6 +307,7 @@ released with `tools/release_devices.py`. Schema 1 is unchanged; the zip uses `l
 | `scripts` | the script names; a release with one that is not listed is refused |
 | `builds` | optional: `["armv7"]` (the default) or `["armv7", "aarch64"]`. An aarch64 zip on a release is listed only with the second |
 | `asset_pattern` | optional; ends in `-mpc-armv7.zip` |
+| `controller` | optional; `false` when the script maps no MIDI controller (Step Lock): the site then shows it under Addins, Script, not on the Controllers shelf |
 
   Not allowed: `source`, `depends`, `conflicts`, `collection`, `devices`, `role`, build-yourself fields. The id, repo, folder and script names must
   be free: `catalog_build.py --check-registry` compares them with `catalog/plugins/`, `catalog/closed/`, `catalog/controllers.json` and the other

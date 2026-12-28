@@ -5,6 +5,7 @@
   "repo": "sd88me/mpc-paramater-locks",
   "kind": "addin",
   "layout": "devices",
+  "controller": false,
   "license": "MIT",
   "min_os": "3.11",
   "folder": "StepLock",

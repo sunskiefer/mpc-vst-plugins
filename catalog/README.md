@@ -124,7 +124,7 @@ skin and screenshot are clean, re-add the entry with a new PR (the same one-file
 ## Addins
 The catalog site's Addins shelf lists anything that extends MPC OS, in three types: **Preload** (a library MPC loads when it starts, through
 `LD_PRELOAD`, kind `"addin"`, running as root), **Script** (`kind: "script"` in `catalog/controllers.json`, Lua only and sandboxed, installed
-by the Plugin Manager) and **Device patch** (`catalog/patches.json`, run by hand).
+by the Plugin Manager; or a `catalog/devices/` entry with `"controller": false`, which has a helper) and **Device patch** (`catalog/patches.json`, run by hand).
 An addin (a library MPC loads when it starts, through `LD_PRELOAD`) is listed the same way, with `"kind": "addin"` in its
 entry. Package it with `tools/release_addin.py` instead of `release.py`: see `docs/ADDINS.md`. If your library replaces a function
 another addin also replaces and either of you doesn't pass the call on (no `dlsym`/`dlvsym` lookup), both cards say so: docs/ADDINS.md.

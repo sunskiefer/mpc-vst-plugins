@@ -2448,6 +2448,17 @@ class DevicesTest(Base):
         os.remove(os.path.join(d, "catalog-devices.json"))
         self.assertEqual(self.cards(), [])
 
+    def test_one_that_is_no_controller_mapping_is_a_script_card(self):
+        self.assertEqual(catalog_build.check_devices_entry(dict(self.ENTRY, controller=False)), [])
+        self.assertTrue(catalog_build.check_devices_entry(dict(self.ENTRY, controller="no")))
+        self.assertTrue(catalog_build.check_entry({**self.OPEN, "controller": False}))
+        for entry, kind in ((dict(self.ENTRY, controller=False), "script"), (self.ENTRY, None)):
+            self.assertEqual(self.both(entry=entry, zips={50: self.pack()}), 0)
+            self.assertEqual(self.feed().get("controller"), entry.get("controller"))
+            import catalog_browse
+            card, = [c for c in catalog_browse.controller_scripts(os.path.join(self.tmp, "dist-main", "catalog.json")) if c["id"] == "pad-one"]
+            self.assertEqual(card.get("kind"), kind)
+
     def test_yanking(self):
         cat = self.write([self.OPEN], [self.ENTRY])
         json.dump(["pad-one@1.0.0"], open(os.path.join(cat, "yanked.json"), "w"))
