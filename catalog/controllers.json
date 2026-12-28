@@ -2,6 +2,49 @@
  "schema": 1,
  "controllers": [
   {
+   "id": "dupetrack",
+   "title": "DupeTrack",
+   "summary": "MPC's own Duplicate Track now also copies the track's MIDI: when you duplicate a track, its notes, automation and clip data are copied onto the new track with their original timing.",
+   "author": "Leirrhea",
+   "license": "MIT",
+   "repo": "leirrhea/mpc-lua-scripts",
+   "release": "https://github.com/leirrhea/mpc-lua-scripts/releases/tag/dupetrack-v1.0.1",
+   "version": "1.0.1",
+   "kind": "script",
+   "download": {
+    "url": "https://github.com/leirrhea/mpc-lua-scripts/releases/download/dupetrack-v1.0.1/DupeTrack-1.0.1.zip",
+    "sha256": "471494e4338d65179d6b3311ccbe7a6cf99a6be8be46854a17d89a81d453b937"
+   },
+   "install": {
+    "type": "controller",
+    "folder": "DupeTrack",
+    "script": "dupetrack",
+    "min_os": "3.11"
+   },
+   "tested": [
+    {
+     "by": "Leirrhea",
+     "date": "2026-12-27",
+     "version": "1.0.1",
+     "firmware": "3.11.0.12",
+     "device": "MPC One+",
+     "covered": [
+      "install",
+      "normal-use",
+      "uninstall"
+     ]
+    }
+   ],
+   "content": {
+    "source_complete": true,
+    "no_manufacturer_branding": true
+   },
+   "models": [
+    "MPC One+"
+   ],
+   "docs": "https://github.com/leirrhea/mpc-lua-scripts/blob/main/DupeTrack/README.md"
+  },
+  {
    "id": "launch-control-xl-3",
    "title": "Launch Control XL 3 for MPC",
    "summary": "Mixer control for a Novation Launch Control XL 3: volume, pan and sends 1-4 for 8 tracks at a time, with exclusive solo, mute, record arm, track select and transport. A second mode turns the knobs into Q-Links, and the buttons can act as the MPC's step sequencer buttons.",
