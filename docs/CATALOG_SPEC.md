@@ -248,6 +248,8 @@ oldest member's. A member plugin carries `collection` (the id). The plugins them
 `catalog.tsv` need nothing new; only the site groups them.
 
 ## Addins (`kind: "addin"`)
+
+On the catalog site the Addins shelf holds every addition to MPC OS, of three types: **Preload** (these entries), **Script** (`kind: "script"` in `catalog/controllers.json`, below) and **Device patch** (`catalog/patches.json`, "Device patches"). The data stays in its own files; the site works out the type from where the entry lives. Each card says how it runs: "Preloaded library, runs as root" for these entries, "MPC script, Lua only, sandboxed" for a script.
 An addin is a library MPC preloads (`docs/ADDINS.md`), released with `tools/release_addin.py`. Schema 1 is unchanged; an addin's
 zip uses `layout: "addin"`:
 
@@ -341,7 +343,7 @@ Lua script it names). A section of its own, not plugins and not the Apps shelf: 
 | field | |
 |---|---|
 | `id`, `title`, `summary`, `author`, `license`, `repo`, `release`, `version` | required, as for the Apps shelf |
-| `kind` | optional: `"controller"` (default) gives MPC a MIDI controller; `"script"` is a Lua-only device script that is not a MIDI controller mapping (a workflow or utility script that works inside a project, with no controller hardware) and needs no `works_with` and no `controller` in its `tested` reports. Everything else (zip, `install`, `tested`, `content`) is the same; the packager takes `--kind script` |
+| `kind` | optional: `"controller"` (default) gives MPC a MIDI controller mapping (shown on the site's Controllers shelf); `"script"` is a Lua-only device script that is not a MIDI controller mapping (a workflow or utility script that works inside a project, with no controller hardware) and needs no `works_with` and no `controller` in its `tested` reports. The site shows it under Script on the Addins shelf, not on the Controllers shelf. Everything else (zip, `install`, `tested`, `content`) is the same; the packager takes `--kind script` |
 | `works_with` | required for `kind: "controller"`: the controllers it is for, named as its `.ini` `device` line names them (the Manager shows them and matches them to a connected port). Optional for `kind: "script"` (e.g. the `device` line of a script that adds a port); when given, a non-empty list of strings |
 | `download` | required: `{url (https), sha256}` of the release zip, which holds one folder |
 | `install` | required: `{"type": "controller", "folder": <the one folder in the zip>, "script": <the .lua name without .lua>, "min_os": "3.11"}`. The Manager copies the folder to `Devices/<folder>/` in `MPC Documents` (`Force Documents` on a Force) on the internal drive. `script` is unique across the list because MPC loads only one script of a base name |

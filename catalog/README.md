@@ -122,6 +122,9 @@ LXR-02"), as long as they don't suggest the original maker made or endorses it. 
 skin and screenshot are clean, re-add the entry with a new PR (the same one-file change as the first listing).
 
 ## Addins
+The catalog site's Addins shelf lists anything that extends MPC OS, in three types: **Preload** (a library MPC loads when it starts, through
+`LD_PRELOAD`, kind `"addin"`, running as root), **Script** (`kind: "script"` in `catalog/controllers.json`, Lua only and sandboxed, installed
+by the Plugin Manager) and **Device patch** (`catalog/patches.json`, run by hand).
 An addin (a library MPC loads when it starts, through `LD_PRELOAD`) is listed the same way, with `"kind": "addin"` in its
 entry. Package it with `tools/release_addin.py` instead of `release.py`: see `docs/ADDINS.md`. If your library replaces a function
 another addin also replaces and either of you doesn't pass the call on (no `dlsym`/`dlvsym` lookup), both cards say so: docs/ADDINS.md.
@@ -129,7 +132,8 @@ another addin also replaces and either of you doesn't pass the call on (no `dlsy
 **A controller script that starts a program** goes in `catalog/devices/<id>.json` instead, with `"layout": "devices"`. Package it with
 `tools/release_devices.py`: docs/ADDINS.md, "Controller scripts with a program". A script without a program goes in `catalog/controllers.json`
 (docs/ADDING_TO_THE_CATALOG.md); a Lua-only script that is not a MIDI controller mapping (a workflow or utility device script) uses the same file
-with `"kind": "script"` and `tools/package_controller.py --kind script`.
+with `"kind": "script"` and `tools/package_controller.py --kind script`; the site shows it under Script on the Addins shelf, not on the
+Controllers shelf.
 
 ## Alternative OS
 An app that replaces the stock MPC app at boot is listed from `catalog/device_apps.json` on the site's Apps tab: **MPC Sample OS** under

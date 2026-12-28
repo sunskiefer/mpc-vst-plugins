@@ -52,10 +52,10 @@ const SHELVES = [
   {id: 'instrument', label: 'Instruments', art: 'keys', c: '#d63a30', desc: 'Synths, drum machines, samplers and players.'},
   {id: 'effect', label: 'Effects', art: 'ripples', c: '#e0a100', desc: 'Reverb, delay, drive, dynamics and more.'},
   {id: 'midi', label: 'MIDI', art: 'steps', c: '#2fae8f', desc: 'Sequencers, arps and generators that play other tracks.'},
-  {id: 'addin', label: 'Addins', art: 'chain', c: '#3b82d6', desc: 'Libraries MPC loads at start that extend MPC OS.'},
+  {id: 'addin', label: 'Addins', art: 'chain', c: '#3b82d6', desc: 'Preloaded libraries, MPC scripts and device patches: anything that extends MPC OS.'},
   {id: 'apps', label: 'Apps', art: 'screen', c: '#8b6fd6', desc: 'Apps that take the MPC app\u2019s place, started from the Launchers menu.', sys: true},
   {id: 'sounds', label: 'Sounds', art: 'sample', desc: 'Expansions, patterns, arps and chord progressions.', soon: true},
-  {id: 'controllers', label: 'Controllers', art: 'pads', c: '#d6609a', desc: 'Controller scripts for MPC OS 3.11 and later, in Lua. Some come with a helper, and say so.', ctl: true}
+  {id: 'controllers', label: 'Controllers', art: 'pads', c: '#d6609a', desc: 'Controller mappings for MPC OS 3.11 and later, in Lua. Some come with a helper, and say so.', ctl: true}
 ];
 const SOON_STYLES = {
   sounds: [['Drum kits', 'pads'], ['Loops', 'sample'], ['Patterns', 'steps'], ['Arp patterns', 'stairs'], ['Chord progressions', 'keys'], ['Plugin presets', 'knobs']],
@@ -84,6 +84,8 @@ const STYLE_DESC = {
 };
 const COLORS = ['#d63a30', '#e0a100', '#2e7d6b', '#3b6fb6', '#8a5bb8', '#c2577a', '#4a8f2f', '#c46a1d'];
 const kindLabel = {instrument: 'Instrument', effect: 'Effect', midi: 'MIDI', addin: 'Addin'};
+/* What a card's meta line says of the kind: an addin is a preloaded library that runs as root, a script is not. */
+const cardKind = e => e.k === 'addin' ? 'Preloaded library, runs as root' : kindLabel[e.k];
 const deviceLabel = {gen1: 'Gen1', gen2: 'Gen2', sample: 'MPC Sample'};
 
 /* one drawing per style family: flat MPC-panel glyphs, accent in red */
@@ -205,7 +207,7 @@ const closedWarn = e => e.src !== 'closed' ? '' : `<details class="closedwarn"><
 function card(e) {
   return `<article class="card">${e.src === 'closed' ? closedBadge(e) : e.tier === 'experimental' ? '<span class="badge amber">Experimental</span>' : ''}
   <a href="#p-${esc(e.id)}">${sharp(e)}<div class="body"><h4 class="nm">${esc(e.n)}</h4><p class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</p>
-  <p class="meta"><span class="dot" style="background:${styleColor(e.st)}"></span>${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${kindLabel[e.k]}</p></div>${evidence(e, true)}</a>${shareBtn(e.id, e.n)}${bmBtn(e.id, e.n)}</article>`;
+  <p class="meta"><span class="dot" style="background:${styleColor(e.st)}"></span>${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${cardKind(e)}</p></div>${evidence(e, true)}</a>${shareBtn(e.id, e.n)}${bmBtn(e.id, e.n)}</article>`;
 }
 function collCard(c, members) {
   const lead = members.slice().sort((a, b) => score(b) - score(a) || b.dl - a.dl)[0];
@@ -217,7 +219,7 @@ function collCard(c, members) {
 }
 function row(e) {
   return `<a class="row" href="#p-${esc(e.id)}">${thumb(e)}<div><div class="nm">${esc(e.n)}</div><div class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</div>${closedBadge(e, true)}</div>
-  <div class="by hide">${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${kindLabel[e.k]}</div><div class="hide">${evidence(e, true)}</div>${bmBtn(e.id, e.n)}</a>`;
+  <div class="by hide">${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${cardKind(e)}</div><div class="hide">${evidence(e, true)}</div>${bmBtn(e.id, e.n)}</a>`;
 }
 
 /* filtering, sorting, author spreading */
@@ -305,7 +307,7 @@ function tipBtn(url, who) {
   return url ? `<a class="btn tipbtn" href="${esc(url)}" rel="noopener" title="Tip ${esc(who)} (opens their tip page)"><span aria-hidden="true">☕</span> Tip</a>` : '';
 }
 function nav(cur) {
-  const n = k => k === 'apps' ? sysList().length : k === 'controllers' ? ctlList().length : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
+  const n = k => k === 'apps' ? sysList().length : k === 'controllers' ? ctlList().length : k === 'addin' ? addinTotal() : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
   const link = (h, label, extra = '') => `<a href="#${h}"${cur === h ? ' aria-current="page"' : ''}>${label}${extra}</a>`;
   $('#nav').innerHTML = (PMD ? PMD.nav(link) : '') + (PMD ? '<h2>Discover</h2>' : '<h2>Browse</h2>') + link('overview', 'Overview') +
     link('all', 'All Plugins', `<span class="n">${E.filter(e => fits(e) && e.tier !== 'experimental').length}</span>`) +
@@ -380,7 +382,7 @@ function companion() {
     <p class="note">Made an app for your computer or phone? <a href="workflow.html#a-desktop-tool-not-a-plugin">How to list it</a>.</p>`;
 }
 /* Device patches (catalog/patches.json): community patches that change the device itself, listed read-only; each has its own guide. They sit at the foot of
-   the Addins shelf (both change how MPC behaves), apart from the addin cards and under their own warning: a patch is run by hand, not installed by Plugin Manager. */
+   the Addins shelf as its third type, apart from the preload and script cards and under their own warning: a patch is run by hand, not installed by Plugin Manager. */
 function patchCard(x) {
   const rows = [['Works on', x.os + (x.arch ? ` (${x.arch})` : '')], ['Changes', x.modifies.join(', ')], ['Backup', x.backup]];
   return `<article class="acard"><h3>${esc(x.title)}</h3><p class="by">by ${esc(x.author)}</p>
@@ -394,7 +396,7 @@ function patchCard(x) {
 }
 function patchSection() {
   if (!(D.patches || []).length) return '';
-  return `<section id="devpatches"><h2 class="all">Device Patches</h2><p class="lead">Advanced and optional: community patches that change the device itself, for example Akai's own MPC program. They are not addins.</p>
+  return `<section id="devpatches"><h2 class="all">Device patch <small>${D.patches.length}</small></h2><p class="lead">Advanced and optional: community patches that change the device itself, for example Akai's own MPC program. They are run by hand, not installed by the Plugin Manager.</p>
     <p class="warnbox"><b>Not for most people.</b> Read each guide first, back up your projects, and use a patch at your own risk. Plugin Manager and the installer app only list these; you run one by hand over SSH with the script shown, whose checksum you can check.</p>
     <div class="agrid">${D.patches.map(patchCard).join('')}</div></section>`;
 }
@@ -470,7 +472,7 @@ function overview() {
     <h3>Starter Packs <small>Example packs, picked automatically for this prototype</small></h3><div class="tiles">${packs().map(p => `<a class="tile" href="#pack-${p.id}"><div class="art">${art(p.art)}</div><div class="cap"><b>${esc(p.title)}</b><span class="c">${p.m.length}</span><p>${esc(p.desc)}</p></div></a>`).join('')}</div>`;
 }
 function shelfTile(s) {
-  const n = s.soon ? 0 : s.sys ? sysList().length : s.ctl ? ctlList().length : E.filter(e => e.k === s.id && fits(e) && e.tier !== 'experimental').length;
+  const n = s.soon ? 0 : s.sys ? sysList().length : s.ctl ? ctlList().length : s.id === 'addin' ? addinTotal() : E.filter(e => e.k === s.id && fits(e) && e.tier !== 'experimental').length;
   return `<a class="spad${s.soon ? ' off' : ''}" href="#shelf-${s.id}" style="${s.c ? '--c:' + s.c : ''}"><div class="top">${art(s.art)}<span class="c">${s.soon ? '3.11' : n}</span></div><div><b>${s.label}</b><p>${s.desc}</p></div></a>`;
 }
 function packs() {
@@ -487,30 +489,79 @@ function packs() {
 /* Apps: alternative OS (catalog/device_apps.json), apps that run on the device's own system and take the MPC app's place */
 const sysFits = x => x.device === 'mpc-sample' ? devices.includes('sample') : devices.includes('gen1') || devices.includes('gen2');
 const sysList = () => (D.systems || []).filter(sysFits);
-/* Controllers: controller scripts, a .ini and the Lua it names; MPC OS 3.11 and later, on the standalone MPCs and Force. Lua only
-   (catalog/controllers.json), or with a helper (catalog/devices/): x.native is then 'library' or 'program', and x.builds has a zip per CPU */
+/* Controllers: controller mappings (catalog/controllers.json, the default kind "controller") or with a helper (catalog/devices/):
+   x.native is then 'library' or 'program', and x.builds has a zip per CPU. MPC scripts (kind "script") are not controller mappings:
+   they stay in catalog/controllers.json and install the same way, but are shown on the Addins shelf under Script, not here. */
 const ctlArch = {gen1: 'armv7', gen2: 'aarch64'}, ctlArchName = {armv7: 'Gen1 and Force', aarch64: 'Gen2'};
 const ctlFits = x => ['gen1', 'gen2'].some(d => devices.includes(d) && (!x.builds || x.builds[ctlArch[d]]));
-const ctlList = () => (D.controllers || []).filter(ctlFits);
-const ctlKind = x => (x.kind === 'script' ? 'MPC script · ' : 'Controller script · ') + ({library: 'includes a native library', program: 'runs a program as root'}[x.native] || 'Lua only');
+const ctlList = () => (D.controllers || []).filter(x => x.kind !== 'script' && ctlFits(x));
+const ctlKind = x => x.kind === 'script' ? 'MPC script, Lua only, sandboxed' : 'Controller script, ' + ({library: 'includes a native library', program: 'runs a program as root'}[x.native] || 'Lua only, sandboxed');
 const ctlWarn = x => !x.native ? [] : [x.native === 'program' ? 'Runs a program as root' : 'Loads a native library into MPC, which runs as root',
   ...(x.flags || []).filter(f => f !== 'runs programs').map(f => FLAG_LABELS[f] || f)];
+function ctlCard(x) {
+  const t = x.tested, i = x.install || {}, zips = ['gen1', 'gen2'].filter(d => devices.includes(d) && x.builds && x.builds[ctlArch[d]]).map(d => [ctlArch[d], x.builds[ctlArch[d]]]);   // only for My Devices
+  const rows = [x.works_with ? ['Works with', x.works_with.join(', ')] : null, ['Needs', `MPC OS ${i.min_os || '3.11'} or later, with UNVERIFIED CONTROLLER SCRIPTS on`],
+    x.models ? ['Made for', x.models.join(', ')] : null, t ? ['Tested', `${t.version || x.version}${t.by ? ' by ' + t.by : ''} on ${t.device}, MPC OS ${t.firmware}${t.controller ? ', with ' + t.controller : ''}, ${t.date}`] : null,
+    ['Installs to', `Devices/${i.folder || ''} in MPC Documents (Force Documents on a Force)`], x.native ? ['Install', 'By hand for now: copy that folder from the zip and restart MPC, or run install.sh over SSH'] : null,
+    ['Uninstall', x.native ? 'Delete that folder and restart MPC, or run its uninstall.sh' : 'Remove it in the Plugin Manager, or delete that folder']].filter(Boolean);
+  return appCard({id: x.id, title: x.title, author: x.author, shot: x.screenshot, kind: ctlKind(x), version: x.version, summary: x.summary, lic: x.license,
+    tested: t ? t.device || t.version : '', dot: '#d6609a', warn: ctlWarn(x), rows, sha: x.builds ? zips.map(([a, f]) => `${f.sha256} (${ctlArchName[a]})`).join(' ') : x.download.sha256,
+    buttons: [...(x.builds ? zips.map(([a, f]) => [`Download for ${ctlArchName[a]}`, f.url]) : [['Download', x.download.url]]), ...(x.docs ? [['Guide', x.docs]] : []), ['Release page', x.release]]});
+}
 function controllersShelf(s) {
-  const list = ctlList(), hidden = (D.controllers || []).length - list.length;
-  const card = x => {
-    const t = x.tested, i = x.install || {}, zips = ['gen1', 'gen2'].filter(d => devices.includes(d) && x.builds && x.builds[ctlArch[d]]).map(d => [ctlArch[d], x.builds[ctlArch[d]]]);   // only for My Devices
-    const rows = [x.works_with ? ['Works with', x.works_with.join(', ')] : null, ['Needs', `MPC OS ${i.min_os || '3.11'} or later, with UNVERIFIED CONTROLLER SCRIPTS on`],
-      x.models ? ['Made for', x.models.join(', ')] : null, t ? ['Tested', `${t.version || x.version}${t.by ? ' by ' + t.by : ''} on ${t.device}, MPC OS ${t.firmware}${t.controller ? ', with ' + t.controller : ''}, ${t.date}`] : null,
-      ['Installs to', `Devices/${i.folder || ''} in MPC Documents (Force Documents on a Force)`], x.native ? ['Install', 'By hand for now: copy that folder from the zip and restart MPC, or run install.sh over SSH'] : null,
-      ['Uninstall', x.native ? 'Delete that folder and restart MPC, or run its uninstall.sh' : 'Remove it in the Plugin Manager, or delete that folder']].filter(Boolean);
-    return appCard({id: x.id, title: x.title, author: x.author, shot: x.screenshot, kind: ctlKind(x), version: x.version, summary: x.summary, lic: x.license,
-      tested: t ? t.device || t.version : '', dot: '#d6609a', warn: ctlWarn(x), rows, sha: x.builds ? zips.map(([a, f]) => `${f.sha256} (${ctlArchName[a]})`).join(' ') : x.download.sha256,
-      buttons: [...(x.builds ? zips.map(([a, f]) => [`Download for ${ctlArchName[a]}`, f.url]) : [['Download', x.download.url]]), ...(x.docs ? [['Guide', x.docs]] : []), ['Release page', x.release]]});
-  };
-  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Scripts for MPC OS 3.11: controller mappings (pads, faders and lights mapped to the MPC) and MPC scripts (kind script: a workflow or utility that works on the project, with no controller). Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on. A <b>Lua only</b> script runs in MPC's sandbox, with no files, network or programs. One that <b>includes a native library</b> or <b>runs a program</b> is not limited by it: that code runs as root, so read its flags first. Those are installed by hand for now.</p></div></div>
-    <div class="cgrid">${list.length ? list.map(card).join('') : `<p class="empty">No controller scripts for ${devLabel()} yet.</p>`}</div>
+  const all = (D.controllers || []).filter(x => x.kind !== 'script'), list = ctlList(), hidden = all.length - list.length;
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Controller mappings for MPC OS 3.11 and later: pads, faders and lights mapped to the MPC. (MPC scripts that are not controller mappings, kind script, are on the <a href="#shelf-addin">Addins shelf</a>.) Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on. A <b>Lua only</b> script runs in MPC's sandbox, with no files, network or programs. One that <b>includes a native library</b> or <b>runs a program</b> is not limited by it: that code runs as root, so read its flags first. Those are installed by hand for now.</p></div></div>
+    <div class="cgrid">${list.length ? list.map(ctlCard).join('') : `<p class="empty">No controller mappings for ${devLabel()} yet.</p>`}</div>
     ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
     <p class="note" id="submit-controller">Written a controller script? <a href="workflow.html#a-controller-script">How to list it</a>: package it, test it on an MPC running 3.11 or later, and open a pull request. A coding agent can do the checking and drafting for you.</p>`;
+}
+/* Addins: anything that extends MPC OS, of three types: Preload (catalog addin entries: libraries MPC loads at start through LD_PRELOAD,
+   they run as root), Script (kind "script" in catalog/controllers.json: Lua scripts that work inside a project, in MPC's sandbox) and
+   Device patch (catalog/patches.json, run by hand). The data stays where it is; the shelf works out the type from where the entry lives. */
+const ADDIN_TYPES = [
+  ['preload', 'Preload', 'chain', 'Libraries MPC loads into its process at start through LD_PRELOAD. They run as root, with full access to the device.'],
+  ['script', 'Script', 'steps', "Lua scripts that work inside a project, with no controller. They run in MPC's sandbox, with no files, network or programs."],
+  ['patch', 'Device patch', 'jagged', 'Community patches that change the device itself; each has a guide and is run by hand.']
+];
+const addinPreload = () => E.filter(e => e.k === 'addin' && fits(e) && e.tier !== 'experimental');
+const addinScripts = () => (D.controllers || []).filter(x => x.kind === 'script' && ctlFits(x));
+const addinPatches = () => D.patches || [];
+const addinCount = t => t === 'script' ? addinScripts().length : t === 'patch' ? addinPatches().length : addinPreload().length;
+const addinTotal = () => addinCount('preload') + addinCount('script') + addinCount('patch');
+function addinTypeTiles() {
+  return `<div class="tiles mini">${ADDIN_TYPES.map(([id, label, artName]) => `<a class="tile" href="#atype-${id}"><div class="art">${art(artName)}</div><div class="cap"><b>${esc(label)}</b><span class="c">${addinCount(id)}</span></div></a>`).join('')}</div>`;
+}
+const addinEmpty = kind => `<p class="empty">No ${kind} for ${devLabel()} yet.</p>`;
+function addinsShelf(s) {
+  const pre = addinPreload(), scripts = addinScripts(), lead = t => ADDIN_TYPES.find(x => x[0] === t)[3];
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Anything that extends MPC OS, in three types: <b>Preload</b>, libraries MPC loads into its process at start (they run as root); <b>Script</b>, Lua scripts that work inside a project, installed by the Plugin Manager (Lua only, in MPC's sandbox); and <b>Device patch</b>, patches that change the device itself, run by hand. Each card says how it runs.</p></div></div>
+    ${addinTypeTiles()}
+    <h2 class="all">Preload <small>${pre.length}</small></h2><p class="lead">${lead('preload')} Some start helper programs; those run as root too, as the card's flags say.</p>
+    ${pre.length ? `<div class="grid">${pre.map(card).join('')}</div>` : addinEmpty('preload addins')}
+    <h2 class="all">Script <small>${scripts.length}</small></h2><p class="lead">${lead('script')} They install from the Plugin Manager into Devices/, and MPC runs them only with UNVERIFIED CONTROLLER SCRIPTS on.</p>
+    ${scripts.length ? `<div class="cgrid">${scripts.map(ctlCard).join('')}</div>` : addinEmpty('MPC scripts')}
+    ${patchSection()}`;
+}
+function addinsType(t) {
+  const T = ADDIN_TYPES.find(x => x[0] === t);
+  if (!T) return notFound();
+  if (t === 'patch') return patches();
+  const s = SHELVES.find(x => x.id === 'addin'), [id, label, , lead] = T;
+  crumbs([['Overview', 'overview'], [s.label, 'shelf-addin'], [label, 'atype-' + id]]);
+  if (id === 'script') {
+    const list = addinScripts(), hidden = (D.controllers || []).filter(x => x.kind === 'script').length - list.length;
+    $('#view').innerHTML = `<div class="head"><div><h1>${esc(label)}</h1><p class="lead">${lead} Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on.</p></div></div>
+      ${addinTypeTiles()}
+      <div class="cgrid">${list.length ? list.map(ctlCard).join('') : addinEmpty('MPC scripts')}</div>
+      ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
+      <p class="note">Written a script that is not a controller mapping? <a href="workflow.html#a-controller-script">How to list it</a>: set <code>kind: "script"</code>, package it with <code>package_controller.py --kind script</code>, test it on an MPC running 3.11 or later, and open a pull request.</p>`;
+    return;
+  }
+  const list = addinPreload();
+  $('#view').innerHTML = `<div class="head"><div><h1>${esc(label)}</h1><p class="lead">${lead}</p></div></div>
+    ${addinTypeTiles()}
+    <div class="grid">${list.length ? list.map(card).join('') : addinEmpty('preload addins')}</div>
+    <p class="note">Made a library MPC loads at start? <a href="https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/ADDINS.md">How to list an addin</a> (package it, test it on an MPC, and open a pull request).</p>`;
 }
 function appsShelf(s) {
   const all = D.systems || [], list = sysList(), hidden = all.length - list.length;
@@ -540,6 +591,7 @@ function shelf(id) {
   crumbs([['Overview', 'overview'], [s.label, 'shelf-' + id]]);
   if (s.sys) return appsShelf(s);
   if (s.ctl) return controllersShelf(s);
+  if (id === 'addin') return addinsShelf(s);
   if (s.soon) {
     $('#view').innerHTML = `<h1>${s.label}</h1><p class="lead">${s.desc} MPC OS 3.11 reads these in the formats of Akai's SDK; the catalog will list and install them like plugins. No entries yet.</p>
       <div class="tiles">${SOON_STYLES[id].map(([l, a]) => `<div class="tile off"><div class="art">${art(a)}</div><div class="cap"><b>${tc(l)}</b><span class="c">0</span></div></div>`).join('')}</div>
@@ -551,7 +603,6 @@ function shelf(id) {
   const st = (D.styles[id] || []).map(x => ({...x, n: live.filter(e => e.st === x.id).length})).filter(x => x.n).sort((a, b) => b.n - a.n);
   const head = `<div class="head"><div><h1>${s.label}</h1><p class="lead">${live.length} for ${devLabel()} in ${st.length} styles. Jump to a style, or scroll through them all below.</p></div></div>
     <div class="tiles mini">${st.map(x => `<a class="tile" href="#style-${id}-${x.id}"><div class="art">${art(ART[x.id])}</div><div class="cap"><b>${esc(tc(x.label))}</b><span class="c">${x.n}</span></div></a>`).join('')}</div>
-    ${id === 'addin' && (D.patches || []).length ? `<p class="strip"><b>Device Patches</b> Advanced, optional patches that change the device itself, run by hand. <a href="#patches">See the ${D.patches.length}</a></p>` : ''}
     <h2 class="all">All ${s.label}</h2>`;
   grid('', [['Overview', 'overview'], [s.label, 'shelf-' + id]], head);
 }
@@ -599,8 +650,7 @@ function grid(title, crumb, head) {
       ? `<div class="grid">${items.slice(0, shown).map(x => x.c ? collCard(x.c, x.m) : card(x)).join('')}</div>`
       : `<div class="list">${items.slice(0, shown).flatMap(x => x.c ? x.m : [x]).map(row).join('')}</div>`)
     : '<div class="empty">Nothing matches. Remove a filter, or turn on experimental entries.</div>'}
-  ${items.length > shown ? `<button class="more" type="button" id="more">Show more (${items.length - shown} left)</button>` : ''}
-  ${onShelf && F.kind === 'addin' ? patchSection() : ''}`;
+  ${items.length > shown ? `<button class="more" type="button" id="more">Show more (${items.length - shown} left)</button>` : ''}`;
   const inp = openMenu && document.getElementById('dd-' + openMenu);
   if (inp) { inp.focus(); inp.addEventListener('input', () => { const w = inp.value.toLowerCase(); for (const b of document.querySelectorAll('#ddl-' + openMenu + ' .opt')) b.hidden = !b.textContent.toLowerCase().includes(w); for (const h of document.querySelectorAll('#ddl-' + openMenu + ' h4')) { let n = h.nextElementSibling, any = false; while (n && n.tagName !== 'H4') { if (!n.hidden) any = true; n = n.nextElementSibling; } h.hidden = !any; } }); }
 }
@@ -762,9 +812,10 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'overview';
   document.body.classList.remove('open');
   openMenu = ''; shown = 60;
-  nav(h.startsWith('guide-patch-') || h === 'patches' ? 'shelf-addin' : h.startsWith('guide-') ? h.split(':')[0] : h.startsWith('style-') ? 'shelf-' + h.split('-')[1] : h.startsWith('p-') && byId[h.slice(2)] ? 'shelf-' + byId[h.slice(2)].k : h);
+  nav(h.startsWith('guide-patch-') || h === 'patches' || h.startsWith('atype-') ? 'shelf-addin' : h.startsWith('guide-') ? h.split(':')[0] : h.startsWith('style-') ? 'shelf-' + h.split('-')[1] : h.startsWith('p-') && byId[h.slice(2)] ? 'shelf-' + byId[h.slice(2)].k : h);
   if (h === 'overview') overview();
   else if (h.startsWith('shelf-')) shelf(h.slice(6));
+  else if (h.startsWith('atype-')) addinsType(h.slice(6));
   else if (h.startsWith('style-')) {
     const [, k, ...rest] = h.split('-'); const st = rest.join('-');
     F = {...F0, kind: k, style: st, view: F.view};
@@ -1177,7 +1228,7 @@ fetch(BASE + 'browse.json').then(r => r.json()).then(data => {
   for (const e of E) byId[e.id] = e;
   toolSig = {};
   for (const [list, hash] of [[D.apps, 'companion'], [D.systems, 'shelf-apps'], [D.controllers, 'shelf-controllers']]) {
-    for (const x of list || []) if (!byId[x.id]) toolSig[x.id] = {id: x.id, n: x.title, ver: x.version || '', hist: x.version ? [{v: x.version}] : [], lk: x.lk || 0, wf: x.wf || 0, dl: x.dl, hash, tool: true};
+    for (const x of list || []) if (!byId[x.id]) toolSig[x.id] = {id: x.id, n: x.title, ver: x.version || '', hist: x.version ? [{v: x.version}] : [], lk: x.lk || 0, wf: x.wf || 0, dl: x.dl, hash: x.kind === 'script' ? 'atype-script' : hash, tool: true};
   }
   for (const c of D.collections) colls[c.id] = c;
   for (const [k, v] of Object.entries(D.styles)) for (const s of v) styleLabel[k + ':' + s.id] = s.label;

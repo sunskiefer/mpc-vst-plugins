@@ -1,5 +1,7 @@
 # Addins
 
+The catalog site's Addins shelf lists anything that extends MPC OS, in three types shown as tiles at the top of the shelf: **Preload** (the `LD_PRELOAD` libraries described below: `kind: "addin"` in `catalog/plugins/`, loaded by MPC at start and running as root), **Script** (Lua-only device scripts, `kind: "script"` in `catalog/controllers.json`: installed into `Devices/` by the Plugin Manager and running in MPC's sandbox) and **Device patch** (community patches in `catalog/patches.json`, run by hand). The data stays where it is; the site works out the type from where the entry lives, and each card says how it runs ("Preloaded library, runs as root", "MPC script, Lua only, sandboxed").
+
 An addin is a library that MPC OS standalone devices (MPC Live/One/X/Key, Force) load into the MPC process through
 `LD_PRELOAD` when MPC starts, rather than a plugin that MPC's host loads on a track. Examples: a remote-control web
 server, the MPC as a USB audio interface, a rolling recorder that saves the last seconds on a double press. Addins are listed in the catalog next to plugins (kind `addin`), released as
@@ -7,7 +9,7 @@ one zip each, and installed by the same tools: the zip's own `install.sh`, `tool
 desktop app (`tools/desktop`).
 
 Controller scripts that come with a program use a layout and an installer of their own: "Controller scripts with a program" below. The rest of
-this page is about the `LD_PRELOAD` kind.
+this page is about the Preload (`LD_PRELOAD`) kind.
 
 Each addin lives in `/data/mpc-addins/<id>/`: on these devices the root filesystem is read-only and nearly full, and
 `/data` is not.
