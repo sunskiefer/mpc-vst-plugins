@@ -2,7 +2,7 @@
 """Package a controller script for the catalog (catalog/controllers.json): checks the folder against what MPC and the Plugin Manager need, writes the
 release zip (one top folder holding the .ini and the .lua it names) and prints the sha256 and the catalog entry to fill in.
 
-  package_controller.py <folder> --version 1.0.0 [--out dist] [--folder-name Name]
+  package_controller.py <folder> --version 1.0.0 [--out dist] [--folder-name Name] [--kind controller|script]
 
 The folder holds exactly what goes into Devices/<folder>/: one .ini whose [info] has device, script and scriptVersion (no checksum line: that is for Akai's
 official scripts), the .lua it names, and optionally a README. Plain names only (letters, digits, - _ +), because the Plugin Manager puts them in paths.
@@ -84,12 +84,14 @@ def inspect(folder):
     return errs, info
 
 
-def build(folder, name, version, out):
+def build(folder, name, version, out, kind="controller"):
     errs, info = inspect(folder)
     if not PLAIN.match(name):
         errs.append("the folder name %r must use letters, digits, - _ + only" % name)
     if not re.match(r"^\d+\.\d+\.\d+$", version):
         errs.append("version must look like 1.0.0")
+    if kind not in ("controller", "script"):
+        errs.append("kind must be controller or script")
     if errs:
         return errs, None
     os.makedirs(out, exist_ok=True)
@@ -101,13 +103,18 @@ def build(folder, name, version, out):
             zi.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(zi, open(os.path.join(folder, f), "rb").read())
     sha = hashlib.sha256(open(path, "rb").read()).hexdigest()
+    report = {"by": "", "date": "", "version": version, "firmware": "3.11.0.12", "device": "", "controller": info["device"],
+              "covered": ["install", "normal-use", "uninstall"]}
     entry = {"id": re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), "title": "", "summary": "", "author": "", "license": "", "repo": "", "release": "",
              "version": version, "works_with": [info["device"]],
              "download": {"url": "https://github.com/OWNER/REPO/releases/download/v%s/%s-%s.zip" % (version, name, version), "sha256": sha},
              "install": {"type": "controller", "folder": name, "script": info["script"], "min_os": "3.11"},
-             "tested": [{"by": "", "date": "", "version": version, "firmware": "3.11.0.12", "device": "", "controller": info["device"],
-                         "covered": ["install", "normal-use", "uninstall"]}],
+             "tested": [report],
              "content": {"source_complete": True, "no_manufacturer_branding": True}}
+    if kind == "script":   # a Lua-only device script that is not a MIDI controller mapping: no controller to name
+        del entry["works_with"]
+        del report["controller"]
+        entry["kind"] = "script"
     return [], (path, sha, entry)
 
 
@@ -117,9 +124,11 @@ if __name__ == "__main__":
     ap.add_argument("--version", required=True)
     ap.add_argument("--out", default="dist")
     ap.add_argument("--folder-name", help="the folder inside the zip (default: the folder's own name)")
+    ap.add_argument("--kind", choices=("controller", "script"), default="controller",
+                    help="controller (default): maps a MIDI controller; script: a Lua-only device script that is not a controller mapping (no works_with)")
     a = ap.parse_args()
     name = a.folder_name or os.path.basename(os.path.abspath(a.folder))
-    errs, res = build(a.folder, name, a.version, a.out)
+    errs, res = build(a.folder, name, a.version, a.out, kind=a.kind)
     if errs:
         print("\n".join("  - " + e for e in errs), file=sys.stderr)
         sys.exit(1)

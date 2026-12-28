@@ -198,7 +198,9 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
   OS versions tested, and that the device report covers install, update and uninstall. `"aarch64"` goes into `builds` after such a report from a Gen2 device.
 - **Controller script entries** (`catalog/controllers.json`): always a maintainer, one entry at a time. Download the zip and check it against the
   entry: the sha256, one folder, a `.ini` with `device`, `script` and `scriptVersion` and no `checksum`, the `.lua` it names, the `script` name in
-  `install` matches and is not taken, the Lua is readable source (not obfuscated), no manufacturer artwork, and the device report is real.
+  `install` matches and is not taken, the Lua is readable source (not obfuscated), no manufacturer artwork, and the device report is real. A
+  `kind: "script"` entry (a Lua-only device script that is not a MIDI controller mapping) is reviewed the same way; it has no `works_with` or
+  `controller` to check, so read what it does to the project and that `install`/`normal-use`/`uninstall` were covered on the device named.
 - **Alternative OS entries** (`catalog/device_apps.json`): always. Check the zip against the entry (stock binary hash check, no rootfs
   writes, `boot_skip`, `content` claims, bundled plugins) and that the device report is real, then hand over; a maintainer sets `flags_reviewed`.
   An entry with `user_data.changes_stock_data: true` lists the `MPC.settings` values it changes in `user_data.mpc_settings`. Read the code that writes
