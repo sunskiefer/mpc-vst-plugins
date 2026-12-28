@@ -1,0 +1,22 @@
+{
+  "id": "pumpz",
+  "name": "Pumpz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Pumpz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Two-channel rack compressor, limiter and gate modelled from an early-1990s circuit, with RMS or peak detection, hard or soft knee, stereo link and live LED rows. A ghost kick on the MPC clock drives the side chain so anything pumps. Stock or modded VCA, a circuit-bent page and 24 programs.",
+  "style": "dynamics",
+  "tags": [
+    "compressor",
+    "limiter",
+    "gate",
+    "sidechain",
+    "vintage",
+    "drums",
+    "house",
+    "parallel"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Pumpz/v0.1.0/docs/screenshots/pumpz.png"
+}
