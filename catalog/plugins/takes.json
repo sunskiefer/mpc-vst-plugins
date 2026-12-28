@@ -1,0 +1,13 @@
+{
+  "id": "takes",
+  "name": "Takes",
+  "author": "jacob-sabella",
+  "repo": "jacob-sabella/mpc-vst-takes",
+  "kind": "effect",
+  "style": "utility",
+  "tags": ["looper", "recording", "waveform", "metronome", "guitar"],
+  "license": "MIT",
+  "summary": "Records every pass of a loop into its own lane, then you tap the best parts together into one take. Up to 64 takes on one insert, so they use no extra tracks. It picks the bars to record, with a lead-in or count-in. Takes are saved as WAV files in MPC Documents/Takes, outside the plugin's folder. Tested on an MPC Key 37 (MPC OS 3.11).",
+  "screenshot": "https://raw.githubusercontent.com/jacob-sabella/mpc-vst-takes/takes-vst-v1.1.0/docs/lanes.png",
+  "tip": "https://github.com/sponsors/jacob-sabella"
+}
