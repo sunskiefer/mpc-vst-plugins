@@ -1,0 +1,22 @@
+{
+  "id": "chordz",
+  "name": "Chordz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Chordz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "One key plays a whole chord. Eight chord buttons, a key lock that picks the right chord for every note, a voicing dial that rolls through inversions while it sounds, its own bass voice, strum, arpeggio, pattern and harp, eight sound engines, effects and 80 programs.",
+  "style": "polysynth",
+  "tags": [
+    "chords",
+    "polyphonic",
+    "arpeggiator",
+    "bass",
+    "analog",
+    "fm",
+    "organ",
+    "pluck"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Chordz/v0.2.1/docs/screenshots/chordz.png"
+}
