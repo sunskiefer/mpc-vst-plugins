@@ -1,0 +1,21 @@
+{
+  "id": "flutez",
+  "name": "Flutez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Flutez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Seven physically modelled flutes: concert, alto, pan flute, shakuhachi, bansuri, ney and tin whistle. Play the holes by touch, breath controller and MPE, ornaments and trills in key, one to four players, effects, echo and room. No samples.",
+  "style": "physical-modeling",
+  "tags": [
+    "waveguide",
+    "winds",
+    "mpe",
+    "lead",
+    "polyphonic",
+    "lo-fi",
+    "formant"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Flutez/v0.3.0/docs/screenshots/flutez.png"
+}
