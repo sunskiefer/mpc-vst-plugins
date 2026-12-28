@@ -1,0 +1,23 @@
+{
+  "id": "nocturne-keys",
+  "name": "NOCTURNE KEYS",
+  "author": "RW BECKOM",
+  "repo": "hackitshotty/nocturne-keys-mpc",
+  "kind": "instrument",
+  "license": "LicenseRef-NTune-Restricted-1.0",
+  "source_available": true,
+  "summary": "6-voice FM and modal keys and pad synth for hip-hop, R&B and trap: FM tines, a hammer and pluck resonator, sub, a low-split mono bass, drive into a 12 or 24 dB low-pass, tape wow, BBD chorus, a tempo delay with half-drop and a pad morph. No samples.",
+  "style": "keys-organ",
+  "tags": [
+    "electric-piano",
+    "fm",
+    "pads",
+    "hip-hop",
+    "neo-soul",
+    "chorus"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/hackitshotty/nocturne-keys-mpc/v1.0.0/docs/screenshot.png",
+  "asset_pattern": "*-mpc-armv7.zip",
+  "min_os": "3.10.1",
+  "collection": "n-tune-digital-records"
+}

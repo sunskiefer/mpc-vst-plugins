@@ -1,0 +1,23 @@
+{
+  "id": "n-tune-vox",
+  "name": "N TUNE VOX",
+  "author": "RW BECKOM",
+  "repo": "hackitshotty/n-tune-vox-mpc",
+  "kind": "effect",
+  "license": "LicenseRef-NTune-Restricted-1.0",
+  "source_available": true,
+  "summary": "Real-time vocal pitch correction for hip-hop, R&B and trap: snaps the voice to a key and scale, from natural (slow Retune) to the hard robot sound (Retune 0), with Humanize, Transpose and Formant shift that keep the formants (PSOLA) and a stereo doubler. About 23 ms latency.",
+  "style": "pitch-vocal",
+  "tags": [
+    "pitch-correction",
+    "vocal",
+    "formant",
+    "doubler",
+    "hip-hop",
+    "pitch-shifter"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/hackitshotty/n-tune-vox-mpc/v1.0.1/docs/screenshot.png",
+  "asset_pattern": "*-mpc-armv7.zip",
+  "min_os": "3.10.1",
+  "collection": "n-tune-digital-records"
+}
