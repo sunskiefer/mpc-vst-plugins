@@ -1,0 +1,23 @@
+{
+  "id": "wahn-sinn",
+  "name": "WAHN&SINN",
+  "author": "FMooP",
+  "repo": "Fmoop/WAHN-SINN",
+  "kind": "instrument",
+  "style": "polysynth",
+  "summary": "Compact four-note paraphonic virtual analog synthesizer with supersaw, FM, arpeggiator, 32 original factory presets and eight contextual Q-Links per page.",
+  "tags": [
+    "virtual-analog",
+    "paraphonic",
+    "supersaw",
+    "fm",
+    "arpeggiator",
+    "q-links",
+    "presets",
+    "12-bit"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/WAHN-SINN/v1.0.1012/docs/screenshots/wahn-sinn.png"
+}
