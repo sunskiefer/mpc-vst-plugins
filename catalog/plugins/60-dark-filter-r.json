@@ -5,9 +5,16 @@
   "repo": "smogrk/60-darkR",
   "kind": "effect",
   "license": "MIT",
-  "summary": "Stereo resonant low-pass filter with drive, selectable bit depth and dry/wet mix. MPC OS 3.10.1+ only. Built for ARMv7 and AArch64; hardware testing pending.",
+  "summary": "Brooklyn & Harlem 950 edition: stereo HP/LP filters, drive, pitch shift, selectable bit depth, bandwidth and controllable aliasing. MPC OS 3.10.1+ only. ARMv7 and AArch64 builds; hardware testing pending.",
   "style": "filter-eq",
-  "tags": ["lo-fi", "vintage-sampler", "hip-hop"],
-  "screenshot": "https://raw.githubusercontent.com/smogrk/60-darkR/v1.3.0/docs/screenshot.png",
+  "tags": [
+    "lo-fi",
+    "vintage-sampler",
+    "hip-hop",
+    "saturation",
+    "filter",
+    "dark"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/smogrk/60-darkR/v2.0.0/docs/screenshot.png",
   "min_os": "3.10.1"
 }
