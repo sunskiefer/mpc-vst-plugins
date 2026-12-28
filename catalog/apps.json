@@ -322,7 +322,7 @@
           "platform": "macos",
           "label": "macOS (dmg, Apple silicon)",
           "url": "https://github.com/Daxmatic/PluginStudio/releases/download/v1.0/Plugin-Studio-1.0.dmg",
-          "sha256": "a1188f3880877d10f59d495f15fab06459b4904b5d2d882d0388c47a90971eec"
+          "sha256": "ca5ec62f9f4824550c187af62c73b2e370b847bf4cd5795341c496985c221e77"
         }
       ]
     }
