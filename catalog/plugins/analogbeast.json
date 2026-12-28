@@ -1,0 +1,13 @@
+{
+  "id": "analogbeast",
+  "name": "ANALOGBEAST",
+  "author": "DATENZWERGS EDELSCHROTT",
+  "repo": "dzwerg/analogBEAST-MPC",
+  "kind": "instrument",
+  "license": "GPL-3.0-only",
+  "summary": "Six-voice subtractive synth with two oscillators, ten filter types, patch randomization and seven presets.",
+  "style": "polysynth",
+  "tags": ["subtractive", "polyphonic"],
+  "screenshot": "https://raw.githubusercontent.com/dzwerg/analogBEAST-MPC/v0.1.1/FILTER.png",
+  "asset_pattern": "*-mpc-armv7.zip"
+}
