@@ -1,0 +1,20 @@
+{
+  "id": "lw-badaboom-send",
+  "name": "LW Badaboom - Kick Send",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "utility",
+  "tags": [
+    "sidechain",
+    "kick",
+    "bass"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Companion to LW Badaboom for AKAI MPC: put it on the kick track and it sends every kick to LW Badaboom on the bass track. No settings, the audio passes through untouched.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/e87510abdbe37ceed6855c72bb99360b1281d3e4/media/lw-badaboom-send.jpg",
+  "asset_pattern": "lw-badaboom-send-*-mpc-sdk.zip"
+}

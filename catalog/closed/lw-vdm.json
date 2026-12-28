@@ -1,0 +1,21 @@
+{
+  "id": "lw-vdm",
+  "name": "LW-VDM - Vintage Drum Machines",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "instrument",
+  "style": "drum-machine",
+  "tags": [
+    "drums",
+    "step-sequencer",
+    "vintage"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Vintage-style drum machine for AKAI MPC: 8 drum models including a sampled kit for your own WAVs, a 16-track, 16-step sequencer with 12 play modes per track, pattern library, random generator and 4 stereo outputs.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/e87510abdbe37ceed6855c72bb99360b1281d3e4/media/lw-vdm.jpg",
+  "asset_pattern": "lw-vdm-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=n23yFiWnIDk&t=3070"
+}

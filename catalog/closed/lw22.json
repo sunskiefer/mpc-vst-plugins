@@ -1,0 +1,20 @@
+{
+  "id": "lw22",
+  "name": "LW22 - Rhythm Delay",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "delay",
+  "tags": [
+    "multi-tap",
+    "rhythmic"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Rhythmic multi-tap delay for AKAI MPC: 24 rhythm patterns with up to 10 taps, feedback, tempo sync, swing, six spatial modes, ducking and repeat FX in the feedback loop.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/1e6608f8e9476ca626de396c6df37991c8852fa8/media/lw22.jpg",
+  "asset_pattern": "lw22-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=C6NFg2Ctd-o&t=8400"
+}

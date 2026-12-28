@@ -1,0 +1,21 @@
+{
+  "id": "lw-bs2",
+  "name": "LW-BS2 - Mono Bass Synth",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "instrument",
+  "style": "mono-bass",
+  "tags": [
+    "monophonic",
+    "bass",
+    "bassline"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Mono analog-style bass synth for AKAI MPC (beta): two oscillators with sub, noise and ring mod, 12/24 dB and acid ladder filters, two LFOs, glide, distortion, chorus, delay, reverb and arpeggiator.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/e87510abdbe37ceed6855c72bb99360b1281d3e4/media/lw-bs2.jpg",
+  "asset_pattern": "lw-bs2-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=uoeIS-SnPik&t=6720"
+}

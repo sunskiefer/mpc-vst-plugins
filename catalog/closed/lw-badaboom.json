@@ -1,0 +1,22 @@
+{
+  "id": "lw-badaboom",
+  "name": "LW Badaboom - Kick/Bass Control",
+  "author": "LIVEWIRED",
+  "repo": "Ygetm999/Ygetm999-lw-manager-packages",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "ducker",
+    "sidechain",
+    "kick",
+    "bass"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "homepage": "https://eugenegetman.com",
+  "summary": "Kick and bass separation ducker for AKAI MPC: ducks the bass on every kick, locked to the MPC beat or triggered through the Kick Send plugin, full signal or low band only, 12 curve shapes, zero latency.",
+  "screenshot": "https://raw.githubusercontent.com/Ygetm999/Ygetm999-lw-manager-packages/e87510abdbe37ceed6855c72bb99360b1281d3e4/media/lw-badaboom.jpg",
+  "asset_pattern": "lw-badaboom-kickbass-*-mpc-sdk.zip",
+  "demo_url": "https://www.youtube.com/watch?v=0YcG-vkgYLM&t=480"
+}
