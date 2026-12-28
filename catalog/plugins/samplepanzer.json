@@ -10,7 +10,8 @@
   "tags": [
     "rompler",
     "sampler",
-    "multi-fx"
+    "multi-fx",
+    "soundfont"
   ],
   "screenshot": "https://raw.githubusercontent.com/Saiasan/SamplePanzer/v0.3.4/art/screenshot_home.png",
   "asset_pattern": "*-mpc-armv7.zip"
