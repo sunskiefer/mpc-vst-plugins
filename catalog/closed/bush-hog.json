@@ -1,0 +1,24 @@
+{
+  "id": "bush-hog",
+  "name": "BUSH HOG 2",
+  "author": "Underdog",
+  "repo": "onlydee90s/bush-hog",
+  "kind": "effect",
+  "style": "distortion",
+  "tags": [
+    "saturation",
+    "glue",
+    "punch",
+    "drums",
+    "90s",
+    "lo-fi",
+    "q-links",
+    "vu-meter"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "asset_pattern": "bush-hog-*-mpc-sdk.zip",
+  "summary": "Free closed-source boom-bap saturation effect: the Boom Bap Box. Warm saturation, glue and bite with BITE, FUR, GLUE, BLEND and CRUNCH controls, 16 Q-Links and a smooth VU meter for MPC OS 3.10.1+.",
+  "screenshot": "https://raw.githubusercontent.com/onlydee90s/bush-hog/v1.0.6/docs/bush-hog-1.0.6-render.png"
+}
