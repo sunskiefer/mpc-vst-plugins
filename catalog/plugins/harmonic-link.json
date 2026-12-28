@@ -1,0 +1,14 @@
+{
+  "id": "harmonic-link",
+  "name": "Harmonic Link",
+  "author": "yourmind music",
+  "repo": "johnphotoholic/Harmonic-Link-for-MPC-3.x",
+  "kind": "instrument",
+  "role": "midi",
+  "style": "arp-chord",
+  "tags": ["chords", "harmonizer", "bassline", "melody", "arpeggiator", "rhythm", "routing"],
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/johnphotoholic/Harmonic-Link-for-MPC-3.x/v1.2.0/docs/screenshots/parts.png",
+  "summary": "Play chords on one track, and up to 15 other tracks follow them through its own MIDI ports: bass, melody and more, in 12 modes. A second chord output plays the same chords straight, in a rhythm or as an arp. Makes no sound itself; each part needs a MIDI track and a sound track. MPC OS 3.10.1 or later. Tested on an MPC XL."
+}
