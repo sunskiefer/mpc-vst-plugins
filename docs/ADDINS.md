@@ -380,7 +380,8 @@ The packager runs the checker, so a zip it writes passes `catalog_check.py`.
    adds after an install, update and uninstall on a Gen2 device.
 
 The website shows them on the **Controllers** shelf, with the controller mappings, or under **Addins → Script** when the entry says `"controller": false` (2026-12-28, offline), labelled "includes a native library" or "runs a program as root" and with
-their flags. Plugin Manager and the desktop app don't show them yet, so people install them by hand (`INSTALL.md` in the zip has the steps).
+their flags. Plugin Manager 3.0.3 and later installs, updates and removes them (host tests only, no device run; 2026-12-28); the version after 3.0.3 lists one
+with `"controller": false` under Addins, as the website does. The desktop app doesn't show them, and the zip's `INSTALL.md` has the steps by hand.
 
 ## Tests
 

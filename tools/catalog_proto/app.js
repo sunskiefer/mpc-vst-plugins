@@ -503,15 +503,15 @@ function ctlCard(x) {
   const t = x.tested, i = x.install || {}, zips = ['gen1', 'gen2'].filter(d => devices.includes(d) && x.builds && x.builds[ctlArch[d]]).map(d => [ctlArch[d], x.builds[ctlArch[d]]]);   // only for My Devices
   const rows = [x.works_with ? ['Works with', x.works_with.join(', ')] : null, ['Needs', `MPC OS ${i.min_os || '3.11'} or later, with UNVERIFIED CONTROLLER SCRIPTS on`],
     x.models ? ['Made for', x.models.join(', ')] : null, t ? ['Tested', `${t.version || x.version}${t.by ? ' by ' + t.by : ''} on ${t.device}, MPC OS ${t.firmware}${t.controller ? ', with ' + t.controller : ''}, ${t.date}`] : null,
-    ['Installs to', `Devices/${i.folder || ''} in MPC Documents (Force Documents on a Force)`], x.native ? ['Install', 'By hand for now: copy that folder from the zip and restart MPC, or run install.sh over SSH'] : null,
-    ['Uninstall', x.native ? 'Delete that folder and restart MPC, or run its uninstall.sh' : 'Remove it in the Plugin Manager, or delete that folder']].filter(Boolean);
+    ['Installs to', `Devices/${i.folder || ''} in MPC Documents (Force Documents on a Force)`], x.native ? ['Install', 'Plugin Manager 3.0.3 or later, or by hand: copy that folder from the zip and restart MPC, or run install.sh over SSH'] : null,
+    ['Uninstall', x.native ? 'Remove it in the Plugin Manager (3.0.3 or later), run its uninstall.sh, or delete that folder and restart MPC' : 'Remove it in the Plugin Manager, or delete that folder']].filter(Boolean);
   return appCard({id: x.id, title: x.title, author: x.author, shot: x.screenshot, kind: ctlKind(x), version: x.version, summary: x.summary, lic: x.license,
     tested: t ? t.device || t.version : '', dot: '#d6609a', warn: ctlWarn(x), rows, sha: x.builds ? zips.map(([a, f]) => `${f.sha256} (${ctlArchName[a]})`).join(' ') : x.download.sha256,
     buttons: [...(x.builds ? zips.map(([a, f]) => [`Download for ${ctlArchName[a]}`, f.url]) : [['Download', x.download.url]]), ...(x.docs ? [['Guide', x.docs]] : []), ['Release page', x.release]]});
 }
 function controllersShelf(s) {
   const all = (D.controllers || []).filter(x => x.kind !== 'script'), list = ctlList(), hidden = all.length - list.length;
-  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Controller mappings for MPC OS 3.11 and later: pads, faders and lights mapped to the MPC. (MPC scripts that are not controller mappings are on the <a href="#shelf-addin">Addins shelf</a>.) Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on. A <b>Lua only</b> script runs in MPC's sandbox, with no files, network or programs. One that <b>includes a native library</b> or <b>runs a program</b> is not limited by it: that code runs as root, so read its flags first. Those are installed by hand for now.</p></div></div>
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Controller mappings for MPC OS 3.11 and later: pads, faders and lights mapped to the MPC. (MPC scripts that are not controller mappings are on the <a href="#shelf-addin">Addins shelf</a>.) Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on. A <b>Lua only</b> script runs in MPC's sandbox, with no files, network or programs. One that <b>includes a native library</b> or <b>runs a program</b> is not limited by it: that code runs as root, so read its flags first. Those need Plugin Manager 3.0.3 or later, or a copy by hand.</p></div></div>
     <div class="cgrid">${list.length ? list.map(ctlCard).join('') : `<p class="empty">No controller mappings for ${devLabel()} yet.</p>`}</div>
     ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
     <p class="note" id="submit-controller">Written a controller script? <a href="workflow.html#a-controller-script">How to list it</a>: package it, test it on an MPC running 3.11 or later, and open a pull request. A coding agent can do the checking and drafting for you.</p>`;
@@ -539,7 +539,7 @@ function addinsShelf(s) {
     ${addinTypeTiles()}
     <h2 class="all">Preload <small>${pre.length}</small></h2><p class="lead">${lead('preload')} Some start helper programs; those run as root too, as the card's flags say.</p>
     ${pre.length ? `<div class="grid">${pre.map(card).join('')}</div>` : addinEmpty('preload addins')}
-    <h2 class="all">Script <small>${scripts.length}</small></h2><p class="lead">${lead('script')} They install into Devices/ (Lua only ones from the Plugin Manager, the others by hand for now), and MPC runs them only with UNVERIFIED CONTROLLER SCRIPTS on.</p>
+    <h2 class="all">Script <small>${scripts.length}</small></h2><p class="lead">${lead('script')} They install into Devices/ (from the Plugin Manager, which needs 3.0.3 or later for one with a helper), and MPC runs them only with UNVERIFIED CONTROLLER SCRIPTS on.</p>
     ${scripts.length ? `<div class="cgrid">${scripts.map(ctlCard).join('')}</div>` : addinEmpty('MPC scripts')}
     ${patchSection()}`;
 }
@@ -551,7 +551,7 @@ function addinsType(t) {
   crumbs([['Overview', 'overview'], [s.label, 'shelf-addin'], [label, 'atype-' + id]]);
   if (id === 'script') {
     const list = addinScripts(), hidden = (D.controllers || []).filter(x => x.kind === 'script').length - list.length;
-    $('#view').innerHTML = `<div class="head"><div><h1>${esc(label)}</h1><p class="lead">${lead} Install a Lua only one from the Plugin Manager on the device, or download the zip and copy its folder into Devices; one with a helper is installed by hand for now. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on.</p></div></div>
+    $('#view').innerHTML = `<div class="head"><div><h1>${esc(label)}</h1><p class="lead">${lead} Install them from the Plugin Manager on the device (one with a helper needs 3.0.3 or later), or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on.</p></div></div>
       ${addinTypeTiles()}
       <div class="cgrid">${list.length ? list.map(ctlCard).join('') : addinEmpty('MPC scripts')}</div>
       ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
