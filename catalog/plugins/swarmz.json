@@ -1,0 +1,22 @@
+{
+  "id": "swarmz",
+  "name": "Swarmz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Swarmz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Multitap delay for sound design: up to 64 echoes with two curves for their spacing and levels, random scatter, stereo throw, feedback, ducking and Freeze. XY pad for the first echo and the range. 12 programs that morph from one to the next. MPC Sample Knob FX.",
+  "style": "delay",
+  "tags": [
+    "multi-tap",
+    "freeze",
+    "feedback",
+    "texture",
+    "sound-design",
+    "experimental",
+    "morphing",
+    "random"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Swarmz/v0.2.1/docs/screenshots/swarmz.png"
+}
