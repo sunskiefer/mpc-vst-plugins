@@ -1,0 +1,16 @@
+{
+  "id": "n-tune-digital-records",
+  "title": "N Tune Digital Records",
+  "author": "RW BECKOM",
+  "repo": "hackitshotty/ntune-mpc-plugins",
+  "repos": [
+    "hackitshotty/neon-moth-mpc",
+    "hackitshotty/brick-city-mpc",
+    "hackitshotty/coast-2-coast-mpc",
+    "hackitshotty/nocturne-keys-mpc",
+    "hackitshotty/matratze-mpc",
+    "hackitshotty/n-tune-wood-mpc",
+    "hackitshotty/n-tune-vox-mpc"
+  ],
+  "summary": "Free MPC plugins from N Tune Digital Records for hip-hop, R&B and soul: a modular synth, a hip-hop workstation, a patch generator, FM keys, a semi-modular synth, a soul synth and a vocal tuner."
+}

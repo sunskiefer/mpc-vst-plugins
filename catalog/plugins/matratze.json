@@ -1,0 +1,23 @@
+{
+  "id": "matratze",
+  "name": "MATRATZE",
+  "author": "RW BECKOM",
+  "repo": "hackitshotty/matratze-mpc",
+  "kind": "instrument",
+  "license": "LicenseRef-NTune-Restricted-1.0",
+  "source_available": true,
+  "summary": "Semi-modular paraphonic and polyphonic synth: 4 oscillators with sync, linear FM and PWM, a saturating mixer, dual 24 dB ladder filters (series, stereo or parallel), a low-split bass that is never stolen, a stereo BBD delay and patch cables.",
+  "style": "polysynth",
+  "tags": [
+    "semi-modular",
+    "paraphonic",
+    "ladder-filter",
+    "bbd",
+    "analog-modeling",
+    "polyphonic"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/hackitshotty/matratze-mpc/v1.0.0/docs/screenshot.png",
+  "asset_pattern": "*-mpc-armv7.zip",
+  "min_os": "3.10.1",
+  "collection": "n-tune-digital-records"
+}

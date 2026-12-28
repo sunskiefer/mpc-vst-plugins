@@ -1,0 +1,23 @@
+{
+  "id": "coast-2-coast",
+  "name": "COAST 2 COAST",
+  "author": "RW BECKOM",
+  "repo": "hackitshotty/coast-2-coast-mpc",
+  "kind": "instrument",
+  "license": "LicenseRef-NTune-Restricted-1.0",
+  "source_available": true,
+  "summary": "East Coast / West Coast patch generator: pick a coast, one of 32 genres and a sound type, then tap GENERATE for 20,480 loudness-matched patches. A flow engine plays eight bars of chords, bass, melody and drums in the genre's style, following the MPC transport.",
+  "style": "macro-hybrid",
+  "tags": [
+    "hip-hop",
+    "generative",
+    "chords",
+    "bass",
+    "drums",
+    "presets"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/hackitshotty/coast-2-coast-mpc/v1.0.0/docs/screenshot.png",
+  "asset_pattern": "*-mpc-armv7.zip",
+  "min_os": "3.10.1",
+  "collection": "n-tune-digital-records"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "brick-city",
+  "name": "BRICK CITY",
+  "author": "RW BECKOM",
+  "repo": "hackitshotty/brick-city-mpc",
+  "kind": "instrument",
+  "license": "LicenseRef-NTune-Restricted-1.0",
+  "source_available": true,
+  "summary": "Hip-hop instrument in one: a two-layer synth, 8 keyboard models, 8 original two-bar phrases to slice and chop, and 4 drum kits with a step grid, preset beats and Euclidean patterns that follow the MPC transport. Every sound is original.",
+  "style": "groovebox",
+  "tags": [
+    "hip-hop",
+    "drums",
+    "keys",
+    "chopping",
+    "euclidean",
+    "kits"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/hackitshotty/brick-city-mpc/v1.0.0/docs/screenshot.png",
+  "asset_pattern": "*-mpc-armv7.zip",
+  "min_os": "3.10.1",
+  "collection": "n-tune-digital-records"
+}

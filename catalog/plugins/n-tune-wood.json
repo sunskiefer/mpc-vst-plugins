@@ -1,0 +1,21 @@
+{
+  "id": "n-tune-wood",
+  "name": "N TUNE WOOD",
+  "author": "RW BECKOM",
+  "repo": "hackitshotty/n-tune-wood-mpc",
+  "kind": "instrument",
+  "license": "LicenseRef-NTune-Restricted-1.0",
+  "source_available": true,
+  "summary": "A simple 4-voice soul synth on a walnut and brass screen: sine, saw or square oscillator, low-pass cutoff, ADSR envelope and volume, with Init, Pad and Pluck presets.",
+  "style": "polysynth",
+  "tags": [
+    "subtractive",
+    "polyphonic",
+    "vintage",
+    "neo-soul"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/hackitshotty/n-tune-wood-mpc/v1.0.0/docs/screenshot.png",
+  "asset_pattern": "*-mpc-armv7.zip",
+  "min_os": "3.10.1",
+  "collection": "n-tune-digital-records"
+}
