@@ -1,0 +1,22 @@
+{
+  "id": "tinez",
+  "name": "Tinez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Tinez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Electric piano that turns smoothly from tine to reed: every note is one vibrating bar heard by two pickups, so Morph changes one piano into the other. Morph follows touch, key or time. Amp, wah, phaser, choruses, tremolos, rotary speaker, lo-fi, echo and room. 48 programs.",
+  "style": "keys-organ",
+  "tags": [
+    "electric-piano",
+    "keys",
+    "physical-modeling",
+    "polyphonic",
+    "lo-fi",
+    "chorus",
+    "rotary",
+    "tremolo"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Tinez/v0.1.2/docs/screenshots/tinez.png"
+}
