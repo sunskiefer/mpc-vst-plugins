@@ -1,0 +1,15 @@
+{
+  "id": "frank",
+  "name": "Frank",
+  "author": "Sample Found",
+  "repo": "samplefound/frank-mpc3",
+  "kind": "instrument",
+  "role": "midi",
+  "style": "generative",
+  "tags": ["drums", "groove", "ghost-notes", "breakbeat", "hip-hop"],
+  "license": "PolyForm-Shield-1.0.0",
+  "source_available": true,
+  "min_os": "3.10.1",
+  "summary": "Drum groove generator. 100 two-bar grooves with takes, density and mutes for each drum, a feel control and punch-in fills and rolls, played over MIDI on a drum track. Makes no sound of its own. Needs MPC OS 3.10.1 or later. Tested on an MPC Live III.",
+  "screenshot": "https://raw.githubusercontent.com/samplefound/frank-mpc3/v1.6.0/docs/page.png"
+}
