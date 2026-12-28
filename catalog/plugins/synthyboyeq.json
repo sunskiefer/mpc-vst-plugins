@@ -5,7 +5,7 @@
   "repo": "Safian/SynthyBoyEQ",
   "kind": "effect",
   "license": "AGPL-3.0-or-later",
-  "summary": "Experimental alpha for MPC OS 3.10.1+. 24-band parametric, dynamic and 8192-point spectral EQ with Zero Latency, Natural Phase and Linear Phase modes, 7 analyzer views, EQ Match and True Peak limiter.",
+  "summary": "Experimental beta for MPC OS 3.10.1+. 24-band parametric, dynamic and spectral EQ with Zero Latency, Natural Phase and Linear Phase modes, per-band stereo routing, 7 analyzer views, EQ Match, a limiter and 25 factory programs. 0.5.0 does not read settings saved with 0.1.0: note them first.",
   "style": "filter-eq",
   "tags": [
     "eq",
@@ -20,5 +20,5 @@
   "asset_pattern": "*-mpc-armv7.zip",
   "min_os": "3.10.1",
   "flags_reviewed": ["loads code at runtime", "network", "runs programs"],
-  "screenshot": "https://raw.githubusercontent.com/Safian/SynthyBoyEQ/371dfcc8981745d9c93cc31fa80081c1a4fc6b00/platform/MPC/UI/Screens/EQPage/xl-eq.png"
+  "screenshot": "https://raw.githubusercontent.com/Safian/SynthyBoyEQ/482a8d7b63ea609775f26165f4cf1beaf41cf82c/platform/MPC/UI/Screens/EQPage/k61-eq.png"
 }
