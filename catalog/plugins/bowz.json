@@ -1,0 +1,19 @@
+{
+  "id": "bowz",
+  "name": "Bowz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Bowz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Bowed-string instrument: violin to double bass, solo or trio, eight notes. Physically modelled string, bow and wooden body with no samples. Stop strings and draw the bow by touch, per-note MPE bow control, arco, legato, tremolo, pizzicato, short bows, trills, harmonics, mute and scale lock.",
+  "style": "physical-modeling",
+  "tags": [
+    "strings",
+    "mpe",
+    "touch",
+    "ensemble",
+    "cinematic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Bowz/v0.4.0/docs/screenshots/bowz.png"
+}
