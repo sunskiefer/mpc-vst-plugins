@@ -313,6 +313,10 @@
         "The MPC plugin builder SDK, Python 3 and Zig; Claude Code or an Anthropic API key for the agent",
         "External Plugin Support on MPC OS 3.10.1 or later; Developer Mode to install over the network"
       ],
+      "tested": {
+        "device": "MPC Live III (Gen2)",
+        "os": "MPC OS 3.10 and 3.11"
+      },
       "downloads": [
         {
           "platform": "macos",
