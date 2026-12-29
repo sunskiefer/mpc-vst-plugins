@@ -12,6 +12,6 @@
     "q-links"
   ],
   "license": "MIT",
-  "summary": "For controller scripts: routing, inserts, meters, clips, Q-Link mode and files, which the script API of the MPC does not offer. Does nothing until a script asks. Uses undocumented parts of MPC OS 3.10 and 3.11: with another firmware it will probably not work until it is updated. Installing restarts MPC. Gen2 only, tested on a Live III with 3.11.",
+  "summary": "For controller scripts: routing, inserts, meters, clips, Q-Link mode and files, which the script API of the MPC does not offer. Does nothing until a script asks. Uses undocumented parts of MPC OS 3.10 and 3.11: with another MPC OS it will probably not work until it is updated. Installing restarts MPC. Gen2 only, tested on a Live III with 3.11.",
   "asset_pattern": "*-mpc-aarch64.zip"
 }
