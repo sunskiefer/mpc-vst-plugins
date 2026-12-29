@@ -339,12 +339,12 @@
       "author": "sd88me",
       "license": "MIT",
       "repo": "open-mpc/plugin-manager",
-      "version": "3.0.2",
-      "release": "https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-app-v3.0.2",
+      "version": "3.0.4",
+      "release": "https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-app-v3.0.4",
       "screenshot": "https://raw.githubusercontent.com/open-mpc/plugin-manager/5b5ffbd07f7d633721e487ebcef21406cd7656ec/docs/app/home.png",
       "download": {
-        "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.2/Plugin-Manager-Launcher-3.0.2-mpc.zip",
-        "sha256": "6fe2f1e1a3c32157e128fb1192865d2f754bf15c2ee8ae1f75d5f4b4f3f3d2d2"
+        "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.4/Plugin-Manager-Launcher-3.0.4-mpc.zip",
+        "sha256": "c30f6334cf881d750d5ef1134eb1e7d1994391e3643d0ac042d5139d0e35fe8f"
       },
       "install": {
         "type": "launcher",
@@ -358,9 +358,21 @@
       "tested": [
         {
           "by": "sd88me",
-          "date": "2026-12-27",
-          "version": "3.0.2",
+          "date": "2026-12-29",
+          "version": "3.0.4",
           "device": "MPC Live III",
+          "firmware": "3.11.0.12",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        },
+        {
+          "by": "sd88me",
+          "date": "2026-12-29",
+          "version": "3.0.4",
+          "device": "Force",
           "firmware": "3.11.0.12",
           "covered": [
             "first-run",
