@@ -6,10 +6,10 @@
   "kind": "instrument",
   "role": "midi",
   "style": "arp-chord",
-  "tags": ["chords", "chord-builder", "strum", "scales", "neo-soul"],
+  "tags": ["chords", "chord-builder", "strum", "scales", "neo-soul", "arpeggiator"],
   "license": "PolyForm-Shield-1.0.0",
   "source_available": true,
   "min_os": "3.10.1",
-  "summary": "Chord generator. Fills 16 pads with chords in the key you play in, by genre, and plays them over MIDI on any keygroup or plugin track, with strum, voicings and sus, color and flip versions of each chord. Makes no sound of its own. Needs MPC OS 3.10.1 or later. Tested on an MPC Live III.",
-  "screenshot": "https://raw.githubusercontent.com/samplefound/wren-mpc3/3358eda5bb57b2f2c8866b4be909aa136d1dbc6a/docs/page.png"
+  "summary": "Chord generator. Fills 16 pads with chords in the key you play in, by genre, and plays them over MIDI on any keygroup or plugin track, with strum, an arp, voicings and sus, color and flip versions of each chord. Makes no sound of its own. Needs MPC OS 3.10.1 or later. Tested on an MPC Live III.",
+  "screenshot": "https://raw.githubusercontent.com/samplefound/wren-mpc3/v1.1.1/docs/page.png"
 }
