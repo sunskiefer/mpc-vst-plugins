@@ -1,0 +1,17 @@
+{
+  "id": "live-web-server",
+  "name": "Live Web Server",
+  "author": "JoeKays",
+  "repo": "JoeKays/mpc-live-web-server",
+  "kind": "addin",
+  "style": "utility",
+  "tags": [
+    "preload",
+    "web",
+    "network",
+    "remote"
+  ],
+  "license": "MIT",
+  "summary": "One small web server for the pages of scripts and add-ins, port 8616. Made for Live Web Mixer and Live Web E16, which follow. No password: everybody in the network can open the pages; one setting closes it. Installing restarts MPC. On the Live III it is gone after a reboot without the Addin Restore patch. Gen2 only, tested on a Live III with 3.11.",
+  "asset_pattern": "*-mpc-aarch64.zip"
+}
