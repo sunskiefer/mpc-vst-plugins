@@ -1,0 +1,19 @@
+{
+  "id": "fmoopiverse",
+  "name": "FMooPiverse",
+  "author": "FMooP",
+  "repo": "Fmoop/FMooPiverse",
+  "kind": "instrument",
+  "summary": "Modular performance instrument combining ÜBEL&GEMEIN or WAHN&SINN synthesis with MewdyFX or CreaturesX8 effects, 89 factory presets and context-sensitive Q-Link control. Tested on firmware 3.11.0.",
+  "tags": [
+    "multi-engine",
+    "multi-fx",
+    "q-links",
+    "presets"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "style": "polysynth",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/FMooPiverse/4ed5d85a427ce2f460b62346cde1f40399ea8fd0/fmoopiverse.png"
+}
