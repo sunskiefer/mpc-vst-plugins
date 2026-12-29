@@ -1686,6 +1686,10 @@ def sdk_check(zpath, folder):
             bins = [pj[k] for k in ("file32", "file64") if isinstance(pj.get(k), str)]
             if not bins or any(folder + "/" + b not in names for b in bins):
                 return ["the SDK zip's plugin.json names binaries that are not in it"]
+            if folder + "/version.xml" in names:
+                problem = catalog_check.uiversion_problem(z.read(folder + "/version.xml"))
+                if problem:
+                    return ["the SDK zip: " + problem]
     except (zipfile.BadZipFile, ValueError, KeyError, OSError) as ex:
         return ["the SDK zip can't be read: %s" % ex]
     return []

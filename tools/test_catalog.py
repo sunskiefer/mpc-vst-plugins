@@ -499,6 +499,28 @@ class CatalogTest(Base):
         e, _, _ = catalog_check.check(self.build(glibc=b"GLIBC_2.38"))
         self.assertTrue(any("GLIBC" in x for x in e))
 
+    def test_a_uiversion_newer_than_mpc_reads_is_an_error(self):
+        z = self.build()
+        def with_ui(v):
+            xml = b"<plugincontent><version>1.2.0.0</version><uiversion>%s</uiversion></plugincontent>" % v
+            return catalog_check.check(self.resum(z, "/version.xml", lambda _: xml))[0]
+        self.assertEqual(with_ui(b"0.1.0.0"), [])
+        self.assertEqual(with_ui(b"0.0.9.0"), [])
+        for v in (b"0.1.0.1", b"0.2.0.0", b"1.0"):
+            e = with_ui(v)
+            self.assertTrue(len(e) == 1 and "uiversion %s is above 0.1.0.0" % v.decode() in e[0], e)
+
+    def test_an_sdk_zip_with_a_newer_uiversion_is_an_error(self):
+        def errors(v):
+            path = os.path.join(self.tmp, "sdk.zip")
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("F/plugin.json", '{"file64": "VST/x.so"}')
+                z.writestr("F/VST/x.so", b"\x7fELF")
+                z.writestr("F/version.xml", "<plugincontent><uiversion>%s</uiversion></plugincontent>" % v)
+            return catalog_build.sdk_check(path, "F")
+        self.assertEqual(errors("0.1.0.0"), [])
+        self.assertIn("uiversion 0.1.0.1", errors("0.1.0.1")[0])
+
     def test_aarch64_build_is_a_gen2_package(self):
         z = self.build(machine=183, elf_class=2)
         self.assertTrue(z.endswith("-mpc-aarch64.zip"), z)
