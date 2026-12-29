@@ -1,0 +1,20 @@
+{
+  "id": "stereo-equalizer",
+  "name": "Stereo Equalizer",
+  "author": "lolfireball",
+  "repo": "lolfireball/stereo-equalizer",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Three-band stereo EQ with stepped low and high shelves, a selectable mid band, and per-channel filter switches. Includes 39 factory tone-shaping presets.",
+  "style": "filter-eq",
+  "tags": [
+    "eq",
+    "stereo",
+    "mastering",
+    "presets",
+    "circuit-modeling",
+    "vintage",
+    "emulation"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/lolfireball/stereo-equalizer/v1.3.0/docs/screenshot.png"
+}
