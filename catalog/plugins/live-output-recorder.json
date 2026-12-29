@@ -12,6 +12,6 @@
     "live"
   ],
   "license": "MIT",
-  "summary": "Shift + Rec to Arrange records the outputs live, also while the MPC is stopped: one 24-bit FLAC file for every stereo pair that plays, USB outputs too. Installing restarts MPC. On the Live III it is gone after a reboot unless the Addin Restore patch is installed. Gen2 only, tested on an MPC Live III with MPC OS 3.11.",
+  "summary": "Shift + Rec to Arrange records the outputs live as FLAC, also while the MPC is stopped. Out 1/2 is always recorded, other pairs (USB too) only if they play; all files are equally long. Installing restarts MPC. On the Live III it is gone after a reboot unless the Addin Restore patch is installed. Gen2 only, tested on a Live III with MPC OS 3.11.",
   "asset_pattern": "*-mpc-aarch64.zip"
 }
