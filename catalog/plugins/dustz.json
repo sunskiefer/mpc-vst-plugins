@@ -1,0 +1,21 @@
+{
+  "id": "dustz",
+  "name": "Dustz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Dustz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Phrase-sampler effects section: two vinyl simulators, cassette, warm saturator, lo-fi, compressor, tape echo, reverb, filter, isolator, chorus, phaser, slicer, slowing platter, looper and two-voice pitch shifter, any of them at once. 36 programs, plus a circuit-bent BENT page.",
+  "style": "multi-fx",
+  "tags": [
+    "lo-fi",
+    "vinyl",
+    "tape",
+    "saturation",
+    "compressor",
+    "filter",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Dustz/v0.1.0/docs/screenshots/dustz.png"
+}
