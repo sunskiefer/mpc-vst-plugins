@@ -1,0 +1,19 @@
+{
+  "id": "thereminz",
+  "name": "Thereminz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Thereminz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "A theremin you play in the air on the touch screen: closer to the rod is higher, further up is louder. Keys move the same hand, Pull draws it to a scale. Three ghost hands follow, mirror or orbit yours, gestures loop in time, and the field has weather, radio sparks and feedback. 28 programs.",
+  "style": "experimental",
+  "tags": [
+    "touch",
+    "lead",
+    "monophonic",
+    "looper",
+    "drone"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Thereminz/v0.1.0/docs/screenshots/thereminz.png"
+}

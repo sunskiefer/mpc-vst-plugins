@@ -60,7 +60,7 @@ workflow (or send them the zip and the steps above) before the catalog entry goe
 
 ## A controller script with a program
 
-For a script that starts a program or loads a native library. It is shown on the Controllers shelf with the controller mappings, with a label that says so. The rules, the packager and the installer are in `ADDINS.md`, "Controller scripts with a program".
+For a script that starts a program or loads a native library. It is shown on the Controllers shelf with the controller mappings, with a label that says so; if it maps no MIDI controller, set `"controller": false` in its entry and it is shown under Addins, Script. The rules, the packager and the installer are in `ADDINS.md`, "Controller scripts with a program".
 
 1. **Package it:** `python3 tools/release_devices.py --dir build/Pad-One --id pad-one --name "Pad One" --version 1.0.0 --repo you/pad-one --license MIT -o dist`.
 2. **Test the zip on a device:** install, use, update and uninstall it, by hand and with `install.sh`, and note the MPC OS version and the model.

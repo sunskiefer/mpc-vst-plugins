@@ -165,7 +165,8 @@ def device_patches():
 
 
 def scripts_with_helper(catalog):
-    """The controller scripts with a helper (catalog-devices.json beside the built catalog, docs/ADDINS.md) as Controllers cards. "native" says
+    """The controller scripts with a helper (catalog-devices.json beside the built catalog, docs/ADDINS.md) as cards. One with "controller": false
+    is no controller mapping: it gets kind "script", which puts it on the Addins shelf. "native" says
     what the card must: "program" (it starts one, which runs as root) or "library" (it only loads one into MPC). An entry without a stable
     release is left out."""
     path = os.path.join(os.path.dirname(os.path.abspath(catalog)), "catalog-devices.json")
@@ -185,6 +186,8 @@ def scripts_with_helper(catalog):
              "tested": (sorted(v.get("tested") or [], key=lambda r: r.get("date", "")) or [None])[-1], "dl": p.get("downloads", 0)}
         if str(p.get("screenshot", "")).startswith("https://"):
             x["screenshot"] = p["screenshot"]
+        if p.get("controller") is False:
+            x["kind"] = "script"
         out.append(x)
     return out
 

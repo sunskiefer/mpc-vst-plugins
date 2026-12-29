@@ -1,6 +1,6 @@
 # Addins
 
-The catalog site's Addins shelf lists anything that extends MPC OS, in three types shown as tiles at the top of the shelf: **Preload** (the `LD_PRELOAD` libraries described below: `kind: "addin"` in `catalog/plugins/`, loaded by MPC at start and running as root), **Script** (Lua-only device scripts, `kind: "script"` in `catalog/controllers.json`: installed into `Devices/` by the Plugin Manager and running in MPC's sandbox) and **Device patch** (community patches in `catalog/patches.json`, run by hand). The data stays where it is; the site works out the type from where the entry lives, and each card says how it runs ("Preloaded library, runs as root", "MPC script, Lua only, sandboxed").
+The catalog site's Addins shelf lists anything that extends MPC OS, in three types shown as tiles at the top of the shelf: **Preload** (the `LD_PRELOAD` libraries described below: `kind: "addin"` in `catalog/plugins/`, loaded by MPC at start and running as root), **Script** (scripts that map no MIDI controller: Lua-only ones, `kind: "script"` in `catalog/controllers.json`, installed into `Devices/` by the Plugin Manager and running in MPC's sandbox; and ones with a helper whose `catalog/devices/` entry says `"controller": false`) and **Device patch** (community patches in `catalog/patches.json`, run by hand). The data stays where it is; the site works out the type from where the entry lives, and each card says how it runs ("Preloaded library, runs as root", "MPC script, Lua only, sandboxed", "MPC script, includes a native library").
 
 An addin is a library that MPC OS standalone devices (MPC Live/One/X/Key, Force) load into the MPC process through
 `LD_PRELOAD` when MPC starts, rather than a plugin that MPC's host loads on a track. Examples: a remote-control web
@@ -379,8 +379,9 @@ The packager runs the checker, so a zip it writes passes `catalog_check.py`.
 4. **Gen2:** a release may carry an aarch64 zip from the start. It is listed once the entry has `"builds": ["armv7", "aarch64"]`, which a maintainer
    adds after an install, update and uninstall on a Gen2 device.
 
-The website shows them on the **Controllers** page, with the Lua-only scripts, labelled "includes a native library" or "runs a program as root" and with
-their flags. Plugin Manager and the desktop app don't show them yet, so people install them by hand (`INSTALL.md` in the zip has the steps).
+The website shows them on the **Controllers** shelf, with the controller mappings, or under **Addins → Script** when the entry says `"controller": false` (2026-12-28, offline), labelled "includes a native library" or "runs a program as root" and with
+their flags. Plugin Manager 3.0.3 and later installs, updates and removes them (host tests only, no device run; 2026-12-28); the version after 3.0.3 lists one
+with `"controller": false` under Addins, as the website does. The desktop app doesn't show them, and the zip's `INSTALL.md` has the steps by hand.
 
 ## Tests
 
