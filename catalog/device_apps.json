@@ -404,7 +404,10 @@
             "port": 8790,
             "auth": false,
             "purpose": "the web page for managing plugins from a phone or computer"
-          },
+          }
+        ]
+      }
+    },
     {
       "id": "ctrl-manager-app",
       "kind": "tool",
@@ -479,9 +482,6 @@
         "kernel_modules": false,
         "usb_gadget": false,
         "network": []
-      }
-    }
-        ]
       }
     }
   ]
