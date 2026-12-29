@@ -1,0 +1,15 @@
+{
+  "id": "steg-send",
+  "name": "Steg Send",
+  "author": "yourmind music",
+  "repo": "johnphotoholic/Steg-for-MPC-3.x",
+  "kind": "effect",
+  "style": "utility",
+  "tags": ["routing", "audio-routing", "drums"],
+  "license": "MIT",
+  "min_os": "3.10.1",
+  "depends": ["steg>=1.0.6"],
+  "asset_pattern": "Steg-Send-*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/johnphotoholic/Steg-for-MPC-3.x/v1.0.6/docs/screenshots/send.png",
+  "summary": "Companion to Steg: plays one of its three sends on an MPC return or track, so that single steps can go into the MPC's reverbs and delays. Insert it on the return before the effect and choose the send. Needs Steg 1.0.6 or later in the same project. MPC OS 3.10.1 or later. Tested on an MPC XL."
+}
