@@ -1,5 +1,6 @@
 # The daily review digest: one issue labelled `review-digest` listing the open catalog PRs with screenshots, shared code and a
 # suggested next step (tools/catalog_digest.py, docs/CATALOG_REVIEW.md "The daily digest"). It approves and merges nothing.
+# The issue lives in the private repo DIGEST_REPO; this public repo's logs never show it.
 # Safety: the default branch's tools run; PRs are fetched as git objects and plugin repos cloned, both only read, never executed.
 name: Catalog review digest
 on:
@@ -10,7 +11,6 @@ permissions:
   contents: read
   pull-requests: read
   checks: read
-  issues: write
 concurrency:
   group: catalog-digest
   cancel-in-progress: false
@@ -30,4 +30,6 @@ jobs:
       - name: Write the digest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIGEST_REPO: ${{ vars.DIGEST_REPO }}
+          DIGEST_TOKEN: ${{ secrets.DIGEST_TOKEN }}
         run: python3 tools/catalog_digest.py

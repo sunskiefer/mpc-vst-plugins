@@ -3,12 +3,13 @@
 
   python3 tools/catalog_digest.py [--repo owner/name] [--cache DIR] [--no-overlap] [--dry-run]
 
-Writes one issue, labelled `review-digest`, that lists the open catalog pull requests by what they need next: a thumbnail of
+Writes one issue, labelled `review-digest`, in the private repo DIGEST_REPO (token DIGEST_TOKEN), that lists the open catalog pull requests by what they need next: a thumbnail of
 each new plugin's screenshot, how much source it shares with another plugin, and a suggested verdict. It is a queue, not a
 review: the verdict is mechanical (CI, labels, reviews, shared code) and nothing here approves or merges.
 
 Pull requests are read as git objects and JSON, plugin repos are cloned and read as text. Nothing from either is executed, and
-their text is stripped of markup, mentions and references before it reaches the issue. Needs `gh` and `git`. Standard library only.
+their text is stripped of markup, mentions and references before it reaches the issue. The digest is private: it is written only
+to a private repo and never to this repo's logs or run summary. Needs `gh` and `git`. Standard library only.
 """
 import argparse
 import collections
@@ -139,6 +140,8 @@ def render(rows, repo, total=None):
             + " · ".join("%s: %d" % (name, sum(r["group"] == key for r in rows)) for key, name in GROUPS) + "\n")
     out, size, left = [head], len(head), 0
     for key, name in GROUPS:
+        if key == "held":            # counted above; not for review yet
+            continue
         group = sorted((r for r in rows if r["group"] == key), key=lambda r: r["number"])
         if not group:
             continue
@@ -155,7 +158,7 @@ def render(rows, repo, total=None):
             out.append(extra)
             size += len(extra)
     if left:
-        out.append("\n%d more do not fit here; the workflow run's summary lists them all.\n" % left)
+        out.append("\n%d more do not fit here; they show up as the ones above are handled.\n" % left)
     return "".join(out)
 
 
@@ -220,17 +223,20 @@ def build_rows(prs, shared_by_repo):
     return rows
 
 
-def publish(repo, body):
-    found = bot.api("repos/%s/issues?state=open&labels=%s" % (repo, LABEL))
+def publish(repo, token, body):
+    """Writes the issue in `repo`, which must be private."""
+    if bot.api("repos/%s" % repo, token=token).get("private") is not True:
+        raise SystemExit("DIGEST_REPO is not private: nothing written")
+    found = bot.api("repos/%s/issues?state=open&labels=%s" % (repo, LABEL), token=token)
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "body.md")
         with open(path, "w", encoding="utf-8") as f:
             f.write(body)
         if found:
-            bot.gh("api", "-X", "PATCH", "repos/%s/issues/%d" % (repo, found[0]["number"]), "-F", "body=@" + path)
+            bot.gh("api", "-X", "PATCH", "repos/%s/issues/%d" % (repo, found[0]["number"]), "-F", "body=@" + path, token=token)
         else:
             bot.gh("api", "-X", "POST", "repos/%s/issues" % repo, "-f", "title=Catalog review queue", "-f", "labels[]=" + LABEL,
-                   "-F", "body=@" + path)
+                   "-F", "body=@" + path, token=token)
 
 
 def main():
@@ -238,11 +244,15 @@ def main():
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"))
     ap.add_argument("--cache", default="catalog/.cache/overlap")
     ap.add_argument("--no-overlap", action="store_true")
-    ap.add_argument("--dry-run", action="store_true", help="print the issue body instead of writing it")
+    ap.add_argument("--dry-run", action="store_true", help="print the issue body instead of writing it (local use: CI logs are public)")
     a = ap.parse_args()
     if not a.repo:
         print("--repo owner/name is needed (or GITHUB_REPOSITORY)", file=sys.stderr)
         return 2
+    target, token = os.environ.get("DIGEST_REPO"), os.environ.get("DIGEST_TOKEN")
+    if not a.dry_run and not (target and token):
+        print("DIGEST_REPO and DIGEST_TOKEN are not both set: nothing to write to")
+        return 0
     prs = open_prs(a.repo)
     shared = {}
     if not a.no_overlap:
@@ -257,8 +267,8 @@ def main():
     if a.dry_run:
         print(body)
     else:
-        bot.summary([body])
-        publish(a.repo, body)
+        publish(target, token, body)
+        print("digest written: %d pull requests" % len(prs))
     return 0
 
 

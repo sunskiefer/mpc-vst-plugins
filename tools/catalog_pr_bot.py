@@ -17,11 +17,11 @@ stale: a catalog PR whose reviewer asked for changes (the latest review on it is
 after CLOSE_DAYS, with a note that it can be reopened at any time (the review doc's 30-day rule). A PR labelled `needs-maintainer`
 is waiting on us, not the author, and is left alone.
 
-limit: the submission cap (docs/POLICY.md, "Review and merging"), for every author but owners, members and collaborators: at
-most OPEN_NEW_LIMIT new plugins waiting for review at once, and NEW_PER_WEEK new plugins opened in any 7 days (merged ones
-count, closed unmerged ones do not). A pull request over the cap gets the `over-limit` label and one note; the label comes off
-by itself, oldest first, once the author is under the cap. Never a close. Only PRs opened from CAP_FROM are held. Updates to a
-listed entry never count. A maintainer makes an exception with the `cap-exempt` label.
+limit: the review queue (docs/POLICY.md, "Review and merging"), for every author but owners, members and collaborators. An
+author's oldest open new plugins fill QUEUE places, less the new plugins of theirs merged in the last 7 days, so no more than
+QUEUE pass through in a week. The rest get the `over-limit` label, which comes off by itself, oldest first, as places free up.
+Never a close. A pull request waiting on its author takes no place, and updates to a listed entry never count. Ones opened
+from NOTE_FROM also get one note; the older backlog is labelled quietly. A maintainer makes an exception with `cap-exempt`.
 
 automerge: a tier 1 entry update (docs/CATALOG_REVIEW.md "Who decides what": only light fields such as `screenshot`, `summary`,
 `tags`, `tip` of one existing entry) is merged with a merge commit, pinned to the reviewed head, when all of these hold:
@@ -52,8 +52,8 @@ WARN_MARK = "<!-- catalog-stale-warning -->"
 FOOTER = "\n\n---\n_Posted by the catalog PR bot (`tools/catalog_pr_bot.py`)._"
 ENTRY = re.compile(r"catalog/plugins/[^/]+\.json")
 NEW_ENTRY = re.compile(r"catalog/(plugins|closed|listings)/[^/]+\.json")
-OPEN_NEW_LIMIT, NEW_PER_WEEK = 5, 10
-CAP_FROM = "2026-12-30"          # pull requests opened before the cap are never held (but do count against it)
+QUEUE = 10                       # new plugins per author in review at once, and through it in any 7 days
+NOTE_FROM = "2026-12-30"         # pull requests opened before the cap are labelled without a note
 CAP_LABEL, EXEMPT_LABEL = "over-limit", "cap-exempt"
 LIMIT_MARK = "<!-- catalog-pr-limit -->"
 EXEMPT = {"MEMBER", "OWNER", "COLLABORATOR"}
@@ -192,51 +192,59 @@ def new_entries(files):
                and f["filename"].rsplit("/", 1)[1] not in gone)
 
 
-def over_cap(prs, now):
-    """Numbers of the open PRs the cap holds. prs: [{number, author, assoc, labels, open, created, entries}], holding every open
-    PR and every PR merged in the last 7 days of the authors concerned."""
-    held = set()
+def over_cap(prs):
+    """Numbers of the open PRs the queue holds. prs: [{number, author, assoc, labels, open, created, entries}], holding the open
+    PRs, and as not open the ones merged in the last 7 days."""
+    held, used = [], {}
     for p in prs:
-        if (not p["open"] or not p["entries"] or p["assoc"] in EXEMPT or EXEMPT_LABEL in p["labels"] or p["created"][:10] < CAP_FROM):
+        if not p["open"]:
+            used[p["author"].lower()] = used.get(p["author"].lower(), 0) + p["entries"]
+    for p in sorted((p for p in prs if p["open"]), key=lambda p: (p["created"], p["number"])):
+        if not p["entries"] or p["assoc"] in EXEMPT or EXEMPT_LABEL in p["labels"] or LABEL in p["labels"]:
             continue
-        older = [q for q in prs if q["author"].lower() == p["author"].lower()
-                 and (q["created"], q["number"]) < (p["created"], p["number"])]
-        waiting = sum(q["entries"] for q in older if q["open"])
-        week = sum(q["entries"] for q in older if days(ts(q["created"]), now) <= 7)
-        if waiting >= OPEN_NEW_LIMIT or week >= NEW_PER_WEEK:
-            held.add(p["number"])
+        who = p["author"].lower()
+        if used.get(who, 0) >= QUEUE:
+            held.append(p["number"])
+        used[who] = used.get(who, 0) + p["entries"]
     return sorted(held)
 
 
 def limit_note(author):
-    return ("%s\nThanks for the contributions, @%s. Every author may have %d new plugins waiting for review at once, and open %d "
-            "new ones in any 7 days, so each gets a proper look. This one is over that limit and waits; nothing needs doing, and "
-            "the `%s` label comes off by itself. To move it up, close one of your older open ones (a closed PR can be reopened). "
-            "See docs/POLICY.md, \"Review and merging\"." % (LIMIT_MARK, author, OPEN_NEW_LIMIT, NEW_PER_WEEK, CAP_LABEL) + FOOTER)
+    return ("%s\nThanks for the contributions, @%s. Each author has %d new plugins in review at a time, and no more than %d a week, "
+            "so each gets a proper look. This one is waiting its turn: nothing needs doing, and the `%s` label comes off by itself, "
+            "oldest first. To move it up, close one of your older open ones (a closed PR can be reopened). See docs/POLICY.md, "
+            "\"Review and merging\"." % (LIMIT_MARK, author, QUEUE, QUEUE, CAP_LABEL) + FOOTER)
 
 
 def merged_since(repo, since):
-    """PRs created on or after `since` that were merged (closed ones are listed newest first, so paging stops at the first older one)."""
+    """PRs merged on or after `since` (closed ones are listed by last update, so paging stops at the first one untouched since)."""
     out, page = [], 1
     while True:
-        got = api("repos/%s/pulls?state=closed&sort=created&direction=desc&per_page=100&page=%d" % (repo, page))
-        out += [p for p in got if p.get("merged_at") and p["created_at"] >= since]
-        if len(got) < 100 or got[-1]["created_at"] < since:
+        got = api("repos/%s/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=%d" % (repo, page))
+        out += [p for p in got if (p.get("merged_at") or "") >= since]
+        if len(got) < 100 or got[-1]["updated_at"] < since:
             return out
         page += 1
 
 
 def run_limit(repo, dry):
-    now = datetime.datetime.now(datetime.timezone.utc)
+    since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
     open_prs = paged("repos/%s/pulls?state=open" % repo)
-    authors = {p["user"]["login"] for p in open_prs
-               if p["created_at"][:10] >= CAP_FROM and p.get("author_association") not in EXEMPT}
-    since = (now - datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    pulls = [p for p in open_prs + (merged_since(repo, since) if authors else []) if p["user"]["login"] in authors]
-    prs = [{"number": p["number"], "author": p["user"]["login"], "assoc": p.get("author_association", "NONE"),
-            "labels": [l["name"] for l in p["labels"]], "open": p["state"] == "open", "created": p["created_at"],
-            "entries": new_entries(paged("repos/%s/pulls/%d/files" % (repo, p["number"])))} for p in pulls]
-    held = set(over_cap(prs, now))
+
+    def row(p):
+        return {"number": p["number"], "author": p["user"]["login"], "assoc": p.get("author_association", "NONE"),
+                "labels": [l["name"] for l in p["labels"]], "open": p["state"] == "open", "created": p["created_at"],
+                "entries": new_entries(paged("repos/%s/pulls/%d/files" % (repo, p["number"])))}
+
+    prs = [row(p) for p in open_prs if p.get("author_association") not in EXEMPT]
+    waiting = {p["author"].lower() for p in prs if p["entries"]}
+    used = {}
+    for p in merged_since(repo, since) if waiting else []:
+        who = p["user"]["login"].lower()
+        if who in waiting and used.get(who, 0) < QUEUE:      # a full queue needs no further reading
+            prs.append(row(p))
+            used[who] = used.get(who, 0) + prs[-1]["entries"]
+    held = set(over_cap(prs))
     for p in open_prs:
         n, labelled = p["number"], CAP_LABEL in [l["name"] for l in p["labels"]]
         if (n in held) == labelled:
@@ -248,7 +256,8 @@ def run_limit(repo, dry):
             gh("api", "-X", "DELETE", "repos/%s/issues/%d/labels/%s" % (repo, n, CAP_LABEL))
             continue
         gh("api", "-X", "POST", "repos/%s/issues/%d/labels" % (repo, n), "-f", "labels[]=" + CAP_LABEL)
-        if not any(LIMIT_MARK in (c.get("body") or "") for c in paged("repos/%s/issues/%d/comments" % (repo, n))):
+        if p["created_at"][:10] >= NOTE_FROM and not any(LIMIT_MARK in (c.get("body") or "")
+                                                        for c in paged("repos/%s/issues/%d/comments" % (repo, n))):
             gh("api", "repos/%s/issues/%d/comments" % (repo, n), "-f", "body=" + limit_note(p["user"]["login"]))
 
 

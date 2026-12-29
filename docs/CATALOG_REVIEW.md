@@ -172,7 +172,7 @@ The catalog is open to anyone whose plugin fits the policy. These two rules keep
 - it has no "tested on" note (list it as untested rather than refusing it), no pinned screenshot or no plain summary;
 - the same plugin is already listed under another name or developer, or it is a fork or port with the original not credited in the summary or README (item 14).
 
-**Pace.** No merge pace is promised (2026-12-29; before this, at least 10 new plugins per developer a week). Take the oldest pull request first. What limits a developer is the submission cap (`docs/POLICY.md`); leave `over-limit` pull requests until the label comes off. The pre-check notes when 10 of a developer's plugins were merged in the last 7 days (counted by merge date; updates, moves of an existing entry and repo moves do not count).
+**Pace.** The aim is 10 new plugins per developer in any 7 days, oldest pull request first (2026-12-29; an aim, not a promise). It matches the review queue (`docs/POLICY.md`): 10 places, less what was merged that week. Leave `over-limit` pull requests until the label comes off. The pre-check notes when 10 of a developer's plugins were merged in the last 7 days (counted by merge date; updates, moves of an existing entry and repo moves do not count).
 
 **Pre-check rows for the quality bar** (`tools/catalog_quality.py`, new entries only). It fails a new entry with no screenshot (addins excepted), or with the same name or screenshot URL as a listed one. It asks you to look at: a likely variant (same style and similar summary, or one name extending the same developer's other), a summary that reads as a helper for another plugin, and a missing `tested.json` record. It compares with `main`, not with other open pull requests, and does not compare binaries. Whether a plugin does something of its own is yours to decide.
 
@@ -180,8 +180,13 @@ The catalog is open to anyone whose plugin fits the policy. These two rules keep
 
 `catalog-digest.yml` keeps one issue, labelled `review-digest`, up to date each day (run it by hand from the Actions tab). It
 lists the open catalog pull requests by what they need next, with each new plugin's screenshot and, when a quarter or more of its
-`src/` also appears in one other plugin's repo, which one. "Looks ready" means CI green, `precheck-clean` and no shared code; it
-is not a review, so still look at the screenshot and the names (checklist items 4, 5 and 10). It approves and merges nothing.
+`src/` also appears in one other plugin's repo, which one; `over-limit` ones are only counted. "Looks ready" means CI green,
+`precheck-clean` and no shared code; it is not a review, so still look at the screenshot and the names (checklist items 4, 5 and
+10). It approves and merges nothing.
+
+The digest is private: it goes to a private repo named by the `DIGEST_REPO` variable, with a fine-grained token in the
+`DIGEST_TOKEN` secret that has "Issues: read and write" on that repo only. Without both, or if the repo is public, nothing is
+written. It is never printed to this repo's workflow logs or summaries, which anyone can read.
 
 ## Hand it to a maintainer
 
@@ -268,9 +273,9 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 - **Shared failures:** if `main` fails the same way, say so, so the author isn't blamed for it (#539, #834).
 - **Rights disputes:** state the principle and how other entries met it, then give the compliant path (the user's own ROM,
   stand-in data). Don't argue about other entries (#901, #938).
-- **Many open PRs from one author:** the submission cap is 5 new plugins waiting at once and 10 opened in any 7 days
-  (`OPEN_NEW_LIMIT`, `NEW_PER_WEEK` in `tools/catalog_pr_bot.py`, 2026-12-29). The hourly bot labels each further one
-  `over-limit`; skip those. A maintainer may add `cap-exempt` (a collection split across PRs, say).
+- **Many open PRs from one author:** the review queue is 10 new plugins per author, less those merged in the last 7 days
+  (`QUEUE` in `tools/catalog_pr_bot.py`, 2026-12-29). The hourly bot labels the rest `over-limit`; skip those. A maintainer may
+  add `cap-exempt` (a collection split across PRs, say).
 - **First-time contributors:** when the PR doesn't follow the catalog flow, give a numbered guide from release to entry
   (#402, #549).
 

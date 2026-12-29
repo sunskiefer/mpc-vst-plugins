@@ -2913,36 +2913,33 @@ class PrBotLimitTest(unittest.TestCase):
     def setUp(self):
         import catalog_pr_bot
         self.b = catalog_pr_bot
-        self.now = datetime.datetime(2027, 1, 10, tzinfo=datetime.timezone.utc)
 
     def pr(self, n, **kw):
         d = {"number": n, "author": "alice", "assoc": "CONTRIBUTOR", "labels": [], "open": True,
-             "created": "2027-01-09T00:00:%02dZ" % n, "entries": 1}
+             "created": "2027-01-09T00:%02d:00Z" % n, "entries": 1}
         d.update(kw)
         return d
 
-    def test_five_new_plugins_wait_at_once_oldest_first(self):
-        prs = [self.pr(n) for n in range(1, 8)]
-        self.assertEqual((self.b.OPEN_NEW_LIMIT, self.b.NEW_PER_WEEK), (5, 10))
-        self.assertEqual(self.b.over_cap(prs, self.now), [6, 7])
-        self.assertEqual(self.b.over_cap(prs[1:6], self.now), [])                                  # one left the queue: all fit
-        self.assertEqual(self.b.over_cap([self.pr(n, entries=0) for n in range(1, 9)], self.now), [])   # updates never count
+    def test_ten_in_the_queue_oldest_first(self):
+        prs = [self.pr(n) for n in range(1, 14)]
+        self.assertEqual(self.b.QUEUE, 10)
+        self.assertEqual(self.b.over_cap(prs), [11, 12, 13])
+        self.assertEqual(self.b.over_cap(prs[1:]), [12, 13])                                    # one closed: the next moves up
+        self.assertEqual(self.b.over_cap([self.pr(n, entries=0) for n in range(1, 14)]), [])    # updates never count
 
-    def test_ten_new_a_week_counts_merged_ones(self):
-        merged = [self.pr(n, open=False) for n in range(1, 11)]
-        self.assertEqual(self.b.over_cap(merged + [self.pr(11)], self.now), [11])
-        self.assertEqual(self.b.over_cap(merged[:9] + [self.pr(11)], self.now), [])
-        later = self.now + datetime.timedelta(days=8)
-        self.assertEqual(self.b.over_cap(merged + [self.pr(11)], later), [])
+    def test_merges_of_the_week_take_places(self):
+        merged = [self.pr(n, open=False) for n in range(1, 9)]
+        waiting = [self.pr(n) for n in range(20, 24)]
+        self.assertEqual(self.b.over_cap(merged + waiting), [22, 23])
+        self.assertEqual(self.b.over_cap(waiting), [])                                          # the week has passed
 
-    def test_exemptions_and_the_backlog(self):
-        full = [self.pr(n) for n in range(1, 6)]
-        for kw in ({"assoc": "OWNER"}, {"labels": ["cap-exempt"]}, {"author": "bob"}):
-            self.assertEqual(self.b.over_cap(full + [self.pr(6, **kw)], self.now), [], kw)
-        self.assertEqual(self.b.over_cap(full + [self.pr(6, author="Alice")], self.now), [6])
-        old = [self.pr(n, created="2026-12-28T00:00:%02dZ" % n) for n in range(1, 9)]
-        self.assertEqual(self.b.over_cap(old, self.now), [])                                       # opened before the cap
-        self.assertEqual(self.b.over_cap(old + [self.pr(9)], self.now), [9])                       # but they fill the queue
+    def test_exemptions(self):
+        full = [self.pr(n) for n in range(1, 11)]
+        for kw in ({"assoc": "OWNER"}, {"labels": ["cap-exempt"]}, {"labels": ["waiting-on-author"]}, {"author": "bob"}):
+            self.assertEqual(self.b.over_cap(full + [self.pr(11, **kw)]), [], kw)
+        self.assertEqual(self.b.over_cap(full + [self.pr(11, author="Alice")]), [11])
+        asked = [self.pr(1, labels=["waiting-on-author"])] + full[1:] + [self.pr(11)]
+        self.assertEqual(self.b.over_cap(asked), [])                                            # it takes no place
 
     def test_new_entries_ignores_moves_and_other_files(self):
         f = lambda name, status="added": {"filename": name, "status": status}
@@ -6206,7 +6203,7 @@ class QualityBarTest(Base):
         self.assertEqual(self.rows(self.entry(), recent=recent[:9])[0], [])
         rows, _ = self.rows(self.entry(), recent=recent)
         self.assertEqual([l for l, _ in rows], [self.pc.NOTE])
-        self.assertIn("No merge pace is promised", rows[0][1])
+        self.assertIn("aim is", rows[0][1])
 
     def test_the_precheck_run_passes_mains_entries_to_every_entry(self):
         with open(os.path.join(os.path.dirname(self.pc.__file__), "catalog_precheck.py")) as f:
