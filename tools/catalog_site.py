@@ -483,10 +483,10 @@ def with_closed(catalog, closed):
     return dict(catalog, plugins=sorted(catalog["plugins"] + closed["plugins"], key=lambda p: p["name"].lower()))
 
 
-def share_page(p, col=None):
+def share_page(p, col=None, feed=True):
     """p/<id>.html: the plugin's link for sharing. Link previews (Telegram, Slack, X, Facebook) read only the HTML at a URL, never
     the #p=<id> hash and never JS, so this page carries the card's title, summary and screenshot as Open Graph tags; a browser is
-    sent on to the popup by script. Not a meta refresh: Facebook's crawler follows that and would read the catalog page instead."""
+    sent on to the popup by script. feed=False: no release feed exists for it (an MPC script or a device patch). Not a meta refresh: Facebook's crawler follows that and would read the catalog page instead."""
     e = lambda x: html_escape(str(x), quote=True)
     target = "../index.html#p=" + p["id"]
     title = "%s by %s" % (p["name"], p["author"])
@@ -500,10 +500,11 @@ def share_page(p, col=None):
     crumb = ('<nav class="crumb" aria-label="Breadcrumb"><p>Part of <a href="c/%s.html">%s</a></p></nav>' % (e(col["id"]), e(col["title"]))
              if col and SHARE_ID.match(col.get("id", "")) else "")
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>%s - Open MPC Plugin Catalog</title>'
-            '<meta name="description" content="%s">%s%s<link rel="alternate" type="application/atom+xml" title="%s: releases" href="../feed/%s.xml"><script>location.replace(%s)</script></head>'
+            '<meta name="description" content="%s">%s%s%s<script>location.replace(%s)</script></head>'
             '<body>%s<p><a href="%s">%s in the Open MPC Plugin Catalog</a></p></body></html>\n'
             % (e(title), e(summary), "".join('<meta property="%s" content="%s">' % (k, e(v)) for k, v in meta),
-               "".join('<meta name="%s" content="%s">' % (k, e(v)) for k, v in tw), e(p["name"]), e(p["id"]), json.dumps(target), crumb, e(target), e(p["name"])))
+               "".join('<meta name="%s" content="%s">' % (k, e(v)) for k, v in tw),
+               '<link rel="alternate" type="application/atom+xml" title="%s: releases" href="../feed/%s.xml">' % (e(p["name"]), e(p["id"])) if feed else "", json.dumps(target), crumb, e(target), e(p["name"])))
 
 
 KIND_GROUPS = (("instrument", "Instruments"), ("midi", "MIDI"), ("effect", "Effects"), ("addin", "Addins"))
