@@ -1,0 +1,17 @@
+{
+  "id": "live-output-recorder",
+  "name": "Live Output Recorder",
+  "author": "JoeKays",
+  "repo": "JoeKays/mpc-live-output-recorder",
+  "kind": "addin",
+  "style": "audio",
+  "tags": [
+    "recording",
+    "multi-out",
+    "preload",
+    "live"
+  ],
+  "license": "MIT",
+  "summary": "Shift + Rec to Arrange records the outputs live, also while the MPC is stopped: one 24-bit FLAC file for every stereo pair that plays, USB outputs too. Installing restarts MPC. On the Live III it is gone after a reboot unless the Addin Restore patch is installed. Gen2 only, tested on an MPC Live III with MPC OS 3.11.",
+  "asset_pattern": "*-mpc-aarch64.zip"
+}
