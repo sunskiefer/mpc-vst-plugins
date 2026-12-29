@@ -1,0 +1,33 @@
+# The daily review digest: one issue labelled `review-digest` listing the open catalog PRs with screenshots, shared code and a
+# suggested next step (tools/catalog_digest.py, docs/CATALOG_REVIEW.md "The daily digest"). It approves and merges nothing.
+# Safety: the default branch's tools run; PRs are fetched as git objects and plugin repos cloned, both only read, never executed.
+name: Catalog review digest
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  issues: write
+concurrency:
+  group: catalog-digest
+  cancel-in-progress: false
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # the merge base of each PR, for its own diff
+      - uses: actions/cache@v4    # source fingerprints, so only repos that moved are cloned again
+        with:
+          path: catalog/.cache/overlap
+          key: overlap-${{ github.run_id }}
+          restore-keys: overlap-
+      - name: Write the digest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/catalog_digest.py

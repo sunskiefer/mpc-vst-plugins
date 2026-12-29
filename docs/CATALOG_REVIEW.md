@@ -176,6 +176,13 @@ The catalog is open to anyone whose plugin fits the policy. These two rules keep
 
 **Pre-check rows for the quality bar** (`tools/catalog_quality.py`, new entries only). It fails a new entry with no screenshot (addins excepted), or with the same name or screenshot URL as a listed one. It asks you to look at: a likely variant (same style and similar summary, or one name extending the same developer's other), a summary that reads as a helper for another plugin, and a missing `tested.json` record. It compares with `main`, not with other open pull requests, and does not compare binaries. Whether a plugin does something of its own is yours to decide.
 
+## The daily digest
+
+`catalog-digest.yml` keeps one issue, labelled `review-digest`, up to date each day (run it by hand from the Actions tab). It
+lists the open catalog pull requests by what they need next, with each new plugin's screenshot and, when a quarter or more of its
+`src/` also appears in one other plugin's repo, which one. "Looks ready" means CI green, `precheck-clean` and no shared code; it
+is not a review, so still look at the screenshot and the names (checklist items 4, 5 and 10). It approves and merges nothing.
+
 ## Hand it to a maintainer
 
 Don't approve, and don't reject either. Comment that you have asked a maintainer, add the `needs-maintainer` label, and

@@ -2951,6 +2951,52 @@ class PrBotLimitTest(unittest.TestCase):
         self.assertEqual(self.b.new_entries([f("catalog/plugins/a.json"), f("catalog/listings/a.json", "removed")]), 0)
 
 
+class DigestTest(unittest.TestCase):
+    def setUp(self):
+        import catalog_digest
+        self.d = catalog_digest
+
+    def pr(self, **kw):
+        d = {"number": 7, "title": "Add X", "author": "alice", "labels": ["precheck-clean"], "draft": False, "outside": False,
+             "build": "success", "changes_requested": False, "entries": []}
+        d.update(kw)
+        return d
+
+    def test_verdicts(self):
+        v = lambda shared=(), **kw: self.d.verdict(self.pr(**kw), list(shared))[0]
+        self.assertEqual(v(), "ready")
+        self.assertEqual(v(labels=[]), "look")
+        self.assertEqual(v([("X", "a/b", 0.4)]), "look")
+        self.assertEqual(v(build="failure"), "notready")
+        self.assertEqual(v(outside=True), "maintainer")
+        self.assertEqual(v(changes_requested=True), "waiting")
+        self.assertEqual(v(labels=["over-limit"]), "held")
+
+    def test_contributor_text_is_inert_and_only_raw_images_are_shown(self):
+        row = {"number": 7, "title": "@sd88me closes #1 <img src=x> | [a](https://e.x)", "author": "alice", "group": "ready",
+               "why": "ok", "shots": ["https://e.x/a.png", 'https://raw.githubusercontent.com/a/b/v1/s.png" onerror="x',
+                                      "https://raw.githubusercontent.com/a/b/v1/s.png"]}
+        body = self.d.render([row], "o/r")
+        for bad in ("@sd88me", "#1", "<img src=x", "https://e.x", "onerror"):
+            self.assertNotIn(bad, body)
+        self.assertEqual(body.count("<img "), 1)
+        self.assertIn("redirect.github.com/o/r/pull/7", body)
+
+    def test_a_long_queue_is_cut_to_the_issue_limit(self):
+        rows = [{"number": n, "title": "t" * 80, "author": "a", "group": "ready", "why": "w" * 200, "shots": []} for n in range(400)]
+        body = self.d.render(rows, "o/r")
+        self.assertLess(len(body), 65536)
+        self.assertIn("more do not fit", body)
+
+    def test_shared_code_ignores_what_everyone_has(self):
+        lines = lambda tag, n: ["float %s_value_number_%d = compute_something(%d);" % (tag, i, i) for i in range(n)]
+        wrapper = self.d.windows(lines("wrapper", 100))
+        a = self.d.windows(lines("alpha", 100))
+        prints = {"o/new": wrapper | a, "o/copy": wrapper | a, "o/other": wrapper | self.d.windows(lines("beta", 100))}
+        prints.update({"o/p%d" % i: set(wrapper) for i in range(8)})
+        self.assertEqual(self.d.overlaps(prints, ["o/new", "o/other"]), {"o/new": ("o/copy", 1.0)})
+
+
 class PrBotTest(unittest.TestCase):
     def setUp(self):
         import catalog_pr_bot
