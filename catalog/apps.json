@@ -303,8 +303,8 @@
       "screenshot": "https://raw.githubusercontent.com/Daxmatic/PluginStudio/v1.0/docs/screenshots/studio-glow-on-night.png",
       "license": "Apache-2.0",
       "repo": "Daxmatic/PluginStudio",
-      "release": "https://github.com/Daxmatic/PluginStudio/releases/tag/v1.0",
-      "version": "1.0",
+      "release": "https://github.com/Daxmatic/PluginStudio/releases/tag/v1.1",
+      "version": "1.1",
       "platforms": [
         "macos"
       ],
@@ -317,12 +317,19 @@
         "device": "MPC Live III (Gen2)",
         "os": "MPC OS 3.10 and 3.11"
       },
+      "assets": [
+        {
+          "platform": "macos",
+          "label": "macOS (dmg, Apple silicon)",
+          "pattern": "Plugin-Studio-*.dmg"
+        }
+      ],
       "downloads": [
         {
           "platform": "macos",
           "label": "macOS (dmg, Apple silicon)",
-          "url": "https://github.com/Daxmatic/PluginStudio/releases/download/v1.0/Plugin-Studio-1.0.dmg",
-          "sha256": "ca5ec62f9f4824550c187af62c73b2e370b847bf4cd5795341c496985c221e77"
+          "url": "https://github.com/Daxmatic/PluginStudio/releases/download/v1.1/Plugin-Studio-1.1.dmg",
+          "sha256": "bf7b7cc5106c3cfa30ac51bd444c665a6890b1a65eb1df2976852712b0ef3e68"
         }
       ]
     }
