@@ -483,6 +483,63 @@
         "usb_gadget": false,
         "network": []
       }
+    },
+    {
+      "id": "splash-lab",
+      "kind": "tool",
+      "device": "mpc",
+      "models": [
+        "MPC One+"
+      ],
+      "title": "Splash Lab",
+      "summary": "Overwrites the MPC boot splash from the MPC itself: verified backup first, pick any image from the card, write, restore the original any time. Runs as root and stops/restarts MPC; writes the eMMC splash partition. Deleting the folder does not restore the original - run RESTORE ORIGINAL first. Unofficial, at your own risk.",
+      "author": "Underdog",
+      "license": "MIT",
+      "repo": "onlydee90s/splash-lab",
+      "version": "0.3.1",
+      "release": "https://github.com/onlydee90s/splash-lab/releases/tag/v0.3.1",
+      "download": {
+        "url": "https://github.com/onlydee90s/splash-lab/releases/download/v0.3.1/underdog-splash-lab-launcher-0.3.1.zip",
+        "sha256": "31cb22b7867aadb257a6c55527da1e0f0dc48acad3e3e5256d5aa8cca61cd8cd"
+      },
+      "install": {
+        "type": "launcher",
+        "folder": "splash-lab",
+        "min_os": "3.11"
+      },
+      "tested": [
+        {
+          "by": "onlydee90s",
+          "device": "MPC One+",
+          "date": "2026-12-28",
+          "version": "0.3.1",
+          "firmware": "3.11",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        }
+      ],
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "eMMC splash partition (GPT partition named \"splash\")",
+          "temporary copy in /tmp/splash-lab-run"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": []
+      },
+      "uninstall": "Run RESTORE ORIGINAL in the app first - deleting the splash-lab folder does not restore the original boot splash. Then delete the splash-lab folder from Launchers/. Keep its backup/ folder until you are sure you no longer want the original back."
     }
   ]
 }
