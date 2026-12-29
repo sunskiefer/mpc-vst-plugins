@@ -7,5 +7,5 @@
   "style": "dynamics",
   "description": "Free closed-source limiter / sampler bus processor for Akai MPC standalone. DRIVE, CEILING, RELEASE and MIX controls, MPC MODE character modes (PUNCH / GLUE / GRIT / CLEAN / TAPE / WALL), bypass, output level, gain-reduction meter and output waveform display.",
   "screenshot_url": "https://raw.githubusercontent.com/onlydee90s/boom-limit/main/boom-limit-1.0.23-actual-render.png",
-  "tags": ["dynamics", "limiter", "bus", "free", "closed-source"]
+  "tags": ["limiter", "bus-compressor", "loudness", "saturation", "tape"]
 }
