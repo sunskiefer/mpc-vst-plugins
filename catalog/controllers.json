@@ -4,16 +4,16 @@
   {
    "id": "dupetrack",
    "title": "DupeTrack",
-   "summary": "MPC's own Duplicate Track now also copies the track's MIDI: when you duplicate a track, its notes, automation and clip data are copied onto the new track with their original timing, and the duplicate's events are muted (Track Mute EVENT, orange MIDI icon) so the source and the copy don't sound twice.",
+   "summary": "MPC's own Duplicate Track now also copies the track's MIDI: when you duplicate a track, its notes, automation and clip data are copied onto the new track with their original timing, and the duplicate's events are muted (Track Mute EVENT, orange MIDI icon; track groups A-H, T01-T128) so the source and the copy don't sound twice.",
    "author": "Leirrhea",
    "license": "MIT",
    "repo": "leirrhea/mpc-lua-scripts",
-   "release": "https://github.com/leirrhea/mpc-lua-scripts/releases/tag/dupetrack-v1.0.2",
-   "version": "1.0.2",
+   "release": "https://github.com/leirrhea/mpc-lua-scripts/releases/tag/dupetrack-v1.0.3",
+   "version": "1.0.3",
    "kind": "script",
    "download": {
-    "url": "https://github.com/leirrhea/mpc-lua-scripts/releases/download/dupetrack-v1.0.2/DupeTrack-1.0.2.zip",
-    "sha256": "7f4f434fe7fa9ae58033cfc4d26be0ba1d8822a0ef7c5154ebb46c939f11c078"
+    "url": "https://github.com/leirrhea/mpc-lua-scripts/releases/download/dupetrack-v1.0.3/DupeTrack-1.0.3.zip",
+    "sha256": "6fc222687a4d2b5a5e2e94b8dd4659a976bfe8a6af79ef39a636f9cbd0877afb"
    },
    "install": {
     "type": "controller",
@@ -24,8 +24,8 @@
    "tested": [
     {
      "by": "Leirrhea",
-     "date": "2026-12-28",
-     "version": "1.0.2",
+     "date": "2026-12-29",
+     "version": "1.0.3",
      "firmware": "3.11.0.12",
      "device": "MPC One+",
      "covered": [
