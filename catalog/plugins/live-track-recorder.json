@@ -1,0 +1,17 @@
+{
+  "id": "live-track-recorder",
+  "name": "Live Track Recorder",
+  "author": "JoeKays",
+  "repo": "JoeKays/mpc-live-track-recorder",
+  "kind": "effect",
+  "style": "utility",
+  "tags": [
+    "recording",
+    "inserts",
+    "live"
+  ],
+  "license": "MIT",
+  "summary": "Insert that records your tracks live, whether the MPC plays or is stopped: one 24-bit FLAC file per track, all starting together. Put it on each track, start it from any of them; the sound passes through unchanged. Reads track names from MPC's memory (unofficial, an MPC update can break them). Gen2 only, tested on an MPC Live III with MPC OS 3.11.",
+  "asset_pattern": "*-mpc-aarch64.zip",
+  "screenshot": "https://raw.githubusercontent.com/JoeKays/mpc-live-track-recorder/40fe5c58b2d14a68ace3202e6f7712a0f9d0c458/docs/track-rec.png"
+}
