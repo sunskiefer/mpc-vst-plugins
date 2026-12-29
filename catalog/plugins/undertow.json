@@ -1,4 +1,5 @@
 { "id": "undertow", "name": "Undertow", "author": "Fullban", "repo": "fullbann/undertow",
   "kind": "effect", "style": "delay", "tags": ["tape", "lo-fi", "reverse", "stereo"], "license": "MIT",
   "summary": "Altered stereo delay with Analogue, Tape, Lo-Fi and Reverse modes, degrading repeats, runaway feedback, tempo sync and Tails. Noise and Output knobs, silent when idle, nine presets in the PRESET menu, brass-and-sepia skin with an echo VU meter.",
-  "screenshot": "https://raw.githubusercontent.com/fullbann/undertow/v1.6.3/docs/screenshot-xl.png" }
+  "screenshot": "https://raw.githubusercontent.com/fullbann/undertow/v1.6.3/docs/screenshot-xl.png",
+  "tip": "https://ko-fi.com/fullban31313" }
