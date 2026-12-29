@@ -20,5 +20,5 @@
   "min_os": "3.10.1",
   "asset_pattern": "bush-hog-*-mpc-sdk.zip",
   "summary": "Free closed-source boom-bap saturation effect: the Boom Bap Box. Warm saturation, glue and bite with BITE, FUR, GLUE, BLEND and CRUNCH controls, 16 Q-Links and a smooth VU meter for MPC OS 3.10.1+.",
-  "screenshot": "https://raw.githubusercontent.com/onlydee90s/bush-hog/v1.0.6/docs/bush-hog-1.0.6-render.png"
+  "screenshot": "https://raw.githubusercontent.com/onlydee90s/bush-hog/ac41d7ec53ff590968ce7fc419b0b069a785b3d9/docs/bush-hog-hardware-mpc-one-plus.jpg"
 }
