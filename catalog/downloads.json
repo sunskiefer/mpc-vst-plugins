@@ -3,10 +3,10 @@
   "files": [
     {
       "id": "pm-app",
-      "file": "Plugin-Manager-Launcher-3.0.2-mpc.zip",
-      "version": "3.0.2",
-      "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.2/Plugin-Manager-Launcher-3.0.2-mpc.zip",
-      "sha256": "6fe2f1e1a3c32157e128fb1192865d2f754bf15c2ee8ae1f75d5f4b4f3f3d2d2"
+      "file": "Plugin-Manager-Launcher-3.0.4-mpc.zip",
+      "version": "3.0.4",
+      "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.4/Plugin-Manager-Launcher-3.0.4-mpc.zip",
+      "sha256": "c30f6334cf881d750d5ef1134eb1e7d1994391e3643d0ac042d5139d0e35fe8f"
     },
     {
       "id": "pm-gen1",

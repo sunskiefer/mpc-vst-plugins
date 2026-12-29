@@ -4,6 +4,16 @@ Origin: mpc-forums thread "Proof of Concept: Custom Standalone Plugins"
 (viewtopic.php?f=48&t=220981, Sep 2026). Verified on a Force (MPC OS, with MockbaMod) 2026-09-23; paths below are
 from the Force and may differ on MPC Live/One/X/Key (e.g. `Force Documents` vs `MPC Documents`).
 
+## 2026-12-29: Plugin Manager app 3.0.4 (device, Force and MPC Live III, MPC OS 3.11.0.12)
+- Seen on both: About 3.0.4; Step Lock and DupeTrack are under Addins, not Controllers; Step Lock installs from Addins (asks first), shows
+  under Manage and removes cleanly. `uninstall.sh` leaves the other add-ins and MPC running; first-run card, reinstall and reopening work.
+  The card's OK was sent as a touch event over SSH, not tapped by hand.
+- Step Lock wrote a lock with a step held and the value dragged on screen. A physical Q-Link turn and playback of the lock were not tried.
+  The phone web page was checked through `/api/state` only.
+- Komplete Kontrol M32 is under Controllers on the Force but not listed on the Live III: `catalog-devices.json` offers only its armv7 zip,
+  though the 1.5.1 release has an aarch64 one. Open, a catalog fix.
+- Full-screen cards and splash screens (MPC stopped) do not appear on a Force viewed through MPC's screen mirroring.
+
 ## 2026-12-26: a controller script can start a program (MPC OS 3.11); installer for it offline only
 - A controller script in `Devices/` can load a native library from its own folder with `package.loadlib(path, "*")`, and the library can start a
   program, which runs as root like MPC itself. Seen on an MPC One+ with MPC OS 3.11 (2026-12-20, anthonytheinventor/m32-mpc: the program draws on the
