@@ -1,0 +1,20 @@
+{
+  "id": "cristobaldion-mpl-x",
+  "name": "MPL-X",
+  "author": "Chris (Cristobal) Dion",
+  "kind": "effect",
+  "style": "dynamics",
+  "tags": [
+    "limiter",
+    "mastering",
+    "transient-shaper",
+    "true-peak"
+  ],
+  "source": "closed",
+  "homepage": "https://www.cristobaldion.com/frontier-mpl-x-a-stereo-limiter-and-maximizer-for-the-mpc-free/",
+  "summary": "Stereo limiter and maximizer with envelope shaping and upward compression. Attack and Sustain shape the front and body of a sound. Detail lifts quiet passages. Includes adaptive hold and release, switchable true peak protection and three time-aligned listening modes.",
+  "screenshot": "https://raw.githubusercontent.com/cristobaldion/mpl-x-mpc/9b9460b8d6b53dc1a3d7c605873cdeba69bfa284/docs/preview_main.png",
+  "repo": "cristobaldion/mpl-x-mpc",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1"
+}
