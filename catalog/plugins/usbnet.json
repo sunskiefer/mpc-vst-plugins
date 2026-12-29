@@ -10,7 +10,7 @@
   "tags": [
     "network",
     "usb",
-    "ld-preload"
+    "ld-preload", "midi"
   ],
   "asset_pattern": "USB-Network-*-mpc-aarch64.zip"
 }
