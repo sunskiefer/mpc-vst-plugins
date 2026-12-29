@@ -1,6 +1,6 @@
 # Scheduled housekeeping for catalog PRs (tools/catalog_pr_bot.py, docs/CATALOG_REVIEW.md "After the review").
 #   stale:     daily; a reminder after 23 days without a reply to "changes requested", closed after 30 (can be reopened).
-#   limit:     daily; a note on each catalog PR beyond 5 open at once from a first-time author (docs/POLICY.md).
+#   limit:     hourly; labels new plugins beyond each author's review queue `over-limit` and releases them (docs/POLICY.md).
 #   labels:    hourly; adds `waiting-on-author` after a "changes requested" review and removes it once the author answers or
 #              a later review approves (a fork PR's review event has a read-only token, so this runs from the schedule).
 #   automerge: hourly; merges a tier 1 entry update by the entry's own author once someone else approved the head and CI is green.
@@ -49,8 +49,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
         run: python3 tools/catalog_pr_bot.py stale $DRY
-      - name: Note PRs over the first-time author limit
-        if: ${{ github.event.schedule == '41 5 * * *' || inputs.command == 'limit' }}
+      - name: Keep each author's review queue
+        if: ${{ github.event_name == 'schedule' || inputs.command == 'limit' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
