@@ -154,7 +154,8 @@ Free closed-source plugins go here too (or, to be installed by Plugin Manager, i
 sources"); `python3 tools/catalog_listings.py` checks it. Add an optional `screenshot` (an `https://` link to an image, shown
 on the card as a thumbnail that links to your shop page; same 2:1 framing advice as above). A maintainer reviews every listing against `docs/POLICY.md`, "Other sources":
 no ROMs, firmware or unlicensed samples, no other company's branding, no closed binary built from GPL code; for a paid listing a support
-contact answered within 14 days, a refund policy on your shop page, and licence activation that works offline. If your source is open,
+contact answered within 14 days, and a refund policy on your shop page. A licence key may need a connection to activate or renew;
+if it does, say so in the summary, including how often. If your source is open,
 add your plugin to the catalog proper instead (above).
 
 ## Companion apps
