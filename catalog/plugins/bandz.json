@@ -1,0 +1,22 @@
+{
+  "id": "bandz",
+  "name": "Bandz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Bandz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Steep band pass or band reject filter with 12, 24 or 48 dB per octave edges, an XY pad for centre and width, left/right spread, resonance, drive, a smoothing lag that makes the band swim, a five-shape LFO and timed preset morphing.",
+  "style": "filter-eq",
+  "tags": [
+    "filter",
+    "multi-filter",
+    "lfo",
+    "sweep",
+    "sound-design",
+    "experimental",
+    "morphing",
+    "stereo"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Bandz/v0.2.1/docs/screenshots/bandz.png"
+}
