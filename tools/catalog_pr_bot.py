@@ -17,9 +17,11 @@ stale: a catalog PR whose reviewer asked for changes (the latest review on it is
 after CLOSE_DAYS, with a note that it can be reopened at any time (the review doc's 30-day rule). A PR labelled `needs-maintainer`
 is waiting on us, not the author, and is left alone.
 
-limit: a first-time author (no merged commit in this repo yet: GitHub's author_association is not MEMBER, OWNER, COLLABORATOR or
-CONTRIBUTOR) may have OPEN_PR_LIMIT catalog PRs open at once (docs/POLICY.md, "Review and merging"). Each further PR, oldest
-first, gets one note asking the author to finish the open ones. It is a note, never a close: a maintainer decides.
+limit: the submission cap (docs/POLICY.md, "Review and merging"), for every author but owners, members and collaborators: at
+most OPEN_NEW_LIMIT new plugins waiting for review at once, and NEW_PER_WEEK new plugins opened in any 7 days (merged ones
+count, closed unmerged ones do not). A pull request over the cap gets the `over-limit` label and one note; the label comes off
+by itself, oldest first, once the author is under the cap. Never a close. Only PRs opened from CAP_FROM are held. Updates to a
+listed entry never count. A maintainer makes an exception with the `cap-exempt` label.
 
 automerge: a tier 1 entry update (docs/CATALOG_REVIEW.md "Who decides what": only light fields such as `screenshot`, `summary`,
 `tags`, `tip` of one existing entry) is merged with a merge commit, pinned to the reviewed head, when all of these hold:
@@ -49,10 +51,13 @@ WARN_DAYS, CLOSE_DAYS = 23, 30
 WARN_MARK = "<!-- catalog-stale-warning -->"
 FOOTER = "\n\n---\n_Posted by the catalog PR bot (`tools/catalog_pr_bot.py`)._"
 ENTRY = re.compile(r"catalog/plugins/[^/]+\.json")
-OPEN_PR_LIMIT = 5
+NEW_ENTRY = re.compile(r"catalog/(plugins|closed|listings)/[^/]+\.json")
+OPEN_NEW_LIMIT, NEW_PER_WEEK = 5, 10
+CAP_FROM = "2026-12-30"          # pull requests opened before the cap are never held (but do count against it)
+CAP_LABEL, EXEMPT_LABEL = "over-limit", "cap-exempt"
 LIMIT_MARK = "<!-- catalog-pr-limit -->"
-KNOWN = {"MEMBER", "OWNER", "COLLABORATOR", "CONTRIBUTOR"}
-HOLD = {"needs-maintainer", "do-not-merge"}
+EXEMPT = {"MEMBER", "OWNER", "COLLABORATOR"}
+HOLD = {"needs-maintainer", "do-not-merge", "over-limit"}
 LABEL = "waiting-on-author"
 
 
@@ -180,37 +185,71 @@ def automerge_reasons(pr):
     return why
 
 
-def over_limit(prs, limit=OPEN_PR_LIMIT):
-    """PR numbers beyond `limit` per first-time author, newest ones first to be flagged. prs: [{number, author, assoc, catalog,
-    draft, noted}]; counts open catalog PRs only, and skips those already noted."""
-    by = {}
-    for p in sorted(prs, key=lambda p: p["number"]):
-        if p["catalog"] and p["assoc"] not in KNOWN:
-            by.setdefault(p["author"].lower(), []).append(p)
-    return sorted(p["number"] for ps in by.values() for p in ps[limit:] if not p["noted"])
+def new_entries(files):
+    """How many new plugins a pull request's files add. A moved entry (same file name removed elsewhere) is not new."""
+    gone = {f["filename"].rsplit("/", 1)[1] for f in files if f["status"] == "removed" and NEW_ENTRY.fullmatch(f["filename"])}
+    return sum(1 for f in files if f["status"] == "added" and NEW_ENTRY.fullmatch(f["filename"])
+               and f["filename"].rsplit("/", 1)[1] not in gone)
 
 
-def limit_note(author, limit=OPEN_PR_LIMIT):
-    return ("%s\nThanks for the contributions, @%s. First-time authors may have %d catalog pull requests open at once, so each "
-            "gets a proper review. Please finish or close some of your open ones (a closed PR can be reopened); this one waits "
-            "until you are under the limit. A maintainer can make an exception (docs/POLICY.md, \"Review and merging\")."
-            % (LIMIT_MARK, author, limit) + FOOTER)
+def over_cap(prs, now):
+    """Numbers of the open PRs the cap holds. prs: [{number, author, assoc, labels, open, created, entries}], holding every open
+    PR and every PR merged in the last 7 days of the authors concerned."""
+    held = set()
+    for p in prs:
+        if (not p["open"] or not p["entries"] or p["assoc"] in EXEMPT or EXEMPT_LABEL in p["labels"] or p["created"][:10] < CAP_FROM):
+            continue
+        older = [q for q in prs if q["author"].lower() == p["author"].lower()
+                 and (q["created"], q["number"]) < (p["created"], p["number"])]
+        waiting = sum(q["entries"] for q in older if q["open"])
+        week = sum(q["entries"] for q in older if days(ts(q["created"]), now) <= 7)
+        if waiting >= OPEN_NEW_LIMIT or week >= NEW_PER_WEEK:
+            held.add(p["number"])
+    return sorted(held)
+
+
+def limit_note(author):
+    return ("%s\nThanks for the contributions, @%s. Every author may have %d new plugins waiting for review at once, and open %d "
+            "new ones in any 7 days, so each gets a proper look. This one is over that limit and waits; nothing needs doing, and "
+            "the `%s` label comes off by itself. To move it up, close one of your older open ones (a closed PR can be reopened). "
+            "See docs/POLICY.md, \"Review and merging\"." % (LIMIT_MARK, author, OPEN_NEW_LIMIT, NEW_PER_WEEK, CAP_LABEL) + FOOTER)
+
+
+def merged_since(repo, since):
+    """PRs created on or after `since` that were merged (closed ones are listed newest first, so paging stops at the first older one)."""
+    out, page = [], 1
+    while True:
+        got = api("repos/%s/pulls?state=closed&sort=created&direction=desc&per_page=100&page=%d" % (repo, page))
+        out += [p for p in got if p.get("merged_at") and p["created_at"] >= since]
+        if len(got) < 100 or got[-1]["created_at"] < since:
+            return out
+        page += 1
 
 
 def run_limit(repo, dry):
-    prs = []
-    for p in paged("repos/%s/pulls?state=open" % repo):
-        n = p["number"]
-        files = paged("repos/%s/pulls/%d/files" % (repo, n))
-        comments = paged("repos/%s/issues/%d/comments" % (repo, n))
-        prs.append({"number": n, "author": p["user"]["login"], "assoc": p.get("author_association", "NONE"),
-                    "catalog": any(f["filename"].startswith("catalog/") for f in files),
-                    "noted": any(LIMIT_MARK in (c.get("body") or "") for c in comments)})
-    who = {p["number"]: p["author"] for p in prs}
-    for n in over_limit(prs):
-        print("limit #%d" % n)
-        if not dry:
-            gh("api", "repos/%s/issues/%d/comments" % (repo, n), "-f", "body=" + limit_note(who[n]))
+    now = datetime.datetime.now(datetime.timezone.utc)
+    open_prs = paged("repos/%s/pulls?state=open" % repo)
+    authors = {p["user"]["login"] for p in open_prs
+               if p["created_at"][:10] >= CAP_FROM and p.get("author_association") not in EXEMPT}
+    since = (now - datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    pulls = [p for p in open_prs + (merged_since(repo, since) if authors else []) if p["user"]["login"] in authors]
+    prs = [{"number": p["number"], "author": p["user"]["login"], "assoc": p.get("author_association", "NONE"),
+            "labels": [l["name"] for l in p["labels"]], "open": p["state"] == "open", "created": p["created_at"],
+            "entries": new_entries(paged("repos/%s/pulls/%d/files" % (repo, p["number"])))} for p in pulls]
+    held = set(over_cap(prs, now))
+    for p in open_prs:
+        n, labelled = p["number"], CAP_LABEL in [l["name"] for l in p["labels"]]
+        if (n in held) == labelled:
+            continue
+        print("%s %s #%d%s" % ("add" if n in held else "remove", CAP_LABEL, n, " [dry run]" if dry else ""))
+        if dry:
+            continue
+        if n not in held:
+            gh("api", "-X", "DELETE", "repos/%s/issues/%d/labels/%s" % (repo, n, CAP_LABEL))
+            continue
+        gh("api", "-X", "POST", "repos/%s/issues/%d/labels" % (repo, n), "-f", "labels[]=" + CAP_LABEL)
+        if not any(LIMIT_MARK in (c.get("body") or "") for c in paged("repos/%s/issues/%d/comments" % (repo, n))):
+            gh("api", "repos/%s/issues/%d/comments" % (repo, n), "-f", "body=" + limit_note(p["user"]["login"]))
 
 
 # ---------------------------------------------------------------- GitHub

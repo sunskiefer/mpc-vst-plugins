@@ -651,8 +651,8 @@ def quality_rows(e, others, recent):
         rows.append((CHECK, "the summary reads as a helper for another plugin: can it go in that plugin's entry, or a collection?"))
     n = quality.pace_count(e.get("author"), recent)
     if n >= quality.WEEKLY_FLOOR:
-        rows.append((NOTE, "%d new plugins by %s were merged in the last 7 days. %d a week is the minimum, not a limit: merge this one "
-                     "when there is time to review it" % (n, e.get("author", "?"), quality.WEEKLY_FLOOR)))
+        rows.append((NOTE, "%d new plugins by %s were merged in the last 7 days. No merge pace is promised: take this one when there "
+                     "is time to review it" % (n, e.get("author", "?"))))
     return rows, thumbs
 
 

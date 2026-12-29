@@ -6,7 +6,7 @@ it puts the likely cases in front of the reviewer. Standard library only.
 import re
 import subprocess
 
-WEEKLY_FLOOR = 10          # new plugins per developer merged in any 7 days at least; more is fine
+WEEKLY_FLOOR = 10          # merged in 7 days from which the pre-check notes it; no pace is promised
 SIMILAR = 0.3                    # share of summary words (4+ letters) two entries of one style have in common
 NEAREST = 3
 HELPER = re.compile(r"\b(companion (to|for)|only (useful|works?|usable) with|works only with|sidecar|does nothing (on its own|by itself))\b", re.I)
