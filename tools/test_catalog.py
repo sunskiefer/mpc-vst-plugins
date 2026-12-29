@@ -2910,21 +2910,82 @@ class StyleMapTest(unittest.TestCase):
 
 
 class PrBotLimitTest(unittest.TestCase):
-    def test_first_time_author_over_limit_is_noted_oldest_kept(self):
-        import catalog_pr_bot as b
-        def pr(n, a="newbie", assoc="FIRST_TIME_CONTRIBUTOR", **kw):
-            d = {"number": n, "author": a, "assoc": assoc, "catalog": True, "noted": False}
-            d.update(kw)
-            return d
-        prs = [pr(n) for n in range(1, 8)]
-        self.assertEqual(b.OPEN_PR_LIMIT, 5)
-        self.assertEqual(b.over_limit(prs), [6, 7])
-        self.assertEqual(b.over_limit(prs[:5]), [])
-        self.assertEqual(b.over_limit([pr(n, assoc="CONTRIBUTOR") for n in range(1, 9)]), [])   # not first-time
-        self.assertEqual(b.over_limit([pr(n, catalog=False) for n in range(1, 9)]), [])
-        self.assertEqual(b.over_limit([pr(6, noted=True)] + [pr(n) for n in range(1, 6)] + [pr(7)]), [7])
-        self.assertEqual(b.over_limit([pr(n, a="A" if n % 2 else "a") for n in range(1, 11)]), [6, 7, 8, 9, 10])   # logins are case-insensitive
-        self.assertIn(b.LIMIT_MARK, b.limit_note("newbie"))
+    def setUp(self):
+        import catalog_pr_bot
+        self.b = catalog_pr_bot
+
+    def pr(self, n, **kw):
+        d = {"number": n, "author": "alice", "assoc": "CONTRIBUTOR", "labels": [],
+             "created": "2027-01-09T00:%02d:00Z" % n, "entries": 1}
+        d.update(kw)
+        return d
+
+    def test_ten_in_the_queue_oldest_first(self):
+        prs = [self.pr(n) for n in range(1, 14)]
+        self.assertEqual(self.b.QUEUE, 10)
+        self.assertEqual(self.b.over_cap(prs), [11, 12, 13])
+        self.assertEqual(self.b.over_cap(prs[1:]), [12, 13])                                    # one closed: the next moves up
+        self.assertEqual(self.b.over_cap([self.pr(n, entries=0) for n in range(1, 14)]), [])    # updates never count
+
+    def test_exemptions(self):
+        full = [self.pr(n) for n in range(1, 11)]
+        for kw in ({"assoc": "OWNER"}, {"labels": ["cap-exempt"]}, {"labels": ["waiting-on-author"]}, {"author": "bob"}):
+            self.assertEqual(self.b.over_cap(full + [self.pr(11, **kw)]), [], kw)
+        self.assertEqual(self.b.over_cap(full + [self.pr(11, author="Alice")]), [11])
+        asked = [self.pr(1, labels=["waiting-on-author"])] + full[1:] + [self.pr(11)]
+        self.assertEqual(self.b.over_cap(asked), [])                                            # it takes no place
+
+    def test_new_entries_ignores_moves_and_other_files(self):
+        f = lambda name, status="added": {"filename": name, "status": status}
+        self.assertEqual(self.b.new_entries([f("catalog/plugins/a.json"), f("catalog/closed/b.json"), f("catalog/listings/c.json")]), 3)
+        self.assertEqual(self.b.new_entries([f("catalog/plugins/a.json", "modified"), f("catalog/apps.json"), f("docs/x.md")]), 0)
+        self.assertEqual(self.b.new_entries([f("catalog/plugins/a.json"), f("catalog/listings/a.json", "removed")]), 0)
+
+
+class DigestTest(unittest.TestCase):
+    def setUp(self):
+        import catalog_digest
+        self.d = catalog_digest
+
+    def pr(self, **kw):
+        d = {"number": 7, "title": "Add X", "author": "alice", "labels": ["precheck-clean"], "draft": False, "outside": False,
+             "build": "success", "changes_requested": False, "entries": []}
+        d.update(kw)
+        return d
+
+    def test_verdicts(self):
+        v = lambda shared=(), **kw: self.d.verdict(self.pr(**kw), list(shared))[0]
+        self.assertEqual(v(), "ready")
+        self.assertEqual(v(labels=[]), "look")
+        self.assertEqual(v([("X", "a/b", 0.4)]), "look")
+        self.assertEqual(v(build="failure"), "notready")
+        self.assertEqual(v(outside=True), "maintainer")
+        self.assertEqual(v(changes_requested=True), "waiting")
+        self.assertEqual(v(labels=["over-limit"]), "held")
+
+    def test_contributor_text_is_inert_and_only_raw_images_are_shown(self):
+        row = {"number": 7, "title": "@sd88me closes #1 <img src=x> | [a](https://e.x)", "author": "alice", "group": "ready",
+               "why": "ok", "shots": ["https://e.x/a.png", 'https://raw.githubusercontent.com/a/b/v1/s.png" onerror="x',
+                                      "https://raw.githubusercontent.com/a/b/v1/s.png"]}
+        body = self.d.render([row], "o/r")
+        for bad in ("@sd88me", "#1", "<img src=x", "https://e.x", "onerror"):
+            self.assertNotIn(bad, body)
+        self.assertEqual(body.count("<img "), 1)
+        self.assertIn("redirect.github.com/o/r/pull/7", body)
+
+    def test_a_long_queue_is_cut_to_the_issue_limit(self):
+        rows = [{"number": n, "title": "t" * 80, "author": "a", "group": "ready", "why": "w" * 200, "shots": []} for n in range(400)]
+        body = self.d.render(rows, "o/r")
+        self.assertLess(len(body), 65536)
+        self.assertIn("more do not fit", body)
+
+    def test_shared_code_ignores_what_everyone_has(self):
+        lines = lambda tag, n: ["float %s_value_number_%d = compute_something(%d);" % (tag, i, i) for i in range(n)]
+        wrapper = self.d.windows(lines("wrapper", 100))
+        a = self.d.windows(lines("alpha", 100))
+        prints = {"o/new": wrapper | a, "o/copy": wrapper | a, "o/other": wrapper | self.d.windows(lines("beta", 100))}
+        prints.update({"o/p%d" % i: set(wrapper) for i in range(8)})
+        self.assertEqual(self.d.overlaps(prints, ["o/new", "o/other"]), {"o/new": ("o/copy", 1.0)})
 
 
 class PrBotTest(unittest.TestCase):
@@ -6136,7 +6197,7 @@ class QualityBarTest(Base):
         self.assertEqual(self.rows(self.entry(), recent=recent[:9])[0], [])
         rows, _ = self.rows(self.entry(), recent=recent)
         self.assertEqual([l for l, _ in rows], [self.pc.NOTE])
-        self.assertIn("not a limit", rows[0][1])
+        self.assertIn("aim is", rows[0][1])
 
     def test_the_precheck_run_passes_mains_entries_to_every_entry(self):
         with open(os.path.join(os.path.dirname(self.pc.__file__), "catalog_precheck.py")) as f:
