@@ -71,6 +71,8 @@ Errors (exit 1): unsafe paths; missing required file; manifest missing a field o
 a plugin folder (`portable/<skin>/`) that is missing `version.xml`, `Plugin Skins/TUI.json`, `plugin-meta.xml`, the `.so` or
 an extra; a `plugin-meta.xml` whose `file=` is not `%payload-path%/<skin>/<so>` as written (an XML-escaped folder name such as `L&#x27;Cronx` fails) or whose `uid`/`name` disagree with the manifest;
 an `os_compat` that is not `["2.x","3.x"]` or `["3.x"]`, or that claims 2.x when the check below does not confirm it;
+a skin `version.xml` whose `<uiversion>` is above `0.1.0.0` (MPC refuses to load it; no `<uiversion>` is fine; the builder checks
+a release's own SDK zip the same way);
 an unknown `layout`; with `--catalog`, no `source_repo` or `license`; with `--expect-id/--expect-repo`, a registry mismatch.
 Zips of the old layout (no `layout` field) are checked against their own rules (`payload/`, `plugin.xml`). `catalog_check.py` warns for each one ("old layout"); with `--require-portable` it is an error. The builder reports a problem (and `catalog_issues.py` opens an issue) when a plugin's **newest stable** release is of the old layout; older versions stay silent history. A PR that adds or changes a registry entry runs `catalog_build.py --require-portable <ids>`, so a new listing must already release the portable folder. The plugins those entries depend on are built
 too, so the dependency check sees them, but only the named entries are judged (2026-10-31: before this, every dependent's PR failed with its

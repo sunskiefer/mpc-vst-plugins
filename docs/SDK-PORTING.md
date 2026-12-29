@@ -385,7 +385,8 @@ Port of [sd88me/mpc-vst-xenia](https://github.com/sd88me/mpc-vst-xenia) (branch 
 - **A project's state can arrive before an emulator boots.** Hold a state dump until the firmware first answers; and return the last given state from a save
   until the engine is ready (else the saved sound is lost).
 - **Engine logs on stdout break `host_sim dump`:** parse the first JSON object out of the output (`build-sdk.sh test`). `validate.py` refuses `<uiversion>` above
-  `0.1.0.0` (SDK tools/validate.py:36 `UIVERSION_MAX`) (the plugin would not load); `file32` missing is expected for an arm64-only plugin.
+  `0.1.0.0` (SDK tools/validate.py:36 `UIVERSION_MAX`) (the plugin would not load: `tools/catalog_check.py` refuses such a release too, docs/NOTES.md
+  2026-12-29); `file32` missing is expected for an arm64-only plugin.
 - **Random patch for a ROM synth:** an engine verb (`random_sound`) that picks among the slots the engine knows to hold a sound, across every loaded bank, never
   the current one, so user banks added later are included without front-end changes.
 - **User SysEx banks:** MIDI files carry the dumps as SMF sysex events (`F0 <varlen> 3E 0E ...`), so scan `.mid` as well as `.syx` and parse each dump by its

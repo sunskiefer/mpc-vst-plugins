@@ -51,6 +51,23 @@ ARCHES = ("armv7", "aarch64")   # armv7 = Gen1 MPC and Force (32-bit); aarch64 =
 BOM = b"\xef\xbb\xbf"   # a UTF-8 BOM, which Windows editors and PowerShell add
 
 
+# The newest skin format MPC reads, as version.xml's <uiversion> (the Akai SDK's tools/validate.py, UIVERSION_MAX). MPC refuses a
+# plugin with a higher one: "Please update MPC 3 Software" (mpc-vst-jupe6 1.0.1 shipped 0.1.0.1).
+UIVERSION_MAX = (0, 1, 0, 0)
+
+
+def uiversion_problem(data):
+    """A skin's version.xml -> why MPC would refuse it, or None. No <uiversion> (tools/release.py's skins) is fine."""
+    m = re.search(rb"<uiversion>\s*(\d+(?:\.\d+)*)\s*</uiversion>", data)
+    if not m:
+        return None
+    v = m.group(1).decode()
+    if tuple(int(x) for x in (v.split(".") + ["0"] * 3)[:4]) <= UIVERSION_MAX:
+        return None
+    return ('version.xml uiversion %s is above %s: MPC will not load the plugin ("Please update MPC 3 Software")'
+            % (v, ".".join(map(str, UIVERSION_MAX))))
+
+
 def device_text(data):
     """The bytes a device-side sh/awk file needs: no BOM, LF line endings (see device_text_problems)."""
     if data.startswith(BOM):
@@ -410,6 +427,13 @@ def check(zpath, catalog=False, expect_id=None, expect_repo=None, require_portab
             problem = device_text_problems(f, data)
             if problem:
                 warn("device-side text: " + problem)
+
+    for f, data in sorted(files.items()):   # the skin's version.xml, in both layouts
+        parts = f.split("/")
+        if parts[-1] == "version.xml" and (parts[0], len(parts)) in (("portable", 3), ("payload", 4)):
+            problem = uiversion_problem(data)
+            if problem:
+                err("%s: %s" % (f, problem))
 
     if "mpc-plugin.json" not in files:
         err("missing mpc-plugin.json")

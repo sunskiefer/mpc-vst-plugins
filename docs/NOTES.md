@@ -3427,3 +3427,10 @@ so it was not taken further.
   `ADDIN_SO=right.so`), the `/run` drop-in and guard removed, MPC restarted. Installed 1.3.0: MPC loaded `other.so`. Installed 1.3.1: MPC
   loaded `right.so` (both read from the drop-in and `/proc/<pid>/maps`). The same addin after a real power-off
   with 1.3.1 installed: `right.so` again. **Not yet:** the armv7 build on a device.
+
+## 2026-12-29: a skin `uiversion` above 0.1.0.0 makes MPC refuse the plugin (reports from users, MPC OS 3.11; check added offline)
+- Jupe-6 1.0.1 shipped `<uiversion>0.1.0.1</uiversion>` in `version.xml`; users got "Please update MPC 3 Software" (mpc-vst-jupe6 #1, #3).
+  1.0.2, the same files with `0.1.0.0`, was installed on a Live III (MPC OS 3.11.0.12) and works; the refusal was not reproduced there.
+- `tools/catalog_check.py` now rejects a higher `uiversion` in a release zip or SDK zip (`tools/test_catalog.py`; run on the real 1.0.1 and
+  1.0.2 zips). All 4,274 release zips of the 671 listed plugins were read the same day (`version.xml` only): 1.0.1 of Jupe-6 is the only
+  one it refuses. `tools/release.py`'s own skins write no `uiversion`, so this only concerns SDK-built skins.
