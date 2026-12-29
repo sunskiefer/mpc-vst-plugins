@@ -157,8 +157,11 @@ Plugin Manager, the installers and `catalog.json` never carry a listing. Free cl
   validated automatically; a version that fails validation is hidden and opens an issue.
 - **Who may merge:** maintainers with write access, listed in `MAINTAINERS` (with the owners). A maintainer does not merge their
   own plugin's first entry, or their own change to the tools, without a second maintainer's review.
-- **Open PR limit:** a first-time author (no merged commit here yet) may have 5 catalog pull requests open at once. The catalog
-  PR bot notes each further one and it waits until the author is under the limit; maintainers can make an exception.
+- **Review queue** (2026-12-29, for every author but owners, members and collaborators): each author has up to 10 new plugins
+  in review at once, the oldest first; the next moves up when one is merged or closed. We aim to work through 10 per developer a
+  week. The catalog PR bot labels the rest `over-limit`; they wait, and the label comes off by itself. A pull request waiting on its
+  author takes no place, and updates to a listed entry never count. Pull requests opened from 2026-12-30 also get one note.
+  Maintainers can make an exception (`cap-exempt`).
 - Tiers are *Verified* (tested on real hardware and recorded in `tested.json`; the card says which generation and whether on
   MPC OS 3.10.1), *Listed* (passed automatic checks) and *Experimental* (new or unproven; hidden by default).
 - Third-party workflow references to this repo's reusable workflows are pinned by commit; changing them is a reviewed PR.
