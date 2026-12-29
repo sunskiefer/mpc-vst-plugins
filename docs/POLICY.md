@@ -137,7 +137,8 @@ Plugin Manager, the installers and `catalog.json` never carry a listing. Free cl
   - answers the support contact on the listing within the time it states (14 days at most) for a paid listing;
   - fixes a plugin broken by an MPC OS update within 30 days, or the listing is marked as not working on that MPC OS (not removed);
   - states the refund policy on the shop page;
-  - does not require a connection to load a project: licence activation works offline on the device (a file or key);
+  - may use a licence key that needs a connection to activate or renew; the listing's summary then says so, including how often
+    (2026-12-29; before this, activation had to work offline on the device);
   - says when a plugin is discontinued; the listing then says so, for people who already bought it.
 - **OpenMPC:**
   - listing is free;
