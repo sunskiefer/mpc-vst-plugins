@@ -3,6 +3,7 @@
   "id": "boom-limit",
   "kind": "effect",
   "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
   "name": "BOOM-LIMIT",
   "repo": "onlydee90s/boom-limit",
   "screenshot": "https://raw.githubusercontent.com/onlydee90s/boom-limit/main/boom-limit-1.0.23-actual-render.png",
