@@ -9,6 +9,7 @@
   "summary": "A transwave synth: zerosize-audio's Gizmo emulates an Ensoniq Fizmo running its original OS, behind a full touch panel, with all 64 factory presets. Silent without your own copy of the Fizmo OS 1.10 update; no Ensoniq OS or ROM is included. About 20% of one core with 24 voices on an MPC One Gen2. Gen1 build untested on hardware.",
   "tags": [
     "emulation",
+    "ensoniq",
     "firmware-derived",
     "digital",
     "pads",
