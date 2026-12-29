@@ -620,6 +620,67 @@
           "root"
         ]
       }
+    },
+    {
+      "id": "fullban-decks",
+      "kind": "tool",
+      "device": "mpc",
+      "models": [
+        "MPC XL"
+      ],
+      "title": "Fullban Decks",
+      "summary": "Two decks and a mixer over the MPC, which stays open behind it: sync, key lock, loops, saved cues, stems split by the MPC's own Stems, and mix recording. Uses the pads, Q-Links and knob screens. MPC XL only. Loads a native library into MPC at start.",
+      "author": "Fullban",
+      "license": "MIT",
+      "repo": "fullbann/fullban-decks",
+      "version": "1.0.3",
+      "release": "https://github.com/fullbann/fullban-decks/releases/tag/v1.0.3",
+      "screenshot": "https://raw.githubusercontent.com/fullbann/fullban-decks/901f108405f4465820a54dfb18d57e587a21e65e/pictures/decks.jpg",
+      "docs": "https://github.com/fullbann/fullban-decks#readme",
+      "download": {
+        "url": "https://github.com/fullbann/fullban-decks/releases/download/v1.0.3/fullban-decks-1.0.3-mpc-xl.zip",
+        "sha256": "c66d288a7f82c6a734f59b66a32385559a66175224d74f7518cff579e3423c78"
+      },
+      "install": {
+        "type": "launcher",
+        "folder": "fullban-decks",
+        "min_os": "3.11"
+      },
+      "uninstall": "Leave Decks, run sh uninstall.sh in Launchers/fullban-decks, delete the folder, then switch off and on. Music, cues, stems and mixes stay.",
+      "tested": [
+        {
+          "by": "fullbann",
+          "date": "2026-12-29",
+          "version": "1.0.3",
+          "firmware": "3.11.0.14 beta",
+          "device": "MPC XL",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        }
+      ],
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "MPC Documents/Devices/Fullban Decks: a device script and native library that MPC loads at every start (needs Unverified Controller Scripts). It redirects MPC's own screen, MIDI and sound calls in memory while Decks is open; no preload and no file of MPC's is changed",
+          "/data/fullban-decks: a copy of the program, settings, log and crash counter",
+          "/run/fullban-decks and /dev/shm/fullban-decks-1: messages between the two, memory only",
+          "Fullban Decks folder on your drive: hidden .cues and .stems folders, and Mixes"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": []
+      }
     }
   ]
 }
