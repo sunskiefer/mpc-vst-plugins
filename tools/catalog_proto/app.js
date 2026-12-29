@@ -381,8 +381,8 @@ function companion() {
     <div class="cgrid">${list.length ? list.map(card).join('') : '<p class="empty">No companion apps for this platform yet.</p>'}</div>
     <p class="note">Made an app for your computer or phone? <a href="workflow.html#a-desktop-tool-not-a-plugin">How to list it</a>.</p>`;
 }
-/* Device patches (catalog/patches.json): community patches that change the device itself, listed read-only; each has its own guide. They sit at the foot of
-   the Addins shelf as its third type, apart from the preload and script cards and under their own warning: a patch is run by hand, not installed by Plugin Manager. */
+/* Device patches (catalog/patches.json): community patches that change the device itself, listed read-only; each has its own guide. They sit on the
+   Addins shelf as its third type, under their own warning: a patch is run by hand, not installed by Plugin Manager. */
 function patchCard(x) {
   const rows = [['Works on', x.os + (x.arch ? ` (${x.arch})` : '')], ['Changes', x.modifies.join(', ')], ['Backup', x.backup]];
   return `<article class="acard"><h3>${esc(x.title)}</h3><p class="by">by ${esc(x.author)}</p>
@@ -394,18 +394,9 @@ function patchCard(x) {
     <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Script</dt><dd><a href="${esc(x.script.url)}" rel="noopener">${esc(x.script.url.split('/').pop())}</a><br><code class="sum">sha256 ${esc(x.script.sha256)}</code></dd></dl>
     <div class="btns"><a class="btn primary" href="#guide-patch-${esc(x.id)}">Read the guide</a></div></article>`;
 }
-function patchSection() {
-  if (!(D.patches || []).length) return '';
-  return `<section id="devpatches"><h2 class="all">Device patch <small>${D.patches.length}</small></h2><p class="lead">Advanced and optional: community patches that change the device itself, for example Akai's own MPC program. They are run by hand, not installed by the Plugin Manager.</p>
-    <p class="warnbox"><b>Not for most people.</b> Read each guide first, back up your projects, and use a patch at your own risk. Plugin Manager and the installer app only list these; you run one by hand over SSH with the script shown, whose checksum you can check.</p>
-    <div class="agrid">${D.patches.map(patchCard).join('')}</div></section>`;
-}
-/* #patches: the Addins shelf, scrolled to its Device Patches section */
-function patches() {
-  shelf('addin');
-  crumbs([['Overview', 'overview'], ['Addins', 'shelf-addin'], ['Device Patches', 'patches']]);
-  requestAnimationFrame(() => { const el = document.getElementById('devpatches'); if (el) el.scrollIntoView(); });
-}
+const PATCH_WARNING = '<b>Device patches are not for most people.</b> They change the device itself, for example Akai\'s own MPC program. Read each guide first, back up your projects, and use a patch at your own risk. Plugin Manager and the installer app only list these; you run one by hand over SSH with the script shown, whose checksum you can check.';
+/* #patches: the Addins shelf, filtered to Device patch */
+function patches() { addinsView('patch'); }
 /* Other sources (catalog/listings/, `listings` in browse.json): closed-source or paid plugins their developers host and sell. Every card links
    out; there is no download or install, so the page is left off an MPC's own Plugin Manager page. Words as tools/site_listings.py. */
 const OTHER_SUMMARY = 'Closed-source and paid plugins, hosted and sold by their developers.';
@@ -529,40 +520,34 @@ const addinScripts = () => (D.controllers || []).filter(x => x.kind === 'script'
 const addinPatches = () => D.patches || [];
 const addinCount = t => t === 'script' ? addinScripts().length : t === 'patch' ? addinPatches().length : addinPreload().length;
 const addinTotal = () => addinCount('preload') + addinCount('script') + addinCount('patch');
-function addinTypeTiles() {
-  return `<div class="tiles mini">${ADDIN_TYPES.map(([id, label, artName]) => `<a class="tile" href="#atype-${id}"><div class="art">${art(artName)}</div><div class="cap"><b>${esc(label)}</b><span class="c">${addinCount(id)}</span></div></a>`).join('')}</div>`;
+/* The type tiles filter the one grid below them; the chosen one, tapped again, shows every type. */
+function addinTypeTiles(on) {
+  return `<div class="tiles mini">${ADDIN_TYPES.map(([id, label, artName]) => `<a class="tile" href="${on === id ? '#shelf-addin' : '#atype-' + id}"${on === id ? ' aria-current="true"' : ''}><div class="art">${art(artName)}</div><div class="cap"><b>${esc(label)}</b><span class="c">${addinCount(id)}</span></div></a>`).join('')}</div>`;
 }
-const addinEmpty = kind => `<p class="empty">No ${kind} for ${devLabel()} yet.</p>`;
-function addinsShelf(s) {
-  const pre = addinPreload(), scripts = addinScripts(), lead = t => ADDIN_TYPES.find(x => x[0] === t)[3];
-  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Anything that extends MPC OS, in three types: <b>Preload</b>, libraries MPC loads into its process at start (they run as root); <b>Script</b>, scripts that work inside a project (some add a native library or a program that runs as root); and <b>Device patch</b>, patches that change the device itself, run by hand. Each card says how it runs.</p></div></div>
-    ${addinTypeTiles()}
-    <h2 class="all">Preload <small>${pre.length}</small></h2><p class="lead">${lead('preload')} Some start helper programs; those run as root too, as the card's flags say.</p>
-    ${pre.length ? `<div class="grid">${pre.map(card).join('')}</div>` : addinEmpty('preload addins')}
-    <h2 class="all">Script <small>${scripts.length}</small></h2><p class="lead">${lead('script')} They install into Devices/ (from the Plugin Manager, which needs 3.0.3 or later for one with a helper), and MPC runs them only with UNVERIFIED CONTROLLER SCRIPTS on.</p>
-    ${scripts.length ? `<div class="cgrid">${scripts.map(ctlCard).join('')}</div>` : addinEmpty('MPC scripts')}
-    ${patchSection()}`;
+const ADDIN_NOTES = {
+  preload: '<p class="note">Made a library MPC loads at start? <a href="https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/ADDINS.md">How to list an addin</a> (package it, test it on an MPC, and open a pull request).</p>',
+  script: '<p class="note">Written a script that is not a controller mapping? <a href="workflow.html#a-controller-script">How to list it</a>: set <code>kind: "script"</code>, package it with <code>package_controller.py --kind script</code>, test it on an MPC running 3.11 or later, and open a pull request.</p>'
+};
+/* One grid of every type, or of type `t`: preload libraries and scripts together by name, then the patches under their warning. */
+function addinsView(t) {
+  const s = SHELVES.find(x => x.id === 'addin'), T = ADDIN_TYPES.find(x => x[0] === t);
+  crumbs([['Overview', 'overview'], [s.label, 'shelf-addin'], ...(T ? [[t === 'patch' ? 'Device Patches' : T[1], t === 'patch' ? 'patches' : 'atype-' + t]] : [])]);
+  const named = [...(!T || t === 'preload' ? addinPreload().map(e => [e.n, card(e)]) : []), ...(!T || t === 'script' ? addinScripts().map(x => [x.title, ctlCard(x)]) : [])]
+    .sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]);
+  const pats = !T || t === 'patch' ? addinPatches() : [];
+  const lead = T ? T[3] + (t === 'script' ? ' They install into Devices/ from the Plugin Manager (one with a helper needs 3.0.3 or later), or copy the folder there from the zip. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on.' : '')
+    : 'Anything that extends MPC OS, in three types: <b>Preload</b>, libraries MPC loads into its process at start (they run as root); <b>Script</b>, scripts that work inside a project (some add a native library or a program that runs as root); and <b>Device patch</b>, community changes to the device itself. Tap a type to show only that one.';
+  const hidden = t === 'script' ? (D.controllers || []).filter(x => x.kind === 'script').length - addinScripts().length : 0;
+  const html = named.join('') + (pats.length ? `<p class="warnbox wide">${PATCH_WARNING}</p>` + pats.map(patchCard).join('') : '');
+  $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">${lead}</p></div></div>
+    ${addinTypeTiles(T ? t : '')}
+    ${html ? `<div class="cgrid">${html}</div>` : addinEmpty(t === 'script' ? 'MPC scripts' : t === 'preload' ? 'preload addins' : 'addins')}
+    ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
+    ${ADDIN_NOTES[t] || ''}`;
 }
 function addinsType(t) {
-  const T = ADDIN_TYPES.find(x => x[0] === t);
-  if (!T) return notFound();
-  if (t === 'patch') return patches();
-  const s = SHELVES.find(x => x.id === 'addin'), [id, label, , lead] = T;
-  crumbs([['Overview', 'overview'], [s.label, 'shelf-addin'], [label, 'atype-' + id]]);
-  if (id === 'script') {
-    const list = addinScripts(), hidden = (D.controllers || []).filter(x => x.kind === 'script').length - list.length;
-    $('#view').innerHTML = `<div class="head"><div><h1>${esc(label)}</h1><p class="lead">${lead} Install them from the Plugin Manager on the device (one with a helper needs 3.0.3 or later), or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on.</p></div></div>
-      ${addinTypeTiles()}
-      <div class="cgrid">${list.length ? list.map(ctlCard).join('') : addinEmpty('MPC scripts')}</div>
-      ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
-      <p class="note">Written a script that is not a controller mapping? <a href="workflow.html#a-controller-script">How to list it</a>: set <code>kind: "script"</code>, package it with <code>package_controller.py --kind script</code>, test it on an MPC running 3.11 or later, and open a pull request.</p>`;
-    return;
-  }
-  const list = addinPreload();
-  $('#view').innerHTML = `<div class="head"><div><h1>${esc(label)}</h1><p class="lead">${lead}</p></div></div>
-    ${addinTypeTiles()}
-    <div class="grid">${list.length ? list.map(card).join('') : addinEmpty('preload addins')}</div>
-    <p class="note">Made a library MPC loads at start? <a href="https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/ADDINS.md">How to list an addin</a> (package it, test it on an MPC, and open a pull request).</p>`;
+  if (!ADDIN_TYPES.some(x => x[0] === t)) return notFound();
+  addinsView(t);
 }
 function appsShelf(s) {
   const all = D.systems || [], list = sysList(), hidden = all.length - list.length;
@@ -592,7 +577,7 @@ function shelf(id) {
   crumbs([['Overview', 'overview'], [s.label, 'shelf-' + id]]);
   if (s.sys) return appsShelf(s);
   if (s.ctl) return controllersShelf(s);
-  if (id === 'addin') return addinsShelf(s);
+  if (id === 'addin') return addinsView();
   if (s.soon) {
     $('#view').innerHTML = `<h1>${s.label}</h1><p class="lead">${s.desc} MPC OS 3.11 reads these in the formats of Akai's SDK; the catalog will list and install them like plugins. No entries yet.</p>
       <div class="tiles">${SOON_STYLES[id].map(([l, a]) => `<div class="tile off"><div class="art">${art(a)}</div><div class="cap"><b>${tc(l)}</b><span class="c">0</span></div></div>`).join('')}</div>
@@ -616,6 +601,9 @@ function dropdown(name, label, value, options, searchable) {
 function opts(name, items, cur) {
   return items.map(([v, l, n]) => `<button type="button" class="opt" data-set="${name}" data-v="${esc(v)}" aria-pressed="${Array.isArray(cur) ? cur.includes(v) : cur === v}">${esc(l)}${n != null ? `<span>${n}</span>` : ''}</button>`).join('');
 }
+/* MPC scripts live beside the controller scripts, not in E: a search lists them above the plugins. A filter they have no value for leaves them out. */
+const scriptHits = () => !F.q || (F.kind && F.kind !== 'addin') || F.style || F.tags.length || F.source || F.tested ? []
+  : addinScripts().filter(x => (!F.dev || x.author === F.dev) && matchQ({n: x.title, a: x.author, sum: x.summary, tg: [], k: 'addin', st: ''}, F.q));
 function grid(title, crumb, head) {
   crumbs(crumb);
   const base = filtered();
@@ -632,6 +620,7 @@ function grid(title, crumb, head) {
   const onShelf = location.hash.slice(1) === 'shelf-' + F.kind || (location.hash === '#patches' && F.kind === 'addin');
   const pills = [F.kind && !onShelf && ['kind', kindLabel[F.kind]], F.style && ['style', styleOptLabel(F.style)], F.dev && ['dev', F.dev], F.source && ['source', F.source === 'closed' ? 'Closed source' : 'Open source'],
     F.tested && ['tested', F.tested === 'mine' ? 'Tested on ' + devLabel() : 'Tested on any device'], F.q && ['q', '“' + F.q + '”'], ...F.tags.map(t => ['tag:' + t, t])].filter(Boolean);
+  const scripts = scriptHits();
   $('#view').innerHTML = `${head || `<div class="head"><div><h1>${esc(title)}</h1></div></div>`}
   <div class="bar fbar">
     ${dropdown('kind', F.kind ? kindLabel[F.kind] : 'Kind', F.kind, opts('kind', [['', 'All kinds'], ...['instrument', 'effect', 'midi', 'addin'].filter(k => kinds[k]).map(k => [k, kindLabel[k], kinds[k]])], F.kind))}
@@ -646,11 +635,12 @@ function grid(title, crumb, head) {
   <div class="bar fchk"><label class="chk"><input type="checkbox" id="spread" ${F.spread ? 'checked' : ''}>Spread developers</label><label class="chk"><input type="checkbox" id="exp" ${F.exp ? 'checked' : ''}>Show experimental</label>
     <div class="right"><button class="ghost" type="button" id="save">Save this filter</button>${pills.length ? '<button class="ghost" type="button" id="clear">Clear all</button>' : ''}</div></div>
   ${pills.length ? `<div class="pills">${pills.map(([k, l]) => `<button class="pill" type="button" data-rm="${esc(k)}">${esc(l)}</button>`).join('')}</div>` : ''}
+  ${scripts.length ? `<h2 class="all">Scripts <small>${scripts.length}</small></h2><div class="cgrid">${scripts.map(ctlCard).join('')}</div>` : ''}
   <p class="count">${base.length} plugins${items.length !== base.length ? `, shown as ${items.length} cards (collections fold into one)` : ''}</p>
   ${items.length ? (F.view === 'grid'
       ? `<div class="grid">${items.slice(0, shown).map(x => x.c ? collCard(x.c, x.m) : card(x)).join('')}</div>`
       : `<div class="list">${items.slice(0, shown).flatMap(x => x.c ? x.m : [x]).map(row).join('')}</div>`)
-    : '<div class="empty">Nothing matches. Remove a filter, or turn on experimental entries.</div>'}
+    : scripts.length ? '' : '<div class="empty">Nothing matches. Remove a filter, or turn on experimental entries.</div>'}
   ${items.length > shown ? `<button class="more" type="button" id="more">Show more (${items.length - shown} left)</button>` : ''}`;
   const inp = openMenu && document.getElementById('dd-' + openMenu);
   if (inp) { inp.focus(); inp.addEventListener('input', () => { const w = inp.value.toLowerCase(); for (const b of document.querySelectorAll('#ddl-' + openMenu + ' .opt')) b.hidden = !b.textContent.toLowerCase().includes(w); for (const h of document.querySelectorAll('#ddl-' + openMenu + ' h4')) { let n = h.nextElementSibling, any = false; while (n && n.tagName !== 'H4') { if (!n.hidden) any = true; n = n.nextElementSibling; } h.hidden = !any; } }); }
