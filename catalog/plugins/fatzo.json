@@ -1,0 +1,21 @@
+{
+  "id": "fatzo",
+  "name": "FATZO",
+  "author": "Corpsesoniq",
+  "repo": "ericscorpse/corpsesoniq-fatzo",
+  "kind": "instrument",
+  "style": "wavetable",
+  "license": "MIT",
+  "summary": "A transwave synth: zerosize-audio's Gizmo emulates an Ensoniq Fizmo running its original OS, behind a full touch panel, with all 64 factory presets. Silent without your own copy of the Fizmo OS 1.10 update; no Ensoniq OS or ROM is included. About 20% of one core with 24 voices on an MPC One Gen2. Gen1 build untested on hardware.",
+  "tags": [
+    "emulation",
+    "ensoniq",
+    "firmware-derived",
+    "digital",
+    "pads",
+    "arpeggiator",
+    "90s"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/ericscorpse/corpsesoniq-fatzo/7cc2c50d1739194f3de3efadb3d325440adcc64f/docs/screenshot.png",
+  "asset_pattern": "FATZO-*-mpc-armv7.zip"
+}
