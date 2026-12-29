@@ -1,0 +1,22 @@
+{
+  "id": "combz",
+  "name": "Combz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Combz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Five tuned comb filters side by side: whatever you feed them rings at a chord. XY pad for pitch and ring time, eleven tunings from unison to clusters, damping, detune, stereo spread, a Hold switch that keeps the chord ringing, and timed preset morphing.",
+  "style": "filter-eq",
+  "tags": [
+    "resonator",
+    "filter",
+    "chords",
+    "drone",
+    "sound-design",
+    "experimental",
+    "morphing",
+    "self-oscillation"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Combz/v0.2.1/docs/screenshots/combz.png"
+}
