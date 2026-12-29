@@ -443,6 +443,8 @@ details.evmore{border-top:1px solid var(--line);padding:0 18px}details.evmore>su
 details.evmore{border-top:0;padding:0}details.evmore>summary{padding:11px 18px}details.evmore .facts{padding:0 18px 14px}.panel.ev .rep{border-bottom:1px solid var(--line)}
 
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px;align-items:start}
+.cgrid>.wide{grid-column:1/-1;margin:0}
+.tile[aria-current]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .card.appc{display:flex;flex-direction:column}.card.appc .th{display:block;overflow:hidden}.card.appc .th img{width:100%;height:100%;object-fit:cover;display:block}
 .card.appc .asum{margin:6px 0 0;color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card.appc .warnnote{color:var(--amber-ink,#8a5a00)}
