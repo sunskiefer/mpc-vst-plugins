@@ -158,8 +158,8 @@ Plugin Manager, the installers and `catalog.json` never carry a listing. Free cl
 - **Who may merge:** maintainers with write access, listed in `MAINTAINERS` (with the owners). A maintainer does not merge their
   own plugin's first entry, or their own change to the tools, without a second maintainer's review.
 - **Review queue** (2026-12-29, for every author but owners, members and collaborators): each author has up to 10 new plugins
-  in review at once, and no more than 10 go through it in any 7 days. We aim to work through it at that pace, oldest first. The
-  catalog PR bot labels the rest `over-limit`; they wait, and the label comes off by itself. A pull request waiting on its
+  in review at once, the oldest first; the next moves up when one is merged or closed. We aim to work through 10 per developer a
+  week. The catalog PR bot labels the rest `over-limit`; they wait, and the label comes off by itself. A pull request waiting on its
   author takes no place, and updates to a listed entry never count. Pull requests opened from 2026-12-30 also get one note.
   Maintainers can make an exception (`cap-exempt`).
 - Tiers are *Verified* (tested on real hardware and recorded in `tested.json`; the card says which generation and whether on

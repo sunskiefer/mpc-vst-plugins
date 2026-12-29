@@ -18,9 +18,8 @@ after CLOSE_DAYS, with a note that it can be reopened at any time (the review do
 is waiting on us, not the author, and is left alone.
 
 limit: the review queue (docs/POLICY.md, "Review and merging"), for every author but owners, members and collaborators. An
-author's oldest open new plugins fill QUEUE places, less the new plugins of theirs merged in the last 7 days, so no more than
-QUEUE pass through in a week. The rest get the `over-limit` label, which comes off by itself, oldest first, as places free up.
-Never a close. A pull request waiting on its author takes no place, and updates to a listed entry never count. Ones opened
+author's oldest open new plugins fill QUEUE places, and the next moves up when one is merged or closed. The rest get the
+`over-limit` label, which comes off by itself. Never a close. A pull request waiting on its author takes no place, and updates to a listed entry never count. Ones opened
 from NOTE_FROM also get one note; the older backlog is labelled quietly. A maintainer makes an exception with `cap-exempt`.
 
 automerge: a tier 1 entry update (docs/CATALOG_REVIEW.md "Who decides what": only light fields such as `screenshot`, `summary`,
@@ -52,7 +51,7 @@ WARN_MARK = "<!-- catalog-stale-warning -->"
 FOOTER = "\n\n---\n_Posted by the catalog PR bot (`tools/catalog_pr_bot.py`)._"
 ENTRY = re.compile(r"catalog/plugins/[^/]+\.json")
 NEW_ENTRY = re.compile(r"catalog/(plugins|closed|listings)/[^/]+\.json")
-QUEUE = 10                       # new plugins per author in review at once, and through it in any 7 days
+QUEUE = 10                       # new plugins per author in review at once
 NOTE_FROM = "2026-12-30"         # pull requests opened before the cap are labelled without a note
 CAP_LABEL, EXEMPT_LABEL = "over-limit", "cap-exempt"
 LIMIT_MARK = "<!-- catalog-pr-limit -->"
@@ -193,13 +192,9 @@ def new_entries(files):
 
 
 def over_cap(prs):
-    """Numbers of the open PRs the queue holds. prs: [{number, author, assoc, labels, open, created, entries}], holding the open
-    PRs, and as not open the ones merged in the last 7 days."""
+    """Numbers of the open PRs the queue holds. prs: the open ones, [{number, author, assoc, labels, created, entries}]."""
     held, used = [], {}
-    for p in prs:
-        if not p["open"]:
-            used[p["author"].lower()] = used.get(p["author"].lower(), 0) + p["entries"]
-    for p in sorted((p for p in prs if p["open"]), key=lambda p: (p["created"], p["number"])):
+    for p in sorted(prs, key=lambda p: (p["created"], p["number"])):
         if not p["entries"] or p["assoc"] in EXEMPT or EXEMPT_LABEL in p["labels"] or LABEL in p["labels"]:
             continue
         who = p["author"].lower()
@@ -210,40 +205,18 @@ def over_cap(prs):
 
 
 def limit_note(author):
-    return ("%s\nThanks for the contributions, @%s. Each author has %d new plugins in review at a time, and no more than %d a week, "
+    return ("%s\nThanks for the contributions, @%s. Each author has %d new plugins in review at a time, "
             "so each gets a proper look. This one is waiting its turn: nothing needs doing, and the `%s` label comes off by itself, "
             "oldest first. To move it up, close one of your older open ones (a closed PR can be reopened). See docs/POLICY.md, "
-            "\"Review and merging\"." % (LIMIT_MARK, author, QUEUE, QUEUE, CAP_LABEL) + FOOTER)
-
-
-def merged_since(repo, since):
-    """PRs merged on or after `since` (closed ones are listed by last update, so paging stops at the first one untouched since)."""
-    out, page = [], 1
-    while True:
-        got = api("repos/%s/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=%d" % (repo, page))
-        out += [p for p in got if (p.get("merged_at") or "") >= since]
-        if len(got) < 100 or got[-1]["updated_at"] < since:
-            return out
-        page += 1
+            "\"Review and merging\"." % (LIMIT_MARK, author, QUEUE, CAP_LABEL) + FOOTER)
 
 
 def run_limit(repo, dry):
-    since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
     open_prs = paged("repos/%s/pulls?state=open" % repo)
-
-    def row(p):
-        return {"number": p["number"], "author": p["user"]["login"], "assoc": p.get("author_association", "NONE"),
-                "labels": [l["name"] for l in p["labels"]], "open": p["state"] == "open", "created": p["created_at"],
-                "entries": new_entries(paged("repos/%s/pulls/%d/files" % (repo, p["number"])))}
-
-    prs = [row(p) for p in open_prs if p.get("author_association") not in EXEMPT]
-    waiting = {p["author"].lower() for p in prs if p["entries"]}
-    used = {}
-    for p in merged_since(repo, since) if waiting else []:
-        who = p["user"]["login"].lower()
-        if who in waiting and used.get(who, 0) < QUEUE:      # a full queue needs no further reading
-            prs.append(row(p))
-            used[who] = used.get(who, 0) + prs[-1]["entries"]
+    prs = [{"number": p["number"], "author": p["user"]["login"], "assoc": p.get("author_association", "NONE"),
+            "labels": [l["name"] for l in p["labels"]], "created": p["created_at"],
+            "entries": new_entries(paged("repos/%s/pulls/%d/files" % (repo, p["number"])))}
+           for p in open_prs if p.get("author_association") not in EXEMPT]
     held = set(over_cap(prs))
     for p in open_prs:
         n, labelled = p["number"], CAP_LABEL in [l["name"] for l in p["labels"]]

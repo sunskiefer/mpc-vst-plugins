@@ -172,7 +172,7 @@ The catalog is open to anyone whose plugin fits the policy. These two rules keep
 - it has no "tested on" note (list it as untested rather than refusing it), no pinned screenshot or no plain summary;
 - the same plugin is already listed under another name or developer, or it is a fork or port with the original not credited in the summary or README (item 14).
 
-**Pace.** The aim is 10 new plugins per developer in any 7 days, oldest pull request first (2026-12-29; an aim, not a promise). It matches the review queue (`docs/POLICY.md`): 10 places, less what was merged that week. Leave `over-limit` pull requests until the label comes off. The pre-check notes when 10 of a developer's plugins were merged in the last 7 days (counted by merge date; updates, moves of an existing entry and repo moves do not count).
+**Pace.** The aim is 10 new plugins per developer in any 7 days, oldest pull request first (2026-12-29; an aim, not a promise). It matches the review queue (`docs/POLICY.md`): 10 places per developer, refilled as pull requests are merged or closed. Leave `over-limit` pull requests until the label comes off. The pre-check notes when 10 of a developer's plugins were merged in the last 7 days (counted by merge date; updates, moves of an existing entry and repo moves do not count).
 
 **Pre-check rows for the quality bar** (`tools/catalog_quality.py`, new entries only). It fails a new entry with no screenshot (addins excepted), or with the same name or screenshot URL as a listed one. It asks you to look at: a likely variant (same style and similar summary, or one name extending the same developer's other), a summary that reads as a helper for another plugin, and a missing `tested.json` record. It compares with `main`, not with other open pull requests, and does not compare binaries. Whether a plugin does something of its own is yours to decide.
 
@@ -273,7 +273,7 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
 - **Shared failures:** if `main` fails the same way, say so, so the author isn't blamed for it (#539, #834).
 - **Rights disputes:** state the principle and how other entries met it, then give the compliant path (the user's own ROM,
   stand-in data). Don't argue about other entries (#901, #938).
-- **Many open PRs from one author:** the review queue is 10 new plugins per author, less those merged in the last 7 days
+- **Many open PRs from one author:** the review queue is each author's 10 oldest new plugins
   (`QUEUE` in `tools/catalog_pr_bot.py`, 2026-12-29). The hourly bot labels the rest `over-limit`; skip those. A maintainer may
   add `cap-exempt` (a collection split across PRs, say).
 - **First-time contributors:** when the PR doesn't follow the catalog flow, give a numbered guide from release to entry
