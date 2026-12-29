@@ -5,13 +5,15 @@
   "repo": "SamplingHigh/mpc-vst-setbfree",
   "kind": "instrument",
   "license": "GPL-2.0-or-later",
-  "summary": "Tonewheel organ with 8 learnable, animated drawbar slots per manual, morphable wavetables, H2-H5 controls and Leslie.",
+  "summary": "Tonewheel organ with realtime leakage, 8 animated drawbar slots per manual, morphable wavetables and H2-H5 controls.",
   "style": "keys-organ",
   "tags": [
     "tonewheel",
     "drawbar",
-    "rotary"
+    "rotary",
+    "wavetable",
+    "organ"
   ],
-  "screenshot": "https://raw.githubusercontent.com/SamplingHigh/mpc-vst-setbfree/v0.5.0/docs/images/setbfree-organ.png",
+  "screenshot": "https://raw.githubusercontent.com/SamplingHigh/mpc-vst-setbfree/v0.5.2/docs/images/setbfree-organ.png",
   "asset_pattern": "*-mpc-armv7.zip"
 }
