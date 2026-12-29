@@ -407,6 +407,82 @@
           }
         ]
       }
+    },
+    {
+      "id": "ctrl-manager-app",
+      "kind": "tool",
+      "device": "mpc",
+      "models": [
+        "MPC One G2",
+        "Force"
+      ],
+      "title": "CTRL Manager App",
+      "summary": "Install and update CTRL plugins, browse and preview presets, and make and sort wavetables over your open project. Restarts MPC only when a plugin it changes is in use, after asking.",
+      "author": "tonyalonsotech",
+      "license": "AGPL-3.0-only",
+      "repo": "tonyalonsotech/CTRL-Manager",
+      "version": "1.1.0",
+      "release": "https://github.com/tonyalonsotech/CTRL-Manager/releases/tag/v1.8.0",
+      "screenshot": "https://raw.githubusercontent.com/tonyalonsotech/CTRL-Manager/v1.8.0/docs/preview.png",
+      "download": {
+        "url": "https://github.com/tonyalonsotech/CTRL-Manager/releases/download/v1.8.0/CTRL-Manager-App-1.1.0.zip",
+        "sha256": "2355c9d287f6d63689a1fd00b5f5a8548376326c5befacb722532273e5d0dcda"
+      },
+      "install": {
+        "type": "launcher",
+        "folder": "ctrl-manager-app",
+        "min_os": "3.11"
+      },
+      "uninstall": "Delete Launchers/ctrl-manager-app. Plugins, presets and wavetables you added with it stay; its settings are in VST2 Plugins/CTRL Manager Data.",
+      "tested": [
+        {
+          "by": "tonyalonsotech",
+          "date": "2026-12-29",
+          "version": "1.1.0",
+          "device": "MPC One G2",
+          "firmware": "3.11",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        },
+        {
+          "by": "tonyalonsotech",
+          "date": "2026-12-29",
+          "version": "1.1.0",
+          "device": "Force",
+          "firmware": "3.11",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        }
+      ],
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "VST2 Plugins/CTRL - VST - <name>: the CTRL plugins you install, update or remove",
+          "VST2 Plugins/CTRL Manager Data: its settings, sign-in and list of downloads",
+          "VST2 Plugins/CTRL Wavetables, and the wavetable pictures in CTRL Giant's Plugin Skins folder: when you write wavetables or download a preset that has its own",
+          "MPC Documents/Plugin Presets: the presets you download, with their audio previews (and your own presets you delete)",
+          "MPC Documents/CTRL Previews: the folder for your own preview recordings",
+          "a folder you pick: wavetables you export from CREATOR, as WAV files",
+          "/tmp: a copy of the program, its work files and lock (memory only)"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": []
+      }
     }
   ]
 }
