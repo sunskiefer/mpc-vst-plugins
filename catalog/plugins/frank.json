@@ -10,6 +10,6 @@
   "license": "PolyForm-Shield-1.0.0",
   "source_available": true,
   "min_os": "3.10.1",
-  "summary": "Drum groove generator. 100 two-bar grooves with takes, density and mutes for each drum, a feel control and punch-in fills and rolls, played over MIDI on a drum track. Makes no sound of its own. Needs MPC OS 3.10.1 or later. Tested on an MPC Live III.",
+  "summary": "Drum groove generator. 100 two-bar grooves with takes, density and mutes for each drum, a feel control and punch-in fills and rolls, played over MIDI on a drum track. Makes no sound of its own. Needs MPC OS 3.10.1 or later. Tested on an MPC Live III and an MPC One+.",
   "screenshot": "https://raw.githubusercontent.com/samplefound/frank-mpc3/v1.6.0/docs/page.png"
 }
