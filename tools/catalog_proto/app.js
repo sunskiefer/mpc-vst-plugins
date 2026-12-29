@@ -124,6 +124,7 @@ const ICON = {
   down: '<svg viewBox="0 0 16 16"><path d="M8 2v9M4 7.5l4 4 4-4M3 14h10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
   heart: '<svg viewBox="0 0 16 16"><path d="M8 14s-5.5-3.4-5.5-7.2A3 3 0 0 1 8 4.6a3 3 0 0 1 5.5 2.2C13.5 10.6 8 14 8 14z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
   share: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  code: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   bm: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"/></svg>',
   bmo: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 };
@@ -161,6 +162,7 @@ const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.c
 const styleColor = st => COLORS[hash(st) % COLORS.length];
 
 function thumb(e) {
+  if (e && e.t < 0 && e.k === 'addin') return `<div class="th none glyph">${art('chain')}</div>`;   // like the scripts and patches beside it
   if (!e || e.t < 0) return '<div class="th none">No screenshot</div>';
   const T = D.thumb, s = Math.floor(e.t / T.per), i = e.t % T.per;
   const inSheet = Math.min(T.per, (D.entries.filter(x => x.t >= 0).length) - s * T.per);
@@ -196,6 +198,11 @@ function evidence(e, short) {
 const shareBtn = (id, name) => PMD ? '' : `<button class="shr" type="button" data-share="${esc(id)}" aria-label="Copy the link to ${esc(name)}" title="Copy link">${ICON.share}</button>`;
 const bmBtn = (id, name) => `<button class="bmk" type="button" data-bm="${esc(id)}" aria-pressed="${bookmarks.has(id)}" aria-label="Bookmark${name ? ' ' + esc(name) : ''}">${bookmarks.has(id) ? ICON.bm : ICON.bmo}</button>`;
 
+/* Source: the same labelled link at the foot of every card (outside the card's own link). A closed-source plugin has no code to show, so its link says Releases. */
+const repoUrl = x => x && x.repo ? 'https://github.com/' + x.repo + (x.src === 'closed' ? '/releases' : '') : '';
+const srcLink = (url, name, closed) => url ? `<a class="srcl" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${closed ? 'Releases' : 'Source code'} of ${esc(name)}">${closed ? '' : ICON.code}${closed ? 'Releases' : 'Source code'} <span aria-hidden="true">↗</span></a>` : '';
+const srcRow = (url, name, closed) => url ? `<div class="srcrow">${srcLink(url, name, closed)}</div>` : '';
+
 // Closed source has its own purple, as on the classic page (.tag.closed): over the picture on a card, `inline` in rows, lists and the detail page.
 const closedBadge = (e, inline) => e && e.src === 'closed' ? `<span class="badge closed${inline ? ' inline' : ''}" title="The code is private: nobody outside the developer can read or rebuild it">Closed source</span>` : '';
 // The same words as docs/CLOSED_SOURCE.md, the classic page and device.js (tools/test_catalog_browse.py compares them).
@@ -207,7 +214,7 @@ const closedWarn = e => e.src !== 'closed' ? '' : `<details class="closedwarn"><
 function card(e) {
   return `<article class="card">${e.src === 'closed' ? closedBadge(e) : e.tier === 'experimental' ? '<span class="badge amber">Experimental</span>' : ''}
   <a href="#p-${esc(e.id)}">${sharp(e)}<div class="body"><h4 class="nm">${esc(e.n)}</h4><p class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</p>
-  <p class="meta"><span class="dot" style="background:${styleColor(e.st)}"></span>${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${cardKind(e)}</p></div>${evidence(e, true)}</a>${shareBtn(e.id, e.n)}${bmBtn(e.id, e.n)}</article>`;
+  <p class="meta"><span class="dot" style="background:${styleColor(e.st)}"></span>${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${cardKind(e)}</p></div>${evidence(e, true)}</a>${srcRow(repoUrl(e), e.n, e.src === 'closed')}${shareBtn(e.id, e.n)}${bmBtn(e.id, e.n)}</article>`;
 }
 function collCard(c, members) {
   const lead = members.slice().sort((a, b) => score(b) - score(a) || b.dl - a.dl)[0];
@@ -215,11 +222,11 @@ function collCard(c, members) {
   const wf = members.reduce((s, m) => s + m.wf, 0), lk = members.reduce((s, m) => s + likes(m), 0);
   return `<article class="card coll stack"><a href="#c-${esc(c.id)}">${sharp(lead)}<div class="body"><h4 class="nm">${esc(c.title)}</h4><p class="by">by ${esc(c.author)}</p>
   <p class="meta"><span class="dot" style="background:var(--ink)"></span>Collection · ${members.length} of ${c.members.length} plugins</p></div>
-  <div class="ev">${lead && lead.vo.length ? `<i class="ok">${ICON.check}Tested members</i>` : '<i>Not tested</i>'}${wf ? `<i class="ok">${wf} working</i>` : ''}${lk ? `<i class="lk">${ICON.heart}${lk}</i>` : ''}<i>Updated ${ago(c.updated)}</i><i>${ICON.down}${kfmt(dl)}</i></div></a></article>`;
+  <div class="ev">${lead && lead.vo.length ? `<i class="ok">${ICON.check}Tested members</i>` : '<i>Not tested</i>'}${wf ? `<i class="ok">${wf} working</i>` : ''}${lk ? `<i class="lk">${ICON.heart}${lk}</i>` : ''}<i>Updated ${ago(c.updated)}</i><i>${ICON.down}${kfmt(dl)}</i></div></a>${srcRow(repoUrl({repo: c.repo, src: lead && lead.src}), c.title, lead && lead.src === 'closed')}</article>`;
 }
 function row(e) {
-  return `<a class="row" href="#p-${esc(e.id)}">${thumb(e)}<div><div class="nm">${esc(e.n)}</div><div class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</div>${closedBadge(e, true)}</div>
-  <div class="by hide">${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${cardKind(e)}</div><div class="hide">${evidence(e, true)}</div>${bmBtn(e.id, e.n)}</a>`;
+  return `<div class="row">${thumb(e)}<div><a class="nm" href="#p-${esc(e.id)}">${esc(e.n)}</a><div class="by">by ${esc(e.a)}${PMD ? PMD.mark(e) : ''}</div>${closedBadge(e, true)}${srcLink(repoUrl(e), e.n, e.src === 'closed')}</div>
+  <div class="by hide">${esc(styleLabel[e.k + ':' + e.st] || e.st)} · ${cardKind(e)}</div><div class="hide">${evidence(e, true)}</div>${bmBtn(e.id, e.n)}</div>`;
 }
 
 /* filtering, sorting, author spreading */
@@ -353,8 +360,38 @@ function appCard(o) {
     <p class="meta"><span class="dot" style="background:${o.dot || 'var(--ink)'}"></span>${esc(o.kind)}${o.version ? ' · v' + esc(o.version) : ''}</p>
     <p class="asum">${esc(o.summary)}</p></div>
     <div class="ev"><i class="${o.tested ? 'ok' : ''}">${o.tested ? ICON.check + 'Tested ' + esc(o.tested) : 'Not tested'}</i>${sigFacts(o.id)}${flags ? `<i class="warnnote">${esc(flags)}</i>` : ''}${o.lic ? `<i>${esc(o.lic)}</i>` : ''}</div>
-    <div class="abtns">${o.buttons.map((b, i) => `<a class="btn${i ? '' : ' primary'}" href="${esc(b[1])}" rel="noopener">${esc(b[0])}</a>`).join('')}${sigButtons(o.id)}</div>
+    <div class="abtns">${o.buttons.map((b, i) => `<a class="btn${i ? '' : ' primary'}" href="${esc(b[1])}" rel="noopener">${esc(b[0])}</a>`).join('')}${sigButtons(o.id)}</div>${srcRow(repoUrl(o), o.title)}
     ${det ? `<details class="adet"><summary>Details${flags ? ' and flags' : ''}</summary>${det}</details>` : ''}</article>`;
+}
+/* MPC scripts and device patches on the Addins shelf: the same card as a plugin (card()), with what they need to say folded into a page of their own
+   (#script-<id>, #patch-<id>). An item is what scriptItem() and patchItem() make: `key` is its bookmark and share-page id. */
+const itemPic = o => o.shot ? `<div class="th"><img src="${esc(o.shot)}" alt="Screenshot of ${esc(o.title)}" loading="lazy" decoding="async" onerror="this.remove()"></div>` : `<div class="th none glyph">${art((ADDIN_TYPES.find(t => t[0] === o.type) || [])[2])}</div>`;
+const itemFacts = o => `<div class="ev">${o.facts.map(([t, c, tip]) => `<i class="${c}"${tip ? ` title="${esc(tip)}"` : ''}>${c === 'ok' ? ICON.check : ''}${esc(t)}</i>`).join('')}${o.sig ? sigFacts(o.sig) : ''}</div>`;
+function itemCard(o) {
+  return `<article class="card"><a href="#${esc(o.hash)}">${itemPic(o)}<div class="body"><h4 class="nm">${esc(o.title)}</h4><p class="by">by ${esc(o.author)}</p>
+  <p class="meta"><span class="dot" style="background:${o.dot}"></span>${esc(o.kind)}</p></div>${itemFacts(o)}</a>${srcRow(o.src, o.title)}${shareBtn(o.key, o.title)}${bmBtn(o.key, o.title)}</article>`;
+}
+function itemPage(o) {
+  if (!o) return notFound();
+  const T = ADDIN_TYPES.find(x => x[0] === o.type), on = bookmarks.has(o.key);
+  crumbs([['Overview', 'overview'], ['Addins', 'shelf-addin'], [o.type === 'patch' ? 'Device Patches' : T[1], o.type === 'patch' ? 'patches' : 'atype-' + o.type], [o.title, o.hash]]);
+  $('#view').innerHTML = `<div class="detail"><div>
+    <h1>${esc(o.title)}</h1><p class="lead">by ${esc(o.author)} · ${esc(o.kind)}${o.version ? ' · v' + esc(o.version) : ''}</p>
+    ${o.shot ? `<div class="shot">${itemPic(o)}</div>` : ''}${o.note || ''}
+    <p>${esc(o.summary)}</p>
+    ${o.warn && o.warn.length ? `<div class="chips">${o.warn.map(w => `<span class="tagp warn">${esc(w)}</span>`).join('')}</div>` : ''}
+  </div><div>
+    <div class="acts"><div class="main">${o.buttons.map((b, i) => `<a class="btn${i ? '' : ' primary'}" href="${esc(b[1])}" rel="noopener">${esc(b[0])}</a>`).join('')}</div>
+      <div class="sec">${srcBtn(o.src)}<button class="btn" type="button" data-bm="${esc(o.key)}" aria-pressed="${on}">${on ? 'Bookmarked' : 'Bookmark'}</button>${PMD ? '' : `<button class="btn" type="button" data-share="${esc(o.key)}">Copy link</button>`}</div></div>
+    <div class="panel ev item"><h4>Details</h4>${itemFacts(o)}${o.sig && !PMD ? `<div class="rep">${sigButtons(o.sig)}</div>` : ''}
+      <dl class="facts">${o.rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}${o.sha ? `<dt>sha256</dt><dd><code>${esc(o.sha)}</code></dd>` : ''}</dl></div>
+  </div></div>`;
+}
+const srcBtn = url => url ? `<a class="btn srcb" href="${esc(url)}" target="_blank" rel="noopener">${ICON.code} Source code <span aria-hidden="true">↗</span></a>` : '';
+/* A script or patch by its bookmark and share-page id, whatever My Devices says: a shared link or a bookmark still opens it. */
+function itemByKey(key) {
+  const s = (D.controllers || []).find(x => x.kind === 'script' && x.id === key), p = key.startsWith('patch-') && (D.patches || []).find(x => 'patch-' + x.id === key);
+  return s ? scriptItem(s) : p ? patchItem(p) : null;
 }
 /* What a card says of the community: working reports and downloads in its facts line, the like and Works for me buttons with the other buttons. */
 function sigFacts(id) {
@@ -373,7 +410,7 @@ function companion() {
   const names = D.platformNames || {}, apps = D.apps || [];
   const plats = Object.keys(names).filter(p => apps.some(a => a.platforms.includes(p)));
   const list = apps.filter(a => !appPlat || a.platforms.includes(appPlat));
-  const card = a => appCard({id: a.id, title: a.title, author: a.author, shot: a.screenshot, kind: 'Companion app · ' + a.platforms.map(p => names[p] || p).join(', '), version: a.version, summary: a.summary, lic: a.license,
+  const card = a => appCard({id: a.id, repo: a.repo, title: a.title, author: a.author, shot: a.screenshot, kind: 'Companion app · ' + a.platforms.map(p => names[p] || p).join(', '), version: a.version, summary: a.summary, lic: a.license,
     tested: a.tested ? (a.tested.device.length > 26 ? a.tested.device.slice(0, 24) + '…' : a.tested.device) : '', dot: 'var(--accent)', rows: [a.needs ? ['Needs', a.needs.join(', ')] : null, a.tested ? ['Tested', `${a.tested.device}, ${a.tested.os}`] : null].filter(Boolean),
     buttons: [...(a.downloads.length ? a.downloads : [{label: 'Download from GitHub', url: a.release}]).slice(0, 1).map(f => [f.label, f.url]), ['Release page', a.release]]});
   $('#view').innerHTML = `<div class="head"><div><h1>Companion Apps</h1><p class="lead">Desktop and phone apps for use alongside a standalone MPC. They run on your computer or phone, not on the MPC, and are not installed by the Plugin Manager.</p></div></div>
@@ -383,17 +420,12 @@ function companion() {
 }
 /* Device patches (catalog/patches.json): community patches that change the device itself, listed read-only; each has its own guide. They sit on the
    Addins shelf as its third type, under their own warning: a patch is run by hand, not installed by Plugin Manager. */
-function patchCard(x) {
-  const rows = [['Works on', x.os + (x.arch ? ` (${x.arch})` : '')], ['Changes', x.modifies.join(', ')], ['Backup', x.backup]];
-  return `<article class="acard"><h3>${esc(x.title)}</h3><p class="by">by ${esc(x.author)}</p>
-    <div class="chips"><span class="tagp">Device patch</span><span class="tagp">${esc(x.license)}</span>
-      ${x.untested ? '<span class="tagp warn" title="Not yet run on a device by this project">Untested</span>' : ''}
-      <span class="tagp${x.restarts ? ' warn' : ''}">${x.restarts ? 'MPC restarts' : 'No MPC restart'}</span><span class="tagp${x.reversible ? '' : ' warn'}">${x.reversible ? 'Undo built in' : 'No undo'}</span></div>
-    <p class="clamp" title="${esc(x.summary)}">${esc(x.summary)}</p>
-    ${x.untested ? '<p class="note"><b>Untested on a device by this project.</b> Testers wanted (issue #150).</p>' : ''}
-    <dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Script</dt><dd><a href="${esc(x.script.url)}" rel="noopener">${esc(x.script.url.split('/').pop())}</a><br><code class="sum">sha256 ${esc(x.script.sha256)}</code></dd></dl>
-    <div class="btns"><a class="btn primary" href="#guide-patch-${esc(x.id)}">Read the guide</a></div></article>`;
-}
+const patchSource = x => (x.script.url.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/(.+)$/) || []).slice(1).join('/blob/') || '';
+const patchItem = x => ({key: 'patch-' + x.id, hash: 'patch-' + x.id, type: 'patch', title: x.title, author: x.author, kind: 'Device patch, run by hand', dot: 'var(--amber)', summary: x.summary, lic: x.license, src: patchSource(x) ? 'https://github.com/' + patchSource(x) : x.script.url,
+  facts: [x.untested ? ['Untested', 'warn', 'Not yet run on a device by this project'] : null, [x.restarts ? 'MPC restarts' : 'No MPC restart', ''], [x.reversible ? 'Undo built in' : 'No undo', x.reversible ? '' : 'warn']].filter(Boolean),
+  note: `<p class="warnbox">${PATCH_WARNING}</p>${x.untested ? '<p class="note"><b>Untested on a device by this project.</b> Testers wanted (issue #150).</p>' : ''}`,
+  rows: [['Works on', x.os + (x.arch ? ` (${x.arch})` : '')], ['Changes', x.modifies.join(', ')], ['Backup', x.backup], ['MPC restart', x.restarts ? 'Yes' : 'No'], ['Undo', x.reversible ? 'Built in' : 'None'], ['Licence', x.license]],
+  sha: x.script.sha256, buttons: [['Read the guide', '#guide-patch-' + x.id], ['Script file', x.script.url]]});
 const PATCH_WARNING = '<b>Device patches are not for most people.</b> They change the device itself, for example Akai\'s own MPC program. Read each guide first, back up your projects, and use a patch at your own risk. Plugin Manager and the installer app only list these; you run one by hand over SSH with the script shown, whose checksum you can check.';
 /* #patches: the Addins shelf, filtered to Device patch */
 function patches() { addinsView('patch'); }
@@ -490,15 +522,21 @@ const ctlList = () => (D.controllers || []).filter(x => x.kind !== 'script' && c
 const ctlKind = x => (x.kind === 'script' ? 'MPC script, ' : 'Controller script, ') + ({library: 'includes a native library', program: 'runs a program as root'}[x.native] || 'Lua only, sandboxed');
 const ctlWarn = x => !x.native ? [] : [x.native === 'program' ? 'Runs a program as root' : 'Loads a native library into MPC, which runs as root',
   ...(x.flags || []).filter(f => f !== 'runs programs').map(f => FLAG_LABELS[f] || f)];
-function ctlCard(x) {
+function ctlInfo(x) {
   const t = x.tested, i = x.install || {}, zips = ['gen1', 'gen2'].filter(d => devices.includes(d) && x.builds && x.builds[ctlArch[d]]).map(d => [ctlArch[d], x.builds[ctlArch[d]]]);   // only for My Devices
   const rows = [x.works_with ? ['Works with', x.works_with.join(', ')] : null, ['Needs', `MPC OS ${i.min_os || '3.11'} or later, with UNVERIFIED CONTROLLER SCRIPTS on`],
     x.models ? ['Made for', x.models.join(', ')] : null, t ? ['Tested', `${t.version || x.version}${t.by ? ' by ' + t.by : ''} on ${t.device}, MPC OS ${t.firmware}${t.controller ? ', with ' + t.controller : ''}, ${t.date}`] : null,
     ['Installs to', `Devices/${i.folder || ''} in MPC Documents (Force Documents on a Force)`], x.native ? ['Install', 'Plugin Manager 3.0.3 or later, or by hand: copy that folder from the zip and restart MPC, or run install.sh over SSH'] : null,
     ['Uninstall', x.native ? 'Remove it in the Plugin Manager (3.0.3 or later), run its uninstall.sh, or delete that folder and restart MPC' : 'Remove it in the Plugin Manager, or delete that folder']].filter(Boolean);
-  return appCard({id: x.id, title: x.title, author: x.author, shot: x.screenshot, kind: ctlKind(x), version: x.version, summary: x.summary, lic: x.license,
+  return {id: x.id, repo: x.repo, title: x.title, author: x.author, shot: x.screenshot, kind: ctlKind(x), version: x.version, summary: x.summary, lic: x.license,
     tested: t ? t.device || t.version : '', dot: '#d6609a', warn: ctlWarn(x), rows, sha: x.builds ? zips.map(([a, f]) => `${f.sha256} (${ctlArchName[a]})`).join(' ') : x.download.sha256,
-    buttons: [...(x.builds ? zips.map(([a, f]) => [`Download for ${ctlArchName[a]}`, f.url]) : [['Download', x.download.url]]), ...(x.docs ? [['Guide', x.docs]] : []), ['Release page', x.release]]});
+    buttons: [...(x.builds ? zips.map(([a, f]) => [`Download for ${ctlArchName[a]}`, f.url]) : [['Download', x.download.url]]), ...(x.docs ? [['Guide', x.docs]] : []), ['Release page', x.release]]};
+}
+const ctlCard = x => appCard(ctlInfo(x));   // the Controllers shelf
+function scriptItem(x) {
+  const o = ctlInfo(x);
+  return {...o, key: x.id, hash: 'script-' + x.id, type: 'script', sig: x.id, src: repoUrl(x), rows: [...o.rows, ['Licence', x.license]],
+    facts: [o.tested ? ['Tested ' + o.tested, 'ok', 'Tested on a device by the developer'] : ['Not tested', '', 'No recorded device test'], ...o.warn.slice(1).map(w => [w, 'warn', 'Found in the binary by the release check; not reviewed'])]};
 }
 function controllersShelf(s) {
   const all = (D.controllers || []).filter(x => x.kind !== 'script'), list = ctlList(), hidden = all.length - list.length;
@@ -532,16 +570,16 @@ const ADDIN_NOTES = {
 function addinsView(t) {
   const s = SHELVES.find(x => x.id === 'addin'), T = ADDIN_TYPES.find(x => x[0] === t);
   crumbs([['Overview', 'overview'], [s.label, 'shelf-addin'], ...(T ? [[t === 'patch' ? 'Device Patches' : T[1], t === 'patch' ? 'patches' : 'atype-' + t]] : [])]);
-  const named = [...(!T || t === 'preload' ? addinPreload().map(e => [e.n, card(e)]) : []), ...(!T || t === 'script' ? addinScripts().map(x => [x.title, ctlCard(x)]) : [])]
+  const named = [...(!T || t === 'preload' ? addinPreload().map(e => [e.n, card(e)]) : []), ...(!T || t === 'script' ? addinScripts().map(x => [x.title, itemCard(scriptItem(x))]) : [])]
     .sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]);
   const pats = !T || t === 'patch' ? addinPatches() : [];
   const lead = T ? T[3] + (t === 'script' ? ' They install into Devices/ from the Plugin Manager (one with a helper needs 3.0.3 or later), or copy the folder there from the zip. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on.' : '')
     : 'Anything that extends MPC OS, in three types: <b>Preload</b>, libraries MPC loads into its process at start (they run as root); <b>Script</b>, scripts that work inside a project (some add a native library or a program that runs as root); and <b>Device patch</b>, community changes to the device itself. Tap a type to show only that one.';
   const hidden = t === 'script' ? (D.controllers || []).filter(x => x.kind === 'script').length - addinScripts().length : 0;
-  const html = named.join('') + (pats.length ? `<p class="warnbox wide">${PATCH_WARNING}</p>` + pats.map(patchCard).join('') : '');
+  const html = named.join('') + (pats.length ? `<p class="warnbox wide">${PATCH_WARNING}</p>` + pats.map(x => itemCard(patchItem(x))).join('') : '');
   $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">${lead}</p></div></div>
     ${addinTypeTiles(T ? t : '')}
-    ${html ? `<div class="cgrid">${html}</div>` : addinEmpty(t === 'script' ? 'MPC scripts' : t === 'preload' ? 'preload addins' : 'addins')}
+    ${html ? `<div class="grid agrid">${html}</div>` : addinEmpty(t === 'script' ? 'MPC scripts' : t === 'preload' ? 'preload addins' : 'addins')}
     ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
     ${ADDIN_NOTES[t] || ''}`;
 }
@@ -562,7 +600,7 @@ function appsShelf(s) {
       x.mpc_settings ? ['Changes MPC settings', x.mpc_settings.map(m => `${m.name}: ${m.purpose}`).join('; ')] : null,
       x.mpc_settings && x.mpc_settings_reviewed ? ['Settings reviewed', `${x.mpc_settings_reviewed.by}, ${x.mpc_settings_reviewed.date}`] : null,
       x.flags_reviewed && (x.flags && (x.flags.root || x.flags.kernel_modules || x.flags.usb_gadget || (x.flags.network || []).length)) ? ['Flags reviewed', `${x.flags_reviewed.by}, ${x.flags_reviewed.date}`] : null].filter(Boolean);
-    return appCard({id: x.id, title: x.title, author: x.author, shot: x.screenshot, kind: x.device === 'mpc-sample' ? 'MPC Sample OS' : x.kind === 'tool' ? 'Launcher app' : 'Alternative OS', version: x.version, summary: x.summary, lic: x.license,
+    return appCard({id: x.id, repo: x.repo, title: x.title, author: x.author, shot: x.screenshot, kind: x.device === 'mpc-sample' ? 'MPC Sample OS' : x.kind === 'tool' ? 'Launcher app' : 'Alternative OS', version: x.version, summary: x.summary, lic: x.license,
       tested: t ? t.device || t.version : '', dot: '#8a6bd6', warn, rows, sha: x.download.sha256,
       buttons: [['Download', x.download.url], ...(x.docs ? [['Install guide', x.docs]] : []), ['Release page', x.release]]});
   };
@@ -635,7 +673,7 @@ function grid(title, crumb, head) {
   <div class="bar fchk"><label class="chk"><input type="checkbox" id="spread" ${F.spread ? 'checked' : ''}>Spread developers</label><label class="chk"><input type="checkbox" id="exp" ${F.exp ? 'checked' : ''}>Show experimental</label>
     <div class="right"><button class="ghost" type="button" id="save">Save this filter</button>${pills.length ? '<button class="ghost" type="button" id="clear">Clear all</button>' : ''}</div></div>
   ${pills.length ? `<div class="pills">${pills.map(([k, l]) => `<button class="pill" type="button" data-rm="${esc(k)}">${esc(l)}</button>`).join('')}</div>` : ''}
-  ${scripts.length ? `<h2 class="all">Scripts <small>${scripts.length}</small></h2><div class="cgrid">${scripts.map(ctlCard).join('')}</div>` : ''}
+  ${scripts.length ? `<h2 class="all">Scripts <small>${scripts.length}</small></h2><div class="grid">${scripts.map(x => itemCard(scriptItem(x))).join('')}</div>` : ''}
   <p class="count">${base.length} plugins${items.length !== base.length ? `, shown as ${items.length} cards (collections fold into one)` : ''}</p>
   ${items.length ? (F.view === 'grid'
       ? `<div class="grid">${items.slice(0, shown).map(x => x.c ? collCard(x.c, x.m) : card(x)).join('')}</div>`
@@ -666,7 +704,7 @@ function plugin(id) {
     <h3>Versions and issues</h3><div id="ghsum"></div><div class="scroll"><table id="vtable"><thead><tr><th>Version</th><th>Released</th><th>Downloads</th><th>Working</th><th>Issues</th></tr></thead><tbody>${e.hist.map(h => `<tr data-v="${esc(h.v)}"><td>${esc(h.v)}</td><td>${esc(h.d || '')}</td><td>${kfmt(h.dl || 0)}</td><td class="wk"></td><td class="is"></td></tr>`).join('')}</tbody></table></div>
   </div><div>
     ${closedWarn(e)}<div class="acts"><div class="main">${PMD ? '' : `<button class="btn primary" type="button" data-install="${esc(e.id)}">Send to my MPC</button>`}${dlMenu(e)}</div>
-      <div class="sec">${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button>${followBtn(e.id)}${PMD ? '' : `<button class="btn" type="button" data-share="${esc(e.id)}">Copy link</button>`}</div></div>
+      <div class="sec">${e.src === 'closed' ? '' : srcBtn(repoUrl(e))}${tipBtn(e.tip, e.a)}<button class="btn" type="button" data-bm="${esc(e.id)}" aria-pressed="${bookmarks.has(e.id)}">${bookmarks.has(e.id) ? 'Bookmarked' : 'Bookmark'}</button>${followBtn(e.id)}${PMD ? '' : `<button class="btn" type="button" data-share="${esc(e.id)}">Copy link</button>`}</div></div>
     <p class="note signnote">Follow adds new releases to your feed (sign in), or use <a href="${FEED}${esc(e.id)}.xml">this plugin's own feed</a> in any feed reader.</p>
     <div class="panel ev"><h4>Evidence</h4>
       <div class="sigs">
@@ -680,7 +718,7 @@ function plugin(id) {
       <dt>CPU</dt><dd>${e.cpu ? ({PASS: 'Light', WARN: 'Medium', FAIL: 'Heavy'})[e.cpu] + ' (bench)' : 'No bench figure yet'}</dd>
       <dt>Downloads</dt><dd>${e.dl.toLocaleString()} across all versions</dd>
       <dt>Builds</dt><dd>${e.g2 ? 'Gen1 and Gen2' : g.includes('sample') ? 'MPC Sample' : 'Gen1 only'}${e.min_os ? ', MPC OS ' + esc(e.min_os) + '+' : ''}</dd>
-      <dt>Licence</dt><dd>${esc(e.lic)}${e.repo ? ` · <a href="https://github.com/${esc(e.repo)}${e.src === 'closed' ? '/releases">releases' : '">source'}</a>` : ''}</dd>
+      <dt>Licence</dt><dd>${esc(e.lic)}${e.repo && e.src === 'closed' ? ` · <a href="${esc(repoUrl(e))}">releases</a>` : ''}</dd>
     </dl></details>${miss.length ? `<div class="improve"><h5>To improve this listing</h5><ul class="miss">${miss.map(b => `<li>${esc(D.bar[b] || b)}</li>`).join('')}</ul></div>` : ''}</div>
   </div></div>
   ${more.length ? `<h3>More from ${esc(e.a)}<a href="#dev-${esc(slug(e.a))}">All ${E.filter(x => x.a === e.a).length}</a></h3><div class="rail">${more.map(card).join('')}</div>` : ''}
@@ -755,8 +793,8 @@ function developers() {
     <div id="devlist">${devsRows()}</div>`;
 }
 function listPage(title, ids, emptyText) {
-  const list = ids.map(i => byId[i]).filter(Boolean);
-  $('#view').innerHTML = `<h1>${title}</h1>` + (list.length ? `<div class="grid" style="margin-top:20px">${list.map(card).join('')}</div>` : `<div class="empty">${emptyText}</div>`);
+  const list = ids.map(i => byId[i] ? card(byId[i]) : (o => o && itemCard(o))(itemByKey(i))).filter(Boolean);
+  $('#view').innerHTML = `<h1>${title}</h1>` + (list.length ? `<div class="grid" style="margin-top:20px">${list.join('')}</div>` : `<div class="empty">${emptyText}</div>`);
 }
 function saved() {
   crumbs([['Saved Filters', 'saved']]);
@@ -792,6 +830,7 @@ function legacyHash(raw) {
   for (const kv of raw.split('&')) { const i = kv.indexOf('='); if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* skip */ } } }
   if (q.plat === 'sample' && devices.join() !== 'sample') { devices = ['sample']; store.set('devices', devices); syncDev(); }
   if (q.p && byId[q.p]) return 'p-' + q.p;
+  if (q.p && itemByKey(q.p)) return itemByKey(q.p).hash;
   if (q.c && colls[q.c]) return 'c-' + q.c;
   if (q.q) { F = {...F0, q: q.q, view: F.view}; return 'all'; }
   if (q.tab && LEGACY_TABS[q.tab]) return LEGACY_TABS[q.tab];
@@ -803,7 +842,7 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'overview';
   document.body.classList.remove('open');
   openMenu = ''; shown = 60;
-  nav(h.startsWith('guide-patch-') || h === 'patches' || h.startsWith('atype-') ? 'shelf-addin' : h.startsWith('guide-') ? h.split(':')[0] : h.startsWith('style-') ? 'shelf-' + h.split('-')[1] : h.startsWith('p-') && byId[h.slice(2)] ? 'shelf-' + byId[h.slice(2)].k : h);
+  nav(/^(guide-patch|script|patch)-/.test(h) || h === 'patches' || h.startsWith('atype-') ? 'shelf-addin' : h.startsWith('guide-') ? h.split(':')[0] : h.startsWith('style-') ? 'shelf-' + h.split('-')[1] : h.startsWith('p-') && byId[h.slice(2)] ? 'shelf-' + byId[h.slice(2)].k : h);
   if (h === 'overview') overview();
   else if (h.startsWith('shelf-')) shelf(h.slice(6));
   else if (h.startsWith('atype-')) addinsType(h.slice(6));
@@ -816,6 +855,8 @@ function route() {
   else if (h === 'other' && !PMD && (D.listings || []).length) otherSources();
   else if (h.startsWith('p-')) { plugin(h.slice(2)); if (byId[h.slice(2)]) loadCommunity(byId[h.slice(2)]); if (PMD && byId[h.slice(2)]) PMD.after(byId[h.slice(2)]); }
   else if (PMD && h.startsWith('mpc-')) { const pg = PMD.page(h.slice(4)); if (pg) { crumbs([['Overview', 'overview'], [pg.title, h]]); $('#view').innerHTML = pg.html; if (pg.after) pg.after(); } else notFound(); }
+  else if (h.startsWith('script-')) itemPage(itemByKey(h.slice(7)));
+  else if (h.startsWith('patch-')) itemPage(itemByKey(h));
   else if (h.startsWith('dev-')) developer(h.slice(4));
   else if (h.startsWith('c-')) collection(h.slice(2));
   else if (h.startsWith('pack-')) pack(h.slice(5));
@@ -1093,7 +1134,7 @@ document.addEventListener('click', ev => {
     ev.preventDefault();
     const link = new URL('p/' + encodeURIComponent(d.share) + '.html', location.href).href, was = t.innerHTML, text = t.classList.contains('btn');
     const done = () => { t.innerHTML = text ? 'Link copied' : ICON.check; setTimeout(() => { t.innerHTML = was; }, 2000); };
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({title: (byId[d.share] || {}).n, url: link}).catch(() => {});
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({title: byId[d.share] ? byId[d.share].n : (itemByKey(d.share) || {}).title, url: link}).catch(() => {});
     else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, () => prompt('Copy this link', link));
     else prompt('Copy this link', link);
     return;
@@ -1219,7 +1260,7 @@ fetch(BASE + 'browse.json').then(r => r.json()).then(data => {
   for (const e of E) byId[e.id] = e;
   toolSig = {};
   for (const [list, hash] of [[D.apps, 'companion'], [D.systems, 'shelf-apps'], [D.controllers, 'shelf-controllers']]) {
-    for (const x of list || []) if (!byId[x.id]) toolSig[x.id] = {id: x.id, n: x.title, ver: x.version || '', hist: x.version ? [{v: x.version}] : [], lk: x.lk || 0, wf: x.wf || 0, dl: x.dl, hash: x.kind === 'script' ? 'atype-script' : hash, tool: true};
+    for (const x of list || []) if (!byId[x.id]) toolSig[x.id] = {id: x.id, n: x.title, ver: x.version || '', hist: x.version ? [{v: x.version}] : [], lk: x.lk || 0, wf: x.wf || 0, dl: x.dl, hash: x.kind === 'script' ? 'script-' + x.id : hash, tool: true};
   }
   for (const c of D.collections) colls[c.id] = c;
   for (const [k, v] of Object.entries(D.styles)) for (const s of v) styleLabel[k + ':' + s.id] = s.label;

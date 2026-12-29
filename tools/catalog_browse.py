@@ -336,6 +336,21 @@ def device_files(out, site=SITE_URL):
     return d
 
 
+def item_share_pages(out, scripts, patches):
+    """<out>/p/<id>.html for each MPC script and <out>/p/patch-<id>.html for each device patch: what Copy link on their cards points at, like a
+    plugin's share page. An id that is not a safe file name, or that a plugin's page already has, is left out. -> number written"""
+    os.makedirs(os.path.join(out, "p"), exist_ok=True)
+    n = 0
+    for pid, x in [(x["id"], x) for x in scripts if x.get("kind") == "script"] + [("patch-" + x["id"], x) for x in patches]:
+        path = os.path.join(out, "p", pid + ".html")
+        if not catalog_site.SHARE_ID.match(pid) or os.path.exists(path):
+            continue
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(catalog_site.share_page({"id": pid, "name": x["title"], "author": x["author"], "summary": x["summary"], "screenshot": x.get("screenshot", "")}, feed=False))
+        n += 1
+    return n
+
+
 def main_files(out):
     """The v2 app's files for the main site: the preview's banner becomes a link to the classic layout, ?classic=1 opens it, and the links to the site's
     other pages stay in the same folder."""
@@ -396,6 +411,7 @@ def main(argv=None):
         browse_build.main(data, a.cache, a.out, support_and_pages(a.catalog, community))
         if a.main:
             main_files(a.out)
+            item_share_pages(a.out, controller_scripts(a.catalog), device_patches())
         else:
             for f in STATIC:
                 shutil.copy(os.path.join(HERE, "catalog_proto", f), a.out)
