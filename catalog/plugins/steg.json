@@ -9,7 +9,7 @@
   "license": "MIT",
   "min_os": "3.10.1",
   "asset_pattern": "Steg-[0-9]*-mpc-armv7.zip",
-  "screenshot": "https://raw.githubusercontent.com/johnphotoholic/Steg-for-MPC-3.x/v1.2.0/docs/screenshots/tracks.png",
+  "screenshot": "https://raw.githubusercontent.com/johnphotoholic/Steg-for-MPC-3.x/v1.2.2/docs/screenshots/tracks.png",
   "youtube": "https://youtu.be/hdB9zkR_fhs",
-  "summary": "Elektron-style step sequencer with 16 sample tracks. Pads are steps: hold one, turn a Q-Link to lock a parameter. Or play live with note repeat. 150 beats, 73 grooves, song mode, conditions, ratchets, LFOs, MIDI out, a mixer with drum effect and compressor, undo. Records (with Steg Send) and stretches samples. MPC OS 3.10.1+. Tested on an MPC XL."
+  "summary": "Elektron-style step sequencer with 16 sample tracks. Pads are steps: hold one, turn a Q-Link to lock a parameter. Play live with note repeat. 150 beats, 73 grooves, song mode, automation, conditions, ratchets, LFOs, MIDI out, mixer with drum effect, compressor, undo. Records (with Steg Send) and stretches samples. MPC OS 3.10.1+. Tested on MPC XL."
 }
