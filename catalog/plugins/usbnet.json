@@ -1,0 +1,16 @@
+{
+  "id": "usbnet",
+  "name": "USB Network",
+  "author": "Rafi",
+  "repo": "violon76/MPC-AU-Bridge",
+  "kind": "addin",
+  "license": "GPL-3.0-or-later",
+  "summary": "Creates a USB network (NCM) interface on the MPC USB port, 169.254.7.100, so a Mac can reach the MPC over USB. Runs as root and resets the USB gadget about 30 s after MPC starts, so USB MIDI reconnects once. Beta. Gen2 only, tested on a Live III, MPC OS 3.11 only.",
+  "style": "utility",
+  "tags": [
+    "network",
+    "usb",
+    "ld-preload", "midi"
+  ],
+  "asset_pattern": "USB-Network-*-mpc-aarch64.zip"
+}
