@@ -19,7 +19,7 @@ Answer two questions below for your steps, or open the full instructions under t
 Save your project before you start.
 
 ### 1. Download the app
-Get [`Plugin-Manager-Launcher-3.0.4-mpc.zip`](https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.4/Plugin-Manager-Launcher-3.0.4-mpc.zip) from [the 3.0 release](https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-app-v3.0.4). One zip serves every MPC and the Force.
+Get [`Plugin-Manager-Launcher-3.0.5-mpc.zip`](https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.5/Plugin-Manager-Launcher-3.0.5-mpc.zip) from [the 3.0 release](https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-app-v3.0.5). One zip serves every MPC and the Force.
 
 Unzip it. You get one folder, **`plugin-manager`**.
 
