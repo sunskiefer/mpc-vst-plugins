@@ -324,7 +324,7 @@ maintainer (`flags_reviewed`, as for plugins), all shown on the card. The catalo
 an Experimental tier, and whether bundled plugin hashes should be checked against the plugins' releases at build time (today only the id is).
 
 ### Other sources: link-only listings (2026-11-23, offline: unit tests and headless-browser checks; no listings yet)
-Closed-source and paid plugins can be listed as links to the developer's own site, never installed (policy: `POLICY.md`, "Other sources";
+Closed-source and paid plugins, and launcher apps (`kind: "app"`, 2026-12-30, offline: unit tests and headless Chromium), can be listed as links to the developer's own site, never installed (policy: `POLICY.md`, "Other sources";
 fields: `CATALOG_SPEC.md`). They are kept apart from the registry on purpose: their own directory (`catalog/listings/`) and their own
 output (`listings.json`), so no installer or Plugin Manager can be offered one, even through a bug in a client or the build
 (`catalog.json` is byte-identical with or without listings, tested). On the site, Other sources is a section at the right of the section

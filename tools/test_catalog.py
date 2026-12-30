@@ -2710,6 +2710,17 @@ class ListingsTest(unittest.TestCase):
          "price": "from $29", "shop_url": "https://acme.example/pro-synth", "summary": "A synth.",
          "support": {"contact": "https://acme.example/help", "response_days": 7}}
 
+    def test_a_launcher_app_is_a_listing_without_devices(self):
+        app = dict(self.L, id="rack-app", kind="app")
+        self.assertEqual(catalog_listings.check_listing(app), [])
+        self.assertTrue(catalog_listings.check_listing(dict(app, devices=["mpc-sample"])))
+        self.assertTrue(catalog_listings.check_listing(dict(app, kind="addin")))
+        import site_listings
+        card = site_listings.card(app)
+        self.assertIn("Launcher app", card)
+        self.assertIn(site_listings.APP_NOTE, card)
+        self.assertNotIn(site_listings.APP_NOTE, site_listings.card(self.L))
+
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tmp)

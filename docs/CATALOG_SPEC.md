@@ -407,7 +407,7 @@ The site draws a tool as a "Launcher app" card (needs MPC OS x or later, tested 
 Plugin Manager does, and only an entry with `install`.
 
 ## Other sources (`catalog/listings/<id>.json`) (2026-11-23, offline: unit tests and a headless-browser check)
-Closed-source or paid plugins that their developers host and sell themselves: link-only cards on the site's Other sources section
+Closed-source or paid plugins and launcher apps that their developers host and sell themselves: link-only cards on the site's Other sources section
 (policy: `docs/POLICY.md`, "Other sources"). One file per listing, checked by `tools/catalog_listings.py` (also run by
 `catalog_build.py --check-registry`). The build writes the entries, sorted by id, to `listings.json` next to `catalog.json`, and only when
 there is at least one; `catalog.json` and `catalog.tsv` never carry a listing, and the old-address mirror (`catalog_mirror.py`) does not copy
@@ -417,14 +417,14 @@ fetched or resolved: a listing has no versions, zip or checksum. Unknown fields 
 | field | |
 |---|---|
 | `id`, `name`, `author`, `summary` | required, as for a registry entry (`id` a lowercase slug and the file name; `summary` at most 350 characters). `id` must not be a plugin in `catalog/plugins/` |
-| `kind` | required: `instrument` or `effect` (no addins) |
+| `kind` | required: `instrument`, `effect` or `app` (a launcher app, 2026-12-30, offline; no addins). The card of an `app` says it runs as root and is not checked |
 | `source` | required: `closed` or `source-available` (`open` is refused: that plugin belongs in the catalog proper) |
 | `price` | required, at most 40 characters: `Free`, or as the developer prices it (`from $29`). A listing is paid unless the price is `Free` |
 | `shop_url` | required https link: the page where people buy or download it |
 | `support` | required for a paid listing: `{contact, response_days}`, an https link and 1 to 14 |
 | `demo_url`, `homepage`, `screenshot` | optional https links (`screenshot` pinned, as for a registry entry) |
 | `style`, `tags` | optional, lowercase slugs; tags at most 8, from `catalog/tags.json` as for a registry entry (no minimum) |
-| `devices` | optional: `["mpc-sample"]` if the developer says it works on the MPC Sample. A developer claim, shown as one ("Developer says it works on"); MPC / Force leaves out a listing whose only device is the Sample |
+| `devices` | plugins only. Optional: `["mpc-sample"]` if the developer says it works on the MPC Sample. A developer claim, shown as one ("Developer says it works on"); MPC / Force leaves out a listing whose only device is the Sample |
 
 ## Portable paths (for engines)
 Engines locate their data next to the `.so` (`wrapper/plugin_dir.h`, `MODULE_SUBDIR`), never at a fixed `/sdcard`.

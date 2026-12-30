@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Other sources: listings for closed-source or paid plugins that their developers host and sell themselves.
+"""Other sources: listings for closed-source or paid plugins and launcher apps that their developers host and sell themselves.
 
 Advertisement only. A listing is a card that links to the developer's own site; the catalog hosts no file, checks no
 checksum and installs nothing. Listings live in their own directory (catalog/listings/<id>.json) and their own output
@@ -20,7 +20,7 @@ sys.path.insert(0, HERE)
 import catalog_build  # noqa: E402  (the tag vocabulary is shared with the registry)
 
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
-KINDS = ("instrument", "effect")             # no addins: they change how MPC loads plugins
+KINDS = ("instrument", "effect", "app")      # app: a launcher app, link only. No addins: they change how MPC loads plugins
 SOURCES = ("closed", "source-available")     # an open-source plugin belongs in the catalog proper (catalog/plugins/)
 DEVICES = {"mpc-sample": "MPC Sample"}       # same device ids as the plugin registry (catalog_build.DEVICES)
 MAX_SUMMARY = 350
@@ -69,7 +69,9 @@ def check_listing(e, fname=None):
         p.append("style must be a lowercase slug, e.g. sampler, synth, reverb")
     if "tags" in e:
         p += catalog_build.tag_problems(e)   # the same vocabulary as the registry (catalog/tags.json)
-    if "devices" in e and not (isinstance(e["devices"], list) and e["devices"] and all(d in DEVICES for d in e["devices"])
+    if e["kind"] == "app" and "devices" in e:
+        p.append("devices is for plugins: leave it out for an app")
+    elif "devices" in e and not (isinstance(e["devices"], list) and e["devices"] and all(d in DEVICES for d in e["devices"])
                                and len(set(e["devices"])) == len(e["devices"])):
         p.append("devices must list the devices the developer says it works on, from: %s (leave it out for every MPC)"
                  % ", ".join(DEVICES))

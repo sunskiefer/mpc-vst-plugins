@@ -431,7 +431,8 @@ const PATCH_WARNING = '<b>Device patches are not for most people.</b> They chang
 function patches() { addinsView('patch'); }
 /* Other sources (catalog/listings/, `listings` in browse.json): closed-source or paid plugins their developers host and sell. Every card links
    out; there is no download or install, so the page is left off an MPC's own Plugin Manager page. Words as tools/site_listings.py. */
-const OTHER_SUMMARY = 'Closed-source and paid plugins, hosted and sold by their developers.';
+const OTHER_SUMMARY = 'Closed-source and paid plugins and launcher apps, hosted and sold by their developers.';
+const APP_NOTE = 'Runs as root and can change more on the MPC than a plugin. OpenMPC has not checked it.';
 const OTHER_BANNER = 'These listings link to the developer\'s own site. OpenMPC does not host, sell, install or review these files, and Plugin Manager and the installer never offer them. Purchases and support are between you and the developer.';
 const SOURCE_LABELS = {closed: 'Closed source', 'source-available': 'Source available'};
 const O0 = {kind: '', price: '', q: '', sort: ''};
@@ -443,10 +444,10 @@ function listingCard(l) {
   const out = (url, label, cls) => `<a class="btn${cls}" href="${esc(url)}" rel="sponsored noopener noreferrer">${label}</a>`;
   return `<article class="card appc">${l.screenshot ? `<a class="th" href="${esc(l.shop_url)}" rel="noopener noreferrer" aria-label="${esc(l.name)} screenshot"><img src="${esc(l.screenshot)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>` : '<div class="th none"></div>'}
     <div class="body"><h4 class="nm">${esc(l.name)}</h4><p class="by">by ${esc(l.author)}</p>
-    <p class="meta"><span class="dot" style="background:var(--ink)"></span>${esc(SOURCE_LABELS[l.source] || l.source)} · ${kindLabel[l.kind] || esc(l.kind)} · ${esc(l.price)}</p>
-    <p class="asum">${esc(l.summary)}</p></div>
+    <p class="meta"><span class="dot" style="background:var(--ink)"></span>${esc(SOURCE_LABELS[l.source] || l.source)} · ${l.kind === 'app' ? 'Launcher app' : kindLabel[l.kind] || esc(l.kind)} · ${esc(l.price)}</p>
+    <p class="asum">${esc(l.summary)}</p>${l.kind === 'app' ? `<p class="note">${APP_NOTE}</p>` : ''}</div>
     <div class="abtns">${out(l.shop_url, 'Visit developer\u2019s site \u2197', '')}${l.demo_url ? out(l.demo_url, 'Demo', '') : ''}</div>
-    <details class="adet"><summary>Details</summary><p>${esc(l.summary)}</p><dl class="facts"><dt>Developer says it works on</dt><dd>${esc((l.devices || []).map(d => deviceLabel[d === 'mpc-sample' ? 'sample' : d] || d).join(', ') || 'not stated')}</dd>
+    <details class="adet"><summary>Details</summary><p>${esc(l.summary)}</p><dl class="facts">${l.kind === 'app' ? '' : `<dt>Developer says it works on</dt><dd>${esc((l.devices || []).map(d => deviceLabel[d === 'mpc-sample' ? 'sample' : d] || d).join(', ') || 'not stated')}</dd>`}
     ${l.support ? `<dt>Support</dt><dd><a href="${esc(l.support.contact)}" rel="noopener noreferrer">contact</a>, answers within ${+l.support.response_days} days</dd>` : ''}<dt>Versions and updates</dt><dd>see the developer\u2019s site</dd></dl></details></article>`;
 }
 function otherList() {
@@ -468,7 +469,7 @@ function otherSources() {
     <p class="warnbox">${esc(OTHER_BANNER)}</p>
     <div class="devtools"><input id="oq" type="search" placeholder="Name, developer or description" value="${esc(O.q)}" aria-label="Search other sources">
       <select id="osort" aria-label="Sort">${[['', 'As listed'], ['name', 'Name'], ['dev', 'Developer'], ['price', 'Price']].map(([v, l]) => `<option value="${v}"${O.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      ${seg('kind', 'Kind', [['', 'All'], ['instrument', 'Instruments'], ['effect', 'Effects']])}${seg('price', 'Price', [['', 'Free and paid'], ['free', 'Free'], ['paid', 'Paid']])}</div>
+      ${seg('kind', 'Kind', [['', 'All'], ['instrument', 'Instruments'], ['effect', 'Effects'], ['app', 'Apps']])}${seg('price', 'Price', [['', 'Free and paid'], ['free', 'Free'], ['paid', 'Paid']])}</div>
     <p class="count" id="ocount"></p><div class="cgrid" id="olist"></div>`;
   otherRows();
 }
