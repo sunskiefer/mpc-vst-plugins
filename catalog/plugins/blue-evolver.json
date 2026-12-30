@@ -1,0 +1,22 @@
+{
+  "id": "blue-evolver",
+  "name": "BLUE-EVOLVER",
+  "author": "L'Cronx",
+  "repo": "sunskiefer/BLUE-EVOLVER-",
+  "kind": "instrument",
+  "style": "macro-hybrid",
+  "license": "MIT OR Apache-2.0",
+  "summary": "Port of Zerosize Audio's Bluebox, an emulation of the Dave Smith Instruments Evolver that runs its original OS: analog and digital oscillators, sequencer, mono or 4 voices, 16 touch pages, built-in presets and unlimited saves of your own. Silent without your own copy of the free Evolver OS files; none are included. Gen2 only.",
+  "tags": [
+    "emulation",
+    "evolver",
+    "analog-modeling",
+    "step-sequencer",
+    "user-roms",
+    "touch",
+    "q-links"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/BLUE-EVOLVER-/v0.1.0/docs/img/01_HOME.png",
+  "asset_pattern": "BLUE-EVOLVER-*-mpc-aarch64.zip",
+  "tip": "https://ko-fi.com/lcronx"
+}
