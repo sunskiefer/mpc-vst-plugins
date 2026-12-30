@@ -91,6 +91,52 @@
    ]
   },
   {
+   "id": "launchkey-mk2",
+   "title": "Launchkey MK2 for MPC",
+   "summary": "Puts a Novation Launchkey MK2 (25, 49 or 61) to work on an MPC: the knobs are Q-Links 1-8, the faders set the volume of tracks 1-8, the buttons under them mute those tracks, the master fader sets the main output, and the transport buttons work. The 16 pads play the current pad bank and are lit in the MPC's pad colours. No fader pickup and no banking past track 8.",
+   "author": "jacob-sabella",
+   "license": "MIT",
+   "repo": "jacob-sabella/mpc-controller-launchkey-mk2",
+   "release": "https://github.com/jacob-sabella/mpc-controller-launchkey-mk2/releases/tag/v1.0.1",
+   "version": "1.0.1",
+   "works_with": [
+    "Launchkey MK2"
+   ],
+   "download": {
+    "url": "https://github.com/jacob-sabella/mpc-controller-launchkey-mk2/releases/download/v1.0.1/LaunchkeyMk2-1.0.1.zip",
+    "sha256": "86e8304ccbf7fa1f1d005386f53987764254870d975c5b56865a910ab7fd3a6a"
+   },
+   "install": {
+    "type": "controller",
+    "folder": "LaunchkeyMk2",
+    "script": "launchkeyMk2",
+    "min_os": "3.11"
+   },
+   "tested": [
+    {
+     "by": "jacob-sabella",
+     "date": "2026-12-30",
+     "version": "1.0.1",
+     "firmware": "3.11.0.12",
+     "device": "MPC Key 37",
+     "controller": "Launchkey MK2 49",
+     "covered": [
+      "install",
+      "normal-use",
+      "uninstall"
+     ]
+    }
+   ],
+   "content": {
+    "source_complete": true,
+    "no_manufacturer_branding": true
+   },
+   "docs": "https://github.com/jacob-sabella/mpc-controller-launchkey-mk2#readme",
+   "models": [
+    "MPC Key 37"
+   ]
+  },
+  {
    "id": "launchpad-pro-clips",
    "title": "Launchpad Pro (MK1) clip launcher for MPC",
    "summary": "Turns an original Novation Launchpad Pro (MK1) into an 8x8 clip launcher for the MPC clip matrix: pads launch clips and light in each clip's colour, and the round buttons launch scenes, stop tracks and control transport, recording and clip editing.",
