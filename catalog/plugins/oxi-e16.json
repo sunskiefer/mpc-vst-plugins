@@ -1,0 +1,20 @@
+{
+  "id": "oxi-e16",
+  "name": "OXI E16 for MPC",
+  "author": "JoeKays",
+  "repo": "JoeKays/mpc-oxi-e16",
+  "kind": "addin",
+  "style": "control",
+  "tags": [
+    "mixer",
+    "q-links",
+    "controller",
+    "midi"
+  ],
+  "license": "MIT",
+  "summary": "Controls the mixer and Q-Links of the MPC with an OXI E16, with names, values and meters on its display. The E16 needs e16-launcher and the script from the zip. Needs Live Library, and Unverified Controller Scripts on. Coming from v1.9.3: run OXIE16Setup of v2.0.0 once first. Installing restarts MPC. Gen2 only, tested on a Live III with 3.11.",
+  "asset_pattern": "*-mpc-aarch64.zip",
+  "depends": [
+    "live-library>=0.1.0"
+  ]
+}
