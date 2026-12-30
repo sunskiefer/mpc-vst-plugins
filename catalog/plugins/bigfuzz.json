@@ -1,0 +1,13 @@
+{
+  "id": "bigfuzz",
+  "name": "Bigfuzz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Bigfuzz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A thick, sustaining fuzz modelled stage by stage, with five circuit eras on one switch, a scooped tone stack that Mids can fill, clean low-end blend for bass and drums, gate, bias starve and a circuit-bent BENT page. Stereo, 16 programs.",
+  "style": "distortion",
+  "tags": ["fuzz", "pedal-style", "circuit-bent", "drums", "bass"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Bigfuzz/v0.1.0/docs/screenshots/bigfuzz.png"
+}
