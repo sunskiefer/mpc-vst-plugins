@@ -259,6 +259,37 @@
       ]
     },
     {
+      "id": "virtual-controller-android",
+      "title": "Virtual Controller for Android",
+      "summary": "Android tablet remote for an MPC or Force on your network. Any Force or MPC with Akai's Remote Screen (MPC OS 3.10.1 or later): the live screen with multitouch. On a Force with SSH on: also every button and all 64 pads with live lights and colours, the Q-Links with their displays, the data knob and the A/B slider. The screen needs nothing installed; for the buttons, pads and knobs the app starts a small add-in on the Force over SSH; a Force without MockbaMod is asked once to install it, and MPC restarts one time. A third page shows the screen with the buttons round it. Works on a phone's hotspot. Stays on your local network. Installs as Force Virtual Controller.",
+      "author": "L'Cronx",
+      "screenshot": "https://raw.githubusercontent.com/sunskiefer/mpc-virtual-controller-app/v1.0.9/media/page-1-buttons-and-pads.jpg",
+      "license": "MIT",
+      "repo": "sunskiefer/mpc-virtual-controller-app",
+      "release": "https://github.com/sunskiefer/mpc-virtual-controller-app/releases/tag/v1.0.9",
+      "version": "1.0.9",
+      "platforms": [
+        "android"
+      ],
+      "needs": [
+        "An Android tablet or phone with Android 8 or later (the apk is installed by hand, not from a store)",
+        "The tablet and the MPC or Force on the same Wi-Fi or hotspot",
+        "For the screen: Akai's Remote Screen turned on, and its password",
+        "For the buttons, pads and knobs: a Force on 3.9 or later with root SSH, or a Force 2"
+      ],
+      "tested": {
+        "device": "Akai Force with a Samsung Galaxy Active 3 tablet",
+        "os": "MPC OS 3.9.1 with MockbaMod"
+      },
+      "assets": [
+        {
+          "platform": "android",
+          "label": "Android (apk)",
+          "pattern": "Force-Virtual-Controller-*-android.apk"
+        }
+      ]
+    },
+    {
       "id": "pimpcmanager",
       "title": "πMPC Manager 2",
       "summary": "Portable Windows app to install, update, back up, restore and uninstall VST2 plugins on standalone MPC and Force over root SSH. Checks ZIP packages and file SHA-256 checksums, displays progress and rolls back failed operations. Installation changes restart MPC; save your project first. Gen2 support is implemented but not hardware-tested.",
