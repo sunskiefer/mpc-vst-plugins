@@ -1,0 +1,13 @@
+{
+  "id": "vibez",
+  "name": "Vibez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Vibez",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A lamp-and-photocell swirl: four staggered all-pass stages around one bulb, chorus or vibrato, with the bulb's own slow throb, a treadle for speed, tempo sync, stereo second lamp, drive and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": ["phaser", "vibrato", "chorus", "pedal-style", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Vibez/v0.1.0/docs/screenshots/vibez.png"
+}
