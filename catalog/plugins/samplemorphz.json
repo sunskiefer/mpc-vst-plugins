@@ -1,0 +1,22 @@
+{
+  "id": "samplemorphz",
+  "name": "SampleMorphz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/SampleMorphz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Morphing synthesizer for your own WAVs: one on each corner of a square, taken apart into partials, noise and pitch movement, so the puck blends new instruments. Record the puck's motion and loop it in time. 32 formula spectra, 16 factory samples, 32 programs, spectral filter, chorus, delay and reverb.",
+  "style": "polysynth",
+  "tags": [
+    "additive",
+    "morphing",
+    "sampler",
+    "spectral",
+    "polyphonic",
+    "pads",
+    "texture",
+    "formant"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/SampleMorphz/v0.1.0/docs/screenshots/samplemorphz.png"
+}
