@@ -1,0 +1,20 @@
+{
+  "id": "sirenz",
+  "name": "Sirenz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Sirenz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Dub siren instrument: 32 siren cards from wails and whoops to lasers and foghorns, a tape echo you can push into a howl, a spring tank, a stepped high-pass, five speaker types, six performance keys and a touch pad. 64 programs.",
+  "style": "experimental",
+  "tags": [
+    "dub",
+    "sfx",
+    "tape-echo",
+    "spring",
+    "lead",
+    "monophonic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Sirenz/v0.1.0/docs/screenshots/sirenz.png"
+}
