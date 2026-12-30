@@ -1,0 +1,14 @@
+{
+  "author": "Underdog",
+  "id": "pitch-thief",
+  "kind": "effect",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "name": "PITCH THIEF",
+  "repo": "onlydee90s/pitch-thief",
+  "screenshot": "https://raw.githubusercontent.com/onlydee90s/pitch-thief/v1.0/pitch-thief-1.0-actual-render.png",
+  "source": "closed",
+  "style": "pitch-vocal",
+  "summary": "Free closed-source audio-to-MIDI note grabber for Akai MPC standalone. Insert it on an audio track, press PLAY (no REC), and it captures pitch, velocity and timing for 8 bars, then SAVE writes a .mpcpattern to SD/MPC Documents/PitchThief/ that loads onto the first free track. SENS, LENGTH, GATE, QUANTIZE, OCTAVE and SCALE controls, live NOTE/STATUS displays and pitch curve.",
+  "tags": ["audio-analysis", "melody", "midi-file", "mpcpattern", "notes"]
+}
