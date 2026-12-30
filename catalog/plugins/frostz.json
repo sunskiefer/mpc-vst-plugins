@@ -1,0 +1,22 @@
+{
+  "id": "frostz",
+  "name": "Frostz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Frostz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Freezer that keeps the last six seconds and plays up to sixteen loops from the stretch picked on an XY pad, each at its own pitch, length and stereo place. Random pitch and duration, fades, reverse, scatter, Freeze and timed preset morphing.",
+  "style": "granular",
+  "tags": [
+    "freeze",
+    "looper",
+    "pitch-shifter",
+    "drone",
+    "texture",
+    "sound-design",
+    "experimental",
+    "morphing"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Frostz/v0.2.1/docs/screenshots/frostz.png"
+}
