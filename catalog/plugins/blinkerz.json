@@ -1,0 +1,20 @@
+{
+  "id": "blinkerz",
+  "name": "Blinkerz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Blinkerz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Eight resonant filters blinked on and off by step patterns: choppy rhythms, swells and reversed pulses on drums, pads and keys. Bass or mids filter set, 12 patterns each, free or tempo-locked rate, sweep LFO, stereo spread and a circuit-bent BENT page.",
+  "style": "filter-eq",
+  "tags": [
+    "filter",
+    "rhythmic",
+    "tempo-sync",
+    "modulation",
+    "pedal-style",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Blinkerz/v0.1.0/docs/screenshots/blinkerz.png"
+}
