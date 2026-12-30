@@ -1,0 +1,22 @@
+{
+  "id": "mpc-chord-track-2-5",
+  "name": "MPC CHORD TRACK 2.5",
+  "author": "Pryonix",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://github.com/dnkkit/MPC-CHORD-TRACK/releases/tag/v2.5",
+  "style": "arp-chord",
+  "tags": [
+    "midi",
+    "chords",
+    "chord-builder",
+    "bass",
+    "sequencer",
+    "arpeggiator",
+    "rhythm",
+    "tempo-sync"
+  ],
+  "summary": "Turn your chords into a keyboard track. MPC Gen 2, OS 3.11. Tested on Live III and XL. Install manually from one ZIP. Track transfers require Unverified Controller Scripts. The plugin clears User/Pryonix CT. WRITE TO TRACK replaces the entire ARRANGE clip on the selected Plugin track, including events outside the loop.",
+  "screenshot": "https://raw.githubusercontent.com/dnkkit/MPC-CHORD-TRACK/v2.5/CHORDS.png"
+}
