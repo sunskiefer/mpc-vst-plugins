@@ -14,5 +14,6 @@
   "license": "MIT",
   "summary": "For controller scripts: routing, inserts, meters, clips, Q-Link mode. Lets any script read, change or delete any file and run programs as root. Uses undocumented parts of MPC OS 3.10 and 3.11: another MPC OS will probably not work until updated. Installing restarts MPC. Gen2 only, tested on a Live III with 3.11.",
   "asset_pattern": "*-mpc-aarch64.zip",
-  "flags_reviewed": ["loads code at runtime", "runs programs"]
+  "flags_reviewed": ["loads code at runtime", "runs programs"],
+  "screenshot": "https://raw.githubusercontent.com/JoeKays/mpc-live-library/6fec65513af0af59308bc1df96eafc37bb49fca1/docs/images/title.png"
 }

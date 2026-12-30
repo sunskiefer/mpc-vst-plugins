@@ -12,7 +12,8 @@
     "remote"
   ],
   "license": "MIT",
-  "summary": "One small web server for the pages of scripts and add-ins, port 8616. Made for Live Web Mixer and Live Web E16, which follow. Closed for the network until you set bind=0.0.0.0, then open without a password. Installing restarts MPC. On the Live III it is gone after a reboot without the Addin Restore patch. Gen2 only, tested on a Live III with 3.11.",
+  "summary": "One small web server for the pages of scripts and add-ins, port 8616. Made for Live Web Mixer and Live Web E16. Closed for the network until you allow it on the MPC, then open without a password. Installing restarts MPC. On the Live III it is gone after a reboot without the Addin Restore patch. Gen2 only, tested on a Live III with 3.11.",
   "asset_pattern": "*-mpc-aarch64.zip",
-  "flags_reviewed": ["runs programs"]
+  "flags_reviewed": ["runs programs"],
+  "screenshot": "https://raw.githubusercontent.com/JoeKays/mpc-live-web-server/5905702b725417b0026dba10baf70e3b71452241/docs/images/title.png"
 }
