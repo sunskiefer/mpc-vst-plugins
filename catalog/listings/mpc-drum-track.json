@@ -1,0 +1,22 @@
+{
+  "id": "mpc-drum-track",
+  "name": "MPC DRUM TRACK 1.5",
+  "author": "Pryonix",
+  "kind": "instrument",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://github.com/dnkkit/MPC-DRUM-TRACK",
+  "style": "step-sequencer",
+  "tags": [
+    "midi",
+    "drums",
+    "kick",
+    "sequencer",
+    "grooves",
+    "rhythm",
+    "tempo-sync",
+    "drum-map"
+  ],
+  "summary": "Mark kick hits. Turn the encoder to hear matching rhythms and fills with your own kit. For MPC Gen 2 on MPC OS 3.11. Tested on Live III and XL. One ZIP for manual installation. Track transfers require Unverified Controller Scripts. WRITE TO TRACK replaces the entire ARRANGE clip on the selected Plugin track, including events outside the loop.",
+  "screenshot": "https://raw.githubusercontent.com/dnkkit/MPC-DRUM-TRACK/bc2064d0beb8f36c35167b79e1bb4c42496f33e9/RHYTHMS.png"
+}
