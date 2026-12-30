@@ -1,0 +1,22 @@
+{
+  "id": "saxz",
+  "name": "Saxz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Saxz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Sax, clarinet, oboe and duduk from one modelled reed on one modelled pipe: a pad turns the pipe from straight to flared and the reed from single to double, and everything between is playable. Subtone, growl, flutter, slap tongue, scoops and falls, up to four players, MPE, amp, wah, talk filter, lo-fi. 50 programs.",
+  "style": "polysynth",
+  "tags": [
+    "physical-modeling",
+    "waveguide",
+    "winds",
+    "mpe",
+    "lead",
+    "polyphonic",
+    "lo-fi",
+    "formant"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Saxz/v0.1.0/docs/screenshots/saxz.png"
+}
