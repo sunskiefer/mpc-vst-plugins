@@ -1,0 +1,22 @@
+{
+  "id": "pawnz",
+  "name": "Pawnz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Pawnz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A shelf of 48 gadgets to play your sound through: phones, radios, toys, tape recorders, TVs, car speakers and horns, built on recorded and modelled impulse responses with speaker breakup, line codecs, covers, microphones and rooms. Surf four gadgets in time, load your own impulses. 78 programs, BENT page.",
+  "style": "multi-fx",
+  "tags": [
+    "lo-fi",
+    "convolution",
+    "vintage",
+    "radio",
+    "telephone",
+    "room",
+    "glitch",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Pawnz/v0.1.0/docs/screenshots/pawnz.png"
+}
