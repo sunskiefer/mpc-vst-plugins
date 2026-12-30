@@ -125,14 +125,18 @@ Raised by a developer in issue #1476 (now discussion #1548). Design: `docs/CLOSE
   they do later, with the same filter and warning.
 
 ## Other sources: closed-source and paid plugins (listings)
-A separate section of the site for plugins that their developers host and sell themselves. **Advertisement only:** a listing is
+A separate section of the site for plugins and launcher apps that their developers host and sell themselves. **Advertisement only:** a listing is
 a card that links to the developer's own site. OpenMPC takes no money, issues no licences, hosts no files and installs nothing;
 Plugin Manager, the installers and `catalog.json` never carry a listing. Free closed-source plugins are listed here too.
 - **Eligible:** original code, or code whose licence allows closed or commercial distribution. No closed binary built from GPL
   code (a GPL plugin with public source belongs in the catalog proper). An open-source plugin belongs in the catalog proper, not here.
 - **Same content rules as the catalog proper:** no ROM or firmware dependence, no bundled third-party samples or banks without the
-  rights, no other company's branding. Only the public MPC plugin interfaces (no OS patching); addins and alternative OSes are not
-  listed here.
+  rights, no other company's branding. A plugin uses only the public MPC plugin interfaces (no OS patching); addins and
+  alternative OSes are not listed here.
+- **Launcher apps** (2026-12-30): a closed or paid app that runs from a `Launchers` folder can be listed as a link. It is never
+  installed by Plugin Manager. It changes no MPC program or system file, puts back the settings it changes while it runs, and
+  its summary says what it does on the device (for example that it stops the MPC software while open, or changes CPU speed).
+  The card says it runs as root and is not checked.
 - **The developer:**
   - answers the support contact on the listing within the time it states (14 days at most) for a paid listing;
   - fixes a plugin broken by an MPC OS update within 30 days, or the listing is marked as not working on that MPC OS (not removed);

@@ -247,7 +247,8 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
     one `*-mpc-sdk.zip` (on a repo shared by several closed plugins, one per plugin, each matched only by its entry's `asset_pattern`)
     and no installer of its own; no third-party firmware, ROMs or samples without the rights (OpenMPC hosts the
     converted zip); CI green (it converts the release and runs `catalog_check.py`).
-- **Other sources listings** (`catalog/listings/`): always. Check that `tools/catalog_listings.py` passes, the shop page works and
+- **Other sources listings** (`catalog/listings/`): always. For a launcher app (`kind: "app"`), also check that the summary says
+  what it does on the device and that its page does not say it changes MPC's program or system files. Check that `tools/catalog_listings.py` passes, the shop page works and
   matches the listing (name, price, closed or source-available), the plugin is not built from GPL code without its source, there is no
   ROM, firmware or other company's branding, and for a paid listing the support contact and refund policy exist; then hand over
   (`docs/POLICY.md`, "Other sources").

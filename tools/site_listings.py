@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The "Other sources" page: cards for closed-source or paid plugins that their developers host and sell themselves
+"""The "Other sources" page: cards for closed-source or paid plugins and launcher apps that their developers host and sell themselves
 (tools/catalog_listings.py). Advertisement only: every card links out; there is no Download, no Install and no checksum.
 A section of the Catalog page (index.html), built only with tools/catalog_site.py --other-sources."""
 from html import escape as html_escape
@@ -8,7 +8,9 @@ import catalog_listings
 
 SLUG = "other-sources"
 TITLE = "Other sources"
-SUMMARY = "Closed-source and paid plugins, hosted and sold by their developers."
+SUMMARY = "Closed-source and paid plugins and launcher apps, hosted and sold by their developers."
+APP_NOTE = "Runs as root and can change more on the MPC than a plugin. OpenMPC has not checked it."
+KIND_LABELS = {"app": "Launcher app"}
 BANNER = ("These listings link to the developer's own site. OpenMPC does not host, sell, install or review these files, and "
           "Plugin Manager and the installer never offer them. Purchases and support are between you and the developer.")
 SOURCE_LABELS = {"closed": "Closed source", "source-available": "Source available"}
@@ -32,10 +34,14 @@ def card(l, order=0):
     free = catalog_listings.is_free(l["price"])
     tags = ['<span class="tag">%s</span>' % _e(SOURCE_LABELS[l["source"]]),
             '<span class="tag">%s</span>' % _e(l["price"]),
-            '<span class="tag">%s</span>' % _e(l["kind"])]
+            '<span class="tag">%s</span>' % _e(KIND_LABELS.get(l["kind"], l["kind"]))]
     tags += ['<span class="tag">%s</span>' % _e(t) for t in ([l["style"]] if l.get("style") else []) + l.get("tags", [])]
     rows = []
-    if l.get("devices"):
+    if l["kind"] == "app":
+        rows.append(("Launcher app", APP_NOTE))
+    if l["kind"] == "app":
+        pass   # devices is a plugin field
+    elif l.get("devices"):
         rows.append(("Developer says it works on", _e(", ".join(DEVICE_NAMES[d] for d in l["devices"]))))
     else:
         rows.append(("Devices", "not stated"))
@@ -85,7 +91,7 @@ def panel_html(doc):
         '<label>Source<select id="o-source">%s</select></label>' % opts("Any source", {l["source"] for l in ls}, SOURCE_LABELS)]))
     kinds = "".join('<button type="button" role="tab" aria-selected="%s" data-okind="%s">%s <span class="n" id="n-o-%s"></span></button>'
                     % ("true" if k == "" else "false", k, label, k or "all")
-                    for k, label in (("", "All"), ("instrument", "Instruments"), ("effect", "Effects")))
+                    for k, label in (("", "All"), ("instrument", "Instruments"), ("effect", "Effects"), ("app", "Apps")))
     return ('<div role="tabpanel" id="panel-other" aria-labelledby="tab-other" hidden>'
             '<p class="tabintro"><strong>%s</strong> %s</p>'
             '<div class="secbar"><div class="kinds" role="tablist" aria-label="Kinds" id="o-kinds">%s</div></div>'
