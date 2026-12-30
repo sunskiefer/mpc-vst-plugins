@@ -10,5 +10,10 @@
   "source": "closed",
   "style": "pitch-vocal",
   "summary": "Free closed-source audio-to-MIDI note grabber for Akai MPC standalone. Insert it on an audio track, press PLAY (no REC), and it captures pitch, velocity and timing for 8 bars, then SAVE writes a .mpcpattern that loads onto the first free track. SENS, LENGTH, GATE, QUANTIZE, OCTAVE, SCALE, live NOTE/STATUS, pitch curve.",
-  "tags": ["audio-analysis", "audio-input", "melody", "tuner"]
+  "tags": [
+    "audio-analysis",
+    "audio-input",
+    "melody",
+    "tuner"
+  ]
 }
