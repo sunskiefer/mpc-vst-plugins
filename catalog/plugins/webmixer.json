@@ -1,0 +1,23 @@
+{
+  "id": "webmixer",
+  "name": "Live Web Mixer",
+  "author": "JoeKays",
+  "repo": "JoeKays/mpc-live-web-mixer",
+  "kind": "addin",
+  "style": "control",
+  "tags": [
+    "mixer",
+    "clips",
+    "remote",
+    "web",
+    "touch"
+  ],
+  "license": "MIT",
+  "summary": "All channels and clips of the MPC in a browser, for tablets, phones and computers: faders, sends, meters, routing, inserts and the clip matrix. Needs Live Library and Live Web Server. No password; closed for the network until you open it. Needs Unverified Controller Scripts on. Installing restarts MPC. Gen2 only, tested on a Live III with 3.11.",
+  "asset_pattern": "*-mpc-aarch64.zip",
+  "depends": [
+    "live-library>=0.1.0",
+    "live-web-server>=0.1.1"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/JoeKays/mpc-live-web-mixer/64d862a643d98130eb55239b81508184ff753944/docs/images/mixer.png"
+}
