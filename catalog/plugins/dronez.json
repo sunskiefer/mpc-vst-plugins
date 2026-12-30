@@ -1,0 +1,22 @@
+{
+  "id": "dronez",
+  "name": "Dronez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Dronez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Drone instrument: press a key and it lives by itself. Four stations of two reeds tuned in pure ratios, ten sources from bowed wheel to singing bowl, FM round a ring, slow weather that keeps it moving, filters, two bending delays, hall and haze. 64 programs.",
+  "style": "polysynth",
+  "tags": [
+    "drone",
+    "ambient",
+    "generative",
+    "fm",
+    "texture",
+    "experimental",
+    "physical-modeling",
+    "polyphonic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Dronez/v0.1.0/docs/screenshots/dronez.png"
+}
