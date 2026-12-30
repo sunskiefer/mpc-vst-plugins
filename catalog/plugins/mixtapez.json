@@ -1,0 +1,22 @@
+{
+  "id": "mixtapez",
+  "name": "Mixtapez",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Mixtapez",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Worn-media synthesizer: three tracks, each an analog-style oscillator, a factory recording or your own WAV, played at half speed, backwards or stretched through a cassette, a VHS deck, a record and a skipping disc. Tape stop, rewind, skip and freeze keys, two arpeggiators, 50 programs.",
+  "style": "sampler-rompler",
+  "tags": [
+    "tape",
+    "lo-fi",
+    "wow-flutter",
+    "ambient",
+    "vinyl",
+    "pads",
+    "arpeggiator",
+    "vintage"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Mixtapez/v0.1.0/docs/screenshots/mixtapez.png"
+}
