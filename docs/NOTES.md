@@ -4,6 +4,16 @@ Origin: mpc-forums thread "Proof of Concept: Custom Standalone Plugins"
 (viewtopic.php?f=48&t=220981, Sep 2026). Verified on a Force (MPC OS, with MockbaMod) 2026-09-23; paths below are
 from the Force and may differ on MPC Live/One/X/Key (e.g. `Force Documents` vs `MPC Documents`).
 
+## 2026-12-30: Plugin Manager app 3.0.5 (device, MPC Live III, MPC OS 3.11.0.12)
+- With External Plugin Support on, a `noexec` vfat USB stick reads "Ready · installs go to VST2 Plugins" on Locations and has MAKE DEFAULT.
+  A plugin installed there loaded and played; a normal install to internal storage still works. About 3.0.5; uninstall, first-run card, reinstall.
+- MPC runs in its own mount namespace and drops `noexec` on the drive only there, when it loads a plugin from it. Read
+  `/proc/<MPC pid>/mountinfo`: `/proc/mounts` over SSH keeps showing `noexec`.
+- The Locations list does not pick up a drive inserted while the Manager runs until RESCAN.
+- Once, after 35 hours of uptime, the tile did nothing: the kernel killed MPC's new process ("killed due to inadequate hugepage pool").
+  Restarting MPC did not clear it; a power cycle did. The cause was not proved.
+- Not tried: an SD card, a reboot with the stick in, reopening a saved project that uses a plugin on the stick, Force and Gen1.
+
 ## 2026-12-29: Plugin Manager app 3.0.4 (device, Force and MPC Live III, MPC OS 3.11.0.12)
 - Seen on both: About 3.0.4; Step Lock and DupeTrack are under Addins, not Controllers; Step Lock installs from Addins (asks first), shows
   under Manage and removes cleanly. `uninstall.sh` leaves the other add-ins and MPC running; first-run card, reinstall and reopening work.
