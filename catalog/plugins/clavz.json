@@ -1,0 +1,22 @@
+{
+  "id": "clavz",
+  "name": "Clavz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Clavz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Clav and harpsichord on one set of modelled strings: Action goes from struck by rubber to plucked by quill, Hear from two pickups to a wooden soundboard, so clavichord and electric harpsichord are there too. Four tone switches, extra choirs, old tunings, mute, whammy, amp, wah, talk filter, phaser, lo-fi. 48 programs.",
+  "style": "keys-organ",
+  "tags": [
+    "keys",
+    "physical-modeling",
+    "strings",
+    "polyphonic",
+    "vintage",
+    "phaser",
+    "formant",
+    "lo-fi"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Clavz/v0.1.0/docs/screenshots/clavz.png"
+}
