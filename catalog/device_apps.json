@@ -503,6 +503,7 @@
       "author": "Underdog",
       "license": "MIT",
       "repo": "onlydee90s/splash-lab",
+      "screenshot":"https://raw.githubusercontent.com/onlydee90s/splash-lab/4b259662cfe55f38e4fe8bab0f2968c975b020df/docs/screenshots/splash-lab-0.3.0-glue.png",
       "version": "0.3.1",
       "release": "https://github.com/onlydee90s/splash-lab/releases/tag/v0.3.1",
       "download": {
@@ -569,6 +570,7 @@
       "repo": "stefaanos/bpm-to-samples",
       "version": "1.0.5",
       "release": "https://github.com/stefaanos/bpm-to-samples/releases/tag/v1.0.5",
+      "screenshot": "https://raw.githubusercontent.com/stefaanos/bpm-to-samples/2bde3c5a8b542bbe93279c3cf8206e23fc9776ba/screenshot.png",
       "download": {
         "url": "https://github.com/stefaanos/bpm-to-samples/releases/download/v1.0.5/bpm-samples-1.0.5-mpc.zip",
         "sha256": "073e389e10ace80c17211c0c7409fdbea0f3c6bf74fe1d279080c4bd3e406477"
@@ -600,6 +602,71 @@
           "/data/bpm-samples-log.txt: only if the drive is read-only",
           "/run/bpm-samples.state: last settings, memory only",
           "/run/openmpc-page: shows its page through the Plugin Manager add-in and takes over its input socket while open, then puts it back"
+        ]
+      },
+      "content": {
+        "source_complete": true,
+        "third_party_cleared": true,
+        "no_manufacturer_branding": true
+      },
+      "flags": {
+        "root": true,
+        "kernel_modules": false,
+        "usb_gadget": false,
+        "network": []
+      },
+      "flags_reviewed": {
+        "by": "sd88me",
+        "date": "2026-12-29",
+        "flags": [
+          "root"
+        ]
+      }
+    },
+    {
+      "id": "k-2-k",
+      "kind": "tool",
+      "device": "mpc",
+      "models": [
+        "MPC One G2"
+      ],
+      "title": "K_2_K",
+      "summary": "A Kurzweil K2000 emulator that takes over the MPC while it runs: the K2000's own OS on the touchscreen, with its DSP algorithms, effects, sequencer and sampling from the MPC's inputs. Comes with 199 new evolving and rhythmic sounds that follow tap tempo or MIDI clock, and loads .KRZ files. Hold MAIN to get the MPC back. Needs dumps of your own K2000's OS, effects and setup ROMs; none are included.",
+      "author": "Corpsesoniq",
+      "license": "AGPL-3.0-only",
+      "repo": "ericscorpse/k-2-k",
+      "version": "1.0.0",
+      "release": "https://github.com/ericscorpse/k-2-k/releases/tag/v1.0.0",
+      "screenshot": "https://raw.githubusercontent.com/ericscorpse/k-2-k/v1.0.0/docs/screenshot.png",
+      "download": {
+        "url": "https://github.com/ericscorpse/k-2-k/releases/download/v1.0.0/k-2-k-1.0.0.zip",
+        "sha256": "bc7a44c12dc4a05a45efe8e9240676c99dfb2ab160bd7b70ecb2383464d69d84"
+      },
+      "install": {
+        "type": "launcher",
+        "folder": "k-2-k",
+        "min_os": "3.11"
+      },
+      "uninstall": "Delete Launchers/k-2-k. It installs nothing anywhere else; its copy of the program is in /tmp (memory) and gone at power-off.",
+      "tested": [
+        {
+          "by": "ericscorpse",
+          "date": "2026-12-29",
+          "version": "1.0.0",
+          "firmware": "3.11.0",
+          "device": "MPC One G2",
+          "covered": [
+            "first-run",
+            "normal-use",
+            "uninstall"
+          ]
+        }
+      ],
+      "user_data": {
+        "changes_stock_data": false,
+        "writes_outside": [
+          "/tmp/k-2-k: a copy of the program, run from memory because the card is mounted noexec",
+          "/tmp/k-2-k.lock: keeps it from being started twice (memory only)"
         ]
       },
       "content": {

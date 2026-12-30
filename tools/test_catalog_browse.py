@@ -253,6 +253,28 @@ class GuideTest(unittest.TestCase):
             self.assertNotIn("UNTESTED", x["summary"])
 
 
+class ItemSharePagesTest(unittest.TestCase):
+    def test_scripts_and_patches_get_a_share_page_and_controllers_do_not(self):
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out)
+        os.makedirs(os.path.join(out, "p"))
+        with open(os.path.join(out, "p", "taken.html"), "w") as f:
+            f.write("a plugin's page")
+        x = {"title": "A <b>", "author": "me", "summary": "Does it."}
+        scripts = [dict(x, id="helper", kind="script"), dict(x, id="taken", kind="script"), dict(x, id="../up", kind="script"), dict(x, id="knobs")]
+        self.assertEqual(catalog_browse.item_share_pages(out, scripts, [dict(x, id="pad")]), 2)
+        self.assertEqual(sorted(os.listdir(os.path.join(out, "p"))), ["helper.html", "patch-pad.html", "taken.html"])
+        self.assertEqual(open(os.path.join(out, "p", "taken.html")).read(), "a plugin's page")
+        page = open(os.path.join(out, "p", "patch-pad.html")).read()
+        self.assertIn('"../index.html#p=patch-pad"', page)
+        self.assertIn('property="og:title" content="A &lt;b&gt; by me"', page)
+        self.assertNotIn("../feed/", page)   # no release feed exists for these
+
+    def test_a_plugins_share_page_keeps_its_feed(self):
+        page = catalog_browse.catalog_site.share_page({"id": "syn", "name": "Syn", "author": "me", "summary": "s"})
+        self.assertIn('href="../feed/syn.xml"', page)
+
+
 class DownloadTest(unittest.TestCase):
     def test_the_download_menu_offers_what_the_current_site_does(self):
         import build

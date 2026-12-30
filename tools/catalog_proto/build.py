@@ -203,7 +203,7 @@ def main(data, shots, out, extra=None):
         'styles': {k: [{'id': x['id'], 'label': x['label']} for x in v] for k, v in styles.items()},
         'tagGroups': [{'id': g['id'], 'label': g['label'], 'tags': g['tags']} for g in tags],
         'collections': [{k: c[k] for k in ('id', 'title', 'author', 'summary', 'members', 'downloads',
-                                           'updated', 'added', 'tier')} for c in cat.get('collections', [])],
+                                           'updated', 'added', 'tier')} | {'repo': c.get('repo')} for c in cat.get('collections', [])],
         'entries': entries,
     }
     index.update(extra or {})   # support (the funding goal) and pages (the guides), from tools/catalog_browse.py

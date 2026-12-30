@@ -1,0 +1,18 @@
+{
+  "id": "live-library",
+  "name": "Live Library",
+  "author": "JoeKays",
+  "repo": "JoeKays/mpc-live-library",
+  "kind": "addin",
+  "style": "utility",
+  "tags": [
+    "preload",
+    "audio-routing",
+    "clips",
+    "q-links"
+  ],
+  "license": "MIT",
+  "summary": "For controller scripts: routing, inserts, meters, clips, Q-Link mode. Lets any script read, change or delete any file and run programs as root. Uses undocumented parts of MPC OS 3.10 and 3.11: another MPC OS will probably not work until updated. Installing restarts MPC. Gen2 only, tested on a Live III with 3.11.",
+  "asset_pattern": "*-mpc-aarch64.zip",
+  "flags_reviewed": ["loads code at runtime", "runs programs"]
+}
