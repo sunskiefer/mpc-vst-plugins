@@ -1,0 +1,22 @@
+{
+  "id": "malletz",
+  "name": "Malletz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Malletz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Mallet synthesizer: fifteen kinds of vibrating bar from marimba to steel pan and glass, modelled not sampled, with a Morph between any two. Choice of mallet and strike point, tuned pipes, motor, bow, real rolls, interlocking patterns, playable bars on screen, MPE, six tunings, lo-fi, echo and room. 66 programs.",
+  "style": "physical-modeling",
+  "tags": [
+    "marimba",
+    "vibraphone",
+    "bells",
+    "percussion",
+    "mpe",
+    "pluck",
+    "arpeggiator",
+    "lo-fi"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Malletz/v0.1.1/docs/screenshots/malletz.png"
+}
