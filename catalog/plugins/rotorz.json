@@ -1,0 +1,20 @@
+{
+  "id": "rotorz",
+  "name": "Rotorz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Rotorz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "A whole rotary speaker cabinet for any instrument: valve power amp, crossover, spinning horn and bass drum with their own motors and weight, wooden box reflections, microphones and room. Four cabinets, slow, fast and brake, BENT page.",
+  "style": "modulation",
+  "tags": [
+    "rotary",
+    "chorus",
+    "tremolo",
+    "vibrato",
+    "saturation",
+    "vintage"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Rotorz/v0.1.0/docs/screenshots/rotorz.png"
+}
