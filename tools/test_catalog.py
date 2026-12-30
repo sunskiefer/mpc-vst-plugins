@@ -2,6 +2,7 @@
 """Offline test of the release manifest and validator: builds a fake package with tools/release.py and checks that
 tools/catalog_check.py accepts it and rejects tampered copies. No device, no toolchain: python3 tools/test_catalog.py"""
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -6229,6 +6230,118 @@ class QualityBarTest(Base):
         log = ("A\tcatalog/plugins/new.json\nA\tcatalog/closed/moved.json\nD\tcatalog/listings/moved.json\n"
                "R090\tcatalog/plugins/old.json\tcatalog/plugins/renamed.json\nM\tcatalog/plugins/edited.json\nA\tcatalog/listings/link.json\n")
         self.assertEqual(self.q.recently_added("main", git=lambda *a: log), ["catalog/plugins/new.json"])
+
+
+class ShelfPrecheckTest(Base):
+    """tools/shelf_precheck.py: the pre-check of the Apps, Controllers, Companion apps and closed-source shelves, offline."""
+    def setUp(self):
+        super().setUp()
+        import catalog_precheck
+        import shelf_precheck
+        self.pc, self.sh = catalog_precheck, shelf_precheck
+
+    def zip_of(self, name, files):
+        path = os.path.join(self.tmp, name)
+        with zipfile.ZipFile(path, "w") as z:
+            for n, data in files.items():
+                z.writestr(n, data)
+        return path
+
+    def ctx(self, zips):
+        import itertools
+        def download(url, dest):
+            shutil.copyfile(zips[url], dest)
+        class GH:
+            def list_tags(_, repo):
+                return [{"name": "v1.0.0"}]
+
+            def list_releases(_, repo):
+                return [{"tag_name": "v1.0.0", "draft": False, "prerelease": False, "assets": [{"name": "App-1.0.0.dmg"}]}]
+        return {"gh": GH(), "work": self.tmp, "probe": lambda u: (200, "image/png", 10, None), "fetch": None, "ocr": None,
+                "body_hashes": None, "download": download, "budget": 8, "counter": itertools.count()}
+
+    def controller(self, path, version="1.0.0", **kw):
+        with open(path, "rb") as f:
+            sha = hashlib.sha256(f.read()).hexdigest()
+        url = "https://github.com/acme/pads/releases/download/v%s/%s" % (version, os.path.basename(path))
+        e = {"id": "pads", "title": "Pads", "summary": "Pads.", "author": "Acme", "license": "MIT", "repo": "acme/pads",
+             "release": "https://github.com/acme/pads/releases", "version": version, "download": {"url": url, "sha256": sha},
+             "install": {"type": "controller", "folder": "Pads", "script": "Pads", "min_os": "3.11"}, "works_with": ["Pad Box"]}
+        e.update(kw)
+        return e, url
+
+    def run_shelf(self, path, old, new, zips, key="controllers"):
+        doc = lambda entries: json.dumps({"schema": 1, key: entries})
+        return self.sh.shelf_file(path, doc(old), doc(new), self.ctx(zips))
+
+    def text(self, r, level=None):
+        return "\n".join(t for l, t in r["rows"] if level in (None, l))
+
+    def test_a_clean_controller_and_one_that_reaches_out(self):
+        good = self.zip_of("Pads-1.0.0.zip", {"Pads/Pads.lua": "return 1", "Pads/Pads.ini": "x", "Pads/LICENSE": "Permission is hereby granted, free of charge"})
+        e, url = self.controller(good)
+        r, note = self.run_shelf("catalog/controllers.json", [], [e], {url: good})
+        self.assertEqual((len(r), note, r[0]["tier"]), (1, "", 3))
+        self.assertIn("matches its SHA-256", self.text(r[0], self.pc.PASS))
+        self.assertNotIn("sandbox", self.text(r[0]))
+        bad = self.zip_of("Pads-1.1.0.zip", {"Pads/Pads.lua": "os.execute('x')", "Pads/run.sh": "#!/bin/sh\ncurl http://x\n", "Other/a": "1"})
+        e2, url2 = self.controller(bad, "1.1.0")
+        r, _ = self.run_shelf("catalog/controllers.json", [e], [e2], {url: good, url2: bad})
+        t = self.text(r[0])
+        self.assertIn("os.execute", t)
+        self.assertIn("downloads from the network", t)
+        self.assertIn("**New behaviour: downloads from the network**", t)
+        self.assertIn("`install.folder` is `Pads` but", self.text(r[0], self.pc.FAIL))
+
+    def test_a_wrong_hash_stops_there_and_other_hosts_are_not_fetched(self):
+        z = self.zip_of("Pads-1.0.0.zip", {"Pads/Pads.lua": "return 1"})
+        e, url = self.controller(z)
+        e["download"]["sha256"] = "0" * 64
+        r, _ = self.run_shelf("catalog/controllers.json", [], [e], {url: z})
+        self.assertIn("the entry says", self.text(r[0], self.pc.FAIL))
+        e["download"]["url"] = "https://example.invalid/Pads.zip"
+        r, _ = self.run_shelf("catalog/controllers.json", [], [e], {})
+        self.assertIn("not a GitHub release asset", self.text(r[0], self.pc.CHECK))
+
+    def test_only_changed_entries_and_removals(self):
+        z = self.zip_of("Pads-1.0.0.zip", {"Pads/Pads.lua": "return 1"})
+        e, url = self.controller(z)
+        self.assertEqual(self.run_shelf("catalog/controllers.json", [e], [e], {}), ([], ""))
+        r, note = self.run_shelf("catalog/controllers.json", [e], [], {})
+        self.assertEqual(r, [])
+        self.assertIn("removes `pads`", note)
+        r, _ = self.run_shelf("catalog/controllers.json", [e], [dict(e, summary="New.")], {})
+        self.assertIn("unchanged: not re-checked", self.text(r[0]))
+
+    def test_an_app_that_does_not_declare_what_it_does(self):
+        z = self.zip_of("Tool-1.0.0.zip", {"Tool/run.sh": "#!/bin/sh\necho > /sys/kernel/config/usb_gadget/g/UDC\nsed -i x MPC.settings\n"})
+        e = {"flags": {"usb_gadget": False, "network": []}, "user_data": {"changes_stock_data": False}}
+        t = "\n".join(t for _, t in self.sh.declared_rows(e, self.sh.scan(self.sh.members(z))))
+        self.assertIn("flags.usb_gadget", t)
+        self.assertIn("changes_stock_data", t)
+
+    def test_companion_download_and_asset_rule(self):
+        z = self.zip_of("App.zip", {"a": "1"})
+        with open(z, "rb") as f:
+            sha = hashlib.sha256(f.read()).hexdigest()
+        url = "https://github.com/acme/app/releases/download/v1.0.0/App.zip"
+        e = {"id": "app", "title": "App", "repo": "acme/app", "downloads": [{"label": "macOS", "url": url, "sha256": sha}],
+             "assets": [{"pattern": "*.dmg"}, {"pattern": "*.exe"}]}
+        rows = self.sh.companion_rows(e, None, self.ctx({url: z}))
+        self.assertEqual([l for l, _ in rows][:3], [self.pc.PASS, self.pc.PASS, self.pc.CHECK])
+
+    def test_names_from_a_download_cannot_shape_the_comment(self):
+        self.assertEqual(self.sh.code("a`b\n@someone"), "`a'b @someone`")
+        r = self.sh.result({"id": "x", "title": "<img> @me #1"}, "Apps shelf", [], "", None)
+        self.assertEqual(r["name"], "img me 1")
+
+    def test_the_report_says_tier_3_and_asks_its_own_question(self):
+        z = self.zip_of("Pads-1.0.0.zip", {"Pads/Pads.lua": "return 1"})
+        e, url = self.controller(z)
+        r, _ = self.run_shelf("catalog/controllers.json", [], [e], {url: z})
+        out = self.pc.render(r, "", [])
+        self.assertIn(": tier 3,", out)          # catalog-precheck.yml never labels such a PR precheck-clean
+        self.assertIn("has the source been read", out)
 
 
 if __name__ == "__main__":
