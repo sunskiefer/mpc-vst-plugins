@@ -97,6 +97,11 @@ The catalog, its site and the installer app are live (see Done). Still open, in 
 - [ ] **Free closed-source plugins in Plugin Manager** (policy adopted 2026-12-13; built, to release and check on devices): listed with a "Closed
       source" badge and an All / Open / Closed filter, with a warning on every install, from a separate `catalog-closed.json`. Design and order of work:
       `docs/CLOSED_SOURCE.md`.
+- [ ] **Closed launcher apps, listed and installed** (2026-12-30; today they are link cards under Other sources only, `docs/POLICY.md`).
+      A closed app entry in the catalog, shown with the "Closed source" badge and warning, installed by the Plugin Manager
+      (`open-mpc/plugin-manager`, its ROADMAP.md). To decide first: the policy (track record, what an app may change on the device),
+      a feed that older Plugin Managers never read, hosting, checks on the zip (checksum, one folder, imports shown on the card) and
+      how uninstall works without running the developer's script unread.
 - [ ] **Controller scripts with a program** (`docs/ADDINS.md`, 2026-12-26, offline): [x] the `"devices"` layout, its installer, packager, checks and
       `catalog-devices.json`; [ ] Plugin Manager, the desktop app and the website's cards; [ ] the first entry, with a device report;
       [ ] an install, update and uninstall on a Gen2 device.
