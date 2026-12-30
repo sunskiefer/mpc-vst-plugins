@@ -1,0 +1,21 @@
+{
+  "id": "sunsin",
+  "name": "SUNSIN",
+  "author": "L'Cronx",
+  "repo": "sunskiefer/SUNSIN",
+  "kind": "instrument",
+  "style": "polysynth",
+  "license": "MIT OR Apache-2.0",
+  "summary": "Port of Zerosize Audio's Sunbox, an emulation of the JoMoX SunSyn that runs its original OS: 8 voices, 16 touch pages, Q-Links, built-in presets and unlimited saves of your own. Silent without your own copy of the SunSyn OS 2.02; no OS, presets or waves of the original are included. Gen2 only.",
+  "tags": [
+    "emulation",
+    "analog-modeling",
+    "polyphonic",
+    "user-roms",
+    "touch",
+    "q-links"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/SUNSIN/v0.1.0/docs/img/01_HOME.png",
+  "asset_pattern": "SUNSIN-*-mpc-aarch64.zip",
+  "tip": "https://ko-fi.com/lcronx"
+}
