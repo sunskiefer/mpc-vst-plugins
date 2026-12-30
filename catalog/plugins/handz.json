@@ -1,0 +1,19 @@
+{
+  "id": "handz",
+  "name": "Handz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Handz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Modelled hand percussion: four seats and twenty-five instruments from conga and tabla to udu, cajon, shakers and claps, each with four strokes. Play from the pads or the screen, press to bend, roll and flam, and let 24 grooves play along. 64 programs.",
+  "style": "physical-modeling",
+  "tags": [
+    "percussion",
+    "drums",
+    "groove",
+    "sequencer",
+    "lo-fi"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Handz/v0.1.0/docs/screenshots/handz.png"
+}
