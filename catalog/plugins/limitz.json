@@ -1,0 +1,13 @@
+{
+  "id": "limitz",
+  "name": "Limitz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Limitz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Peak limiter for the end of a mix, in a black two-unit studio rack. A ceiling nothing gets past, five styles, soft clip, warmth and Bass Safe. A loudness meter with integrated and short-term LUFS, true peak, targets and 16 seconds of history. Match the loudness or hear only what is cut. BENT page, 20 programs.",
+  "style": "dynamics",
+  "tags": ["limiter", "mastering", "loudness", "soft-clipper", "metering", "vintage", "mixing"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Limitz/v0.1.0/docs/screenshots/limitz.png"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "orbitz",
+  "name": "Orbitz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Orbitz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Doppler effect: your sound becomes a source circling the listener, so pitch bends, level and tone change as it moves. XY pad for the orbit's centre, radius, speed up to 40 Hz, five path shapes, stereo ears, air damping and timed preset morphing.",
+  "style": "modulation",
+  "tags": [
+    "panner",
+    "vibrato",
+    "tremolo",
+    "spatial",
+    "orbit",
+    "sound-design",
+    "experimental",
+    "morphing"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Orbitz/v0.2.1/docs/screenshots/orbitz.png"
+}

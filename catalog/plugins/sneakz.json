@@ -1,0 +1,13 @@
+{
+  "id": "sneakz",
+  "name": "Sneakz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Sneakz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "An attack / decay envelope on a VCA, in stereo: turn a stab into a swell or a pad into a pluck. Length and curve for each half, fired by your playing, by hand or by the MPC's clock, or cycling as a tremolo of any shape. Linked, dual or side-to-side stereo, 22 programs and a circuit-bent BENT page.",
+  "style": "dynamics",
+  "tags": ["envelope", "tremolo", "transient-shaper", "gate", "pedal-style", "circuit-bent"],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Sneakz/v0.1.0/docs/screenshots/sneakz.png"
+}
