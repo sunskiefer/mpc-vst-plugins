@@ -93,18 +93,18 @@
   {
    "id": "launchkey-mk2",
    "title": "Launchkey MK2 for MPC",
-   "summary": "Puts a Novation Launchkey MK2 (25, 49 or 61) to work on an MPC: the knobs are Q-Links 1-8, the faders set the volume of tracks 1-8, the buttons under them mute those tracks, the master fader sets the main output, and the transport buttons work. The 16 pads play the current pad bank and are lit in the MPC's pad colours. No fader pickup and no banking past track 8.",
+   "summary": "Puts a Novation Launchkey MK2 (25, 49 or 61) to work on an MPC: the knobs are Q-Links 1-8, the faders and the buttons under them set the volume and mute of tracks 1-8, or 9-16 while the InControl button by the faders is lit, and the master fader and its button do the same for the main output. The transport and track buttons work, the round buttons change the pad bank, and the 16 pads are lit in the MPC's pad colours. No fader pickup.",
    "author": "jacob-sabella",
    "license": "MIT",
    "repo": "jacob-sabella/mpc-controller-launchkey-mk2",
-   "release": "https://github.com/jacob-sabella/mpc-controller-launchkey-mk2/releases/tag/v1.0.1",
-   "version": "1.0.1",
+   "release": "https://github.com/jacob-sabella/mpc-controller-launchkey-mk2/releases/tag/v1.1.0",
+   "version": "1.1.0",
    "works_with": [
     "Launchkey MK2"
    ],
    "download": {
-    "url": "https://github.com/jacob-sabella/mpc-controller-launchkey-mk2/releases/download/v1.0.1/LaunchkeyMk2-1.0.1.zip",
-    "sha256": "86e8304ccbf7fa1f1d005386f53987764254870d975c5b56865a910ab7fd3a6a"
+    "url": "https://github.com/jacob-sabella/mpc-controller-launchkey-mk2/releases/download/v1.1.0/LaunchkeyMk2-1.1.0.zip",
+    "sha256": "07e9fdbe802a4210cb8def5bb66ccb3b124c96b65ca372a9ce0e1b3578445585"
    },
    "install": {
     "type": "controller",
@@ -116,7 +116,7 @@
     {
      "by": "jacob-sabella",
      "date": "2026-12-30",
-     "version": "1.0.1",
+     "version": "1.1.0",
      "firmware": "3.11.0.12",
      "device": "MPC Key 37",
      "controller": "Launchkey MK2 49",
