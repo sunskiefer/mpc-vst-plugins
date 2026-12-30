@@ -12,10 +12,10 @@
     "q-links"
   ],
   "license": "MIT",
-  "summary": "Layout editor for the OXI E16 in a browser: choose for every encoder what it controls, its colour and its name, and build Q-Link layouts. Needs Live Web Server; made for the add-in OXI E16 for MPC. No password; closed for the network until you open it. Installing restarts MPC. Gen2 only, tested on a Live III with 3.11.",
+  "summary": "Layout editor for the OXI E16 in a browser: choose for every encoder what it controls, its colour and its name, and build Q-Link layouts. Needs Live Web Server; made for the add-in OXI E16 for MPC. No password; the MPC asks before it opens to the network. Installing restarts MPC. Gen2 only, tested on a Live III with 3.11.",
   "asset_pattern": "*-mpc-aarch64.zip",
   "depends": [
-    "live-web-server>=0.1.1"
+    "live-web-server>=0.2.0"
   ],
   "screenshot": "https://raw.githubusercontent.com/JoeKays/mpc-live-web-e16/62c6104fedcf58199aca680cf65b7555da269bec/docs/images/editor.png"
 }

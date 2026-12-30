@@ -13,5 +13,6 @@
   ],
   "license": "MIT",
   "summary": "Shift + Rec to Arrange records the outputs live as FLAC, also while the MPC is stopped. Out 1/2 is always recorded, other pairs (USB too) only if they play; all files are equally long. Installing restarts MPC. On the Live III it is gone after a reboot unless the Addin Restore patch is installed. Gen2 only, tested on a Live III with MPC OS 3.11.",
-  "asset_pattern": "*-mpc-aarch64.zip"
+  "asset_pattern": "*-mpc-aarch64.zip",
+  "screenshot": "https://raw.githubusercontent.com/JoeKays/mpc-live-output-recorder/98e8e798b9f6f09e8c41d1f54d62a7b489eb93f6/docs/images/title.png"
 }
