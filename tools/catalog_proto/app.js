@@ -314,7 +314,7 @@ function tipBtn(url, who) {
   return url ? `<a class="btn tipbtn" href="${esc(url)}" rel="noopener" title="Tip ${esc(who)} (opens their tip page)"><span aria-hidden="true">☕</span> Tip</a>` : '';
 }
 function nav(cur) {
-  const n = k => k === 'apps' ? sysList().length : k === 'controllers' ? ctlList().length : k === 'addin' ? addinTotal() : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
+  const n = k => k === 'apps' ? sysList().length : k === 'controllers' ? ctlTotal() : k === 'addin' ? addinTotal() : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
   const link = (h, label, extra = '') => `<a href="#${h}"${cur === h ? ' aria-current="page"' : ''}>${label}${extra}</a>`;
   $('#nav').innerHTML = (PMD ? PMD.nav(link) : '') + (PMD ? '<h2>Discover</h2>' : '<h2>Browse</h2>') + link('overview', 'Overview') +
     link('all', 'All Plugins', `<span class="n">${E.filter(e => fits(e) && e.tier !== 'experimental').length}</span>`) +
@@ -496,7 +496,7 @@ function overview() {
     <h3>Starter Packs <small>Example packs, picked automatically for this prototype</small></h3><div class="tiles">${packs().map(p => `<a class="tile" href="#pack-${p.id}"><div class="art">${art(p.art)}</div><div class="cap"><b>${esc(p.title)}</b><span class="c">${p.m.length}</span><p>${esc(p.desc)}</p></div></a>`).join('')}</div>`;
 }
 function shelfTile(s) {
-  const n = s.soon ? 0 : s.sys ? sysList().length : s.ctl ? ctlList().length : s.id === 'addin' ? addinTotal() : E.filter(e => e.k === s.id && fits(e) && e.tier !== 'experimental').length;
+  const n = s.soon ? 0 : s.sys ? sysList().length : s.ctl ? ctlTotal() : s.id === 'addin' ? addinTotal() : E.filter(e => e.k === s.id && fits(e) && e.tier !== 'experimental').length;
   return `<a class="spad${s.soon ? ' off' : ''}" href="#shelf-${s.id}" style="${s.c ? '--c:' + s.c : ''}"><div class="top">${art(s.art)}<span class="c">${s.soon ? '3.11' : n}</span></div><div><b>${s.label}</b><p>${s.desc}</p></div></a>`;
 }
 function packs() {
@@ -520,6 +520,10 @@ const sysList = () => (D.systems || []).filter(sysFits);
 const ctlArch = {gen1: 'armv7', gen2: 'aarch64'}, ctlArchName = {armv7: 'Gen1 and Force', aarch64: 'Gen2'};
 const ctlFits = x => ['gen1', 'gen2'].some(d => devices.includes(d) && (!x.builds || x.builds[ctlArch[d]]));
 const ctlList = () => (D.controllers || []).filter(x => x.kind !== 'script' && ctlFits(x));
+/* Preload addins tagged `controller` (e.g. one that brings a controller script and needs a library) are on this shelf too; they stay under
+   Addins, and install from the same entry. */
+const ctlAddins = () => addinPreload().filter(e => (e.tg || []).includes('controller'));
+const ctlTotal = () => ctlList().length + ctlAddins().length;
 const ctlKind = x => (x.kind === 'script' ? 'MPC script, ' : 'Controller script, ') + ({library: 'includes a native library', program: 'runs a program as root'}[x.native] || 'Lua only, sandboxed');
 const ctlWarn = x => !x.native ? [] : [x.native === 'program' ? 'Runs a program as root' : 'Loads a native library into MPC, which runs as root',
   ...(x.flags || []).filter(f => f !== 'runs programs').map(f => FLAG_LABELS[f] || f)];
@@ -541,8 +545,9 @@ function scriptItem(x) {
 }
 function controllersShelf(s) {
   const all = (D.controllers || []).filter(x => x.kind !== 'script'), list = ctlList(), hidden = all.length - list.length;
+  const cards = [...list.map(x => [x.title, ctlCard(x)]), ...ctlAddins().map(e => [e.n, card(e)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]);
   $('#view').innerHTML = `<div class="head"><div><h1>${s.label}</h1><p class="lead">Controller mappings for MPC OS 3.11 and later: pads, faders and lights mapped to the MPC. (MPC scripts that are not controller mappings are on the <a href="#shelf-addin">Addins shelf</a>.) Install them from the Plugin Manager on the device, or download the zip and copy its folder into Devices. MPC skips them unless UNVERIFIED CONTROLLER SCRIPTS is on. A <b>Lua only</b> script runs in MPC's sandbox, with no files, network or programs. One that <b>includes a native library</b> or <b>runs a program</b> is not limited by it: that code runs as root, so read its flags first. Those need Plugin Manager 3.0.3 or later, or a copy by hand.</p></div></div>
-    <div class="cgrid">${list.length ? list.map(ctlCard).join('') : `<p class="empty">No controller mappings for ${devLabel()} yet.</p>`}</div>
+    <div class="cgrid">${cards.length ? cards.join('') : `<p class="empty">No controller mappings for ${devLabel()} yet.</p>`}</div>
     ${hidden ? `<p class="note">${hidden} more for other devices. Change My Devices at the top to see ${hidden === 1 ? 'it' : 'them'}.</p>` : ''}
     <p class="note" id="submit-controller">Written a controller script? <a href="workflow.html#a-controller-script">How to list it</a>: package it, test it on an MPC running 3.11 or later, and open a pull request. A coding agent can do the checking and drafting for you.</p>`;
 }
