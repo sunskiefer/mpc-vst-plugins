@@ -4,7 +4,8 @@
   python3 tools/catalog_precheck.py --base BASE --head HEAD [--out report.md] [--body pr-body.txt] [--registry-check]
 
 BASE and HEAD are git refs of the checkout it runs in (HEAD fetched, never checked out). The report covers what a reviewer
-used to do by hand for each added or changed entry in catalog/plugins/:
+used to do by hand for each added or changed entry in catalog/plugins/ (the Apps, Controllers, Companion apps and closed-source
+shelves are tools/shelf_precheck.py, reported in the same comment):
   - the tier (docs/CATALOG_REVIEW.md, "Who decides what") and any trust field or non-catalog file the PR touches;
   - the entry's own rules (catalog_build.check_entry), plain-ASCII summary;
   - the screenshot: a raw.githubusercontent.com URL pinned to a tag or commit, in the plugin's own repo, that loads as an image;
@@ -760,8 +761,11 @@ def render(results, registry_log, nonplugin):
     if nonplugin:
         out += ["- Files this PR touches beyond plugin entries: " + "; ".join(nonplugin) + "."]
     for r in results:
-        out.append("- `%s`: is the name `%s` free of another author's or company's name (docs/CATALOG_REVIEW.md items 4, 10)? Does the "
-                   "screenshot show the plugin's own MPC page?" % (r["id"], r["name"]))
+        if r.get("ask"):   # a shelf entry (tools/shelf_precheck.py)
+            out.append("- `%s`: %s" % (r["id"], r["ask"]))
+        else:
+            out.append("- `%s`: is the name `%s` free of another author's or company's name (docs/CATALOG_REVIEW.md items 4, 10)? Does the "
+                       "screenshot show the plugin's own MPC page?" % (r["id"], r["name"]))
         if spdx_families(r["license"]) & {"GPL", "LGPL", "AGPL"}:
             out.append("- `%s` is %s: is the complete source of the released binary published (item 12)?" % (r["id"], r["license"]))
         if r["tier"] == 3:
@@ -801,6 +805,10 @@ def main():
             body_hashes = set(SHA.findall(f.read().lower()))
     results, nonplugin, work = [], [], tempfile.mkdtemp(prefix="precheck-")
     checks = 0
+    import itertools
+    import shelf_precheck as shelf   # the Apps, Controllers, Companion apps and closed-source shelves
+    ctx = {"gh": gh, "work": work, "probe": http_probe, "fetch": http_fetch, "ocr": tesseract_ocr, "body_hashes": body_hashes,
+           "download": shelf.http_download, "budget": MAX_RELEASE_CHECKS, "counter": itertools.count()}
     now = a.main or a.base
     others = main_entries(now)
     try:
@@ -826,13 +834,23 @@ def main():
                                              others=others, recent=recent))
         elif path.startswith("catalog/closed/"):
             nonplugin.append("`%s`: a closed-source entry. A maintainer checks its branding and that it qualifies (docs/CATALOG_REVIEW.md)" % path)
+            e = load_entry(a.head, path)
+            if e is not None and isinstance(e.get("id"), str):
+                old = load_entry(a.base, path) if status == "M" else None
+                results.append(shelf.closed_entry(e, old, ctx))
         elif path.startswith("catalog/devices/"):
             nonplugin.append("`%s`: a devices addin, whose programs MPC runs as root. A maintainer reads its source, its flags and its device report "
                              "(docs/CATALOG_REVIEW.md)" % path)
         elif path.startswith("catalog/collections/"):
             nonplugin.append("collection `%s` (a new or changed collection is a maintainer decision)" % os.path.basename(path))
-        elif path.startswith("catalog/listings/") or path in ("catalog/device_apps.json", "catalog/controllers.json"):
-            nonplugin.append("`%s` (Other sources, Apps and Controllers entries always go to a maintainer)" % path)
+        elif path.startswith("catalog/listings/"):
+            nonplugin.append("`%s` (Other sources entries always go to a maintainer)" % path)
+        elif path in shelf.SHELVES:
+            nonplugin.append("`%s` (Apps, Controllers and Companion apps entries always go to a maintainer)" % path)
+            more, note = shelf.shelf_file(path, read_blob(a.base, path), read_blob(a.head, path), ctx)
+            results += more
+            if note:
+                nonplugin.append(note)
         elif path == "catalog/tags.json":
             nonplugin.append("`catalog/tags.json`: %s" % vocab_change(read_blob(a.base, path), read_blob(a.head, path)))
         elif os.path.basename(path) in TRUST_FILES and path.startswith("catalog/"):

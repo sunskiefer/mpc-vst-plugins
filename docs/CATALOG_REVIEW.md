@@ -39,6 +39,18 @@ reads text only, so a logo drawn as a picture and a name OCR misreads still need
 approving it (`pull_request_target`; it only reads the PR as data and never runs it), so it is there before you are. It informs;
 it never approves, and a release can change after it ran, so item 9's re-check before merging stays yours.
 
+**The other shelves** (`tools/shelf_precheck.py`, since 2026-12-30, offline tests only until a PR runs it). The same comment covers
+each added or changed entry of Apps (`catalog/device_apps.json`), Controllers (`catalog/controllers.json`), Companion apps
+(`catalog/apps.json`) and closed-source (`catalog/closed/`): the shelf's validator, the screenshot and its OCR, and the release.
+For Apps and Controllers it downloads the pinned asset (GitHub releases only), compares the SHA-256, and reads the archive without
+unpacking it: the `install.folder`, licence text, ROM-like files, what the programs and scripts ask the system for (network, running
+programs, systemd, the USB gadget, kernel modules, `MPC.settings`), set against the entry's `flags` and `user_data`, and on an update
+what is new since the listed version. Controller scripts are also checked for programs and for Lua that leaves the sandbox.
+Companion apps get their download hashes and asset rules checked; their programs are not opened. A closed-source SDK zip is
+repackaged with `tools/sdk_release.py`, as the build does, and goes through `catalog_check.py --catalog`. These entries are always
+tier 3, so they are never labelled `precheck-clean`. The hints are text and symbol matches: a missing hint is not proof, so the
+source review still stands.
+
 The pre-check also raises the points that used to need a person's eye on the entry: a licence off the open list (with or without
 `source_available`), ROM/EPROM/firmware-import wording (a maintainer call), and whether the
 README says bundled audio is original (item 13). When the releases API is not readable it falls back to the newest git tags and the public
@@ -230,7 +242,7 @@ mention `@open-mpc/maintainers` with one line on why. Hand over when:
     bug issue, yank or security report), otherwise request changes. Entries listed before 2026-12-20 are not re-checked.
   - **Contact:** issues are enabled on the release repo, or the entry's `homepage` gives one.
   - **Branding:** no other company's names, logos or wordmarks in the plugin name, maker, skin or screenshot (the same rule as for any entry).
-    The pre-check does not read a closed entry: download the SDK zip and look at its skin.
+    The pre-check converts and checks a closed entry's SDK zip and reads its card screenshot, not its skin: download the zip and look.
   - **It qualifies:** free to download and use; an instrument or effect (no addin, patch or OS); a public repo whose release carries
     one `*-mpc-sdk.zip` (on a repo shared by several closed plugins, one per plugin, each matched only by its entry's `asset_pattern`)
     and no installer of its own; no third-party firmware, ROMs or samples without the rights (OpenMPC hosts the
