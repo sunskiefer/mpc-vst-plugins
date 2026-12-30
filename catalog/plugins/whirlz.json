@@ -1,0 +1,19 @@
+{
+  "id": "whirlz",
+  "name": "Whirlz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Whirlz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Spinning horn and drum speaker cabinet for any track: valve preamp, 800 Hz crossover, two motors with real inertia, two microphones, slow, fast and brake, tempo-locked fast speed and a circuit-bent BENT page.",
+  "style": "modulation",
+  "tags": [
+    "rotary",
+    "chorus",
+    "vibrato",
+    "saturation",
+    "pedal-style"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Whirlz/v0.1.0/docs/screenshots/whirlz.png"
+}
