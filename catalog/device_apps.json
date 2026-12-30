@@ -410,6 +410,7 @@
       "repo": "stefaanos/bpm-to-samples",
       "version": "1.0.5",
       "release": "https://github.com/stefaanos/bpm-to-samples/releases/tag/v1.0.5",
+      "screenshot": "https://raw.githubusercontent.com/stefaanos/bpm-to-samples/2bde3c5a8b542bbe93279c3cf8206e23fc9776ba/screenshot.png",
       "download": {
         "url": "https://github.com/stefaanos/bpm-to-samples/releases/download/v1.0.5/bpm-samples-1.0.5-mpc.zip",
         "sha256": "073e389e10ace80c17211c0c7409fdbea0f3c6bf74fe1d279080c4bd3e406477"
