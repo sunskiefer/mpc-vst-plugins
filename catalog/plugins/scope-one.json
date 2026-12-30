@@ -8,14 +8,11 @@
   "summary": "Stereo phase scope (goniometer) with correlation and level meters, a full-screen view, and stereo tools: gain, pan, width, mono, bass mono, channel swap, polarity and DC filter. Needs MPC OS 3.x.",
   "style": "mixing",
   "tags": [
-    "goniometer",
-    "scope",
-    "mid-side",
-    "stereo-width",
-    "stereo",
-    "metering",
     "analyzer",
-    "visualizer"
+    "metering",
+    "visualizer",
+    "stereo",
+    "stereo-width"
   ],
   "screenshot": "https://raw.githubusercontent.com/SaulWright/scope-one-mpc/v1.0.1/screenshots/scope-one.png",
   "homepage": "https://github.com/SaulWright/scope-one-mpc"
