@@ -15,5 +15,6 @@
     "streaming", "audio"
   ],
   "screenshot": "https://raw.githubusercontent.com/violon76/MPC-AU-Bridge/au-bridge-v0.5.0/docs/screenshot.png",
-  "asset_pattern": "AU-Bridge-*-mpc-aarch64.zip"
+  "asset_pattern": "AU-Bridge-*-mpc-aarch64.zip",
+  "flags_reviewed": ["network"]
 }
