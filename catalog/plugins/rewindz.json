@@ -1,0 +1,22 @@
+{
+  "id": "rewindz",
+  "name": "Rewindz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Rewindz",
+  "kind": "effect",
+  "license": "MIT",
+  "summary": "Video deck and tape machines: 18 machine types with tape saturation, wow, flutter, dropouts, chewed tape, tracking errors and dubs of dubs, plus a playable transport - stop, pause, rewind, fast forward, slow and reverse in time with the song, by hand, chance or a 16-step timer. 77 programs, BENT page.",
+  "style": "multi-fx",
+  "tags": [
+    "lo-fi",
+    "tape",
+    "wow-flutter",
+    "saturation",
+    "tape-stop",
+    "glitch",
+    "delay",
+    "circuit-bent"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Rewindz/v0.1.0/docs/screenshots/rewindz.png"
+}
