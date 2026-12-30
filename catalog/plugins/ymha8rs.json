@@ -1,0 +1,22 @@
+{
+  "id": "ymha8rs",
+  "name": "YMHA8RS",
+  "author": "L'Cronx",
+  "repo": "sunskiefer/YMHA8RS",
+  "kind": "instrument",
+  "style": "fm",
+  "license": "GPL-3.0-only",
+  "summary": "Port of Zerosize Audio's eight-rs, a native rewrite of the Yamaha FS1R's engine (FSVR): 8 FM and 8 formant operators per part, 4 parts, 88 algorithms, effects, 16 touch pages, 128 built-in presets, .syx import. Plays without a ROM; your own FS1R EPROM is optional and adds the factory sounds. Gen2 only.",
+  "tags": [
+    "formant",
+    "operators",
+    "polyphonic",
+    "emulation",
+    "firmware-derived",
+    "touch",
+    "q-links"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/YMHA8RS/v0.1.0/docs/img/01_HOME.png",
+  "asset_pattern": "YMHA8RS-*-mpc-aarch64.zip",
+  "tip": "https://ko-fi.com/lcronx"
+}
