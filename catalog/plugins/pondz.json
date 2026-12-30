@@ -1,0 +1,22 @@
+{
+  "id": "pondz",
+  "name": "Pondz",
+  "author": "GreasyCratez",
+  "repo": "GreasyCratez/Pondz",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Ambient chord pond: touch the water and a chord spreads out from your finger, comes back and fades, while it drifts through chords of its own, voiced so they do not clash. Play melodies on the keys. Five engines, 14 moods, chorus, echo and a long shimmer reverb. 100 programs.",
+  "style": "polysynth",
+  "tags": [
+    "ambient",
+    "chords",
+    "generative",
+    "touch",
+    "pads",
+    "choir",
+    "granular",
+    "polyphonic"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/GreasyCratez/Pondz/v0.1.0/docs/screenshots/pondz.png"
+}
