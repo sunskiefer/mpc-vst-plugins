@@ -8,5 +8,5 @@
   "summary": "16 percussion voices on the pads with 12 oscillator modes (FM, ring, hard sync, wavefolder, metal, string), CHROMATIC LAYERING with 10 scale modes to stack voices on a keyboard, per-voice macros, 20 factory kits (10 genres + 10 categories) and 96 user presets with morphing, FX and a master filter with tempo-synced granular/mangler glitch.",
   "style": "drum-machine",
   "tags": ["percussion", "groovebox", "ring-mod", "wavefolder", "physical-modeling", "glitch", "time-stretch", "tempo-sync"],
-  "screenshot": "hhttps://raw.githubusercontent.com/DUCKTILAR-MPC/syncutor-sy-16/V2.4.0/docs/screenshots/1_voice.png"
+  "screenshot": "hhttps://raw.githubusercontent.com/DUCKTILAR-MPC/syncutor-sy-16/main/docs/screenshots/1_voice.png"
 }
