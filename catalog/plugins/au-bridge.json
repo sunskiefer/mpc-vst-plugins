@@ -5,7 +5,7 @@
   "repo": "violon76/MPC-AU-Bridge",
   "kind": "instrument",
   "license": "GPL-3.0-or-later",
-  "summary": "Plays Audio Unit instruments hosted on a Mac from an MPC, over USB or Wi-Fi: MPC plugin plus a Mac app (not notarized). Beta. Gen2 only, tested on a Live III and an MPC XL (MPC OS 3.11). The USB link needs the separate USB Network add-in; Wi-Fi works without it.",
+  "summary": "Plays Audio Unit instruments hosted on a Mac from an MPC, over USB or Wi-Fi: MPC plugin plus a Mac app (not notarized). Beta. Gen2 only, tested on a Live III and an MPC XL (MPC OS 3.11). For the USB link install the separate USB Network add-in (also in this catalog, made for AU Bridge); Wi-Fi works without it.",
   "style": "utility",
   "tags": [
     "companion-app",
