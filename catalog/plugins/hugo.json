@@ -1,0 +1,20 @@
+{
+  "id": "hugo",
+  "name": "Hugo",
+  "author": "Sun of a Pitch",
+  "repo": "SaulWright/Hugo",
+  "kind": "instrument",
+  "license": "MIT",
+  "summary": "Felt piano: 111 multisamples of a grand made soft and close, with fingernail, key and pedal noises, tape, warmth, grit and dust, and a master chain of tape, distortion, glue compressor, spring reverb and BBD delay. Animated comic panel. Needs MPC OS 3.x.",
+  "style": "keys-organ",
+  "tags": [
+    "piano",
+    "sampler",
+    "tape",
+    "spring",
+    "bbd",
+    "lo-fi"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/SaulWright/Hugo/ea2b9ec5515ccc1e202402a0616385c1cc1dfa1d/hugo.png",
+  "homepage": "https://github.com/SaulWright/Hugo"
+}
