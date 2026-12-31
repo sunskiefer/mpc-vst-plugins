@@ -5,7 +5,7 @@
   "repo": "Fmoop/UEBEL-GEMEIN",
   "kind": "instrument",
   "style": "mono-bass",
-  "summary": "Virtual-analog mono/duo synth with two oscillators, sub and noise, PWM, hard sync, resonant filter, envelopes, LFOs, stereo chorus and tempo-sync arpeggiator. Six control pages, eight Q-Links and 33 factory sounds with category prefixes.",
+  "summary": "The first instrument in FMooP’s Microverse – Synth series. Virtual-analog mono/duo synth: two oscillators, sub/noise, PWM, hard sync, resonant filter, envelopes, LFOs, stereo chorus, tempo-sync arpeggiator. Six pages, eight Q-Links, 33 factory sounds.",
   "tags": [
     "virtual-analog",
     "subtractive",
@@ -19,5 +19,5 @@
   "source": "closed",
   "license": "LicenseRef-Freeware",
   "min_os": "3.10.1",
-  "screenshot": "https://raw.githubusercontent.com/Fmoop/UEBEL-GEMEIN/v1.0.1044/screenshot.png"
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/UEBEL-GEMEIN/v1.0.1046/screenshot.png"
 }
