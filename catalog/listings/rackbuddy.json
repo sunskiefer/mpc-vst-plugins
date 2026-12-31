@@ -1,0 +1,22 @@
+{
+  "id": "rackbuddy",
+  "name": "RackBuddy",
+  "author": "ModConcepts",
+  "kind": "app",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://modconcepts.gumroad.com/l/rackbuddy",
+  "homepage": "https://modconcepts.gumroad.com/",
+  "screenshot": "https://raw.githubusercontent.com/ModConcepts/Mates/e4f58cb59c313b355dc7dbbf760af693b885cd20/docs/store/rackbuddy-card.png",
+  "summary": "Eurorack-style rack for the MPC Live III: four tracks of modular synths and drums, generative sequencers, CV and MIDI out. No time limit. Needs MPC OS 3.11. It stops the MPC software while open and restarts it on exit, and raises the CPU's minimum speed while it runs, then puts it back. Projects are kept in /data/rackbuddy.",
+  "tags": [
+    "modular",
+    "eurorack",
+    "groovebox",
+    "generative",
+    "step-sequencer",
+    "cv",
+    "drums",
+    "q-links"
+  ]
+}
