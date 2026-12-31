@@ -1279,7 +1279,10 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                         continue
                 rel = dict(rel, assets=rel.get("assets", []) + conv)
             assets = [a for a in rel.get("assets", []) if fnmatch.fnmatch(a["name"], want)]
-            all_time += sum(a.get("download_count", 0) for a in assets)
+            # the Gen2 zip counts too, also on a release from before the plugin had a Gen1 build
+            want64 = want.replace("armv7", "aarch64")
+            all_time += sum(a.get("download_count", 0) for a in rel.get("assets", [])
+                            if fnmatch.fnmatch(a["name"], want) or fnmatch.fnmatch(a["name"], want64))
             if not assets and "asset_pattern" in e and (shared_repo or rel is not newest or tag_prefix(tag) not in own_prefixes):
                 continue   # another plugin's release in a shared repo, an old release from before the pattern existed, or another
                            # product's release in the same repo (its tags have another prefix: "desktop-v0.5.2" next to "v1.0.0")
@@ -1371,7 +1374,7 @@ def build(entries, src, cache, yanked, keep=10, now=None, require_portable=(), a
                 "notes": rel.get("body") or "",
                 "yanked": "%s@%s" % (e["id"], rec["version"]) in yanked or "%s@%s" % (e["id"], "*") in yanked,
                 "warnings": warnings,
-                "downloads": asset.get("download_count", 0),
+                "downloads": asset.get("download_count", 0) + sum(a.get("download_count", 0) for a in a64),
             })
             if closed:
                 # a flat list of categories for the card ("network", "runs programs", ...): shown to the user, not reviewed
