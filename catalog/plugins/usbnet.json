@@ -5,7 +5,7 @@
   "repo": "violon76/MPC-AU-Bridge",
   "kind": "addin",
   "license": "GPL-3.0-or-later",
-  "summary": "Made for AU Bridge: creates a USB network (NCM) interface on the MPC USB port, so AU Bridge can stream a Mac's Audio Units to the MPC over USB-C with low latency. It also works as a plain USB network link (169.254.7.100). Runs as root and resets the USB gadget about 30 s after MPC starts, so USB MIDI reconnects once. Beta. Gen2 only, tested on an MPC Live III and an MPC XL, MPC OS 3.11 only.",
+  "summary": "Made for AU Bridge: adds a USB network (NCM) interface on the MPC USB port so a Mac can reach it over USB-C. Runs as root; resets the USB gadget about 30 s after MPC starts (USB MIDI reconnects once). Beta. Gen2 only, tested on MPC Live III and XL, MPC OS 3.11.",
   "style": "utility",
   "tags": [
     "network",
