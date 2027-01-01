@@ -1433,6 +1433,15 @@ class BuildTest(Base):
         row = catalog_site.tsv(cat, []).splitlines()[1].split("\t")
         self.assertEqual(row[16:19], [str(v["assets"]["aarch64"]["size"]), v["assets"]["aarch64"]["sha256"], "https://x/x-mpc-aarch64.zip"])
 
+    def test_downloads_count_both_builds_and_releases_from_before_the_gen1_build(self):
+        z32, z64 = self.build("1.1.0"), self.build("1.1.0", machine=183, elf_class=2)
+        gen2_only = self.rel("v1.0.0", 3, name="x-mpc-aarch64.zip", at="2026-09-01T00:00:00Z")   # 3 downloads
+        gh = FakeGitHub({"acme/test-synth": [self.gen2_release("v1.1.0", 1, 2), gen2_only]}, {1: z32, 2: z64})   # 3 and 1
+        cat, _ = catalog_build.build([dict(self.ENTRY, asset_pattern="x-mpc-armv7.zip")], gh, os.path.join(self.tmp, "cache"), set())
+        p = cat["plugins"][0]
+        self.assertEqual([(v["version"], v["downloads"]) for v in p["versions"]], [("1.1.0", 4)])
+        self.assertEqual(p["downloads"], 7)
+
     def test_a_gen2_only_plugin_is_listed_with_its_aarch64_zip(self):
         """asset_pattern for the Gen2 build alone (a plugin whose engine has no 32-bit ARM backend): the one zip is the Gen2 build,
         url/sha256 stay it for schema-1 readers, gen2_only says no Gen1 build exists, and catalog.tsv blanks the armv7 columns."""
