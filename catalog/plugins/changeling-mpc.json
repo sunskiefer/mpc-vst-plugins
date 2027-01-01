@@ -1,0 +1,23 @@
+{
+  "id": "changeling-mpc",
+  "name": "Changeling",
+  "author": "anthonytheinventor",
+  "repo": "anthonytheinventor/changeling-mpc",
+  "kind": "effect",
+  "style": "filter-eq",
+  "tags": [
+    "filter",
+    "envelope-follower",
+    "lfo",
+    "gate",
+    "analog-modeling",
+    "saturation",
+    "tremolo",
+    "tempo-sync"
+  ],
+  "license": "MIT",
+  "summary": "A two-channel analog-style low-pass filter based on the Mutator. It moves with your playing. Each channel has an envelope follower, a gate, an LFO from 0.03 to 30 Hz with tempo sync, and a VCA. Resonance, saturation, drive, and 4x oversampling shape the tone. Link the channels for stereo or run them independently. 23 presets.",
+  "screenshot": "https://raw.githubusercontent.com/anthonytheinventor/changeling-mpc/v1.0.0/docs/images/ch1.png",
+  "min_os": "3.10.1",
+  "tip": "https://ko-fi.com/anthonytheinventor"
+}
