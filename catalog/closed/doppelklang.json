@@ -1,0 +1,23 @@
+{
+  "id": "doppelklang",
+  "name": "DOPPELKLANG",
+  "author": "FMooP",
+  "repo": "Fmoop/DOPPELKLANG",
+  "kind": "effect",
+  "style": "pitch-vocal",
+  "summary": "Add two pitch voices to a sample or synth line. Build harmonies, stack octaves or thicken a sound with subtle detuning. Try Ring and Phase modulation, 14 presets and Q-Link controls.",
+  "tags": [
+    "pitch-shifter",
+    "harmonizer",
+    "octave",
+    "detune",
+    "ring-mod",
+    "pedal-style",
+    "q-links",
+    "presets"
+  ],
+  "source": "closed",
+  "license": "LicenseRef-Freeware",
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/Fmoop/DOPPELKLANG/v0.1.1007/docs/screenshots/doppelklang.png"
+}
