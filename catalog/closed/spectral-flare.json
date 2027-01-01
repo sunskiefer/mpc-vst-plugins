@@ -1,0 +1,22 @@
+{
+  "id": "spectral-flare",
+  "name": "Spectral Flare",
+  "author": "deltaphoenix78",
+  "repo": "deltaphoenix78/Spectral-Flare",
+  "kind": "effect",
+  "license": "LicenseRef-Freeware",
+  "source": "closed",
+  "min_os": "3.10.1",
+  "summary": "Spectral delay drawn as a sun: each frequency band has its own echo time, and the rays show it. Ten curves or draw your own, tempo sync, a separate Freq Curve, and nine modulators (LFOs, envelope, pitch, strange attractor, double pendulum). Reads preset files on your drives to show your preset's name.",
+  "style": "delay",
+  "tags": [
+    "spectral",
+    "multiband",
+    "lfo",
+    "envelope-follower",
+    "mod-matrix",
+    "chaos",
+    "feedback"
+  ],
+  "screenshot": "https://raw.githubusercontent.com/deltaphoenix78/Spectral-Flare/58839dd6e3b7f4d4fa9ea6677c3467ff6960a01b/screenshots/sun.png"
+}
