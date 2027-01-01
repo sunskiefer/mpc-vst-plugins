@@ -1,0 +1,22 @@
+{
+  "id": "modreseq",
+  "name": "ModResEQ",
+  "author": "deltaphoenix78",
+  "repo": "deltaphoenix78/ModResEQ",
+  "kind": "effect",
+  "license": "GPL-3.0-only",
+  "summary": "Ten-band resonant equalizer inspired by a modular synth classic. Bands boost, cut, ring and feed back. An envelope detector, two slopes, smooth and stepped, random and a shift register move them through a matrix, started by hits in the audio or the tempo. Reads preset files on your drives to show your preset's name.",
+  "style": "filter-eq",
+  "tags": [
+    "lfo",
+    "envelope-follower",
+    "mod-matrix",
+    "feedback",
+    "presets",
+    "eq",
+    "filter-bank",
+    "resonator"
+  ],
+  "min_os": "3.10.1",
+  "screenshot": "https://raw.githubusercontent.com/deltaphoenix78/ModResEQ/86b826b0660da8c86a76f14eefbc0fe5187eaa7c/screenshots/eq.png"
+}
