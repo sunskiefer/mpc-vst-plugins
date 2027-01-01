@@ -1,0 +1,13 @@
+{
+  "id": "drumgridplayer",
+  "name": "DrumGridPlayer",
+  "author": "inteks",
+  "kind": "app",
+  "source": "closed",
+  "price": "Free",
+  "shop_url": "https://audiospark.de/en/DrumGridPlayer/mpc/",
+  "homepage": "https://audiospark.de/en/DrumGridPlayer/",
+  "screenshot": "https://raw.githubusercontent.com/int3ks/drumgridplayer-releases/42e42ddd849006a05ade9c3439448da508fe8044/mpc-clips.png",
+  "summary": "Clip launcher and groovebox for the MPC Live III: drums, synths, sampler and audio tracks, played with pads, Q-Links and touch. Songs also open on Android and Windows. Needs MPC OS 3.11. It stops the MPC software while open and restarts it on exit, so save your project first.",
+  "tags": ["groovebox", "drums", "step-sequencer", "q-links"]
+}
