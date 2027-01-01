@@ -1,0 +1,21 @@
+{
+  "id": "molette-dj",
+  "name": "Molette DJ",
+  "author": "White Ritual",
+  "repo": "Supraheadstudio/molette-dj",
+  "kind": "instrument",
+  "style": "dj-players",
+  "license": "MIT",
+  "summary": "Two DJ decks with click wheels for the MP3, FLAC, WAV, AIFF and Ogg files on your drives: tempo, beat and key detection, sync, loops, rolls, hot cues, EQ, filter and pad effects. Writes its index to a Molette DJ folder on the drive. Lights the pads (can be turned off). MPC OS 3.x only. Two songs by the author's band are included.",
+  "tags": [
+    "dj",
+    "player",
+    "file-browser",
+    "jog-wheel",
+    "looper",
+    "performance",
+    "multi-fx"
+  ],
+  "homepage": "https://www.whiteritual.fr/software/",
+  "screenshot": "https://raw.githubusercontent.com/Supraheadstudio/molette-dj/v0.3.0/docs/decks.png"
+}
