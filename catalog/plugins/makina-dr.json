@@ -1,0 +1,5 @@
+{ "id": "makina-dr", "name": "MAKINA DR", "author": "L'Cronx", "repo": "sunskiefer/MAKINA-DR",
+  "kind": "instrument", "style": "drum-machine", "tags": ["sequencer", "tr-808", "tr-909", "fm", "wavetable", "machinedrum"],
+  "license": "GPL-3.0-only", "source_available": true, "asset_pattern": "*-mpc-armv7.zip",
+  "screenshot": "https://raw.githubusercontent.com/sunskiefer/MAKINA-DR/v0.1.1/docs/img/front.png",
+  "summary": "Elektron Syntakt style drum machine: 29 custom voices from the open-source Elektron community, any voice on any of 16 tracks, in a functional groovebox. 7 send effects, a step sequencer with parameter locks, retrig and swing, 71 library patterns, 419 presets. Every author is credited in NOTICE.md. MPC OS 3.x." }
