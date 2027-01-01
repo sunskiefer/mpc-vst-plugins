@@ -5,10 +5,11 @@
   "repo": "Safian/SynthyBoy",
   "kind": "instrument",
   "license": "AGPL-3.0-or-later",
-  "summary": "Experimental alpha for MPC OS 3.10.1+. Blend wavetable, granular and spectral synthesis with samples. Shape sounds with live waveform displays, modulation and effects, or start with 184 presets. Use a new project for this build.",
+  "summary": "Public beta for MPC OS 3.10.1+. Wavetable, granular and spectral synthesis with samples, live waveform displays, modulation, arpeggiator and effects. 70 factory sounds, most of them drum and bass. Start with a new project: alpha projects can sound different.",
   "style": "wavetable",
   "tags": [
     "modulation",
+    "filter",
     "multi-filter",
     "presets",
     "sound-design",
@@ -18,5 +19,5 @@
   ],
   "asset_pattern": "*-mpc-armv7.zip",
   "flags_reviewed": ["loads code at runtime", "network", "runs programs"],
-  "screenshot": "https://raw.githubusercontent.com/Safian/SynthyBoy/02040dc11237197e966b2d52cf3f42c225376e52/docs/screens/play.jpg"
+  "screenshot": "https://raw.githubusercontent.com/Safian/SynthyBoy/1ac3272cde44a1f53663d9794003539ae3b19629/docs/screens/play.jpg"
 }
